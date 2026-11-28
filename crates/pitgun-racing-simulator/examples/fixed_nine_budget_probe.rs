@@ -40,6 +40,8 @@ struct Case {
     /// Explicit experimental energy revision; absent retains the historical path.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     energy_supply_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cooling_hardware_revision: Option<String>,
     /// Offline observability only; false/absent retains historical output bytes.
     #[serde(default, skip_serializing_if = "heat_observation::disabled")]
     observe_heat_v1: bool,
@@ -206,6 +208,23 @@ fn execute(policy: &TireOperatingPolicyV1, case: &Case, audit_only: bool) -> Res
     } else {
         None
     };
+    let cooling_hardware = if let Some(revision) = &case.cooling_hardware_revision {
+        let policy = serde_json::from_str(include_str!(
+            "../../../experiments/early_cooling_design_v1/candidate-v1.json"
+        ))
+        .map_err(|e| e.to_string())?;
+        Some(
+            pitgun_racing_simulator::cooling_hardware::apply_cooling_hardware_v1(
+                &mut input,
+                &policy,
+                components["engine_id"].as_str().unwrap_or("v8_1960"),
+                revision,
+                f64::from(a[3]) / 20.,
+            )?,
+        )
+    } else {
+        None
+    };
     let physical_digest = canonical_json_digest(&input).map_err(|e| e.to_string())?;
     let mut receipt = json!({"policy_id":case.policy_id,"resolved_compounds":input.thermal_physics_v2.as_ref().unwrap().compounds,"policy_digest":compiled.policy_digest,"physical_input_digest":physical_digest,"request_digest":canonical_json_digest(&request).map_err(|e|e.to_string())?,"laps":laps,"budget":effective_budget,"fixture_available_effective_budget":fixture_budget,"kind":case.kind,"actor":case.actor,"bonus_offsets":offsets,"points":a,"fixture_id":case.fixture_id,"fixture_digest":canonical_json_digest(fixture).map_err(|e|e.to_string())?,"components":components,"driver":driver,"initial_state":input.state,"engine":input.vehicle.engine,"mechanical":input.mechanical,"pit_loss_s":input.config.pit_time_penalty_s,"stops":input.pit_plan.stops.iter().map(|s|s.lap).collect::<Vec<_>>()});
     if let Some(energy) = energy_supply {
@@ -213,6 +232,10 @@ fn execute(policy: &TireOperatingPolicyV1, case: &Case, audit_only: bool) -> Res
         receipt["energy_supply_v1"]["resolved_engine_heat"] =
             serde_json::to_value(input.thermal_physics_v2.as_ref().unwrap().engine)
                 .map_err(|e| e.to_string())?;
+    }
+    if let Some(cooling) = cooling_hardware {
+        receipt["cooling_hardware_v1"] =
+            serde_json::to_value(cooling).map_err(|e| e.to_string())?;
     }
     if audit_only {
         return Ok(json!({"case":case,"receipt":receipt,"resolved_only":true}));
@@ -360,6 +383,49 @@ mod tests {
             "../../../experiments/thermal_balance_sensitivity_v1/rolling-heat-065.json"
         ))
         .unwrap()
+    }
+    #[test]
+    fn cooling_hardware_changes_radiator_only_and_checks_compatibility() {
+        let mut c = case();
+        c.energy_supply_revision = Some("classic_v8_developed".into());
+        let before = execute(&policy(), &c, true).unwrap();
+        c.cooling_hardware_revision = Some("classic_developed_design".into());
+        let after = execute(&policy(), &c, true).unwrap();
+        for key in [
+            "engine",
+            "mechanical",
+            "driver",
+            "initial_state",
+            "components",
+            "points",
+            "resolved_compounds",
+            "request_digest",
+        ] {
+            assert_eq!(before["receipt"][key], after["receipt"][key]);
+        }
+        let mut a = before["receipt"]["energy_supply_v1"].clone();
+        let mut b = after["receipt"]["energy_supply_v1"].clone();
+        for r in [&mut a, &mut b] {
+            r["resolved_engine_heat"]
+                .as_object_mut()
+                .unwrap()
+                .remove("radiator_idle_conductance_w_per_k");
+            r["resolved_engine_heat"]
+                .as_object_mut()
+                .unwrap()
+                .remove("radiator_speed_conductance_w_per_k_mps");
+        }
+        assert_eq!(a, b);
+        assert_ne!(
+            before["receipt"]["physical_input_digest"],
+            after["receipt"]["physical_input_digest"]
+        );
+        assert_eq!(
+            after["receipt"]["cooling_hardware_v1"]["cooling_development_fraction"],
+            0.1
+        );
+        c.cooling_hardware_revision = Some("classic_initial_design".into());
+        assert!(execute(&policy(), &c, true).is_err());
     }
     #[test]
     fn explicit_energy_revision_preserves_hardware_and_binds_derived_consumption() {

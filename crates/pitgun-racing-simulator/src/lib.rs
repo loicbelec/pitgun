@@ -1,6 +1,7 @@
 mod catalog;
 pub mod control_prototype;
 mod controlled_stream;
+pub mod cooling_hardware;
 pub mod energy_supply;
 pub mod evidence;
 mod fuel_contract;
