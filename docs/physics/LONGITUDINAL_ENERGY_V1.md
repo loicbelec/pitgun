@@ -196,3 +196,22 @@ locale précède désormais son raccordement Worker/WASM.
 La suite [Thermique V2](THERMAL_PHYSICS_V2.md) implémente désormais des lois
 moteur/pneus distinctes dans un nouveau candidat natif facultatif. Cela ne change
 pas rétroactivement la portée ni les équations du V1 décrit dans ce document.
+
+## Optional native hybrid extension —28 November2026
+
+The experimental explicit hybrid constructor adds a versioned electrical block
+to accepted work ledgers. Absence keeps the previous serialized fields and
+identities unchanged. When present, `engine_shaft_work_j` means actual ICE work:
+
+```text
+ICE_work + electric_shaft_work = wheel_propulsion
+  + (driveline_loss - reverse_driveline_loss) + clutch_loss
+wheel_propulsion = friction_braking + recovered_braking_wheel_work
+  + drag + rolling + potential_change + kinetic_change
+```
+
+Reverse transmission and electrical conversion losses are explicit. No service
+velocity-reset energy is recovered. An optional flow-derived ICE bound participates
+in the motion root rather than clipping fuel after the trajectory is solved.
+This extension is not selected by ordinary constructors or an admitted catalog.
+Contracts, state/replay rules and evidence: [HYBRID_ENERGY_V1.md](HYBRID_ENERGY_V1.md).

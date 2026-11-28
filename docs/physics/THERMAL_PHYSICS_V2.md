@@ -246,3 +246,15 @@ Le nouveau banc distingue surface/carcasse/usure/grip, états initiaux froids et
 chauds, temps natif dans les bandes et reset du train neuf aux stands. Les
 coefficients de chaleur/grip/usure, l'équilibre des stratégies et l'anticipation
 aux passages de ligne ne sont pas validés par la seule cohérence de cette lecture.
+
+## Optional native energy/hardware coupling —28 November2026
+
+Explicit engine/fuel resources now derive BSFC from ICE efficiency and LHV;
+explicit radiator hardware stays independent of actual efficiency and weather.
+When the opt-in hybrid path is present, chemical input and coolant/exhaust heat
+use actual remaining ICE shaft work, not total ICE-plus-electric propulsion.
+Electrical conversion losses are separate environmental ledger terms; no
+battery-temperature or shared coolant-loop model is claimed. Existing thermal
+equations, thermostat and ordinary constructor selection remain unchanged.
+Current native qualification and its limits:
+[HYBRID_ENERGY_V1.md](HYBRID_ENERGY_V1.md).
