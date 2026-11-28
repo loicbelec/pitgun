@@ -84,8 +84,28 @@ fn execute(policy: &TireOperatingPolicyV1, case: &Case, audit_only: bool) -> Res
                 fixture["sliders"]["downforce"][1].as_f64().unwrap(),
             )
         }
-        "field" => {
-            let (lo, hi) = if era == 1 { (8, 12) } else { (12, 24) };
+        "field" | "field_envelope_v1" => {
+            // Explicit offline research scope. Historical field requests retain
+            // their original qualification bounds; this does not admit a runtime.
+            let (lo, hi) = if case.kind == "field_envelope_v1" {
+                let envelope: Value = serde_json::from_str(include_str!(
+                    "../../../experiments/validated_runtime_v1/game-budget-envelope-v1.json"
+                ))
+                .map_err(|e| e.to_string())?;
+                let bounds = &envelope["coverage"][era.to_string()];
+                (
+                    bounds["minimum"]
+                        .as_u64()
+                        .ok_or("missing envelope minimum")? as u16,
+                    bounds["maximum"]
+                        .as_u64()
+                        .ok_or("missing envelope maximum")? as u16,
+                )
+            } else if era == 1 {
+                (8, 12)
+            } else {
+                (12, 24)
+            };
             if !(lo..=hi).contains(&case.effective_budget) {
                 return Err("unqualified effective field budget".into());
             }
@@ -557,6 +577,34 @@ mod tests {
         c.effective_budget = 8;
         c.effective_allocation = [0, 3, 3, 2];
         c.downforce = 0.6;
+        assert!(execute(&p, &c, true).is_err());
+    }
+
+    #[test]
+    fn explicit_research_envelope_preserves_old_scope_and_caps() {
+        let p = policy();
+        let mut c = case();
+        c.effective_budget = 53;
+        c.effective_allocation = [8, 15, 20, 10];
+        assert!(execute(&p, &c, true).is_err());
+        c.kind = "field_envelope_v1".into();
+        let r = execute(&p, &c, true).unwrap();
+        assert_eq!(r["receipt"]["budget"], 53);
+        assert_eq!(r["receipt"]["points"], json!([8, 15, 20, 10]));
+        assert_eq!(r["receipt"]["components"]["engine_id"], "v8_1970");
+        c.effective_budget = 54;
+        c.effective_allocation = [9, 15, 20, 10];
+        assert!(execute(&p, &c, true).is_err());
+        c.effective_budget = 53;
+        c.effective_allocation = [8, 14, 21, 10];
+        assert!(execute(&p, &c, true).is_err());
+        c.fixture_id = "craft_engineering:era1-entry".into();
+        c.effective_budget = 27;
+        c.effective_allocation = [3, 9, 10, 5];
+        let r = execute(&p, &c, true).unwrap();
+        assert!(r["receipt"]["components"].is_null());
+        c.effective_budget = 28;
+        c.effective_allocation = [4, 9, 10, 5];
         assert!(execute(&p, &c, true).is_err());
     }
 }
