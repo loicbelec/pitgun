@@ -1,0 +1,8 @@
+{
+  "schema": "pitgun.thermal-observability-resume/v1",
+  "sourceCommit": "622231d5b8d87451ca2c0069952c2ec6594bde0c",
+  "nativeCalls": 0,
+  "checkedFiles": 43,
+  "identicalBytesAndMtimes": true,
+  "reviewSha256": "1d50b4e7d7d90f0ee1e81a588733b42fa09bd1d2bc9ce08efb5a661246a10d4d"
+}

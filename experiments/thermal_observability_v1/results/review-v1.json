@@ -1,0 +1,187 @@
+{
+  "schema": "pitgun.thermal-observability-review/v1",
+  "status": "OBSERVABILITY_VALIDATED",
+  "native_attempts": 15,
+  "completed_gp": 15,
+  "accepted_laps": 795,
+  "exact_retained_default_data_bridges": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "exact_observer_no_effect_matches": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "exact_repeats": [
+    true,
+    true,
+    true
+  ],
+  "failures": [],
+  "maximum_relative_exchange_estimation_error": {
+    "air": 5.495045450125839e-05,
+    "road": 9.542915664998603e-05
+  },
+  "scenarios": [
+    {
+      "era": 1,
+      "policy": "rolling-heat-065",
+      "lap_window": [
+        15,
+        16,
+        17
+      ],
+      "speed_kmh": 147.26777446235496,
+      "aggregate_normal_load_mean_n": 8713.291156623332,
+      "engine_shaft_kw": 76.70194255727579,
+      "engine_available_kw": 98.60879940150888,
+      "source_mean_kw": {
+        "rolling_to_tire": 4.633730466865677,
+        "deformation_to_tire": 2.192668738108138,
+        "surface": 1.75413499048651,
+        "carcass": 5.072264214487303
+      },
+      "estimated_exchange_mean_kw": {
+        "surface_to_air": 2.9998870287613335,
+        "carcass_to_air": 1.8190908340513774,
+        "surface_to_road": 1.835061285658531,
+        "surface_to_carcass": -3.1039315974330886
+      }
+    },
+    {
+      "era": 1,
+      "policy": "fast015_exchange165",
+      "lap_window": [
+        15,
+        16,
+        17
+      ],
+      "speed_kmh": 137.84467148857578,
+      "aggregate_normal_load_mean_n": 8713.769821938382,
+      "engine_shaft_kw": 70.87845909247918,
+      "engine_available_kw": 97.64960084888385,
+      "source_mean_kw": {
+        "rolling_to_tire": 4.337476525037159,
+        "deformation_to_tire": 2.556787863098034,
+        "surface": 2.045430290478427,
+        "carcass": 4.848834097656766
+      },
+      "estimated_exchange_mean_kw": {
+        "surface_to_air": 3.0519100447057816,
+        "carcass_to_air": 2.0439221705524937,
+        "surface_to_road": 1.7999656319978565,
+        "surface_to_carcass": -2.8076601741745466
+      }
+    },
+    {
+      "era": 2,
+      "policy": "rolling-heat-065",
+      "lap_window": [
+        15,
+        16,
+        17
+      ],
+      "speed_kmh": 173.05839509095478,
+      "aggregate_normal_load_mean_n": 14813.849698828286,
+      "engine_shaft_kw": 170.21823458436555,
+      "engine_available_kw": 200.53846946424937,
+      "source_mean_kw": {
+        "rolling_to_tire": 9.730454336381122,
+        "deformation_to_tire": 3.1174736167635624,
+        "surface": 2.4939788934108496,
+        "carcass": 10.353949059733836
+      },
+      "estimated_exchange_mean_kw": {
+        "surface_to_air": 5.622487911381255,
+        "carcass_to_air": 3.1572065149943733,
+        "surface_to_road": 3.2784384718762896,
+        "surface_to_carcass": -6.511702147828734
+      }
+    },
+    {
+      "era": 2,
+      "policy": "fast015_exchange165",
+      "lap_window": [
+        15,
+        16,
+        17
+      ],
+      "speed_kmh": 172.57587259703985,
+      "aggregate_normal_load_mean_n": 14780.622275556114,
+      "engine_shaft_kw": 169.27048723167604,
+      "engine_available_kw": 199.32284819646355,
+      "source_mean_kw": {
+        "rolling_to_tire": 9.681570431276585,
+        "deformation_to_tire": 3.1899422144104728,
+        "surface": 2.5519537715283787,
+        "carcass": 10.319558874158679
+      },
+      "estimated_exchange_mean_kw": {
+        "surface_to_air": 5.905671967195573,
+        "carcass_to_air": 3.656917554974291,
+        "surface_to_road": 3.3131578461193256,
+        "surface_to_carcass": -6.671104407149904
+      }
+    },
+    {
+      "era": 3,
+      "policy": "rolling-heat-065",
+      "lap_window": [
+        15,
+        16,
+        17
+      ],
+      "speed_kmh": 167.4911567615854,
+      "aggregate_normal_load_mean_n": 15509.16401462969,
+      "engine_shaft_kw": 254.4217926485599,
+      "engine_available_kw": 463.73259027620185,
+      "source_mean_kw": {
+        "rolling_to_tire": 10.83774096868379,
+        "deformation_to_tire": 7.194014856773925,
+        "surface": 5.75521188541914,
+        "carcass": 12.276543940038575
+      },
+      "estimated_exchange_mean_kw": {
+        "surface_to_air": 7.868254604842334,
+        "carcass_to_air": 4.347244059791875,
+        "surface_to_road": 4.810335408519739,
+        "surface_to_carcass": -7.0599000453608625
+      }
+    },
+    {
+      "era": 3,
+      "policy": "fast015_exchange165",
+      "lap_window": [
+        15,
+        16,
+        17
+      ],
+      "speed_kmh": 200.32726976964057,
+      "aggregate_normal_load_mean_n": 17787.278737892804,
+      "engine_shaft_kw": 345.77685078360366,
+      "engine_available_kw": 486.8162298150207,
+      "source_mean_kw": {
+        "rolling_to_tire": 14.328324498638054,
+        "deformation_to_tire": 5.896035440891154,
+        "surface": 4.716828352712923,
+        "carcass": 15.507531586816283
+      },
+      "estimated_exchange_mean_kw": {
+        "surface_to_air": 9.674519726592598,
+        "carcass_to_air": 5.438764729436116,
+        "surface_to_road": 5.125089045125337,
+        "surface_to_carcass": -10.088468247209084
+      }
+    }
+  ],
+  "runtime_admitted": false,
+  "physical_equations_changed": false
+}
