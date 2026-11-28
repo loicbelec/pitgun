@@ -42,6 +42,8 @@ struct Case {
     energy_supply_revision: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     cooling_hardware_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    initial_fuel_kg: Option<f64>,
     /// Offline observability only; false/absent retains historical output bytes.
     #[serde(default, skip_serializing_if = "heat_observation::disabled")]
     observe_heat_v1: bool,
@@ -191,6 +193,13 @@ fn execute(policy: &TireOperatingPolicyV1, case: &Case, audit_only: bool) -> Res
         )?
     };
     apply_thermal_driver_v1(&mut input, &driver)?;
+    if let Some(kg) = case.initial_fuel_kg {
+        if !kg.is_finite() || !(1.0..=500.).contains(&kg) {
+            return Err("explicit initial fuel must be finite and within diagnostic bounds".into());
+        }
+        input.state.fuel_mass = kg;
+        ResolvedSimulationSessionV3::new(input.clone())?;
+    }
     let energy_supply = if let Some(revision) = &case.energy_supply_revision {
         let energy_policy: pitgun_racing_simulator::energy_supply::RacingEnergySupplyPolicyV1 =
             serde_json::from_str(include_str!(
@@ -425,6 +434,37 @@ mod tests {
             0.1
         );
         c.cooling_hardware_revision = Some("classic_initial_design".into());
+        assert!(execute(&policy(), &c, true).is_err());
+    }
+    #[test]
+    fn explicit_fuel_preserves_hardware_and_default_path() {
+        let mut c = case();
+        let before = execute(&policy(), &c, true).unwrap();
+        assert!(
+            serde_json::to_value(&c)
+                .unwrap()
+                .get("initial_fuel_kg")
+                .is_none()
+        );
+        c.initial_fuel_kg = Some(105.);
+        let after = execute(&policy(), &c, true).unwrap();
+        assert_eq!(after["receipt"]["initial_state"]["fuel_mass"], 105.);
+        for key in [
+            "engine",
+            "mechanical",
+            "driver",
+            "components",
+            "points",
+            "request_digest",
+            "resolved_compounds",
+        ] {
+            assert_eq!(before["receipt"][key], after["receipt"][key]);
+        }
+        assert_ne!(
+            before["receipt"]["physical_input_digest"],
+            after["receipt"]["physical_input_digest"]
+        );
+        c.initial_fuel_kg = Some(f64::NAN);
         assert!(execute(&policy(), &c, true).is_err());
     }
     #[test]
