@@ -1,0 +1,18 @@
+{
+  "schema": "pitgun.mechanical-work-audit-decision/v1",
+  "source_commit": "7c3c8e6538c8b70a447959858618f470e1f231e3",
+  "status": "OBSERVATION_VALIDATED",
+  "attempts": 5,
+  "completed_gp": 0,
+  "accepted_laps": 270,
+  "exact_retained_bridges": 4,
+  "exact_repeats": 1,
+  "modern100kg_qualified": false,
+  "hybrid_implemented": false,
+  "runtime_admitted": false,
+  "artifacts": {
+    "native-v1.json.gz": "3590360b115b946ceda2052a93c4b482e74d22eaf1870829086eee0db423a0a9",
+    "resume-v1.json": "f589ee86cd75d3098e7c67fb6d9cba79626488a22b92bc1645861ba82cc9b49e",
+    "review-v1.json": "c3611b7b5f5f5208f9c85269e4ab90de960d180ee551c78bc84f9ef2500651bc"
+  }
+}
