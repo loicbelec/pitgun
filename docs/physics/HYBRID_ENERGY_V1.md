@@ -36,7 +36,7 @@ environmental energy terms; battery temperature/ageing is not modeled yet.
 
 - `energy_supply::RacingEnergySupplyPolicyV1` binds explicit installed-engine
   revisions to compatible fuel LHV and ICE efficiency. BSFC is derived; the
-  approved six central values remain26/29/32/34/42/46%, not measured full maps.
+  approved six central values remain 26/29/32/34/42/46%, not measured full maps.
 - `cooling_hardware::RacingCoolingHardwarePolicyV1` supplies actual radiator
   conductances and sizing. It is independent of current efficiency/weather;
   changing efficiency never secretly resizes the radiator or clips temperature.
@@ -109,10 +109,10 @@ each frozen campaign. None establishes native/WASM equivalence automatically.
 
 | Study | Native attempts | Result |
 |---|---:|---|
-| Early radiator development |50|Thermal gates pass; one100kg IIcase misses5kg reserve|
-| Reserved early validation |81|All finish; bounded I100kg/II105kg samples pass|
-| First coupled hybrid screen |20|Energy chain passes; four-case modern100kg gate fails|
-| Chemical-flow + hybrid screen |28|All16powered cases finish100kg with>=5kg reserve|
+| Early radiator development |50|Thermal gates pass; one 100 kg II case misses 5 kg reserve|
+| Reserved early validation |81|All finish; bounded I 100 kg/II 105 kg samples pass|
+| First coupled hybrid screen |20|Energy chain passes; four-case modern 100 kg gate fails|
+| Chemical-flow + hybrid screen |28|All 16 powered cases finish 100 kg with >=5 kg reserve|
 
 Reports and immutable data:
 
@@ -121,16 +121,16 @@ Reports and immutable data:
 - [First hybrid screen](../../experiments/hybrid_energy_screen_v1/RESULTS_V1.md).
 - [Flow-limited screen](../../experiments/modern_flow_limit_v1/RESULTS_V1.md).
 
-The modern screen includes12fresh-seed nominal43-point contexts and four retained
-Monza/Montreal42/46% contexts, including an extreme spent80/cap82 reference. They
-are V6T mechanical surrogates with50kg declared additional mass, not actual V/VI
-career vehicles. Minimum powered reserve11.969kg. The first deterministic economy
+The modern screen includes 12 fresh-seed nominal 43-point contexts and four retained
+Monza/Montreal 42/46% contexts, including an extreme spent 80/cap 82 reference. They
+are V6T mechanical surrogates with 50 kg declared additional mass, not actual V/VI
+career vehicles. Minimum powered reserve 11.969 kg. The first deterministic economy
 controller is not an optimized deployment strategy or a guaranteed pace gain.
 
 Before game admission: actual technology/hardware gates, broader optional budgets,
 modern radiator/battery-thermal and pending tire-source/exchange qualification,
 fixed-nine/player field, native/WASM and recovery/Authority/Verifier evidence.
-Current early budgets sampled are8/12 and12/24; current game preview5253, saves,
+Current early budgets sampled are 8/12 and 12/24; current game preview 5253, saves,
 public catalog and hosted environments remain unchanged.
 
 ## Literature and authored hypotheses
@@ -138,7 +138,7 @@ public catalog and hosted environments remain unchanged.
 Primary references and exact versions are listed in
 [REFERENCES_HYBRID_V1.json](REFERENCES_HYBRID_V1.json). The constant chemical ceiling
 is an order-of-magnitude transfer; RPM/partial-load/per-cylinder and electrical
-speed/DC rules are not reproduced. The4MJ/120/300kW,0.9conversion, eligible share
-and50kg hardware choices are explicit research hypotheses, not identified
+speed/DC rules are not reproduced. The 4 MJ/120/300 kW, 0.9 conversion, eligible share
+and 50 kg hardware choices are explicit research hypotheses, not identified
 industrial hardware or FIA conformity. Full efficiency maps and player/agent
 energy controls remain future work; simulation efficiency is not lifecycle carbon.
