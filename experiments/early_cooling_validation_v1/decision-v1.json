@@ -1,0 +1,17 @@
+{
+  "schema": "pitgun.early-cooling-validation-decision/v1",
+  "source_commit": "cf95c9d2f20ac8335e9c8de27ed3d1e48e90e90e",
+  "status": "BOUNDED_VALIDATION_PASS",
+  "attempts": 81,
+  "completed_gp": 81,
+  "accepted_laps": 4765,
+  "exact_historical_bridges": 2,
+  "exact_repeats": 2,
+  "runtime_admitted": false,
+  "artifacts": {
+    "era1-v1.json.gz": "60ec1579b66d0451783bfa2b850cf8ab7415be26b6501c91adc09400091320c1",
+    "era2-v1.json.gz": "afde0b13457a32e73b24a3c8bd71c4a2ffe7449ed6d9d5dc946dd78d3f120ea7",
+    "resume-v1.json": "c1f38ed5f24b88c2b5b7d097ff9ebcce4eeb5583ee98183509678586488e95f7",
+    "review-v1.json": "5c3f6d89229c31b8fdd8d31bc179b3cab1167002908b164a8d4084727151c2ec"
+  }
+}
