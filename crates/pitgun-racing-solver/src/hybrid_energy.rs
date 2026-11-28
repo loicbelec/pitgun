@@ -13,6 +13,9 @@ pub enum HybridEnergyVersionV1 {
 pub struct HybridEnergyParamsV1 {
     pub usable_energy_j: f64,
     pub reserve_energy_j: f64,
+    /// Optional physical ICE availability, resolved from an explicit fuel-energy envelope.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub maximum_ice_shaft_power_w: Option<f64>,
     pub max_regen_shaft_power_w: f64,
     pub max_deploy_shaft_power_w: f64,
     pub maximum_shaft_torque_nm: f64,
@@ -53,6 +56,9 @@ impl HybridEnergyParamsV1 {
             .any(|x| !x.is_finite() || *x <= 0. || *x > 1.)
             || !self.recoverable_brake_fraction.is_finite()
             || !(0.0..=1.).contains(&self.recoverable_brake_fraction)
+            || self
+                .maximum_ice_shaft_power_w
+                .is_some_and(|p| !p.is_finite() || p <= 0.)
         {
             return Err("hybrid V1: invalid physical parameters".into());
         }
@@ -78,6 +84,8 @@ pub struct HybridEnergyInputV1 {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 pub struct HybridEnergyLedgerV1 {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ice_power_limit_v1: Option<IcePowerLimitLedgerV1>,
     pub recovered_braking_wheel_j: f64,
     pub recovered_shaft_j: f64,
     pub reverse_driveline_loss_j: f64,
@@ -93,6 +101,13 @@ pub struct HybridEnergyLedgerV1 {
     pub maximum_shaft_torque_nm: f64,
     pub maximum_balance_residual_j: f64,
     pub steps: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct IcePowerLimitLedgerV1 {
+    pub limit_w: f64,
+    pub maximum_delivered_power_w: f64,
+    pub time_at_limit_s: f64,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
@@ -112,6 +127,17 @@ impl HybridEnergyAccountingV1 {
 
 impl HybridEnergyLedgerV1 {
     pub fn accumulate(&mut self, x: &Self) {
+        if let Some(other) = x.ice_power_limit_v1 {
+            if let Some(current) = &mut self.ice_power_limit_v1 {
+                current.limit_w = current.limit_w.min(other.limit_w);
+                current.maximum_delivered_power_w = current
+                    .maximum_delivered_power_w
+                    .max(other.maximum_delivered_power_w);
+                current.time_at_limit_s += other.time_at_limit_s;
+            } else {
+                self.ice_power_limit_v1 = Some(other);
+            }
+        }
         self.recovered_braking_wheel_j += x.recovered_braking_wheel_j;
         self.recovered_shaft_j += x.recovered_shaft_j;
         self.reverse_driveline_loss_j += x.reverse_driveline_loss_j;
@@ -169,6 +195,38 @@ impl HybridEnergyControllerV1 {
     pub fn new(parameters: HybridEnergyParamsV1) -> Result<Self, String> {
         parameters.validate()?;
         Ok(Self { parameters })
+    }
+    pub(crate) fn ice_power_limit_w(&self) -> Option<f64> {
+        self.parameters.maximum_ice_shaft_power_w
+    }
+
+    fn deployment_capacity_j(&self, s: HybridEnergyStateV1, dt: f64, omega: f64) -> f64 {
+        let p = &self.parameters;
+        let auxiliary = p.auxiliary_power_w * dt;
+        let available = s.stored_energy_j - auxiliary;
+        (p.max_deploy_shaft_power_w * dt)
+            .min(p.maximum_shaft_torque_nm * omega * dt)
+            .min((available - p.reserve_energy_j).max(0.) * p.discharge_efficiency)
+            .min(
+                (p.max_discharge_store_energy_per_lap_j
+                    - s.discharged_store_energy_this_lap_j
+                    - auxiliary)
+                    * p.discharge_efficiency,
+            )
+            .max(0.)
+    }
+    /// Force-envelope query for already validated segment state, finite dt and demand.
+    /// It consumes no energy and does not assume charging later in this segment.
+    pub(crate) fn propulsion_work_limit_j(
+        &self,
+        s: HybridEnergyStateV1,
+        dt: f64,
+        omega: f64,
+        ice_fraction: f64,
+    ) -> Option<f64> {
+        self.parameters
+            .maximum_ice_shaft_power_w
+            .map(|limit| limit * ice_fraction * dt + self.deployment_capacity_j(s, dt, omega))
     }
     pub fn validate_state(&self, s: &HybridEnergyStateV1) -> Result<(), String> {
         let p = &self.parameters;
@@ -242,16 +300,14 @@ impl HybridEnergyControllerV1 {
         let charged = recovered_shaft * p.charge_efficiency;
         let deployed = d
             .requested_propulsion_shaft_j
-            .min(p.max_deploy_shaft_power_w * d.duration_s)
-            .min(torque_work)
-            .min((available - p.reserve_energy_j).max(0.) * p.discharge_efficiency)
-            .min(
-                (p.max_discharge_store_energy_per_lap_j
-                    - s.discharged_store_energy_this_lap_j
-                    - auxiliary)
-                    * p.discharge_efficiency,
-            )
+            .min(self.deployment_capacity_j(s, d.duration_s, d.shaft_angular_speed_rad_per_s))
             .max(0.);
+        let ice_work = d.requested_propulsion_shaft_j - deployed;
+        if p.maximum_ice_shaft_power_w.is_some_and(|limit| {
+            ice_work > limit * d.duration_s + 1e-8 * (limit * d.duration_s).max(1.)
+        }) {
+            return Err("hybrid V1: ICE demand exceeds explicit shaft power limit".into());
+        }
         let discharged = deployed / p.discharge_efficiency;
         let recovered_wheel = recovered_shaft / p.reverse_driveline_efficiency;
         let state = HybridEnergyStateV1 {
@@ -263,6 +319,17 @@ impl HybridEnergyControllerV1 {
         };
         self.validate_state(&state)?;
         let mut ledger = HybridEnergyLedgerV1 {
+            ice_power_limit_v1: p
+                .maximum_ice_shaft_power_w
+                .map(|limit| IcePowerLimitLedgerV1 {
+                    limit_w: limit,
+                    maximum_delivered_power_w: ice_work / d.duration_s,
+                    time_at_limit_s: if ice_work / d.duration_s >= 0.999 * limit {
+                        d.duration_s
+                    } else {
+                        0.
+                    },
+                }),
             recovered_braking_wheel_j: recovered_wheel,
             recovered_shaft_j: recovered_shaft,
             reverse_driveline_loss_j: recovered_wheel - recovered_shaft,
@@ -305,6 +372,7 @@ mod tests {
         HybridEnergyParamsV1 {
             usable_energy_j: 4e6,
             reserve_energy_j: 0.2e6,
+            maximum_ice_shaft_power_w: None,
             max_regen_shaft_power_w: 120e3,
             max_deploy_shaft_power_w: 120e3,
             maximum_shaft_torque_nm: 500.,

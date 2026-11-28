@@ -1572,6 +1572,7 @@ fn hybrid_test_input() -> pitgun_racing_solver::hybrid_energy::HybridEnergyInput
         parameters: HybridEnergyParamsV1 {
             usable_energy_j: 4e6,
             reserve_energy_j: 0.2e6,
+            maximum_ice_shaft_power_w: None,
             max_regen_shaft_power_w: 120e3,
             max_deploy_shaft_power_w: 120e3,
             maximum_shaft_torque_nm: 500.,
@@ -1729,6 +1730,82 @@ fn hybrid_energy_carries_through_laps_and_pits_without_refilling() {
             }
         }
     }
+}
+
+#[test]
+fn hybrid_flow_derived_power_limit_changes_motion_and_bounds_actual_ice_work() {
+    use pitgun_racing_solver::{lap_boundary::*, thermal_physics::TireCompoundHeatV2};
+    let mut input = energy_analytic_request(5.);
+    let mut thermal = thermal_v2_request().thermal_physics_v2.unwrap();
+    thermal.engine.coolant_waste_fraction = 0.;
+    thermal.engine.passive_conductance_w_per_k = 0.;
+    thermal.engine.radiator_idle_conductance_w_per_k = 0.;
+    thermal.engine.radiator_speed_conductance_w_per_k_mps = 0.;
+    let mut heat = thermal.compounds[0].heat;
+    heat.deformation_resistance_coefficient = 0.;
+    thermal.compounds = vec![TireCompoundHeatV2 {
+        tire: input.vehicle.tire.clone(),
+        heat,
+    }];
+    input.thermal_physics_v2 = Some(thermal);
+    input.fuel_mass = Some(Default::default());
+    input.tire_degradation = Some(Default::default());
+    let request = BoundaryDiagnosticRequestV1 {
+        schema_version: BoundaryDiagnosticVersionV1::V1,
+        input,
+        forecast: BoundaryForecastV1::EndStateHeldDiagnostic,
+        recompute_invariant: false,
+    };
+    fn finish(mut session: ResolvedSimulationSessionV3) -> pitgun_racing_solver::SimulationResult {
+        loop {
+            if let ResolvedSimulationStepV3::Complete(result) = session.advance().unwrap() {
+                return *result;
+            }
+        }
+    }
+    let reference = finish(
+        ResolvedSimulationSessionV3::new_boundary_diagnostic(request.clone(), false).unwrap(),
+    );
+    let mut hybrid = hybrid_test_input();
+    hybrid.parameters.maximum_ice_shaft_power_w = Some(10e3);
+    hybrid.parameters.recoverable_brake_fraction = 0.;
+    hybrid.initial_state.stored_energy_j = 0.;
+    let result = finish(
+        ResolvedSimulationSessionV3::new_hybrid_boundary_diagnostic_v1(
+            request.clone(),
+            false,
+            hybrid,
+        )
+        .unwrap(),
+    );
+    assert!(result.total_time_s > reference.total_time_s);
+    assert!(
+        result
+            .solution
+            .v
+            .iter()
+            .zip(&reference.solution.v)
+            .all(|(a, b)| a <= &(b + 1e-8))
+    );
+    let e = result.longitudinal_energy_v1.unwrap();
+    let h = e.hybrid_energy_v1.unwrap();
+    let flow = h.ledger.ice_power_limit_v1.unwrap();
+    assert!(flow.maximum_delivered_power_w <= 10e3 + 1e-6);
+    assert!(
+        result.solution.energy_power_points.iter().all(
+            |p| p.available_engine_w <= 10e3 + 1e-6 && p.shaft_w <= p.available_engine_w + 1e-6
+        )
+    );
+    assert_eq!(h.ledger.deployed_shaft_j, 0.);
+    assert_eq!(h.final_state.stored_energy_j, 0.);
+    assert!(e.vehicle_balance_residual_j().abs() < 1e-6);
+    let fuel = request.input.fuel_mass.unwrap();
+    let expected = e.engine_shaft_work_j / 3_600_000.
+        * fuel.brake_specific_fuel_consumption_kg_per_kwh
+        + result.total_time_s * fuel.idle_fuel_flow_kg_per_s;
+    assert!(
+        (request.input.state.fuel_mass - result.final_state.fuel_mass - expected).abs() < 1e-10
+    );
 }
 
 #[test]

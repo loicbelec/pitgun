@@ -318,13 +318,53 @@ impl SegmentContext<'_> {
                 * self.engine_effort_fraction
                 * (1.0 - shift_fraction * (1.0 - self.mechanical.shift_power_fraction))
         };
+        let lock_speed =
+            self.vehicle.engine.n_idle * std::f64::consts::TAU * self.vehicle.chassis.r_wheel
+                / (60. * ratio);
+        let slip_distance_at = |end: f64, dt: f64| {
+            let a = (lock_speed - start).max(0.);
+            let b = (lock_speed - end).max(0.);
+            if a > 0. && b > 0. {
+                0.5 * (a + b) * dt
+            } else if a + b > 0. {
+                0.5 * (a + b).powi(2) / (end - start).abs() * dt
+            } else {
+                0.
+            }
+        };
         let drive_residual = |end: f64| {
             let (resistance, traction, _, _) = self.limits(start, end);
             let torque_force =
                 shaft_torque_limit(end) * ratio * self.mechanical.driveline_efficiency
                     / self.vehicle.chassis.r_wheel;
+            let mut power_force = f64::INFINITY;
+            if let Some((controller, state)) = hybrid
+                && let Some(limit) = controller.ice_power_limit_w()
+            {
+                let dt = duration(end);
+                let shift_fraction = (shift_remaining_s / dt).clamp(0., 1.);
+                let ice_fraction = derating
+                    * self.engine_effort_fraction
+                    * (1. - shift_fraction * (1. - self.mechanical.shift_power_fraction));
+                power_force = if dt.is_finite() {
+                    let work = controller
+                        .propulsion_work_limit_j(
+                            state,
+                            dt,
+                            rpm(0.5 * (start + end)) * std::f64::consts::TAU / 60.,
+                            ice_fraction,
+                        )
+                        .unwrap();
+                    work * self.mechanical.driveline_efficiency
+                        / (self.ds_m + slip_distance_at(end, dt))
+                } else {
+                    // Finite ICE power at a stationary slipping clutch; finite stored
+                    // electric energy cannot supply an infinite traversal duration.
+                    limit * ice_fraction * self.mechanical.driveline_efficiency / lock_speed
+                };
+            }
             self.mass_kg * (end * end - start * start) / (2.0 * self.ds_m) + resistance
-                - torque_force.min(traction)
+                - torque_force.min(traction).min(power_force)
         };
         let target_residual = drive_residual(target);
         let end = if target_residual <= 0.0 {
@@ -357,18 +397,7 @@ impl SegmentContext<'_> {
         let (drag, rolling, grade, normal) = load;
         let wheel = drive * self.ds_m;
         // Clutch upstream of the gearbox: input speed cannot drop below idle.
-        let lock_speed =
-            self.vehicle.engine.n_idle * std::f64::consts::TAU * self.vehicle.chassis.r_wheel
-                / (60.0 * ratio);
-        let a = (lock_speed - start).max(0.0);
-        let b = (lock_speed - end).max(0.0);
-        let slip_distance = if a > 0.0 && b > 0.0 {
-            0.5 * (a + b) * dt
-        } else if a + b > 0.0 {
-            0.5 * (a + b).powi(2) / (end - start).abs() * dt
-        } else {
-            0.0
-        };
+        let slip_distance = slip_distance_at(end, dt);
         let eta = self.mechanical.driveline_efficiency;
         let clutch = drive * slip_distance / eta;
         let loss = wheel * (1.0 / eta - 1.0);
@@ -519,14 +548,18 @@ impl SegmentContext<'_> {
             segments: 1,
         };
         let shift_time = shift_remaining_s.min(dt);
+        let nominal_available_engine_w =
+            held_torque(end) * derating * ratio * (self.ds_m + slip_distance)
+                / self.vehicle.chassis.r_wheel
+                / dt;
+        let available_engine_w = hybrid
+            .and_then(|(c, _)| c.ice_power_limit_w())
+            .map_or(nominal_available_engine_w, |limit| {
+                nominal_available_engine_w.min(limit * derating)
+            });
         Ok(SegmentAdvance {
             power_point: EnergyPowerPointV1 {
-                available_engine_w: held_torque(end)
-                    * derating
-                    * ratio
-                    * (self.ds_m + slip_distance)
-                    / self.vehicle.chassis.r_wheel
-                    / dt,
+                available_engine_w,
                 shaft_w: shaft / dt,
                 wheel_w: wheel / dt,
                 driveline_loss_w: (loss + reverse_loss) / dt,

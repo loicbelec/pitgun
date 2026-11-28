@@ -21,6 +21,8 @@ pub struct RacingHybridHardwareV1 {
     pub compatible_energy_revisions: BTreeSet<String>,
     /// Additional mass relative to the explicit supplied chassis, not an inferred tank/era rule.
     pub additional_vehicle_mass_kg: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fuel_energy_flow_limit_w: Option<f64>,
     pub energy: HybridEnergyInputV1,
 }
 
@@ -40,6 +42,8 @@ pub struct RacingHybridHardwareReceiptV1 {
     pub energy_revision_id: String,
     pub additional_vehicle_mass_kg: f64,
     pub resolved_empty_mass_kg: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fuel_energy_flow_limit_w: Option<f64>,
     pub energy: HybridEnergyInputV1,
 }
 
@@ -63,6 +67,9 @@ pub fn apply_hybrid_hardware_v1(
                 .any(String::is_empty)
             || !h.additional_vehicle_mass_kg.is_finite()
             || !(0.0..=500.).contains(&h.additional_vehicle_mass_kg)
+            || h.fuel_energy_flow_limit_w
+                .is_some_and(|p| !p.is_finite() || p <= 0.)
+            || h.energy.parameters.maximum_ice_shaft_power_w.is_some()
         {
             return Err("hybrid hardware: invalid identity/mass".into());
         }
@@ -84,6 +91,24 @@ pub fn apply_hybrid_hardware_v1(
     }
     let mut candidate = input.clone();
     candidate.vehicle.chassis.mass_empty += h.additional_vehicle_mass_kg;
+    let mut energy = h.energy;
+    if let Some(limit) = h.fuel_energy_flow_limit_w {
+        let fuel = candidate
+            .fuel_mass
+            .ok_or("chemical flow limit requires power-based fuel")?;
+        let lhv = candidate
+            .thermal_physics_v2
+            .as_ref()
+            .ok_or("chemical flow limit requires thermal V2")?
+            .engine
+            .fuel_lower_heating_value_j_per_kg;
+        let idle_power = fuel.idle_fuel_flow_kg_per_s * lhv;
+        if limit <= idle_power {
+            return Err("chemical flow envelope cannot supply existing idle flow".into());
+        }
+        let efficiency = 3_600_000. / (fuel.brake_specific_fuel_consumption_kg_per_kwh * lhv);
+        energy.parameters.maximum_ice_shaft_power_w = Some((limit - idle_power) * efficiency);
+    }
     ResolvedSimulationSessionV3::new_hybrid_boundary_diagnostic_v1(
         BoundaryDiagnosticRequestV1 {
             schema_version: BoundaryDiagnosticVersionV1::V1,
@@ -92,7 +117,7 @@ pub fn apply_hybrid_hardware_v1(
             input: candidate.clone(),
         },
         false,
-        h.energy,
+        energy,
     )?;
     let receipt = RacingHybridHardwareReceiptV1 {
         schema_version: policy.schema_version,
@@ -102,7 +127,8 @@ pub fn apply_hybrid_hardware_v1(
         energy_revision_id: energy_revision.into(),
         additional_vehicle_mass_kg: h.additional_vehicle_mass_kg,
         resolved_empty_mass_kg: candidate.vehicle.chassis.mass_empty,
-        energy: h.energy,
+        fuel_energy_flow_limit_w: h.fuel_energy_flow_limit_w,
+        energy,
     };
     *input = candidate;
     Ok(receipt)

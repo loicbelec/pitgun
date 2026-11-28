@@ -52,6 +52,8 @@ struct Case {
     observe_mechanical_work_v1: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     hybrid_hardware_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    hybrid_policy_revision: Option<HybridResearchPolicyV1>,
     #[serde(default, skip_serializing_if = "heat_observation::disabled")]
     hybrid_enabled: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -61,6 +63,12 @@ struct Case {
     /// Offline diagnostic intervention only; absent cases retain historical bytes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     direct_grip_ablation: Option<DirectGripAblationV1>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+enum HybridResearchPolicyV1 {
+    #[serde(rename = "modern_flow_limit_v1")]
+    ModernFlowLimitV1,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -322,10 +330,13 @@ fn execute_with_fuel_estimate(
         None
     };
     let hybrid_hardware = if let Some(hardware) = &case.hybrid_hardware_revision {
-        let policy = serde_json::from_str(include_str!(
-            "../../../experiments/hybrid_energy_screen_v1/candidate-v1.json"
-        ))
-        .map_err(|e| e.to_string())?;
+        let policy_bytes = match case.hybrid_policy_revision {
+            Some(HybridResearchPolicyV1::ModernFlowLimitV1) => {
+                include_str!("../../../experiments/modern_flow_limit_v1/candidate-v1.json")
+            }
+            None => include_str!("../../../experiments/hybrid_energy_screen_v1/candidate-v1.json"),
+        };
+        let policy = serde_json::from_str(policy_bytes).map_err(|e| e.to_string())?;
         Some(
             pitgun_racing_simulator::hybrid_hardware::apply_hybrid_hardware_v1(
                 &mut input,
@@ -342,7 +353,7 @@ fn execute_with_fuel_estimate(
     } else {
         None
     };
-    if case.hybrid_enabled && hybrid_hardware.is_none() {
+    if (case.hybrid_enabled || case.hybrid_policy_revision.is_some()) && hybrid_hardware.is_none() {
         return Err("hybrid controller requires explicit hardware".into());
     }
     if fuel_policy.is_some() && hybrid_hardware.is_some() {
@@ -657,6 +668,30 @@ mod tests {
             enabled["receipt"]["physical_input_digest"]
         );
         assert_eq!(enabled["receipt"]["hybrid_hardware_v1"]["enabled"], true);
+        c.hybrid_hardware_revision = None;
+        assert!(execute(&policy(), &c, true).is_err());
+    }
+    #[test]
+    fn modern_flow_limit_resolves_from_actual_fuel_conversion_and_idle_energy() {
+        let mut c = case();
+        c.energy_supply_revision = Some("hybrid_ice_candidate".into());
+        c.hybrid_hardware_revision = Some("flow3000_hybrid".into());
+        c.hybrid_policy_revision = Some(HybridResearchPolicyV1::ModernFlowLimitV1);
+        c.hybrid_enabled = true;
+        let d = execute(&policy(), &c, true).unwrap();
+        let r = &d["receipt"];
+        let h = &r["hybrid_hardware_v1"];
+        let e = &r["energy_supply_v1"];
+        let limit = h["energy"]["parameters"]["maximum_ice_shaft_power_w"]
+            .as_f64()
+            .unwrap();
+        let eta = e["brake_thermal_efficiency"].as_f64().unwrap();
+        let lhv = e["lower_heating_value_j_per_kg"].as_f64().unwrap();
+        let idle = e["fuel_consumption"]["idle_fuel_flow_kg_per_s"]
+            .as_f64()
+            .unwrap();
+        assert!((limit / eta + idle * lhv - 3e9 / 3600.).abs() < 1e-8);
+        assert_eq!(h["resolved_empty_mass_kg"], 850.);
         c.hybrid_hardware_revision = None;
         assert!(execute(&policy(), &c, true).is_err());
     }
