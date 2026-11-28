@@ -23,20 +23,38 @@ def limited_run(argv, *, active_s=.05, idle_s=.20, timeout_s=7200.):
         child = subprocess.Popen(['/usr/bin/nice', '-n', '15', *map(str, argv)],
                                  stdout=out, stderr=err, start_new_session=True)
         try:
-            os.killpg(child.pid, signal.SIGSTOP)
+            def signal_group(sig):
+                try:
+                    os.killpg(child.pid, sig)
+                except (ProcessLookupError, PermissionError):
+                    # macOS can report a vanished process group as EPERM while
+                    # the short-lived child is exiting. Confirm/reap its exit.
+                    child.wait(timeout=.2)
+            signal_group(signal.SIGSTOP)
             while child.poll() is None:
                 if time.monotonic() - started > timeout_s:
                     raise TimeoutError('limited child wall timeout')
-                os.killpg(child.pid, signal.SIGCONT)
+                signal_group(signal.SIGCONT)
                 time.sleep(active_s)
                 if child.poll() is None:
-                    observed_nice = os.getpriority(os.PRIO_PROCESS, child.pid)
-                    os.killpg(child.pid, signal.SIGSTOP)
+                    try:
+                        observed_nice = os.getpriority(os.PRIO_PROCESS, child.pid)
+                    except ProcessLookupError:
+                        child.wait(timeout=.2)
+                    if child.poll() is None:
+                        signal_group(signal.SIGSTOP)
                 time.sleep(idle_s)
             child.wait()
         finally:
             if child.poll() is None:
-                os.killpg(child.pid, signal.SIGKILL)
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    if child.poll() is None:
+                        try:
+                            child.kill()
+                        except ProcessLookupError:
+                            pass
                 child.wait()
         wall = time.monotonic() - started
         after = resource.getrusage(resource.RUSAGE_CHILDREN)

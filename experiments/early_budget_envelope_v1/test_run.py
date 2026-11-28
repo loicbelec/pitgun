@@ -31,6 +31,11 @@ class ProtocolTests(unittest.TestCase):
         self.assertGreater(a['child_cpu_s'],.14)
         self.assertEqual(a['requested_core_fraction'],.2)
 
+    def test_short_lived_child_can_finish_between_process_checks(self):
+        for _ in range(20):
+            a=r.throttle.limited_run(['/usr/bin/true'])
+            self.assertEqual(a['returncode'],0)
+
     def test_limiter_rejects_unbounded_duty_and_reaps_timeout(self):
         with self.assertRaises(ValueError):r.throttle.limited_run([sys.executable,'-V'],idle_s=0)
         with self.assertRaises(TimeoutError):
