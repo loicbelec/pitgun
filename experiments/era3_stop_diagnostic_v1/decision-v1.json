@@ -1,0 +1,22 @@
+{
+  "schema": "pitgun.reviewed-era3-stop-diagnostic/v1",
+  "sourceCommit": "0893b39",
+  "status": "INVESTIGATE_MODEL",
+  "numericalPass": true,
+  "attempts": 88,
+  "reusedGP": 24,
+  "newNativeGP": 64,
+  "newNativeLaps": 4114,
+  "twoStopReferenceWins": 11,
+  "threeBeatsBestSampledTwoContexts": 12,
+  "hard3BeatsHard2Contexts": 12,
+  "minimumFinishReserveKg": 9.661884128794837,
+  "runtimeAdmitted": false,
+  "physicsChanged": false,
+  "artifacts": {
+    "experiments/era3_stop_diagnostic_v1/results/diagnostic-v1.json.gz": "532f8ea5c47e85b1ac83640e3c8bd264dea289e3b25fa057848db15ec89ec8c8",
+    "experiments/era3_stop_diagnostic_v1/results/resume-v1.json": "b9a4e6310a95ec9aefaa64a8bc0f4b45af00a8a00bb841a0ae0d4ea7b94180d7",
+    "experiments/era3_stop_diagnostic_v1/results/review-v1.json": "f02e9102583abdb65f90f35edb5ac8762b24e470a2c6fb8e8e09b02713d8bdd9"
+  },
+  "next": "Targeted thermal/performance ablation on a few representative circuits: separate direct temperature-grip, direct wear-grip and their coupling before a parameter or equation change; retain thermal work/energy and exact old results. Then update AI plan coverage and qualify III."
+}
