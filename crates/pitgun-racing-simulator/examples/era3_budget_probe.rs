@@ -51,6 +51,10 @@ struct Case {
     #[serde(default, skip_serializing_if = "heat_observation::disabled")]
     observe_mechanical_work_v1: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    hybrid_hardware_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "heat_observation::disabled")]
+    hybrid_enabled: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     initial_fuel_kg: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     fixture_revision: Option<u8>,
@@ -317,7 +321,36 @@ fn execute_with_fuel_estimate(
     } else {
         None
     };
-    let physical_digest = canonical_json_digest(&input).map_err(|e| e.to_string())?;
+    let hybrid_hardware = if let Some(hardware) = &case.hybrid_hardware_revision {
+        let policy = serde_json::from_str(include_str!(
+            "../../../experiments/hybrid_energy_screen_v1/candidate-v1.json"
+        ))
+        .map_err(|e| e.to_string())?;
+        Some(
+            pitgun_racing_simulator::hybrid_hardware::apply_hybrid_hardware_v1(
+                &mut input,
+                &policy,
+                components["engine_id"]
+                    .as_str()
+                    .ok_or("missing installed engine")?,
+                case.energy_supply_revision
+                    .as_deref()
+                    .ok_or("hybrid hardware requires explicit energy revision")?,
+                hardware,
+            )?,
+        )
+    } else {
+        None
+    };
+    if case.hybrid_enabled && hybrid_hardware.is_none() {
+        return Err("hybrid controller requires explicit hardware".into());
+    }
+    if fuel_policy.is_some() && hybrid_hardware.is_some() {
+        return Err("hybrid initial fuel estimator is not qualified".into());
+    }
+    let physical_digest = if let Some(hardware)=&hybrid_hardware {
+        canonical_json_digest(&json!({"input":input,"hybrid_energy":if case.hybrid_enabled{Some(hardware.energy)}else{None}}))
+    }else{canonical_json_digest(&input)}.map_err(|e| e.to_string())?;
     if let Some(policy) = fuel_policy {
         let (receipt, prepared) = prepare_fuel_v1(&input, policy)?;
         return Ok(
@@ -338,6 +371,11 @@ fn execute_with_fuel_estimate(
             serde_json::to_value(input.thermal_physics_v2.as_ref().unwrap().engine)
                 .map_err(|e| e.to_string())?;
     }
+    if let Some(hardware) = &hybrid_hardware {
+        receipt["hybrid_hardware_v1"] =
+            serde_json::to_value(hardware).map_err(|e| e.to_string())?;
+        receipt["hybrid_hardware_v1"]["enabled"] = json!(case.hybrid_enabled);
+    }
     if audit_only {
         return Ok(json!({"case":case,"receipt":receipt,"resolved_only":true}));
     }
@@ -348,15 +386,21 @@ fn execute_with_fuel_estimate(
         .as_ref()
         .unwrap()
         .initial_carcass_temperature_c;
-    let mut session = ResolvedSimulationSessionV3::new_boundary_diagnostic(
-        BoundaryDiagnosticRequestV1 {
-            schema_version: BoundaryDiagnosticVersionV1::V1,
-            forecast: BoundaryForecastV1::ReachableWearV1,
-            recompute_invariant: false,
-            input: input.clone(),
-        },
-        false,
-    )?;
+    let session_request = BoundaryDiagnosticRequestV1 {
+        schema_version: BoundaryDiagnosticVersionV1::V1,
+        forecast: BoundaryForecastV1::ReachableWearV1,
+        recompute_invariant: false,
+        input: input.clone(),
+    };
+    let mut session = if case.hybrid_enabled {
+        ResolvedSimulationSessionV3::new_hybrid_boundary_diagnostic_v1(
+            session_request,
+            false,
+            hybrid_hardware.as_ref().unwrap().energy,
+        )?
+    } else {
+        ResolvedSimulationSessionV3::new_boundary_diagnostic(session_request, false)?
+    };
     let mut rows = Vec::new();
     let mut jumps = [0.0_f64; 5];
     let mut ledger = ThermalLedgerV2::default();
@@ -578,6 +622,43 @@ mod tests {
         let observed = execute(&policy(), &c, true).unwrap();
         assert_eq!(baseline["receipt"], observed["receipt"]);
         assert_eq!(observed["case"]["observe_mechanical_work_v1"], true);
+    }
+    #[test]
+    fn hybrid_hardware_adds_explicit_mass_and_binds_controller_separately() {
+        let mut c = case();
+        c.energy_supply_revision = Some("hybrid_ice_candidate".into());
+        let baseline = execute(&policy(), &c, true).unwrap();
+        c.hybrid_hardware_revision = Some("kinetic_300".into());
+        let disabled = execute(&policy(), &c, true).unwrap();
+        assert_eq!(
+            disabled["receipt"]["hybrid_hardware_v1"]["additional_vehicle_mass_kg"],
+            50.
+        );
+        assert_eq!(
+            disabled["receipt"]["hybrid_hardware_v1"]["resolved_empty_mass_kg"],
+            850.
+        );
+        for key in [
+            "engine",
+            "mechanical",
+            "driver",
+            "initial_state",
+            "components",
+            "points",
+            "resolved_compounds",
+            "energy_supply_v1",
+        ] {
+            assert_eq!(baseline["receipt"][key], disabled["receipt"][key]);
+        }
+        c.hybrid_enabled = true;
+        let enabled = execute(&policy(), &c, true).unwrap();
+        assert_ne!(
+            disabled["receipt"]["physical_input_digest"],
+            enabled["receipt"]["physical_input_digest"]
+        );
+        assert_eq!(enabled["receipt"]["hybrid_hardware_v1"]["enabled"], true);
+        c.hybrid_hardware_revision = None;
+        assert!(execute(&policy(), &c, true).is_err());
     }
     #[test]
     fn field_keeps_turbo_traits_and_cap() {

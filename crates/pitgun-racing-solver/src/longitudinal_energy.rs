@@ -25,6 +25,8 @@ pub struct EnergyPowerPointV1 {
 
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq)]
 pub struct EnergyLedgerV1 {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hybrid_energy_v1: Option<crate::hybrid_energy::HybridEnergyAccountingV1>,
     pub initial_vehicle_kinetic_j: f64,
     pub final_vehicle_kinetic_j: f64,
     pub fuel_mass_carried_kinetic_j: f64,
@@ -52,6 +54,12 @@ pub struct EnergyLedgerV1 {
 }
 impl EnergyLedgerV1 {
     pub fn accumulate(&mut self, other: &Self) {
+        if let Some(other) = &other.hybrid_energy_v1 {
+            match &mut self.hybrid_energy_v1 {
+                Some(current) => current.accumulate(other),
+                None => self.hybrid_energy_v1 = Some(*other),
+            }
+        }
         if self.segments == 0 {
             self.initial_vehicle_kinetic_j = other.initial_vehicle_kinetic_j;
         }
@@ -95,6 +103,10 @@ impl EnergyLedgerV1 {
     }
     pub fn vehicle_balance_residual_j(&self) -> f64 {
         self.wheel_propulsion_work_j
+            - self
+                .hybrid_energy_v1
+                .as_ref()
+                .map_or(0., |h| h.ledger.recovered_braking_wheel_j)
             - self.friction_brake_work_j
             - self.drag_work_j
             - self.rolling_work_j
@@ -222,6 +234,30 @@ impl SegmentContext<'_> {
         shift_remaining_s: f64,
         temperature_c: f64,
     ) -> Result<SegmentAdvance, String> {
+        self.advance_with_hybrid(
+            start,
+            target,
+            gear,
+            derating,
+            shift_remaining_s,
+            temperature_c,
+            None,
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn advance_with_hybrid(
+        &self,
+        start: f64,
+        target: f64,
+        gear: u8,
+        derating: f64,
+        shift_remaining_s: f64,
+        temperature_c: f64,
+        hybrid: Option<(
+            &crate::hybrid_energy::HybridEnergyControllerV1,
+            crate::hybrid_energy::HybridEnergyStateV1,
+        )>,
+    ) -> Result<SegmentAdvance, String> {
         if !self.engine_effort_fraction.is_finite()
             || !(0.0..=1.0).contains(&self.engine_effort_fraction)
             || !self.force_capacity_fraction.is_finite()
@@ -336,7 +372,41 @@ impl SegmentContext<'_> {
         let eta = self.mechanical.driveline_efficiency;
         let clutch = drive * slip_distance / eta;
         let loss = wheel * (1.0 / eta - 1.0);
-        let shaft = wheel + loss + clutch;
+        let requested_shaft = wheel + loss + clutch;
+        let hybrid_step = hybrid
+            .map(|(controller, state)| {
+                controller.step(
+                    state,
+                    crate::hybrid_energy::HybridStepDemandV1 {
+                        duration_s: dt,
+                        requested_propulsion_shaft_j: requested_shaft,
+                        requested_braking_wheel_j: if 0.5 * (start + end) >= lock_speed {
+                            brake * self.ds_m
+                        } else {
+                            0.
+                        },
+                        shaft_angular_speed_rad_per_s: rpm(0.5 * (start + end))
+                            * std::f64::consts::TAU
+                            / 60.,
+                    },
+                )
+            })
+            .transpose()?;
+        let shaft = hybrid_step
+            .as_ref()
+            .map_or(requested_shaft, |h| h.ice_shaft_j);
+        let friction_braking = hybrid_step.as_ref().map_or(brake * self.ds_m, |h| {
+            brake * self.ds_m - h.ledger.recovered_braking_wheel_j
+        });
+        let reverse_loss = hybrid_step
+            .as_ref()
+            .map_or(0., |h| h.ledger.reverse_driveline_loss_j);
+        let electric_shaft = hybrid_step
+            .as_ref()
+            .map_or(0., |h| h.ledger.deployed_shaft_j);
+        let recovered_wheel = hybrid_step
+            .as_ref()
+            .map_or(0., |h| h.ledger.recovered_braking_wheel_j);
         let (next_temp, heat, rejected, thermal_ledger) =
             if let Some((thermal, fuel)) = self.thermal {
                 let (temperature, ledger) = thermal.step(
@@ -370,7 +440,8 @@ impl SegmentContext<'_> {
             };
         let kinetic = 0.5 * self.mass_kg * (end * end - start * start);
         let vehicle_residual = wheel
-            - brake * self.ds_m
+            - friction_braking
+            - recovered_wheel
             - drag * self.ds_m
             - rolling * self.ds_m
             - grade * self.ds_m
@@ -413,6 +484,14 @@ impl SegmentContext<'_> {
             ));
         }
         let ledger = EnergyLedgerV1 {
+            hybrid_energy_v1: hybrid_step.as_ref().map(|h| {
+                crate::hybrid_energy::HybridEnergyAccountingV1 {
+                    schema_version: crate::hybrid_energy::HybridEnergyVersionV1::V1,
+                    initial_state: hybrid.unwrap().1,
+                    final_state: h.state,
+                    ledger: h.ledger,
+                }
+            }),
             initial_vehicle_kinetic_j: 0.5 * self.mass_kg * start * start,
             final_vehicle_kinetic_j: 0.5 * self.mass_kg * end * end,
             fuel_mass_carried_kinetic_j: 0.0,
@@ -427,14 +506,15 @@ impl SegmentContext<'_> {
             drag_work_j: drag * self.ds_m,
             rolling_work_j: rolling * self.ds_m,
             wheel_propulsion_work_j: wheel,
-            friction_brake_work_j: brake * self.ds_m,
+            friction_brake_work_j: friction_braking,
             engine_shaft_work_j: shaft,
-            driveline_loss_j: loss,
+            driveline_loss_j: loss + reverse_loss,
             clutch_slip_loss_j: clutch,
             generated_engine_heat_j: heat,
             rejected_engine_heat_signed_j: rejected,
             maximum_vehicle_balance_residual_j: vehicle_residual.abs(),
-            maximum_driveline_balance_residual_j: (shaft - wheel - loss - clutch).abs(),
+            maximum_driveline_balance_residual_j: (shaft + electric_shaft - wheel - loss - clutch)
+                .abs(),
             maximum_thermal_balance_residual_j: thermal_residual.abs(),
             segments: 1,
         };
@@ -449,7 +529,7 @@ impl SegmentContext<'_> {
                     / dt,
                 shaft_w: shaft / dt,
                 wheel_w: wheel / dt,
-                driveline_loss_w: loss / dt,
+                driveline_loss_w: (loss + reverse_loss) / dt,
                 clutch_loss_w: clutch / dt,
             },
             thermal_ledger,

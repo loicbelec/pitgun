@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 
 pub mod driver_lapses;
 pub mod fuel_outcome;
+pub mod hybrid_energy;
 use fuel_outcome::{FuelShortfallPhaseV1, FuelShortfallV1, NativeFailureV3};
 pub mod lap_boundary;
 pub mod longitudinal_energy;
@@ -1162,13 +1163,13 @@ fn validate_resolved_simulation_request_v3(
 impl ResolvedSimulationSessionV3 {
     /// Validates and pins all physical inputs before any lap is computed.
     pub fn new(input: ResolvedSimulationRequestV3) -> Result<Self, String> {
-        Self::new_inner(input, false, None)
+        Self::new_inner(input, false, None, None)
     }
 
     /// Local capability only: the host must resolve every pre-service boundary.
     /// No Authority delegation, public controller contract or implicit deadline.
     pub fn new_with_service_boundaries(input: ResolvedSimulationRequestV3) -> Result<Self, String> {
-        Self::new_inner(input, true, None)
+        Self::new_inner(input, true, None, None)
     }
 
     /// Explicit offline diagnostic, not a catalog/runtime/Authority selection.
@@ -1176,6 +1177,35 @@ impl ResolvedSimulationSessionV3 {
     pub fn new_boundary_diagnostic(
         request: BoundaryDiagnosticRequestV1,
         service_boundaries: bool,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(request, service_boundaries, None)
+    }
+
+    /// Explicit native research capability. Hash base request and hybrid input together.
+    pub fn new_hybrid_boundary_diagnostic_v1(
+        request: BoundaryDiagnosticRequestV1,
+        service_boundaries: bool,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+    ) -> Result<Self, String> {
+        let controller = hybrid_energy::HybridEnergyControllerV1::new(hybrid.parameters)?;
+        controller.validate_state(&hybrid.initial_state)?;
+        if hybrid.initial_state.charged_store_energy_this_lap_j != 0.
+            || hybrid.initial_state.discharged_store_energy_this_lap_j != 0.
+        {
+            return Err(
+                "hybrid kernel V1: a new session requires lap-start throughput counters".into(),
+            );
+        }
+        if hybrid.parameters.auxiliary_power_w != 0. {
+            return Err("hybrid kernel V1: service auxiliary policy is not yet qualified; require zero explicit auxiliary load".into());
+        }
+        Self::boundary_diagnostic_inner(request, service_boundaries, Some(hybrid))
+    }
+
+    fn boundary_diagnostic_inner(
+        request: BoundaryDiagnosticRequestV1,
+        service_boundaries: bool,
+        hybrid: Option<hybrid_energy::HybridEnergyInputV1>,
     ) -> Result<Self, String> {
         if request.input.thermal_physics_v2.is_none() || request.input.longitudinal_energy.is_none()
         {
@@ -1205,6 +1235,7 @@ impl ResolvedSimulationSessionV3 {
             request.input,
             service_boundaries,
             Some((request.forecast, request.recompute_invariant)),
+            hybrid,
         )
     }
 
@@ -1216,6 +1247,7 @@ impl ResolvedSimulationSessionV3 {
         input: ResolvedSimulationRequestV3,
         service_boundaries: bool,
         boundary_diagnostic: Option<(BoundaryForecastV1, bool)>,
+        hybrid: Option<hybrid_energy::HybridEnergyInputV1>,
     ) -> Result<Self, String> {
         validate_resolved_simulation_request_v3(&input)?;
         let thermal_compounds = input
@@ -1283,6 +1315,7 @@ impl ResolvedSimulationSessionV3 {
                 input.fuel_mass.as_ref(),
                 input.longitudinal_energy,
                 input.thermal_physics_v2.as_ref(),
+                hybrid.as_ref(),
                 Some(future_lap_slot),
                 future_pre_service_slot,
                 future_pending_pit,
@@ -1877,6 +1910,7 @@ async fn run_resolved_simulation_kernel_incremental(
     fuel_mass: Option<&FuelMassParamsV3>,
     energy_model: Option<LongitudinalEnergyModelV1>,
     thermal_model: Option<&ThermalPhysicsV2>,
+    hybrid_input: Option<&hybrid_energy::HybridEnergyInputV1>,
     lap_slot: Option<ResolvedLapSlotV3>,
     pre_service_slot: Option<ResolvedLapSlotV3>,
     pending_pit: Rc<RefCell<Option<PitStop>>>,
@@ -1901,6 +1935,10 @@ async fn run_resolved_simulation_kernel_incremental(
     };
     let mut energy_ledger = EnergyLedgerV1::default();
     let mut thermal_ledger = ThermalLedgerV2::default();
+    let hybrid_controller = hybrid_input
+        .map(|h| hybrid_energy::HybridEnergyControllerV1::new(h.parameters))
+        .transpose()?;
+    let mut hybrid_state = hybrid_input.map(|h| h.initial_state);
     let mut carcass_temperature = thermal_model.map(|p| p.initial_carcass_temperature_c);
     let mut out_carcass_temperature = Vec::new();
     let baseline_driver_control = resolve_driver_control_envelope_v3(
@@ -2271,7 +2309,13 @@ async fn run_resolved_simulation_kernel_incremental(
                 }),
             });
         }
+        let hybrid_lap_initial = hybrid_controller
+            .as_ref()
+            .zip(hybrid_state)
+            .map(|(c, s)| c.begin_lap(s))
+            .transpose()?;
         for coupling_iteration in 0..coupling_iterations {
+            let mut iteration_hybrid_state = hybrid_lap_initial;
             let mut is_final_coupling_iteration = coupling_iteration + 1 == coupling_iterations;
             let mut iteration_energy = EnergyLedgerV1::default();
             let mut iteration_thermal = ThermalLedgerV2::default();
@@ -2649,14 +2693,14 @@ async fn run_resolved_simulation_kernel_incremental(
                             / energy_force_capacity_fraction)
                             .clamp(0.0, 1.0),
                     };
-                    let step = context.advance(
-                        v,
-                        v_bwd[i + 1],
-                        selected_gear,
-                        derating,
-                        shift_time_remaining_s,
-                        temp[i],
-                    ).map_err(|e|format!("{e}; lap {lap_idx}, segment {i}, s={}, v={}, target={}, gear={selected_gear}",s[i],v,v_bwd[i+1]))?;
+                    let step = if let Some(hybrid) = hybrid_controller.as_ref().zip(iteration_hybrid_state) {
+                        context.advance_with_hybrid(v,v_bwd[i+1],selected_gear,derating,shift_time_remaining_s,temp[i],Some(hybrid))
+                    } else {
+                        context.advance(v,v_bwd[i+1],selected_gear,derating,shift_time_remaining_s,temp[i])
+                    }.map_err(|e|format!("{e}; lap {lap_idx}, segment {i}, s={}, v={}, target={}, gear={selected_gear}",s[i],v,v_bwd[i+1]))?;
+                    if let Some(h) = &step.ledger.hybrid_energy_v1 {
+                        iteration_hybrid_state = Some(h.final_state);
+                    }
                     dt = step.duration_s;
                     v_fwd[i + 1] = step.end_speed_mps;
                     power[i] = step.engine_budget_kw;
@@ -3314,6 +3358,7 @@ async fn run_resolved_simulation_kernel_incremental(
                     available_kg: state_curr.fuel_mass,
                 }));
             }
+            hybrid_state = iteration_hybrid_state;
             let mut fuel_left = (state_curr.fuel_mass - requested_fuel_burn_kg.max(0.0)).max(0.0);
             if !fuel_left.is_finite() {
                 fuel_left = 0.0;
