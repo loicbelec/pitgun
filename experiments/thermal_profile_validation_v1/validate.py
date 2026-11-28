@@ -146,6 +146,11 @@ def compound_metrics(row):
 
 
 def review(archives, plan):
+    if set(archives) != {1, 2, 3}:
+        raise ValueError('validation review requires all three complete eras')
+    if any(data['provenance']['identity']['binary_sha256'] != plan['binary_sha256']['3' if era == 3 else 'legacy']
+           for era, data in archives.items()):
+        raise ValueError('validation review requires the frozen era adapter binaries')
     failures, reserves, repeats, scenarios, stress = [], [], [], [], []
     for era, data in archives.items():
         matrix, labels = design(plan, era);rows = data['rows']

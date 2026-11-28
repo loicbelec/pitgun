@@ -60,5 +60,14 @@ class FrozenValidationTests(unittest.TestCase):
     def test_incomplete_archive_cannot_pass_validation(self):
         with self.assertRaises(ValueError):v.review({1:{'complete':False,'rows':[]}},self.plan)
 
+    def test_complete_iii_cannot_replace_missing_legacy_eras(self):
+        with self.assertRaisesRegex(ValueError,'all three complete eras'):
+            v.review({3:{'complete':True}},self.plan)
+
+    def test_unknown_adapter_rejected_before_scoring(self):
+        archives={e:{'provenance':{'identity':{'binary_sha256':self.plan['binary_sha256']['3'if e==3 else'legacy']}}}for e in [1,2,3]}
+        archives[3]['provenance']['identity']['binary_sha256']='unregistered'
+        with self.assertRaisesRegex(ValueError,'frozen era adapter binaries'):v.review(archives,self.plan)
+
 
 if __name__=='__main__':unittest.main()

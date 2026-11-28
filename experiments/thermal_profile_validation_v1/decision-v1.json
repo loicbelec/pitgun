@@ -1,0 +1,37 @@
+{
+  "schema": "pitgun.reviewed-frozen-thermal-validation/v1",
+  "status": "REFINE",
+  "adoptionDecision": "DO_NOT_REPLACE_SHARED_PROFILE",
+  "nativeSourceCommit": "cee045f",
+  "candidateSha256": "6b966694f2d005f9d40969057f6f59f3f3a5ca24960a69dcb46688ba4a78ce01",
+  "attemptedGP": 114,
+  "completedGP": 113,
+  "acceptedLaps": 6667,
+  "gates": {
+    "native_finish_reserve_repeats": false,
+    "legacy_legal_plan_regression": false,
+    "iii_at_least_one_usable_compound_per_context": true,
+    "iii_three_stop_not_universal": true
+  },
+  "exactFullDataRepeats": 6,
+  "uniqueBelowReserve": {
+    "validation-v1/3/MONTREAL/exit/hard2/fast015_exchange165": 4.4752430893758754,
+    "validation-v1/3/MONTREAL/exit/hmh_thirds/fast015_exchange165": 4.578571126688501,
+    "validation-v1/3/MONTREAL/exit/medium2/fast015_exchange165": 4.739776497351245,
+    "validation-v1/3/MONTREAL/exit/hmhm3/fast015_exchange165": 4.485525027341408,
+    "validation-v1/3/SAOPAULO/exit/hmh_thirds/fast015_exchange165/stress82": 1.1173671614006284
+  },
+  "numericalFailureInterpretation": "The sole incomplete trajectory is a fuel-depletion domain outcome at Montreal stress82, not evidence of a solver numerical instability; all completed rows pass the ordinary native checks.",
+  "runtimeAdmitted": false,
+  "gameChanged": false,
+  "profileRetuned": false,
+  "artifacts": {
+    "experiments/thermal_profile_validation_v1/results/analysis-guard-v1.json": "3f3f925b227575d1039a511af7c62b75d0da2fc1755336ca926b99e37eea178a",
+    "experiments/thermal_profile_validation_v1/results/era1-v1.json.gz": "4e2b7c5a2ec98466cd28d5401f5bfb1c44445517a0b3b1550c2f14f612fab37b",
+    "experiments/thermal_profile_validation_v1/results/era2-v1.json.gz": "13fb0ababe1276960aa7706560c6a701cd7baf707988d35998138570dfd444e9",
+    "experiments/thermal_profile_validation_v1/results/era3-v1.json.gz": "127a9d8f0faaa370baea932ddf6a06e150aeb26781fd2477ff6f4fbcd7def57c",
+    "experiments/thermal_profile_validation_v1/results/resume-v1.json": "46efc5db27a9c6f7268b3644d5669d0dc837dbc7977d95371f9c71d69bfc4870",
+    "experiments/thermal_profile_validation_v1/results/review-v1.json": "20264dbb28068165774ce073bb5be5626212b6d126ae22eff6864c4f11600876"
+  },
+  "next": "New development protocol to compare thermal source/exchange response across matched low/high-load vehicle references. Evaluate load/contact-dependent exchanges and explicit tire properties without a Solver era switch or retroactive retuning of this frozen validation. Opened failures may inform a new development version, which then needs a fresh validation cohort. Requalify a common conservative IIIcharge after the profile decision; keep BSFC/economy gameplay deferred. Then IA fitting and admission."
+}
