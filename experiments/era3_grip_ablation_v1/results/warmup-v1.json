@@ -1,0 +1,125 @@
+{
+  "schema": "pitgun.era3-observed-warmup-review/v1",
+  "sourceArchive": "experiments/era3_stop_diagnostic_v1/results/diagnostic-v1.json.gz",
+  "sourceArchiveSha256": "532f8ea5c47e85b1ac83640e3c8bd264dea289e3b25fa057848db15ec89ec8c8",
+  "policySha256": "8b303f0189e3e174138a877d0eada425b37c672fe66dd07efcbc86b8d861e771",
+  "temperatureFactorAt70C": {
+    "soft": {
+      "windowC": [
+        85,
+        115
+      ],
+      "optimumC": 100.0,
+      "temperatureOnlyGripFactorAt70C": 0.8145062499999999
+    },
+    "medium": {
+      "windowC": [
+        90,
+        120
+      ],
+      "optimumC": 105.0,
+      "temperatureOnlyGripFactorAt70C": 0.7563405875160578
+    },
+    "hard": {
+      "windowC": [
+        95,
+        125
+      ],
+      "optimumC": 110.0,
+      "temperatureOnlyGripFactorAt70C": 0.6943686138232171
+    }
+  },
+  "observations": [
+    {
+      "circuit": "BARCELONA",
+      "sourceCaseId": "III/stop-diagnostic-v1/BARCELONA/hard2",
+      "stintStartsAtLap": 1,
+      "firstWindowRelativeLap": 3,
+      "firstHotRelativeLap": 7,
+      "surfaceEndC": 151.71532116756498,
+      "surfaceMaximumC": 154.22923864212206,
+      "totalColdExposureApproxSeconds": 240.13884261166373
+    },
+    {
+      "circuit": "BARCELONA",
+      "sourceCaseId": "III/stop-diagnostic-v1/BARCELONA/hard2",
+      "stintStartsAtLap": 23,
+      "firstWindowRelativeLap": 3,
+      "firstHotRelativeLap": 7,
+      "surfaceEndC": 151.43015446393983,
+      "surfaceMaximumC": 153.43842930346574,
+      "totalColdExposureApproxSeconds": 237.68253537057015
+    },
+    {
+      "circuit": "BARCELONA",
+      "sourceCaseId": "III/stop-diagnostic-v1/BARCELONA/hard2",
+      "stintStartsAtLap": 45,
+      "firstWindowRelativeLap": 3,
+      "firstHotRelativeLap": 7,
+      "surfaceEndC": 150.69284685917987,
+      "surfaceMaximumC": 152.67818391574687,
+      "totalColdExposureApproxSeconds": 240.88684671580324
+    },
+    {
+      "circuit": "MONZA",
+      "sourceCaseId": "III/stop-diagnostic-v1/MONZA/hard2",
+      "stintStartsAtLap": 1,
+      "firstWindowRelativeLap": 3,
+      "firstHotRelativeLap": 6,
+      "surfaceEndC": 162.0223005114826,
+      "surfaceMaximumC": 165.77929844795554,
+      "totalColdExposureApproxSeconds": 233.4126902343462
+    },
+    {
+      "circuit": "MONZA",
+      "sourceCaseId": "III/stop-diagnostic-v1/MONZA/hard2",
+      "stintStartsAtLap": 18,
+      "firstWindowRelativeLap": 3,
+      "firstHotRelativeLap": 6,
+      "surfaceEndC": 162.4520964203927,
+      "surfaceMaximumC": 165.22274220600275,
+      "totalColdExposureApproxSeconds": 230.0744448645687
+    },
+    {
+      "circuit": "MONZA",
+      "sourceCaseId": "III/stop-diagnostic-v1/MONZA/hard2",
+      "stintStartsAtLap": 36,
+      "firstWindowRelativeLap": 3,
+      "firstHotRelativeLap": 6,
+      "surfaceEndC": 159.6646695309535,
+      "surfaceMaximumC": 163.70398760266912,
+      "totalColdExposureApproxSeconds": 233.7032364418427
+    },
+    {
+      "circuit": "MONACO",
+      "sourceCaseId": "III/stop-diagnostic-v1/MONACO/hard2",
+      "stintStartsAtLap": 1,
+      "firstWindowRelativeLap": 4,
+      "firstHotRelativeLap": 13,
+      "surfaceEndC": 140.36698644115427,
+      "surfaceMaximumC": 140.62700138962933,
+      "totalColdExposureApproxSeconds": 342.4950576583508
+    },
+    {
+      "circuit": "MONACO",
+      "sourceCaseId": "III/stop-diagnostic-v1/MONACO/hard2",
+      "stintStartsAtLap": 27,
+      "firstWindowRelativeLap": 5,
+      "firstHotRelativeLap": 14,
+      "surfaceEndC": 139.07467078679053,
+      "surfaceMaximumC": 139.39404213948478,
+      "totalColdExposureApproxSeconds": 347.155344051057
+    },
+    {
+      "circuit": "MONACO",
+      "sourceCaseId": "III/stop-diagnostic-v1/MONACO/hard2",
+      "stintStartsAtLap": 53,
+      "firstWindowRelativeLap": 5,
+      "firstHotRelativeLap": 15,
+      "surfaceEndC": 137.8028745666124,
+      "surfaceMaximumC": 138.25925543954372,
+      "totalColdExposureApproxSeconds": 362.5245229799304
+    }
+  ],
+  "scope": "Read-only extraction from matched hard-only two-stop reference. First window means first lap with nonzero time in the declared95%-grip band, not exact first crossing time or stable equilibrium. Cold exposure approximates integration duration using lap time; not a lap-time penalty attributable solely to cold tires."
+}
