@@ -1,0 +1,42 @@
+{
+  "schema": "pitgun.experimental-thermal-profile-selection/v2",
+  "status": "CANDIDATE_FOR_VALIDATION",
+  "selected": "fast015_exchange165",
+  "sourceCommit": "bf3406a",
+  "profile": "experiments/era3_thermal_transient_v2/selected-profile.json",
+  "profileSha256": "6b966694f2d005f9d40969057f6f59f3f3a5ca24960a69dcb46688ba4a78ce01",
+  "nativeBinarySha256": "81f6544e657e52f1ea94fafff82811d53692b03bd6e2af387354c1541d191736",
+  "practicalThermalGatesPass": true,
+  "aspirational095PassByCircuit": {
+    "BARCELONA": true,
+    "MONZA": true,
+    "MONACO": false
+  },
+  "changedFamilies": {
+    "effectiveCapacityScale": 0.15,
+    "externalConductanceScale": 1.65
+  },
+  "unchanged": [
+    "heat generation fractions",
+    "surface-carcass internal conductance",
+    "grip windows",
+    "wear law",
+    "wear energy",
+    "driver",
+    "engine model",
+    "fuel model",
+    "mount70C",
+    "pit cost22s"
+  ],
+  "developmentNewNativeGP": 59,
+  "developmentNewNativeLaps": 3874,
+  "runtimeAdmitted": false,
+  "gameChanged": false,
+  "catalogPublished": false,
+  "artifacts": {
+    "experiments/era3_thermal_transient_v2/results/followup-v2.json.gz": "6a3e0317d916a81161ca1ea57ef3e17b45b594e4d2a38d9d31e61ae62b4466ff",
+    "experiments/era3_thermal_transient_v2/results/resume-v2.json": "70bb3fdbc8f9293ff2b779f8326bf7ed0e9100979b41a04b695e692fc1ce008b",
+    "experiments/era3_thermal_transient_v2/results/review-v2.json": "b5e5b1037a8505022d508c449d520f260d74231704796b4d74a531659ae8e02d"
+  },
+  "next": "Freeze this candidate before fresh circuits/seeds, all three compounds and existing era-I/II regressions. Then legal stint/AI plan qualification and native/WASM/signed/local admission. No further coefficient tuning on held-out failures without a new development version."
+}
