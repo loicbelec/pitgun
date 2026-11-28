@@ -18,6 +18,9 @@ use pitgun_racing_solver::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+#[path = "support/tire_heat_observation.rs"]
+mod heat_observation;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Case {
@@ -34,6 +37,9 @@ struct Case {
     gear: f64,
     mode: RacingDrivingMode,
     strategy: CompetitorStintStrategy,
+    /// Offline observability only; false/absent retains historical output bytes.
+    #[serde(default, skip_serializing_if = "heat_observation::disabled")]
+    observe_heat_v1: bool,
 }
 
 fn execute(policy: &TireOperatingPolicyV1, case: &Case, audit_only: bool) -> Result<Value, String> {
@@ -262,6 +268,10 @@ fn execute(policy: &TireOperatingPolicyV1, case: &Case, audit_only: bool) -> Res
                     }
                 }
                 rows.push(json!({"lap":lap.lap_index,"tire_id":ids[input.pit_plan.stops.iter().filter(|p|p.lap<lap.lap_index).count()],"time_s":lap.lap_time_s,"elapsed_s":lap.cumulative_time_s,"surface_mean_c":ts/duration,"hot_fraction":hot/duration,"cold_fraction":cold/duration,"temperature_grip_mean":grip_sum/duration,"wear_grip_mean":wear_grip_sum/duration,"surface_start_c":s.tire_temp[0],"surface_end_c":s.tire_temp.last(),"surface_max_c":s.tire_temp.iter().copied().fold(f64::NEG_INFINITY,f64::max),"carcass_max_c":s.tire_carcass_temp.iter().copied().fold(f64::NEG_INFINITY,f64::max),"fuel_after_lap_kg":lap.state_after_lap.fuel_mass,"thermal_ledger":lap.thermal_v2.unwrap().ledger,"carcass_mean_c":tb/duration,"peak_window_fraction":peak/duration,"wear_start":s.tire_wear[0],"wear_end":s.tire_wear.last(),"wear_grip_end":tire_wear_grip_factor(*s.tire_wear.last().unwrap(),tire),"minimum_temperature_grip":s.tire_temp.iter().map(|t|tire_temperature_grip_factor(*t,tire)).fold(1.0_f64,f64::min),"minimum_power_fraction":minimum_power,"derated_time_s":derated,"engine_max_c":s.temp.iter().copied().fold(f64::NEG_INFINITY,f64::max),"service_completed":lap.pit_stop_completed,"driver_lapses":s.driver_lapses_v1.len()}));
+                if case.observe_heat_v1 {
+                    rows.last_mut().unwrap()["heat_observation_v1"] =
+                        heat_observation::observe(&input, &lap, tire)?;
+                }
                 ledger.accumulate(&lap.thermal_v2.unwrap().ledger);
                 expected = lap.state_after_lap;
                 carcass = lap.thermal_v2.unwrap().carcass_temperature_c;
@@ -324,6 +334,21 @@ mod tests {
             "../../../experiments/thermal_balance_sensitivity_v1/rolling-heat-065.json"
         ))
         .unwrap()
+    }
+    #[test]
+    fn heat_observation_is_output_only_and_absent_by_default() {
+        let mut c = case();
+        assert!(
+            serde_json::to_value(&c)
+                .unwrap()
+                .get("observe_heat_v1")
+                .is_none()
+        );
+        let baseline = execute(&policy(), &c, true).unwrap();
+        c.observe_heat_v1 = true;
+        let observed = execute(&policy(), &c, true).unwrap();
+        assert_eq!(baseline["receipt"], observed["receipt"]);
+        assert_eq!(observed["case"]["observe_heat_v1"], true);
     }
     #[test]
     fn field_budget_includes_floors_once_and_uses_frozen_driver() {
