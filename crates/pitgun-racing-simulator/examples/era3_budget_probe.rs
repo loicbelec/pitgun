@@ -13,7 +13,8 @@ use pitgun_racing_simulator::{
     tire_operating::{TireOperatingPolicyV1, compile_tire_operating_v1},
 };
 use pitgun_racing_solver::{
-    ResolvedSimulationSessionV3, ResolvedSimulationStepV3,
+    ResolvedSimulationRequestV3, ResolvedSimulationSessionV3, ResolvedSimulationStepV3, TireParams,
+    TireWearGripCurveV1,
     lap_boundary::{BoundaryDiagnosticRequestV1, BoundaryDiagnosticVersionV1, BoundaryForecastV1},
     thermal_physics::ThermalLedgerV2,
     tire_temperature_grip_factor, tire_wear_grip_factor,
@@ -41,6 +42,51 @@ struct Case {
     initial_fuel_kg: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     fixture_revision: Option<u8>,
+    /// Offline diagnostic intervention only; absent cases retain historical bytes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    direct_grip_ablation: Option<DirectGripAblationV1>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+enum DirectGripAblationV1 {
+    #[serde(rename = "no_temperature_grip")]
+    Temperature,
+    #[serde(rename = "no_wear_grip")]
+    Wear,
+    #[serde(rename = "no_direct_grip_loss")]
+    Both,
+}
+
+fn ablate_direct_grip(tire: &mut TireParams, mode: DirectGripAblationV1) {
+    if mode != DirectGripAblationV1::Wear {
+        tire.temp_min_k = 1.0;
+    }
+    if mode != DirectGripAblationV1::Temperature {
+        // The candidate uses an explicit progressive curve; changing only the
+        // legacy wear_grip_k would not disable its actual direct wear loss.
+        tire.wear_grip_curve = Some(TireWearGripCurveV1::Progressive {
+            linear_loss: 0.0,
+            late_life_loss: 0.0,
+            late_life_power: 4,
+        });
+    }
+}
+
+fn apply_direct_grip_ablation(
+    input: &mut ResolvedSimulationRequestV3,
+    mode: DirectGripAblationV1,
+) -> Result<(), String> {
+    ablate_direct_grip(&mut input.vehicle.tire, mode);
+    for stop in &mut input.pit_plan.stops {
+        ablate_direct_grip(&mut stop.tire, mode);
+    }
+    for compound in &mut input.thermal_physics_v2.as_mut().unwrap().compounds {
+        ablate_direct_grip(&mut compound.tire, mode);
+    }
+    // Keep heat/work, thermal wear accumulation, engine, fuel, preparation and
+    // all ordinary Solver validation active. No production policy is modified.
+    ResolvedSimulationSessionV3::new(input.clone())?;
+    Ok(())
 }
 
 #[cfg(test)]
@@ -237,6 +283,9 @@ fn execute_with_fuel_estimate(
         }
         input.state.fuel_mass = kg;
     }
+    if let Some(mode) = case.direct_grip_ablation {
+        apply_direct_grip_ablation(&mut input, mode)?;
+    }
     let physical_digest = canonical_json_digest(&input).map_err(|e| e.to_string())?;
     if let Some(policy) = fuel_policy {
         let (receipt, prepared) = prepare_fuel_v1(&input, policy)?;
@@ -244,7 +293,14 @@ fn execute_with_fuel_estimate(
             json!({"schema":"pitgun.era3-initial-fuel-estimate/v1","case":case,"original_physical_input_digest":physical_digest,"preparation":receipt,"prepared_input_available":prepared.is_some(),"scope":"Bounded initial-plan estimate only; no GP, capacity identification or model/runtime admission."}),
         );
     }
-    let receipt = json!({"policy_id":case.policy_id,"resolved_compounds":input.thermal_physics_v2.as_ref().unwrap().compounds,"policy_digest":compiled.policy_digest,"physical_input_digest":physical_digest,"request_digest":canonical_json_digest(&request).map_err(|e|e.to_string())?,"laps":laps,"budget":effective_budget,"spent_budget":a.iter().map(|v|u64::from(*v)).sum::<u64>(),"unused_budget":effective_budget-a.iter().map(|v|u64::from(*v)).sum::<u64>(),"fixture_available_effective_budget":fixture_budget,"kind":case.kind,"actor":case.actor,"bonus_offsets":offsets,"points":a,"fixture_id":case.fixture_id,"fixture_digest":canonical_json_digest(fixture).map_err(|e|e.to_string())?,"components":components,"driver":driver,"initial_state":input.state,"engine":input.vehicle.engine,"mechanical":input.mechanical,"pit_loss_s":input.config.pit_time_penalty_s,"stops":input.pit_plan.stops.iter().map(|s|s.lap).collect::<Vec<_>>()});
+    let mut receipt = json!({"policy_id":case.policy_id,"resolved_compounds":input.thermal_physics_v2.as_ref().unwrap().compounds,"policy_digest":compiled.policy_digest,"physical_input_digest":physical_digest,"request_digest":canonical_json_digest(&request).map_err(|e|e.to_string())?,"laps":laps,"budget":effective_budget,"spent_budget":a.iter().map(|v|u64::from(*v)).sum::<u64>(),"unused_budget":effective_budget-a.iter().map(|v|u64::from(*v)).sum::<u64>(),"fixture_available_effective_budget":fixture_budget,"kind":case.kind,"actor":case.actor,"bonus_offsets":offsets,"points":a,"fixture_id":case.fixture_id,"fixture_digest":canonical_json_digest(fixture).map_err(|e|e.to_string())?,"components":components,"driver":driver,"initial_state":input.state,"engine":input.vehicle.engine,"mechanical":input.mechanical,"pit_loss_s":input.config.pit_time_penalty_s,"stops":input.pit_plan.stops.iter().map(|s|s.lap).collect::<Vec<_>>()});
+    if let Some(mode) = case.direct_grip_ablation {
+        receipt["direct_grip_ablation"] = json!({
+            "schema": "pitgun.diagnostic-direct-grip-ablation/v1", "mode": mode,
+            "initial_tire": input.vehicle.tire,
+            "pit_tires": input.pit_plan.stops.iter().map(|s| &s.tire).collect::<Vec<_>>()
+        });
+    }
     if audit_only {
         return Ok(json!({"case":case,"receipt":receipt,"resolved_only":true}));
     }
@@ -540,5 +596,81 @@ mod tests {
         assert_eq!(r["receipt"]["laps"], 71);
         assert_eq!(r["receipt"]["initial_state"]["fuel_mass"], 160.0);
         assert_eq!(r["receipt"]["components"]["engine_id"], "v6t");
+    }
+    #[test]
+    fn absent_ablation_preserves_case_and_receipt_shape() {
+        let c = case();
+        assert!(
+            serde_json::to_value(&c)
+                .unwrap()
+                .get("direct_grip_ablation")
+                .is_none()
+        );
+        assert!(
+            execute(&policy(), &c, true).unwrap()["receipt"]
+                .get("direct_grip_ablation")
+                .is_none()
+        );
+    }
+    #[test]
+    fn direct_ablations_cover_initial_pit_and_thermal_tires_without_changing_heat() {
+        let baseline = execute(&policy(), &case(), true).unwrap();
+        for mode in [
+            DirectGripAblationV1::Temperature,
+            DirectGripAblationV1::Wear,
+            DirectGripAblationV1::Both,
+        ] {
+            let mut c = case();
+            c.direct_grip_ablation = Some(mode);
+            let changed = execute(&policy(), &c, true).unwrap();
+            let r = &changed["receipt"];
+            for key in [
+                "engine",
+                "mechanical",
+                "driver",
+                "initial_state",
+                "points",
+                "pit_loss_s",
+                "stops",
+            ] {
+                assert_eq!(r[key], baseline["receipt"][key]);
+            }
+            let diagnostic = &r["direct_grip_ablation"];
+            let mut tires = vec![diagnostic["initial_tire"].clone()];
+            tires.extend(diagnostic["pit_tires"].as_array().unwrap().iter().cloned());
+            for (i, compound) in r["resolved_compounds"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .enumerate()
+            {
+                assert_eq!(
+                    compound["heat"],
+                    baseline["receipt"]["resolved_compounds"][i]["heat"]
+                );
+                tires.push(compound["tire"].clone());
+            }
+            for tire in tires {
+                let t: TireParams = serde_json::from_value(tire).unwrap();
+                assert_eq!(
+                    tire_temperature_grip_factor(200.0, &t) == 1.0,
+                    mode != DirectGripAblationV1::Wear
+                );
+                assert_eq!(
+                    tire_wear_grip_factor(1.0, &t) == 1.0,
+                    mode != DirectGripAblationV1::Temperature
+                );
+            }
+            assert_ne!(
+                r["physical_input_digest"],
+                baseline["receipt"]["physical_input_digest"]
+            );
+        }
+    }
+    #[test]
+    fn unknown_direct_grip_intervention_is_rejected() {
+        let mut c = serde_json::to_value(case()).unwrap();
+        c["direct_grip_ablation"] = json!("unknown");
+        assert!(serde_json::from_value::<Case>(c).is_err());
     }
 }
