@@ -47,6 +47,9 @@ struct Case {
     /// Offline observability only; false/absent retains historical output bytes.
     #[serde(default, skip_serializing_if = "heat_observation::disabled")]
     observe_heat_v1: bool,
+    /// Existing accepted-lap work ledger only; no solver or control intervention.
+    #[serde(default, skip_serializing_if = "heat_observation::disabled")]
+    observe_mechanical_work_v1: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     initial_fuel_kg: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -419,6 +422,14 @@ fn execute_with_fuel_estimate(
                     rows.last_mut().unwrap()["heat_observation_v1"] =
                         heat_observation::observe(&input, &lap, tire)?;
                 }
+                if case.observe_mechanical_work_v1 {
+                    rows.last_mut().unwrap()["mechanical_work_v1"] = serde_json::to_value(
+                        lap.longitudinal_energy_v1
+                            .as_ref()
+                            .ok_or("mechanical observation: accepted work ledger required")?,
+                    )
+                    .map_err(|e| e.to_string())?;
+                }
                 ledger.accumulate(&lap.thermal_v2.unwrap().ledger);
                 expected = lap.state_after_lap;
                 carcass = lap.thermal_v2.unwrap().carcass_temperature_c;
@@ -552,6 +563,21 @@ mod tests {
         let observed = execute(&policy(), &c, true).unwrap();
         assert_eq!(baseline["receipt"], observed["receipt"]);
         assert_eq!(observed["case"]["observe_heat_v1"], true);
+    }
+    #[test]
+    fn mechanical_observation_is_output_only_and_absent_by_default() {
+        let mut c = case();
+        assert!(
+            serde_json::to_value(&c)
+                .unwrap()
+                .get("observe_mechanical_work_v1")
+                .is_none()
+        );
+        let baseline = execute(&policy(), &c, true).unwrap();
+        c.observe_mechanical_work_v1 = true;
+        let observed = execute(&policy(), &c, true).unwrap();
+        assert_eq!(baseline["receipt"], observed["receipt"]);
+        assert_eq!(observed["case"]["observe_mechanical_work_v1"], true);
     }
     #[test]
     fn field_keeps_turbo_traits_and_cap() {
