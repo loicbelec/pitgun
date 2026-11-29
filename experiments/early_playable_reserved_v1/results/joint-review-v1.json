@@ -1,0 +1,448 @@
+{
+  "schema": "pitgun.early-playable-joint-review/v1",
+  "status": "REFINE",
+  "attempts": 18,
+  "completed_gp": 18,
+  "failures": [],
+  "groups": [
+    {
+      "circuit": "MONZA",
+      "budget": 14,
+      "best": {
+        "recipe": "power-020",
+        "case": {
+          "id": "early-playable-joint-v1/MONZA/14/power-020",
+          "policy_id": "rolling-heat-065",
+          "circuit": "MONZA",
+          "seed": 85331,
+          "fixture_id": "craft_engineering:era1-exit",
+          "actor": "balanced_reference",
+          "kind": "field_envelope_v1",
+          "effective_budget": 14,
+          "effective_allocation": [
+            0,
+            6,
+            6,
+            2
+          ],
+          "downforce": 0.5,
+          "gear": 0.2,
+          "mode": "balanced",
+          "strategy": {
+            "stints": [
+              {
+                "tire_id": "soft",
+                "laps": 26
+              },
+              {
+                "tire_id": "medium",
+                "laps": 27
+              }
+            ],
+            "pit_laps": [
+              26
+            ]
+          },
+          "energy_supply_revision": "classic_v8_initial",
+          "cooling_hardware_revision": "classic_initial_design",
+          "initial_fuel_kg": 100.0
+        },
+        "time_s": 7217.613287697319,
+        "gap_best_rival_s": 3.566055658760888,
+        "rank": 2
+      },
+      "candidates": [
+        {
+          "recipe": "aero-020",
+          "case": {
+            "id": "early-playable-joint-v1/MONZA/14/aero-020",
+            "policy_id": "rolling-heat-065",
+            "circuit": "MONZA",
+            "seed": 85331,
+            "fixture_id": "craft_engineering:era1-exit",
+            "actor": "balanced_reference",
+            "kind": "field_envelope_v1",
+            "effective_budget": 14,
+            "effective_allocation": [
+              1,
+              6,
+              5,
+              2
+            ],
+            "downforce": 0.5,
+            "gear": 0.2,
+            "mode": "balanced",
+            "strategy": {
+              "stints": [
+                {
+                  "tire_id": "soft",
+                  "laps": 26
+                },
+                {
+                  "tire_id": "medium",
+                  "laps": 27
+                }
+              ],
+              "pit_laps": [
+                26
+              ]
+            },
+            "energy_supply_revision": "classic_v8_initial",
+            "cooling_hardware_revision": "classic_initial_design",
+            "initial_fuel_kg": 100.0
+          },
+          "time_s": 7220.742188813616,
+          "gap_best_rival_s": 6.694956775058017,
+          "rank": 2
+        },
+        {
+          "recipe": "aero-050",
+          "case": {
+            "id": "early-playable-joint-v1/MONZA/14/aero-050",
+            "policy_id": "rolling-heat-065",
+            "circuit": "MONZA",
+            "seed": 85331,
+            "fixture_id": "craft_engineering:era1-exit",
+            "actor": "balanced_reference",
+            "kind": "field_envelope_v1",
+            "effective_budget": 14,
+            "effective_allocation": [
+              1,
+              6,
+              5,
+              2
+            ],
+            "downforce": 0.5,
+            "gear": 0.5,
+            "mode": "balanced",
+            "strategy": {
+              "stints": [
+                {
+                  "tire_id": "soft",
+                  "laps": 26
+                },
+                {
+                  "tire_id": "medium",
+                  "laps": 27
+                }
+              ],
+              "pit_laps": [
+                26
+              ]
+            },
+            "energy_supply_revision": "classic_v8_initial",
+            "cooling_hardware_revision": "classic_initial_design",
+            "initial_fuel_kg": 100.0
+          },
+          "time_s": 7222.25528815719,
+          "gap_best_rival_s": 8.208056118632157,
+          "rank": 3
+        },
+        {
+          "recipe": "aero-080",
+          "case": {
+            "id": "early-playable-joint-v1/MONZA/14/aero-080",
+            "policy_id": "rolling-heat-065",
+            "circuit": "MONZA",
+            "seed": 85331,
+            "fixture_id": "craft_engineering:era1-exit",
+            "actor": "balanced_reference",
+            "kind": "field_envelope_v1",
+            "effective_budget": 14,
+            "effective_allocation": [
+              1,
+              6,
+              5,
+              2
+            ],
+            "downforce": 0.5,
+            "gear": 0.8,
+            "mode": "balanced",
+            "strategy": {
+              "stints": [
+                {
+                  "tire_id": "soft",
+                  "laps": 26
+                },
+                {
+                  "tire_id": "medium",
+                  "laps": 27
+                }
+              ],
+              "pit_laps": [
+                26
+              ]
+            },
+            "energy_supply_revision": "classic_v8_initial",
+            "cooling_hardware_revision": "classic_initial_design",
+            "initial_fuel_kg": 100.0
+          },
+          "time_s": 7224.519117233822,
+          "gap_best_rival_s": 10.471885195263894,
+          "rank": 3
+        },
+        {
+          "recipe": "power-020",
+          "case": {
+            "id": "early-playable-joint-v1/MONZA/14/power-020",
+            "policy_id": "rolling-heat-065",
+            "circuit": "MONZA",
+            "seed": 85331,
+            "fixture_id": "craft_engineering:era1-exit",
+            "actor": "balanced_reference",
+            "kind": "field_envelope_v1",
+            "effective_budget": 14,
+            "effective_allocation": [
+              0,
+              6,
+              6,
+              2
+            ],
+            "downforce": 0.5,
+            "gear": 0.2,
+            "mode": "balanced",
+            "strategy": {
+              "stints": [
+                {
+                  "tire_id": "soft",
+                  "laps": 26
+                },
+                {
+                  "tire_id": "medium",
+                  "laps": 27
+                }
+              ],
+              "pit_laps": [
+                26
+              ]
+            },
+            "energy_supply_revision": "classic_v8_initial",
+            "cooling_hardware_revision": "classic_initial_design",
+            "initial_fuel_kg": 100.0
+          },
+          "time_s": 7217.613287697319,
+          "gap_best_rival_s": 3.566055658760888,
+          "rank": 2
+        },
+        {
+          "recipe": "power-050",
+          "case": {
+            "id": "early-playable-joint-v1/MONZA/14/power-050",
+            "policy_id": "rolling-heat-065",
+            "circuit": "MONZA",
+            "seed": 85331,
+            "fixture_id": "craft_engineering:era1-exit",
+            "actor": "balanced_reference",
+            "kind": "field_envelope_v1",
+            "effective_budget": 14,
+            "effective_allocation": [
+              0,
+              6,
+              6,
+              2
+            ],
+            "downforce": 0.5,
+            "gear": 0.5,
+            "mode": "balanced",
+            "strategy": {
+              "stints": [
+                {
+                  "tire_id": "soft",
+                  "laps": 26
+                },
+                {
+                  "tire_id": "medium",
+                  "laps": 27
+                }
+              ],
+              "pit_laps": [
+                26
+              ]
+            },
+            "energy_supply_revision": "classic_v8_initial",
+            "cooling_hardware_revision": "classic_initial_design",
+            "initial_fuel_kg": 100.0
+          },
+          "time_s": 7218.79402080715,
+          "gap_best_rival_s": 4.746788768592523,
+          "rank": 2
+        },
+        {
+          "recipe": "power-080",
+          "case": {
+            "id": "early-playable-joint-v1/MONZA/14/power-080",
+            "policy_id": "rolling-heat-065",
+            "circuit": "MONZA",
+            "seed": 85331,
+            "fixture_id": "craft_engineering:era1-exit",
+            "actor": "balanced_reference",
+            "kind": "field_envelope_v1",
+            "effective_budget": 14,
+            "effective_allocation": [
+              0,
+              6,
+              6,
+              2
+            ],
+            "downforce": 0.5,
+            "gear": 0.8,
+            "mode": "balanced",
+            "strategy": {
+              "stints": [
+                {
+                  "tire_id": "soft",
+                  "laps": 26
+                },
+                {
+                  "tire_id": "medium",
+                  "laps": 27
+                }
+              ],
+              "pit_laps": [
+                26
+              ]
+            },
+            "energy_supply_revision": "classic_v8_initial",
+            "cooling_hardware_revision": "classic_initial_design",
+            "initial_fuel_kg": 100.0
+          },
+          "time_s": 7220.987718299003,
+          "gap_best_rival_s": 6.940486260445141,
+          "rank": 2
+        },
+        {
+          "recipe": "chassis-020",
+          "case": {
+            "id": "early-playable-joint-v1/MONZA/14/chassis-020",
+            "policy_id": "rolling-heat-065",
+            "circuit": "MONZA",
+            "seed": 85331,
+            "fixture_id": "craft_engineering:era1-exit",
+            "actor": "balanced_reference",
+            "kind": "field_envelope_v1",
+            "effective_budget": 14,
+            "effective_allocation": [
+              0,
+              7,
+              5,
+              2
+            ],
+            "downforce": 0.5,
+            "gear": 0.2,
+            "mode": "balanced",
+            "strategy": {
+              "stints": [
+                {
+                  "tire_id": "soft",
+                  "laps": 26
+                },
+                {
+                  "tire_id": "medium",
+                  "laps": 27
+                }
+              ],
+              "pit_laps": [
+                26
+              ]
+            },
+            "energy_supply_revision": "classic_v8_initial",
+            "cooling_hardware_revision": "classic_initial_design",
+            "initial_fuel_kg": 100.0
+          },
+          "time_s": 7218.20559463245,
+          "gap_best_rival_s": 4.1583625938919795,
+          "rank": 2
+        },
+        {
+          "recipe": "chassis-050",
+          "case": {
+            "id": "early-playable-joint-v1/MONZA/14/chassis-050",
+            "policy_id": "rolling-heat-065",
+            "circuit": "MONZA",
+            "seed": 85331,
+            "fixture_id": "craft_engineering:era1-exit",
+            "actor": "balanced_reference",
+            "kind": "field_envelope_v1",
+            "effective_budget": 14,
+            "effective_allocation": [
+              0,
+              7,
+              5,
+              2
+            ],
+            "downforce": 0.5,
+            "gear": 0.5,
+            "mode": "balanced",
+            "strategy": {
+              "stints": [
+                {
+                  "tire_id": "soft",
+                  "laps": 26
+                },
+                {
+                  "tire_id": "medium",
+                  "laps": 27
+                }
+              ],
+              "pit_laps": [
+                26
+              ]
+            },
+            "energy_supply_revision": "classic_v8_initial",
+            "cooling_hardware_revision": "classic_initial_design",
+            "initial_fuel_kg": 100.0
+          },
+          "time_s": 7220.049186832595,
+          "gap_best_rival_s": 6.001954794037374,
+          "rank": 2
+        },
+        {
+          "recipe": "chassis-080",
+          "case": {
+            "id": "early-playable-joint-v1/MONZA/14/chassis-080",
+            "policy_id": "rolling-heat-065",
+            "circuit": "MONZA",
+            "seed": 85331,
+            "fixture_id": "craft_engineering:era1-exit",
+            "actor": "balanced_reference",
+            "kind": "field_envelope_v1",
+            "effective_budget": 14,
+            "effective_allocation": [
+              0,
+              7,
+              5,
+              2
+            ],
+            "downforce": 0.5,
+            "gear": 0.8,
+            "mode": "balanced",
+            "strategy": {
+              "stints": [
+                {
+                  "tire_id": "soft",
+                  "laps": 26
+                },
+                {
+                  "tire_id": "medium",
+                  "laps": 27
+                }
+              ],
+              "pit_laps": [
+                26
+              ]
+            },
+            "energy_supply_revision": "classic_v8_initial",
+            "cooling_hardware_revision": "classic_initial_design",
+            "initial_fuel_kg": 100.0
+          },
+          "time_s": 7221.704264125396,
+          "gap_best_rival_s": 7.657032086837717,
+          "rank": 3
+        }
+      ]
+    }
+  ],
+  "runtime_admitted": false,
+  "rival_preparations_changed": false,
+  "scope": "Optional18: unchanged catalog nine plus joint player allocation/gear search at an affordable HQ budget. Original48 remain REFINE."
+}
