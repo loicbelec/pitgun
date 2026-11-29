@@ -46,6 +46,14 @@ modèles antérieurs, leurs octets et le pointeur public `LATEST` sont préserv�
 Les politiques physiques résident dans le catalogue Racing ; les propriétés
 résolues et le carburant entrent dans l'empreinte physique habituelle.
 
+Pour ce nouveau modèle, Authority normalise la préparation du joueur puis
+reconstruit le plateau de confiance depuis le catalogue, avant empreinte et
+signature. Cela préserve les valeurs exactes des rivaux : la quantification
+générique d'un curseur peut sinon changer `0.35` en `0.35000000000000003` et
+faire échouer le contrôle d'entrée déjà préparée. Le chemin des anciens modèles
+et le noyau physique/WASM restent inchangés. Cette correction est couverte par
+le test de signature et de conservation exacte du plateau, en qualification.
+
 Le module résout les ressources à partir des composants acquis, avant le départ,
 pour le joueur et les rivaux. L'interface lit uniquement la charge initiale
 commune du catalogue ; elle ne recalcule ni rendement, ni consommation, ni
