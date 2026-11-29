@@ -33,9 +33,10 @@ l'ère de l'événement. Aucun moteur n'est offert lors d'un changement d'ère.
 - La recherche `early_playable_v1` est plafonnée à 48 GP. Si nécessaire, au plus
   18 essais complémentaires ; puis 30 essais de réserve.
   Les48 premiers sont terminés sans anomalie, mais sans victoire (Monza12 :
-  P2 à5,409s). Leur verdict REFINE est conservé. Le complément18 est figé dans
-  `early_playable_reserved_v1/JOINT_FOLLOWUP.md` : neuf IA inchangées et neuf
-  réglages combinés du joueur à Monza14, budget HQ réellement accessible.
+  P2 à5,409s). Leur verdict REFINE est conservé. Le complément18 est terminé :
+  neuf IA inchangées et neuf réglages combinés du joueur à Monza14, budget HQ
+  réellement accessible. Il reste REFINE : meilleur P2, à3,566s de Charles,
+  devant Franz. Protocole : `early_playable_reserved_v1/JOINT_FOLLOWUP.md`.
   Le plafond de calibration est96. Une victoire de développement seule ne
   sélectionne pas le candidat pour le jeu.
 - Les configurations HQ réelles et les comparaisons natif/WASM doivent compléter
@@ -98,3 +99,22 @@ sauvegardes restent inchangés ; l'aperçu du candidat utilise le port **5270**,
 avec stockage distinct, sans fournisseur de modèles ni publication.
 
 Suivi : [ticket #499](https://github.com/loicbelec/pitgun/issues/499).
+
+## Verdict de cette passe fermée
+
+**Raccordement technique validé ; équilibrage encore à affiner.** Les 66 GP sont
+terminés (3 474 tours), sans anomalie physique ; minimum 40,930 kg restants et
+maximum 127,240 °C moteur dans cette recherche I. Les 400 comparaisons initiales
+d'empreintes sont complétées par 90 comparaisons natives/WASM exactes sur les
+nouveaux réglages à 14 points. Ces comptes sont des comparaisons, pas 490 entrées
+physiques nécessairement distinctes. La preuve consolidée et les empreintes
+d'archives sont dans `EARLY_PLAYABLE_QUALIFICATION_2026-11-29.json`.
+
+Aucune configuration testée n'a obtenu P1. La réserve 85479 n'est donc pas
+ouverte (0/30) et aucun `selection-v1.json` n'est produit. La recherche s'arrête
+à la frontière convenue ; elle ne prouve pas que toute victoire est impossible.
+Le candidat 5270 permet la recette propriétaire I/II. Avant d'ouvrir la réserve,
+la prochaine passe doit définir un ajustement borné des préparations adverses
+ou une nouvelle hypothèse de préparation du joueur, avec son protocole propre.
+Ce résultat ne justifie pas de réécrire les équations ni de réduire les talents
+des pilotes. Le catalogue/WASM actuellement testé reste inchangé.
