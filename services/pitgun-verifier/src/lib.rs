@@ -143,7 +143,7 @@ impl RacingVerifier {
         if initial.model != self.expected_model
             || (initial.model
                 != pitgun_racing_simulator::racing_model_v3_component_candidate_identity()
-                && initial.model != pitgun_racing_simulator::qualified_career::model_identity())
+                && !pitgun_racing_simulator::qualified_career::is_service_model(&initial.model))
         {
             return reject(VerificationReasonCode::UnknownModel);
         }
@@ -620,9 +620,9 @@ impl RacingVerifier {
             .driver_instructions
             .applied_timeline
             .clone();
-        let replay = match if initial_contract.model
-            == pitgun_racing_simulator::qualified_career::model_identity()
-        {
+        let replay = match if pitgun_racing_simulator::qualified_career::is_service_model(
+            &initial_contract.model,
+        ) {
             if timeline.events.is_empty() {
                 pitgun_racing_simulator::qualified_career::run(run_request, catalog)
             } else {
@@ -1163,7 +1163,7 @@ mod tests {
             .join(catalog_version);
         let catalog =
             RacingCatalogSnapshot::from_release_dir(catalog_path).expect("dynamic catalog");
-        let qualified = model == pitgun_racing_simulator::qualified_career::model_identity();
+        let qualified = pitgun_racing_simulator::qualified_career::is_service_model(&model);
         if qualified {
             input.era = 1;
             input.hz = 5.;
@@ -1399,6 +1399,24 @@ mod tests {
         let mut keyring = VerificationKeyring::new();
         keyring.insert(KEY_ID.parse::<Identifier>().expect("key id"), key.clone());
         keyring
+    }
+
+    #[test]
+    fn early_energy_practice_replays_its_exact_catalog_and_rejects_tampering() {
+        let fixture = dynamic_fixture_for(
+            "v1.10.4",
+            pitgun_racing_simulator::qualified_career::early_energy_model_identity(),
+        );
+        assert_eq!(
+            dynamic_reason(&fixture.verifier, &fixture.submission),
+            (VerificationStatus::Verified, None)
+        );
+        let mut forged = fixture.submission.clone();
+        forged.output.player_lap_times_ms[0] += 1;
+        assert_eq!(
+            dynamic_reason(&fixture.verifier, &forged).0,
+            VerificationStatus::Rejected
+        );
     }
 
     #[test]

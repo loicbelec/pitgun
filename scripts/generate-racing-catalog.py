@@ -33,8 +33,11 @@ THREE_COMPOUND_EMBEDDED_RUST = ROOT / "generated" / "racing_catalog_three_compou
 
 VALIDATED_CAREER_EMBEDDED_RUST = ROOT / "generated" / "racing_catalog_validated_career.rs"
 
+EARLY_ENERGY_EMBEDDED_RUST = ROOT / "generated" / "racing_catalog_early_energy.rs"
+
 DIGEST_PREFIX = "sha256:"
 MODEL_COMPATIBILITY_BY_RELEASE = {
+    "1.10.4": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.4"]),
     "1.0.0": ("pitgun.racing", ["1.0.0"]),
     "1.1.0": ("pitgun.racing", ["1.0.0"]),
     "1.2.0": ("pitgun.racing", ["2.0.0"]),
@@ -359,6 +362,9 @@ def generated_artifacts() -> dict[Path, bytes]:
     )
     artifacts[VALIDATED_CAREER_EMBEDDED_RUST] = generated_embedded_artifact(
         CATALOG_ROOT / "v1.10.3", "VALIDATED_CAREER_EMBEDDED_FILES"
+    )
+    artifacts[EARLY_ENERGY_EMBEDDED_RUST] = generated_embedded_artifact(
+        CATALOG_ROOT / "v1.10.4", "EARLY_ENERGY_EMBEDDED_FILES"
     )
     return artifacts
 

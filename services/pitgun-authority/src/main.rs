@@ -325,9 +325,8 @@ fn build_signed_racing_service_authorization(
         ));
     }
     let model = if catalog.qualified_career_profile_bytes().is_some() {
-        pitgun_racing_simulator::qualified_career::profile(catalog)
-            .map_err(ContractError::BadRequest)?;
-        pitgun_racing_simulator::qualified_career::model_identity()
+        pitgun_racing_simulator::qualified_career::service_model_identity_for(catalog)
+            .map_err(ContractError::BadRequest)?
     } else {
         pitgun_racing_simulator::racing_model_v3_component_candidate_identity()
     };
@@ -1087,8 +1086,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         Some(path) => {
             let catalog = RacingCatalogSnapshot::from_release_dir(PathBuf::from(path))?;
             let service_model = if catalog.qualified_career_profile_bytes().is_some() {
-                pitgun_racing_simulator::qualified_career::profile(&catalog)?;
-                pitgun_racing_simulator::qualified_career::model_identity()
+                pitgun_racing_simulator::qualified_career::service_model_identity_for(&catalog)?
             } else {
                 pitgun_racing_simulator::racing_model_v3_component_candidate_identity()
             };

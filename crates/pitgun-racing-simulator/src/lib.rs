@@ -85,6 +85,10 @@ include!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../generated/racing_catalog_validated_career.rs"
 ));
+include!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../generated/racing_catalog_early_energy.rs"
+));
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::hash::{Hash, Hasher};
 
@@ -4973,10 +4977,10 @@ pub fn start_authorized_dynamic_racing_session(
     let initial_contract = &signed.authorization.initial_contract;
     let timeline_model = racing_model_v3_timeline_candidate_identity();
     let fuel_contract_model = racing_model_v3_fuel_contract_candidate_identity();
-    let qualified_model = qualified_career::model_identity();
+    let qualified = qualified_career::is_service_model(&initial_contract.model);
     if initial_contract.model != timeline_model
         && initial_contract.model != fuel_contract_model
-        && initial_contract.model != qualified_model
+        && !qualified
     {
         return Err(format!(
             "dynamic Racing execution requires model {} or {}, got {}@{} {}",
@@ -5039,7 +5043,7 @@ pub fn start_authorized_dynamic_racing_session(
         .driver_instructions
         .applied_timeline
         .clone();
-    let mut session = if initial_contract.model == qualified_model {
+    let mut session = if qualified {
         if !timeline.events.is_empty() {
             return Err("qualified I/II practice does not accept driver instructions".into());
         }

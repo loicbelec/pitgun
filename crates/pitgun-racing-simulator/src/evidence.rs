@@ -110,9 +110,15 @@ impl RacingExecutionResolutionV1 {
             return None;
         }
         Some(Self {
-            qualified_career_profile: (model == &crate::qualified_career::model_identity())
-                .then(crate::qualified_career::profile_identity),
-            schema_version: if model == &crate::qualified_career::model_identity() {
+            qualified_career_profile: if model
+                == &crate::qualified_career::early_energy_model_identity()
+            {
+                Some(crate::qualified_career::early_energy_profile_identity())
+            } else {
+                (model == &crate::qualified_career::model_identity())
+                    .then(crate::qualified_career::profile_identity)
+            },
+            schema_version: if crate::qualified_career::is_service_model(model) {
                 RacingExecutionResolutionVersion::V5
             } else if fuel_contract.is_some() {
                 RacingExecutionResolutionVersion::V4

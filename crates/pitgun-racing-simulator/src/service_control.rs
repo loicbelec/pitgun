@@ -124,6 +124,18 @@ pub fn validated_local_control_policy_identity() -> ArtifactIdentity {
     }
 }
 
+/// Early-energy candidate remains local until signed admission is separately qualified.
+pub fn early_energy_local_control_policy_identity() -> ArtifactIdentity {
+    let mut control = policy_template();
+    control["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
+    let manifest = serde_json::json!({"control":control,"profile":crate::qualified_career::early_energy_profile_identity(),"telemetry":crate::power_stream::readable_power_telemetry_policy_identity()});
+    ArtifactIdentity {
+        id: "pitgun.racing-service-control-policy".parse().unwrap(),
+        version: "3.3.0".parse().unwrap(),
+        digest: canonical_json_digest(&manifest).unwrap(),
+    }
+}
+
 pub fn service_control_policy_for_envelope(
     envelope: &RacingServiceAuthorizationV1,
 ) -> Result<ArtifactIdentity, String> {
@@ -131,6 +143,8 @@ pub fn service_control_policy_for_envelope(
         Ok(service_control_policy_identity())
     } else if envelope.control_policy == power_service_control_policy_identity() {
         Ok(power_service_control_policy_identity())
+    } else if envelope.control_policy == early_energy_local_control_policy_identity() {
+        Ok(early_energy_local_control_policy_identity())
     } else if envelope.control_policy == qualified_service_control_policy_identity() {
         Ok(qualified_service_control_policy_identity())
     } else {
@@ -147,6 +161,8 @@ pub fn service_control_config(
         value["physics"] = serde_json::json!("pitgun.local-career-power-unit-thermal/v2");
     } else if service_control_policy_for_envelope(envelope)?
         == qualified_service_control_policy_identity()
+        || service_control_policy_for_envelope(envelope)?
+            == early_energy_local_control_policy_identity()
     {
         value["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
     }
@@ -196,7 +212,7 @@ pub fn resolve_service_authorization_with_power_telemetry(
     runtime_digest: Digest,
     power: bool,
 ) -> Result<RacingServiceAuthorizationV1, String> {
-    let qualified = initial.model == crate::qualified_career::model_identity();
+    let qualified = crate::qualified_career::is_service_model(&initial.model);
     if initial.model != racing_model_v3_component_candidate_identity() && !qualified {
         return Err("service control requires the exact component/V9 thermal model".into());
     }
@@ -233,7 +249,9 @@ pub fn resolve_service_authorization_with_power_telemetry(
     let envelope = RacingServiceAuthorizationV1 {
         schema_version: RacingServiceAuthorizationVersion::V1,
         authorized_input: initial.input.clone(),
-        control_policy: if qualified {
+        control_policy: if initial.model == crate::qualified_career::early_energy_model_identity() {
+            early_energy_local_control_policy_identity()
+        } else if qualified {
             qualified_service_control_policy_identity()
         } else if power {
             power_service_control_policy_identity()

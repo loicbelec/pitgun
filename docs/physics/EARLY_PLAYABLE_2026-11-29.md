@@ -1,0 +1,61 @@
+# Livraison locale I/II — périmètre fermé
+
+Objectif : une combinaison jouable et identifiable, sans nouvelle équation ni
+élargissement vers l'hybridation ou un profil pneumatique universel.
+
+## Combinaison retenue pour qualification
+
+| Propriété | I | II |
+|---|---|---|
+| Rendement | V8 initial 26 % | V8 développé 29 % ; ancien V8 conservé à 26 % |
+| PCI | 43 MJ/kg | 43,5 MJ/kg pour le développé ; 43 MJ/kg pour l'ancien |
+| Charge initiale commune | 100 kg | 105 kg |
+| Radiateur | early_cooling_design_v1 | Matériel compatible réellement installé |
+| Pneus | rolling-heat-065 | rolling-heat-065 |
+| Plateau | Neuf personnalités existantes | Neuf personnalités existantes |
+| Électricité | Absente | Absente |
+
+Les bonus HQ sont comptés une fois. Les préparations adverses utilisent le budget
+disponible, pas la dépense du joueur ni ses résultats. Le choix du rendement et du
+radiateur dépend du matériel ; seul le forfait de carburant commun dépend de
+l'ère de l'événement. Aucun moteur n'est offert lors d'un changement d'ère.
+
+## Preuves et limites
+
+- `early_budget_envelope_v1` : 564/564 GP terminés, quatre niveaux de budget par
+  ère, dix contextes, comptes physiques et réserves conformes. Les autres budgets
+  ont une résolution/structure contrôlée, pas une simulation de chaque réglage.
+- La recherche `early_playable_v1` est plafonnée à 48 GP. Si nécessaire, au plus
+  18 interventions sur les préparations des IA ; puis 30 essais de réserve.
+  Le plafond de calibration est 96. Une victoire de développement seule ne
+  sélectionne pas le candidat pour le jeu.
+- Les configurations HQ réelles et les comparaisons natif/WASM doivent compléter
+  les champs synthétiques. La recherche sur les pneus communs aux ères reste
+  distincte ; cette livraison emploie explicitement le profil précoce déjà testé.
+
+## Raccordement en préparation
+
+Catalogue candidat **1.10.4**, modèle **0.16.4**, profil **1.3.0**, contrôle local
+**3.3.0**. Chaque identité dépend des ressources réelles. Les catalogues et
+modèles antérieurs, leurs octets et le pointeur public `LATEST` sont préservés.
+Les politiques physiques résident dans le catalogue Racing ; les propriétés
+résolues et le carburant entrent dans l'empreinte physique habituelle.
+
+Le module résout les ressources à partir des composants acquis, avant le départ,
+pour le joueur et les rivaux. L'interface lit uniquement la charge initiale
+commune du catalogue ; elle ne recalcule ni rendement, ni consommation, ni
+refroidissement. Aucun code Racing n'entre dans le framework générique.
+
+`prepare-early-energy-bridge.py` transfère 40 champs archivés, soit 400 empreintes
+et leurs temps de référence, sans nouveau calcul. `early_energy_bridge` les
+compare au nouveau chemin. Les tests de composants couvrent les douze états de
+carrière début/fin des trois doctrines. Les deux tests natifs ciblés passent et les 400 empreintes correspondent
+exactement. Preuves : `experiments/early_playable_v1/runtime-bridge/`. Les nouveaux
+points d'admission des services sont préparés ; leur recette reste à effectuer.
+
+Le runtime WASM doit ensuite passer les mêmes empreintes, deux courses complètes,
+les pratiques et une reprise. L'admission signée Authority/Verifier est séparée
+et reste fermée dans les métadonnées initiales. L'aperçu propriétaire 5253 et ses
+sauvegardes restent inchangés tant que le candidat n'est pas prêt.
+
+Suivi : [ticket #499](https://github.com/loicbelec/pitgun/issues/499).
