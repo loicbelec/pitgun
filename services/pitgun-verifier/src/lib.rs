@@ -1151,11 +1151,24 @@ mod tests {
     }
 
     fn dynamic_fixture_for(catalog_version: &str, model: ArtifactIdentity) -> DynamicFixture {
-        let mut input = serde_json::from_str::<RunRaceRequest>(include_str!(
-            "../../../crates/pitgun-racing-simulator/tests/golden/racing_run_v2.input.json"
-        ))
-        .expect("dynamic Racing input fixture")
-        .input;
+        let mut input =
+            if model == pitgun_racing_simulator::qualified_career::early_energy_model_identity() {
+                // The legacy component fixture has100points; the early career
+                // field deliberately supports only its recorded budget envelope.
+                let reference: serde_json::Value = serde_json::from_str(include_str!(
+                    "../../../experiments/qualified_career_v1/native-reference-v1.json"
+                ))
+                .unwrap();
+                serde_json::from_value::<RunRaceRequest>(reference["vectors"][0]["request"].clone())
+                    .unwrap()
+                    .input
+            } else {
+                serde_json::from_str::<RunRaceRequest>(include_str!(
+                    "../../../crates/pitgun-racing-simulator/tests/golden/racing_run_v2.input.json"
+                ))
+                .expect("dynamic Racing input fixture")
+                .input
+            };
         input.race.laps = 3;
         input.race.competitors[0].driver_id = Some("balanced_reference".to_string());
         let catalog_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
