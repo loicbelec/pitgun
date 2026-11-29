@@ -16,6 +16,11 @@ const VALIDATED_BYTES: &[u8] = include_bytes!(concat!(
     "/../../catalogs/racing/v1.10.3/simulation/qualified-career/profile-v1.json"
 ));
 
+const EARLY_ENERGY_BYTES: &[u8] = include_bytes!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../catalogs/racing/v1.10.4/simulation/qualified-career/profile-v1.json"
+));
+
 const THREE_COMPOUND_BYTES: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../catalogs/racing/v1.10.2/simulation/qualified-career/profile-v1.json"
@@ -35,6 +40,8 @@ pub struct QualifiedCareerProfile {
     pub supported_eras: Vec<i32>,
     pub base_vehicle_id: String,
     pub initial_fuel_mass_kg: f64,
+    #[serde(default)]
+    pub energy_hardware: Option<QualifiedEnergyHardwareV1>,
     pub thermal: ThermalCareerPolicyV1,
     pub tires: TirePerformanceProfileV1,
     #[serde(default)]
@@ -72,6 +79,58 @@ pub struct QualifiedComponents {
     pub offsets: [u16; 4],
 }
 
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QualifiedEngineEnergyV1 {
+    pub energy_revision: String,
+    pub radiator_revision: String,
+}
+
+/// Trusted catalog hardware; no player-supplied efficiency or radiator coefficient.
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QualifiedEnergyHardwareV1 {
+    pub schema_version: String,
+    pub energy: crate::energy_supply::RacingEnergySupplyPolicyV1,
+    pub cooling: crate::cooling_hardware::RacingCoolingHardwarePolicyV1,
+    pub initial_fuel_kg_by_era: BTreeMap<String, f64>,
+    pub engines: BTreeMap<String, QualifiedEngineEnergyV1>,
+}
+
+impl QualifiedEnergyHardwareV1 {
+    fn validate(&self) -> Result<(), String> {
+        self.energy.validate()?;
+        self.cooling.validate()?;
+        if self.schema_version != "pitgun.racing-qualified-energy/v1"
+            || self
+                .initial_fuel_kg_by_era
+                .keys()
+                .map(String::as_str)
+                .collect::<Vec<_>>()
+                != ["1", "2"]
+            || self
+                .initial_fuel_kg_by_era
+                .values()
+                .any(|x| !x.is_finite() || !(1. ..=500.).contains(x))
+            || self.engines.keys().map(String::as_str).collect::<Vec<_>>() != ["v8_1960", "v8_1970"]
+        {
+            return Err("early energy schema/charge/hardware scope mismatch".into());
+        }
+        for (engine, binding) in &self.engines {
+            self.energy.resolve(engine, &binding.energy_revision)?;
+            if !self
+                .cooling
+                .radiators
+                .get(&binding.radiator_revision)
+                .is_some_and(|r| r.compatible_installed_engine_ids.contains(engine))
+            {
+                return Err("early energy radiator binding mismatch".into());
+            }
+        }
+        Ok(())
+    }
+}
+
 pub fn model_identity() -> ArtifactIdentity {
     let manifest = format!(
         "pitgun.racing-v3-candidate:0.16.1:energy-v1:gear-threshold-8eps-v1:thermal-v2:reachable-wear-v1:fixed-nine-v3:accepted-energy-power-v1:causal-export-v1:peak-grip-window-v2:{}",
@@ -98,13 +157,65 @@ pub fn three_compound_model_identity() -> ArtifactIdentity {
 pub fn model_identity_for(snapshot: &RacingCatalogSnapshot) -> Result<ArtifactIdentity, String> {
     profile(snapshot)?;
     Ok(
-        if snapshot.qualified_career_profile_bytes() == Some(VALIDATED_BYTES) {
+        if snapshot.qualified_career_profile_bytes() == Some(EARLY_ENERGY_BYTES) {
+            early_energy_model_identity()
+        } else if snapshot.qualified_career_profile_bytes() == Some(VALIDATED_BYTES) {
             validated_model_identity()
         } else if snapshot.qualified_career_profile_bytes() == Some(THREE_COMPOUND_BYTES) {
             three_compound_model_identity()
         } else {
             model_identity()
         },
+    )
+}
+
+/// Compiled service support; an operator must still admit the exact runtime digest.
+pub fn is_service_model(model: &ArtifactIdentity) -> bool {
+    *model == model_identity() || *model == early_energy_model_identity()
+}
+
+pub fn service_model_identity_for(
+    snapshot: &RacingCatalogSnapshot,
+) -> Result<ArtifactIdentity, String> {
+    let model = model_identity_for(snapshot)?;
+    if !is_service_model(&model) {
+        return Err("qualified preview has no compiled signed-service support".into());
+    }
+    Ok(model)
+}
+
+pub fn early_energy_model_identity() -> ArtifactIdentity {
+    ArtifactIdentity {
+        id: "pitgun.racing-v3-candidate".parse().unwrap(),
+        version: "0.16.4".parse().unwrap(),
+        digest: Digest::from_bytes(
+            format!(
+                "pitgun.racing:0.16.4:installed-energy-radiator-v1:effective-cap-table-v1:{}",
+                Digest::from_bytes(EARLY_ENERGY_BYTES)
+            )
+            .as_bytes(),
+        ),
+    }
+}
+
+pub fn early_energy_profile_identity() -> ArtifactIdentity {
+    ArtifactIdentity {
+        id: "pitgun.racing.qualified-career.profile-v1".parse().unwrap(),
+        version: "1.3.0".parse().unwrap(),
+        digest: canonical_json_digest(
+            &serde_json::from_slice::<Value>(EARLY_ENERGY_BYTES).unwrap(),
+        )
+        .unwrap(),
+    }
+}
+
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn early_energy_career_metadata_json() -> String {
+    serialize_json(
+        &serde_json::json!({"model":early_energy_model_identity(),"profile":early_energy_profile_identity(),
+        "control_policy":crate::service_control::early_energy_local_control_policy_identity(),
+        "physics":"pitgun.local-qualified-career/v1","signed_service_admitted":false,
+        "scope":"I/II installed energy and radiator candidate; local qualification"}),
     )
 }
 pub fn validated_model_identity() -> ArtifactIdentity {
@@ -194,7 +305,11 @@ pub fn profile(snapshot: &RacingCatalogSnapshot) -> Result<QualifiedCareerProfil
     let bytes = snapshot
         .qualified_career_profile_bytes()
         .ok_or("qualified career profile missing")?;
-    if bytes != PROFILE_BYTES && bytes != THREE_COMPOUND_BYTES && bytes != VALIDATED_BYTES {
+    if bytes != PROFILE_BYTES
+        && bytes != THREE_COMPOUND_BYTES
+        && bytes != VALIDATED_BYTES
+        && bytes != EARLY_ENERGY_BYTES
+    {
         return Err("qualified career profile differs from the compiled candidate".into());
     }
     let p: QualifiedCareerProfile = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
@@ -209,10 +324,16 @@ pub fn profile(snapshot: &RacingCatalogSnapshot) -> Result<QualifiedCareerProfil
     if (bytes != PROFILE_BYTES) != p.tire_operating.is_some() {
         return Err("operating policy/profile identity mismatch".into());
     }
-    if (bytes == VALIDATED_BYTES)
+    if (bytes == VALIDATED_BYTES || bytes == EARLY_ENERGY_BYTES)
         != (p.preparation_basis.as_deref() == Some("effective-cap-table/v1"))
     {
         return Err("preparation table/profile identity mismatch".into());
+    }
+    if (bytes == EARLY_ENERGY_BYTES) != p.energy_hardware.is_some() {
+        return Err("energy hardware/profile identity mismatch".into());
+    }
+    if let Some(energy) = &p.energy_hardware {
+        energy.validate()?;
     }
     if p.tire_operating
         .as_ref()
@@ -339,7 +460,13 @@ pub fn prepare_request(
     request.input.race.competitors = cars;
     request.input.competitor_profiles.clear();
     request.input.era = era;
-    request.input.initial_fuel_mass_kg = Some(p.initial_fuel_mass_kg);
+    request.input.initial_fuel_mass_kg = Some(match &p.energy_hardware {
+        Some(energy) => *energy
+            .initial_fuel_kg_by_era
+            .get(&era.to_string())
+            .ok_or("missing early common charge")?,
+        None => p.initial_fuel_mass_kg,
+    });
     Ok(request)
 }
 
@@ -387,6 +514,25 @@ pub fn resolve_inputs(
                 .ok_or("qualified career requires explicit stint identities")?;
             let ids: Vec<_> = strategy.stints.iter().map(|s| s.tire_id.clone()).collect();
             tires.apply_initial_to_input(&mut input, &ids)?;
+            if let Some(energy) = &p.energy_hardware {
+                let binding = energy
+                    .engines
+                    .get(&car.engine_id)
+                    .ok_or("unsupported installed early engine")?;
+                crate::energy_supply::apply_energy_supply_v1(
+                    &mut input,
+                    &energy.energy,
+                    &car.engine_id,
+                    &binding.energy_revision,
+                )?;
+                crate::cooling_hardware::apply_cooling_hardware_v1(
+                    &mut input,
+                    &energy.cooling,
+                    &car.engine_id,
+                    &binding.radiator_revision,
+                    car.cooling_development_fraction,
+                )?;
+            }
             Ok((id, input))
         })
         .collect()
@@ -532,6 +678,134 @@ pub fn resolved_qualified_career_inputs_json(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn early_energy_preserves_installed_hardware_and_matches_explicit_native_properties() {
+        let old = RacingCatalogSnapshot::embedded_validated_career().unwrap();
+        let new = RacingCatalogSnapshot::embedded_early_energy().unwrap();
+        let embedded = EmbeddedCatalog::from_snapshot(&new).unwrap();
+        let config = profile(&new).unwrap();
+        let base_vehicle = config.base_vehicle_id;
+        let hardware = config.energy_hardware.unwrap();
+        assert!(profile(&old).unwrap().energy_hardware.is_none());
+        assert_eq!(
+            model_identity_for(&old).unwrap(),
+            validated_model_identity()
+        );
+        assert_eq!(
+            model_identity_for(&new).unwrap(),
+            early_energy_model_identity()
+        );
+        let fixtures: Value = serde_json::from_str(include_str!(
+            "../../../experiments/opponent_physics_v2/results/career-fixtures-v1.json"
+        ))
+        .unwrap();
+        let mut checked = 0;
+        for fixture in fixtures["fixtures"].as_array().unwrap() {
+            let era = fixture["era"].as_i64().unwrap();
+            let wire: RunRaceRequest =
+                serde_json::from_value(fixture["preparedRequests"][0]["request"].clone()).unwrap();
+            let old_wire = prepare_request(wire.clone(), &old).unwrap();
+            let new_wire = prepare_request(wire, &new).unwrap();
+            let actual = resolve_inputs(&new_wire, &new).unwrap();
+            let mut expected = resolve_inputs(&old_wire, &old).unwrap();
+            for (id, input) in &mut expected {
+                let selection = new_wire.input.competitor_vehicle_components.get(id);
+                let engine = embedded
+                    .resolve_engine_id_with_components(&base_vehicle, selection)
+                    .unwrap();
+                let binding = &hardware.engines[engine];
+                input.state.fuel_mass = hardware.initial_fuel_kg_by_era[&era.to_string()];
+                let car = new_wire
+                    .input
+                    .race
+                    .competitors
+                    .iter()
+                    .find(|c| &c.id == id)
+                    .unwrap();
+                crate::energy_supply::apply_energy_supply_v1(
+                    input,
+                    &hardware.energy,
+                    engine,
+                    &binding.energy_revision,
+                )
+                .unwrap();
+                crate::cooling_hardware::apply_cooling_hardware_v1(
+                    input,
+                    &hardware.cooling,
+                    engine,
+                    &binding.radiator_revision,
+                    car.tuning.cooling_points.round().clamp(0., 20.) / 20.,
+                )
+                .unwrap();
+                assert_eq!(
+                    canonical_json_digest(input).unwrap(),
+                    canonical_json_digest(&actual[id]).unwrap(),
+                    "{}/{id}",
+                    fixture["id"]
+                );
+                checked += 1;
+            }
+            let installed = embedded
+                .resolve_engine_id_with_components(
+                    &base_vehicle,
+                    new_wire.input.competitor_vehicle_components.get("player"),
+                )
+                .unwrap();
+            if era == 2 && fixture["id"].as_str().unwrap().ends_with("entry") {
+                assert_eq!(installed, "v8_1960");
+                assert_eq!(
+                    actual["player"]
+                        .fuel_mass
+                        .unwrap()
+                        .brake_specific_fuel_consumption_kg_per_kwh,
+                    3_600_000. / (0.26 * 43e6)
+                );
+            }
+        }
+        assert_eq!(checked, 120);
+    }
+
+    #[test]
+    fn early_common_charge_is_idempotent_and_not_controlled_by_player_spending() {
+        let catalog = RacingCatalogSnapshot::embedded_early_energy().unwrap();
+        for era in [1, 2] {
+            let prepared = prepare_request(request(era, true), &catalog).unwrap();
+            let original = resolve_inputs(&prepared, &catalog).unwrap();
+            let mut changed = prepared.clone();
+            changed.input.initial_fuel_mass_kg = Some(1.);
+            let player = changed
+                .input
+                .race
+                .competitors
+                .iter_mut()
+                .find(|c| c.is_player)
+                .unwrap();
+            player.tuning.engine_points = 0.;
+            player.tuning.chassis_points = 0.;
+            let changed = prepare_request(changed, &catalog).unwrap();
+            assert_eq!(
+                changed.input.initial_fuel_mass_kg,
+                Some(if era == 1 { 100. } else { 105. })
+            );
+            assert_eq!(
+                canonical_json_digest(&changed).unwrap(),
+                canonical_json_digest(&prepare_request(changed.clone(), &catalog).unwrap())
+                    .unwrap()
+            );
+            let resolved = resolve_inputs(&changed, &catalog).unwrap();
+            for (id, input) in &original {
+                if id != "player" {
+                    assert_eq!(
+                        canonical_json_digest(input).unwrap(),
+                        canonical_json_digest(&resolved[id]).unwrap()
+                    );
+                }
+            }
+        }
+        let metadata: Value = serde_json::from_str(&early_energy_career_metadata_json()).unwrap();
+        assert_eq!(metadata["signed_service_admitted"], false);
+        assert_eq!(metadata["model"]["version"], "0.16.4");
+    }
     #[test]
     fn optional_hq_developments_have_equal_budget_rows_without_changing_frozen_recipes() {
         let snapshot = RacingCatalogSnapshot::embedded_validated_career().unwrap();

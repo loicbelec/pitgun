@@ -108,7 +108,10 @@ fn verifier(state: &AppState) -> pitgun_verifier::RacingVerifier {
             .as_ref()
             .is_some_and(|c| c.qualified_career_profile_bytes().is_some())
         {
-            pitgun_racing_simulator::qualified_career::model_identity()
+            pitgun_racing_simulator::qualified_career::service_model_identity_for(
+                state.service_catalog.as_ref().unwrap(),
+            )
+            .unwrap()
         } else {
             pitgun_racing_simulator::racing_model_v3_component_candidate_identity()
         },
@@ -121,6 +124,91 @@ fn verifier(state: &AppState) -> pitgun_verifier::RacingVerifier {
         },
     )
     .with_service_runtime(state.service_runtime.unwrap())
+}
+
+#[test]
+fn early_energy_catalog_signs_its_own_model_and_control_policy() {
+    let (mut state, mut request) = fixture();
+    let catalog = RacingCatalogSnapshot::embedded_early_energy().unwrap();
+    let vectors: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../experiments/qualified_career_v1/native-reference-v1.json"
+    ))
+    .unwrap();
+    let mut run: pitgun_racing_simulator::RunRaceRequest =
+        serde_json::from_value(vectors["vectors"][0]["request"].clone()).unwrap();
+    run.input.race.laps = 5;
+    run.input.pit_strategy = None;
+    run.input
+        .race
+        .competitors
+        .iter_mut()
+        .find(|c| c.is_player)
+        .unwrap()
+        .stint_strategy = Some(
+        serde_json::from_value(json!({"stints":[{"tire_id":"soft","laps":5}],"pit_laps":[]}))
+            .unwrap(),
+    );
+    let run = pitgun_racing_simulator::qualified_career::prepare_request(run, &catalog).unwrap();
+    let expected_rivals: Vec<_> = run
+        .input
+        .race
+        .competitors
+        .iter()
+        .filter(|c| !c.is_player)
+        .cloned()
+        .collect();
+    request.input = run.input;
+    request.catalog_release = catalog.release_identity().clone();
+    state.service_catalog = Some(catalog);
+    let authorization = build_signed_racing_service_authorization(1000, &state, request).unwrap();
+    assert_eq!(
+        authorization
+            .canonical_input
+            .race
+            .competitors
+            .iter()
+            .filter(|c| !c.is_player)
+            .cloned()
+            .collect::<Vec<_>>(),
+        expected_rivals,
+        "Authority must retain exact catalog rival preparations after generic normalization"
+    );
+    assert_eq!(
+        authorization.signed.authorization.initial_contract.model,
+        pitgun_racing_simulator::qualified_career::early_energy_model_identity()
+    );
+    assert_eq!(
+        authorization.decision_envelope.control_policy,
+        pitgun_racing_simulator::service_control::early_energy_local_control_policy_identity()
+    );
+    let (history, output) = execute(&state, &authorization, "pit");
+    let proof = service_control_evidence(
+        authorization,
+        state.service_catalog.as_ref().unwrap(),
+        history,
+        &output,
+    )
+    .unwrap();
+    let verdict = verifier(&state)
+        .verify_service_native_reference(&proof, 1100)
+        .unwrap();
+    assert_eq!(verdict.status, VerificationStatus::Verified);
+    let mut forged = proof;
+    forged.decision_envelope.control_policy =
+        pitgun_racing_simulator::service_control::qualified_service_control_policy_identity();
+    assert_eq!(
+        verifier(&state)
+            .verify_service_native_reference(&forged, 1100)
+            .unwrap()
+            .status,
+        VerificationStatus::Rejected
+    );
+    assert!(
+        pitgun_racing_simulator::qualified_career::service_model_identity_for(
+            &RacingCatalogSnapshot::embedded_validated_career().unwrap()
+        )
+        .is_err()
+    );
 }
 
 #[test]
