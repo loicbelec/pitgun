@@ -81,7 +81,11 @@ est conservé dans le dépôt du jeu sous
 Deux GP complets natif/WASM concordent : Monza I/budget8 et Montréal II/budget24,
 avec mêmes classements et0ms d'écart sur les vingt temps finaux. Le parcours
 Chrome passe les trois pratiques et le GP I, puis le retour au HQ ; l'entrée II
-passe également FP1. La reprise reste en cours de qualification.
+passe également FP1. La reprise Chrome conserve le manifeste et le préfixe du
+journal, termine le GP et retrouve position, boîte, puissance et freinage de la
+course ininterrompue. Son préfixe contrôlé précède la première décision ; aucun
+checkpoint complet du solveur n'est revendiqué. Rapport consolidé côté jeu :
+`docs/physics/early-energy-local-qa-v1.json`.
 La concordance des entrées et les tests logiciels ne prouvent pas
 la compétitivité ni l'existence d'une victoire du joueur sur le seed réservé.
 L'admission signée Authority/Verifier est séparée
