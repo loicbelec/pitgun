@@ -64,7 +64,12 @@ et leurs temps de référence, sans nouveau calcul. `early_energy_bridge` les
 compare au nouveau chemin. Les tests de composants couvrent les douze états de
 carrière début/fin des trois doctrines. Les deux tests natifs ciblés passent et les 400 empreintes correspondent
 exactement. Preuves : `experiments/early_playable_v1/runtime-bridge/`. Les nouveaux
-points d'admission des services sont préparés ; leur recette reste à effectuer.
+points d'admission des services passent leurs quatre tests natifs ciblés (nouveau
+et ancien modèle). La recette HTTP locale passe les trois scénarios de maintien,
+arrêt avancé et expiration, avec six historiques altérés rejetés par rejeu WASM
+indépendant. L'artefact serveur altéré donne `PENDING` puis, une fois restauré,
+`VERIFIED` avec le même identifiant. La fixture courte comporte une seule fenêtre
+et ne couvre donc pas une permutation de plusieurs décisions.
 
 Le runtime WASM produit depuis `70c98d1` passe également les **400/400** empreintes
 sur les mêmes 40 plateaux. Artefact :
@@ -73,8 +78,11 @@ Le jeu associé passe ses **791 tests**, le lint et le build. Le rapport compact
 est conservé dans le dépôt du jeu sous
 `docs/physics/early-energy-input-parity-v1.json`.
 
-Deux courses complètes natives/WASM, les pratiques et une reprise restent à
-qualifier. La concordance des entrées et les tests logiciels ne prouvent pas
+Deux GP complets natif/WASM concordent : Monza I/budget8 et Montréal II/budget24,
+avec mêmes classements et0ms d'écart sur les vingt temps finaux. Le parcours
+Chrome passe les trois pratiques et le GP I, puis le retour au HQ ; l'entrée II
+passe également FP1. La reprise reste en cours de qualification.
+La concordance des entrées et les tests logiciels ne prouvent pas
 la compétitivité ni l'existence d'une victoire du joueur sur le seed réservé.
 L'admission signée Authority/Verifier est séparée
 et reste fermée dans les métadonnées initiales. L'aperçu propriétaire 5253 et ses
