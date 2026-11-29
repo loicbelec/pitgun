@@ -9,6 +9,9 @@ accepting it. It refuses selection unless an eligible player win exists. Freeze
 and commit its output before opening reserved seed **85479**. An existing
 different selection is never overwritten. If the first search fails, stop here
 and document a separate bounded follow-up; do not turn the reserve into tuning.
+The runner also requires `--search-archive` and `--search-review`, reconstructs
+this selection itself before starting any native process, and checks that the
+development evidence has not changed during execution.
 
 Monza and Silverstone each use their best development preparation, selecting the
 budget with the smallest gap to the best rival (lower budget breaks a tie).

@@ -15,6 +15,15 @@ s=importlib.util.module_from_spec(spec);spec.loader.exec_module(s)
 e,legacy=s.e,s.legacy
 
 
+def validated_selection(archive_path,review_path):
+    archive=legacy.load(archive_path);review=legacy.load(review_path)
+    if review!=s.review(archive,legacy.load(SEARCH/'plan-v1.json')):raise ValueError('development review does not match retained native rows')
+    selected=selection(archive_path,review)
+    selected['search_review_sha256']=legacy.sha(review_path)
+    selected['source_plan_sha256']=legacy.sha(SEARCH/'plan-v1.json')
+    return selected
+
+
 def selection(search_archive,search_review):
     if search_review['status']!='PLAYER_WIN_FOUND':raise ValueError('no eligible development winner; use bounded intervention phase')
     average={recipe:sum(next(c['time_s'] for c in g['candidates'] if c['recipe']==recipe)/next(c['time_s'] for c in g['candidates'] if c['recipe']=='baseline')-1 for g in search_review['groups'])/4 for recipe in s.RECIPES}
@@ -78,7 +87,11 @@ def review(a,plan,selected):
 def main():
     p=argparse.ArgumentParser()
     for key in ['binary','cache','output','selection']:p.add_argument('--'+key,type=Path,required=True)
-    args=p.parse_args();selected=legacy.load(args.selection);plan=legacy.load(SEARCH/'plan-v1.json');plan['retained_files']=dict(plan['retained_files'])
+    for key in ['search-archive','search-review']:p.add_argument('--'+key,type=Path,required=True)
+    args=p.parse_args();selected=legacy.load(args.selection)
+    if selected!=validated_selection(args.search_archive,args.search_review):raise ValueError('frozen selection differs from development evidence')
+    archive_sha=legacy.sha(args.search_archive);review_sha=legacy.sha(args.search_review)
+    plan=legacy.load(SEARCH/'plan-v1.json');plan['retained_files']=dict(plan['retained_files'])
     for f in list(HERE.glob('*.py'))+list(SEARCH.glob('*.py'))+[SEARCH/'plan-v1.json',SEARCH/'candidate-v1.json',SEARCH/'ACCEPTANCE.md',HERE/'ACCEPTANCE.md',args.selection]:plan['retained_files'][str(f.resolve().relative_to(ROOT))]=legacy.sha(f)
     m=matrix(selected);args.cache.mkdir(parents=True,exist_ok=True)
     with(args.cache.parent/'native-worker.lock').open('a') as lock:
@@ -91,6 +104,7 @@ def main():
         j=legacy.Journal(args.cache/'journal',worker.cache,worker.identity,m)
         progress=legacy.advance_batch(worker,j,m,args.cache/'progress.json',30,7200.)
         worker.verify()
+        if legacy.sha(args.search_archive)!=archive_sha or legacy.sha(args.search_review)!=review_sha:raise ValueError('development evidence changed during reserve')
         if not progress['complete']:print(progress,flush=True);return
         output=args.cache/'results.json.gz'
         if not output.exists():j.export(output,{'schema':'pitgun.early-playable-reserved-results/v1','selection':selected,'provenance':worker.pin,'source_matrix_sha256':hashlib.sha256(legacy.encoded(m)).hexdigest()})

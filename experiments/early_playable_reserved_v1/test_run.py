@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('reserve_under_test', HERE/'run.py')
@@ -68,6 +69,16 @@ class ReservedProtocolTest(unittest.TestCase):
             r.matrix(dict(reserved_seed=85331, contexts=[]))
         with self.assertRaisesRegex(ValueError, 'reserved contexts changed'):
             r.matrix(dict(reserved_seed=85479, contexts=[]))
+
+    def test_altered_development_review_cannot_unlock_reserve(self):
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder)/'archive.json'
+            review = Path(folder)/'review.json'
+            archive.write_text('{}')
+            review.write_text('{"status":"PLAYER_WIN_FOUND"}')
+            with patch.object(r.s, 'review', return_value=dict(status='REFINE')):
+                with self.assertRaisesRegex(ValueError, 'development review does not match'):
+                    r.validated_selection(archive, review)
 
 
 if __name__=='__main__':
