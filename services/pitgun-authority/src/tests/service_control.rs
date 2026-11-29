@@ -149,10 +149,30 @@ fn early_energy_catalog_signs_its_own_model_and_control_policy() {
             .unwrap(),
     );
     let run = pitgun_racing_simulator::qualified_career::prepare_request(run, &catalog).unwrap();
+    let expected_rivals: Vec<_> = run
+        .input
+        .race
+        .competitors
+        .iter()
+        .filter(|c| !c.is_player)
+        .cloned()
+        .collect();
     request.input = run.input;
     request.catalog_release = catalog.release_identity().clone();
     state.service_catalog = Some(catalog);
     let authorization = build_signed_racing_service_authorization(1000, &state, request).unwrap();
+    assert_eq!(
+        authorization
+            .canonical_input
+            .race
+            .competitors
+            .iter()
+            .filter(|c| !c.is_player)
+            .cloned()
+            .collect::<Vec<_>>(),
+        expected_rivals,
+        "Authority must retain exact catalog rival preparations after generic normalization"
+    );
     assert_eq!(
         authorization.signed.authorization.initial_contract.model,
         pitgun_racing_simulator::qualified_career::early_energy_model_identity()

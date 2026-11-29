@@ -517,6 +517,26 @@ fn prepare_racing_run_with(
         &state.tuning_policy,
     )
     .map_err(|error| ContractError::BadRequest(error.to_string()))?;
+    if context.model == &pitgun_racing_simulator::qualified_career::early_energy_model_identity() {
+        // Generic slider quantization can turn a catalog value such as0.35 into
+        // 0.35000000000000003. Resolve the trusted field after normalizing the
+        // player's input, before hashing/signing; never quantize its frozen
+        // rival preparations a second time. Retained models keep their path.
+        let catalog = context.catalog.ok_or_else(|| {
+            ContractError::Unavailable("early-energy catalog is not configured".into())
+        })?;
+        canonical_input = pitgun_racing_simulator::qualified_career::prepare_request(
+            pitgun_racing_simulator::RunRaceRequest {
+                seed: seed.get(),
+                era: Some(canonical_input.era),
+                hz: Some(canonical_input.hz),
+                input: canonical_input,
+            },
+            catalog,
+        )
+        .map_err(ContractError::BadRequest)?
+        .input;
+    }
     validate_governed_component_selections(context.catalog, &canonical_input)?;
     let input_digest = canonical_json_digest(&canonical_input)
         .map_err(|error| ContractError::BadRequest(format!("invalid canonical input: {error}")))?;
