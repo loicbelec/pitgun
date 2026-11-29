@@ -53,9 +53,19 @@ carrière début/fin des trois doctrines. Les deux tests natifs ciblés passent 
 exactement. Preuves : `experiments/early_playable_v1/runtime-bridge/`. Les nouveaux
 points d'admission des services sont préparés ; leur recette reste à effectuer.
 
-Le runtime WASM doit ensuite passer les mêmes empreintes, deux courses complètes,
-les pratiques et une reprise. L'admission signée Authority/Verifier est séparée
+Le runtime WASM produit depuis `70c98d1` passe également les **400/400** empreintes
+sur les mêmes 40 plateaux. Artefact :
+`sha256:2cb1df7dba91b0a02d2ce1820c5d744e9f5658c5bdf6e3fc95b1934d01891812`.
+Le jeu associé passe ses **791 tests**, le lint et le build. Le rapport compact
+est conservé dans le dépôt du jeu sous
+`docs/physics/early-energy-input-parity-v1.json`.
+
+Deux courses complètes natives/WASM, les pratiques et une reprise restent à
+qualifier. La concordance des entrées et les tests logiciels ne prouvent pas
+la compétitivité ni l'existence d'une victoire du joueur sur le seed réservé.
+L'admission signée Authority/Verifier est séparée
 et reste fermée dans les métadonnées initiales. L'aperçu propriétaire 5253 et ses
-sauvegardes restent inchangés tant que le candidat n'est pas prêt.
+sauvegardes restent inchangés ; l'aperçu du candidat utilise le port **5270**,
+avec stockage distinct, sans fournisseur de modèles ni publication.
 
 Suivi : [ticket #499](https://github.com/loicbelec/pitgun/issues/499).
