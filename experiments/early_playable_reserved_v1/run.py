@@ -13,24 +13,38 @@ SEARCH=ROOT/'experiments/early_playable_v1'
 spec=importlib.util.spec_from_file_location('early_playable_search',SEARCH/'run.py')
 s=importlib.util.module_from_spec(spec);spec.loader.exec_module(s)
 e,legacy=s.e,s.legacy
+spec=importlib.util.spec_from_file_location('early_joint_source',HERE/'joint_followup.py')
+joint=importlib.util.module_from_spec(spec);spec.loader.exec_module(joint)
 
 
-def validated_selection(archive_path,review_path):
+def validated_selection(archive_path,review_path,joint_archive_path=None,joint_review_path=None):
     archive=legacy.load(archive_path);review=legacy.load(review_path)
     if review!=s.review(archive,legacy.load(SEARCH/'plan-v1.json')):raise ValueError('development review does not match retained native rows')
-    selected=selection(archive_path,review)
+    if (joint_archive_path is None)!=(joint_review_path is None):raise ValueError('joint evidence must be supplied together')
+    extra=None
+    if joint_archive_path is not None:
+        a=legacy.load(joint_archive_path);extra=legacy.load(joint_review_path)
+        if review['status']!='REFINE' or review['failures']:raise ValueError('joint phase requires valid original no-win result')
+        if a['initial_search_sha256']!=legacy.sha(archive_path) or a['initial_review_sha256']!=legacy.sha(review_path):raise ValueError('joint source search changed')
+        if extra!=joint.review(a,legacy.load(SEARCH/'plan-v1.json')):raise ValueError('joint review does not match retained native rows')
+    selected=selection(archive_path,review,extra)
+    if extra is not None:
+        selected['joint_archive_sha256']=legacy.sha(joint_archive_path)
+        selected['joint_review_sha256']=legacy.sha(joint_review_path)
+        selected['joint_protocol_sha256']=legacy.sha(HERE/'JOINT_FOLLOWUP.md')
     selected['search_review_sha256']=legacy.sha(review_path)
     selected['source_plan_sha256']=legacy.sha(SEARCH/'plan-v1.json')
     return selected
 
 
-def selection(search_archive,search_review):
-    if search_review['status']!='PLAYER_WIN_FOUND':raise ValueError('no eligible development winner; use bounded intervention phase')
+def selection(search_archive,search_review,joint_review=None):
+    if search_review['status']!='PLAYER_WIN_FOUND' and (joint_review is None or joint_review['status']!='PLAYER_WIN_FOUND'):raise ValueError('no eligible development winner; use bounded intervention phase')
     average={recipe:sum(next(c['time_s'] for c in g['candidates'] if c['recipe']==recipe)/next(c['time_s'] for c in g['candidates'] if c['recipe']=='baseline')-1 for g in search_review['groups'])/4 for recipe in s.RECIPES}
     global_recipe=min(s.RECIPES,key=lambda name:(average[name],s.RECIPES.index(name)))
     contexts=[]
     for circuit in ['MONZA','SILVERSTONE']:
-        g=min([g for g in search_review['groups'] if g['circuit']==circuit],key=lambda g:(g['best']['gap_best_rival_s'],g['budget']))
+        choices=search_review['groups']+(joint_review['groups'] if joint_review is not None else [])
+        g=min([g for g in choices if g['circuit']==circuit],key=lambda g:(g['best']['gap_best_rival_s'],g['budget']))
         contexts.append({'circuit':circuit,'budget':g['budget'],'player':deepcopy(g['best']['case']),'recipe':g['best']['recipe']})
     contexts.append({'circuit':'ZANDVOORT','budget':12,'player':s.vary(s.baseline('ZANDVOORT',12),global_recipe),'recipe':global_recipe})
     return {'schema':'pitgun.early-playable-reserved-selection/v1','search_archive_sha256':legacy.sha(search_archive),
@@ -42,7 +56,10 @@ def matrix(selected):
     if [c['circuit'] for c in selected['contexts']]!=['MONZA','SILVERSTONE','ZANDVOORT']:raise ValueError('reserved contexts changed')
     result=[]
     for ctx in selected['contexts']:
-        rivals=[r['case'] for r in s.prior(1)['rows'] if r['case']['kind']=='field_envelope_v1' and r['case']['circuit']==ctx['circuit'] and r['case']['effective_budget']==ctx['budget'] and r['case']['actor']!='balanced_reference']
+        if ctx['circuit']=='MONZA' and ctx['budget']==14 and 'joint_archive_sha256' in selected:
+            rivals=joint.rivals()
+        else:
+            rivals=[r['case'] for r in s.prior(1)['rows'] if r['case']['kind']=='field_envelope_v1' and r['case']['circuit']==ctx['circuit'] and r['case']['effective_budget']==ctx['budget'] and r['case']['actor']!='balanced_reference']
         rivals=list({c['actor']:c for c in rivals}.values())
         if len(rivals)!=9:raise ValueError('missing reserved nine')
         for original in rivals+[ctx['player']]:
@@ -88,11 +105,15 @@ def main():
     p=argparse.ArgumentParser()
     for key in ['binary','cache','output','selection']:p.add_argument('--'+key,type=Path,required=True)
     for key in ['search-archive','search-review']:p.add_argument('--'+key,type=Path,required=True)
+    for key in ['joint-archive','joint-review']:p.add_argument('--'+key,type=Path)
     args=p.parse_args();selected=legacy.load(args.selection)
-    if selected!=validated_selection(args.search_archive,args.search_review):raise ValueError('frozen selection differs from development evidence')
-    archive_sha=legacy.sha(args.search_archive);review_sha=legacy.sha(args.search_review)
+    if selected!=validated_selection(args.search_archive,args.search_review,args.joint_archive,args.joint_review):raise ValueError('frozen selection differs from development evidence')
+    evidence=[f for f in [args.search_archive,args.search_review,args.joint_archive,args.joint_review] if f is not None]
+    evidence_sha=[legacy.sha(f) for f in evidence]
     plan=legacy.load(SEARCH/'plan-v1.json');plan['retained_files']=dict(plan['retained_files'])
     for f in list(HERE.glob('*.py'))+list(SEARCH.glob('*.py'))+[SEARCH/'plan-v1.json',SEARCH/'candidate-v1.json',SEARCH/'ACCEPTANCE.md',HERE/'ACCEPTANCE.md',args.selection]:plan['retained_files'][str(f.resolve().relative_to(ROOT))]=legacy.sha(f)
+    if args.joint_archive is not None:
+        for f in [HERE/'JOINT_FOLLOWUP.md',HERE/'reachable-budgets-v1.json']:plan['retained_files'][str(f.relative_to(ROOT))]=legacy.sha(f)
     m=matrix(selected);args.cache.mkdir(parents=True,exist_ok=True)
     with(args.cache.parent/'native-worker.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -104,7 +125,7 @@ def main():
         j=legacy.Journal(args.cache/'journal',worker.cache,worker.identity,m)
         progress=legacy.advance_batch(worker,j,m,args.cache/'progress.json',30,7200.)
         worker.verify()
-        if legacy.sha(args.search_archive)!=archive_sha or legacy.sha(args.search_review)!=review_sha:raise ValueError('development evidence changed during reserve')
+        if [legacy.sha(f) for f in evidence]!=evidence_sha:raise ValueError('development evidence changed during reserve')
         if not progress['complete']:print(progress,flush=True);return
         output=args.cache/'results.json.gz'
         if not output.exists():j.export(output,{'schema':'pitgun.early-playable-reserved-results/v1','selection':selected,'provenance':worker.pin,'source_matrix_sha256':hashlib.sha256(legacy.encoded(m)).hexdigest()})

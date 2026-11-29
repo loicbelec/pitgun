@@ -80,6 +80,51 @@ class ReservedProtocolTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'development review does not match'):
                     r.validated_selection(archive, review)
 
+    def test_joint_extension_has_equal_budget_unchanged_catalog_rivals(self):
+        matrix = r.joint.matrix()
+        self.assertEqual(len(matrix), 18)
+        rivals = r.joint.rivals()
+        self.assertEqual([m['case'] for m in matrix[:9]], rivals)
+        self.assertEqual(len({c['actor'] for c in rivals}), 9)
+        for m in matrix:
+            c = m['case']
+            self.assertEqual(c['circuit'], 'MONZA')
+            self.assertEqual(c['effective_budget'], 14)
+            self.assertEqual(sum(c['effective_allocation']), 14)
+            self.assertEqual(c['seed'], 85331)
+            self.assertEqual(c['downforce'], .5)
+            self.assertEqual(c['initial_fuel_kg'], 100)
+        for m in matrix[9:]:
+            self.assertEqual(m['case']['actor'], 'balanced_reference')
+            self.assertEqual(m['case']['mode'], 'balanced')
+            self.assertEqual(m['case']['effective_allocation'][3], 2)
+
+    def test_joint_winner_unlocks_only_its_equal_budget_reserve_context(self):
+        review = self.development_review()
+        review['status'] = 'REFINE'
+        c = r.joint.matrix()[9]['case']
+        extra = dict(status='PLAYER_WIN_FOUND', groups=[dict(circuit='MONZA', budget=14,
+                         best=dict(case=c, recipe='aero-020', gap_best_rival_s=-10))])
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder)/'archive.json'
+            archive.write_text('{}')
+            selected = r.selection(archive, review, extra)
+        selected['joint_archive_sha256'] = 'validated-test-binding'
+        matrix = r.matrix(selected)
+        monza = [m['case'] for m in matrix if m['case']['circuit']=='MONZA']
+        self.assertEqual(len(matrix), 30)
+        self.assertEqual(len(monza), 10)
+        self.assertTrue(all(c['effective_budget']==14 for c in monza))
+        for c, original in zip(monza[:9], r.joint.rivals()):
+            self.assertEqual({k:v for k,v in c.items() if k not in ['id','seed']},
+                             {k:v for k,v in original.items() if k not in ['id','seed']})
+
+    def test_joint_nonwinner_cannot_open_reserve(self):
+        review = self.development_review()
+        review['status'] = 'REFINE'
+        with self.assertRaisesRegex(ValueError, 'no eligible development winner'):
+            r.selection(Path('not-read'), review, dict(status='REFINE'))
+
 
 if __name__=='__main__':
     unittest.main()

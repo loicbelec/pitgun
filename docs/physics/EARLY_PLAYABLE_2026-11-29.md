@@ -31,8 +31,12 @@ l'ère de l'événement. Aucun moteur n'est offert lors d'un changement d'ère.
   pas chaque allocation possible avec cet ancien moteur. Ces preuves existaient
   déjà ; aucun GP supplémentaire n'est lancé pour cette vérification d'archives.
 - La recherche `early_playable_v1` est plafonnée à 48 GP. Si nécessaire, au plus
-  18 interventions sur les préparations des IA ; puis 30 essais de réserve.
-  Le plafond de calibration est 96. Une victoire de développement seule ne
+  18 essais complémentaires ; puis 30 essais de réserve.
+  Les48 premiers sont terminés sans anomalie, mais sans victoire (Monza12 :
+  P2 à5,409s). Leur verdict REFINE est conservé. Le complément18 est figé dans
+  `early_playable_reserved_v1/JOINT_FOLLOWUP.md` : neuf IA inchangées et neuf
+  réglages combinés du joueur à Monza14, budget HQ réellement accessible.
+  Le plafond de calibration est96. Une victoire de développement seule ne
   sélectionne pas le candidat pour le jeu.
 - Les configurations HQ réelles et les comparaisons natif/WASM doivent compléter
   les champs synthétiques. La recherche sur les pneus communs aux ères reste
