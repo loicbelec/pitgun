@@ -1,0 +1,13 @@
+{
+  "schema": "pitgun.reviewed-thermal-transient-decision/v1",
+  "status": "REFINE",
+  "sourceCommit": "b6dcc33",
+  "numericPass": true,
+  "selected": null,
+  "artifacts": {
+    "experiments/era3_thermal_transient_v1/results/resume-v1.json": "8517f5a49cfac72bc80aee431ff429c58268cda9b7e2cd44f77b5f9fb67e348b",
+    "experiments/era3_thermal_transient_v1/results/review-v1.json": "c2069e144ce4d40e718157268fb57d51ac95e9db9653f1c549904dd51ba42d4e",
+    "experiments/era3_thermal_transient_v1/results/screen-v1.json.gz": "901bda402c352b1d5af41914f5f600fe29b3a9904210536232cb69a52417a8bf"
+  },
+  "next": "Separate V2 single follow-up profile, same gates: faster capacity response and greater evacuation to address Monza carcass and Monaco second-lap deficit. No old gate relaxation."
+}

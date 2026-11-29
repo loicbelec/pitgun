@@ -1,0 +1,14 @@
+{
+  "schema": "pitgun.modern-flow-selected-candidate/v1",
+  "status": "BOUNDED_NATIVE_DEVELOPMENT_ONLY",
+  "hybrid_policy": "experiments/modern_flow_limit_v1/candidate-v1.json",
+  "powered_hardware": "flow3000_hybrid",
+  "initial_fuel_kg": 100.0,
+  "approved_energy_revisions": [
+    "direct_injection_advanced",
+    "hybrid_ice_candidate"
+  ],
+  "minimum_observed_finish_reserve_kg": 11.969371294608608,
+  "unique_powered_cases": 16,
+  "runtime_admitted": false
+}

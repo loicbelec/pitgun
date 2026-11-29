@@ -1,0 +1,7 @@
+{
+  "sourceNativeCommit": "cee045f",
+  "analysisSourceSha256": "a214a51c974b7d7b0eb3fa2d94be0d40922f16edc4700a699ef25610d2bb720c",
+  "allEraAndAdapterGuardAdded": true,
+  "reviewExactlyUnchanged": true,
+  "newNativeCalls": 0
+}

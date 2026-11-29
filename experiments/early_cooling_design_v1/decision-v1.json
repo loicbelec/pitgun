@@ -1,0 +1,19 @@
+{
+  "schema": "pitgun.early-cooling-decision/v1",
+  "source_commit": "50275cc7fe24ada6261bc8d97a026575295ca444",
+  "status": "REFINE",
+  "thermal_development_gates": true,
+  "full_reserve_gate": false,
+  "attempts": 50,
+  "completed_gp": 50,
+  "accepted_laps": 3078,
+  "exact_historical_bridges": 4,
+  "exact_repeats": 2,
+  "runtime_admitted": false,
+  "artifacts": {
+    "era1-v1.json.gz": "c9d5d49fa5b0087fe1f8a47f6b23709f9e71b20be4f15eef25271fe224f65207",
+    "era2-v1.json.gz": "06b695de5df079d67831372b9dcc17247f93cddecef951b4fb4e9cfccacc7f35",
+    "resume-v1.json": "b7587a81d8c4a683de2dd97ecfa8af93905985bd26c5ae3192bb53fac9ea43de",
+    "review-v1.json": "5fa363b268f1dfec8334f5fe6ed54b2b7567db3ba16591f9fe0962924c78c2d4"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "pitgun.early-budget-envelope-decision/v1",
+  "status": "BOUNDED_ENVELOPE_PASS",
+  "source_commit": "9c375eca2dbab286dbdbea79ea9b23438253a0a0",
+  "attempts": 564,
+  "completed_gp": 564,
+  "accepted_laps": 35901,
+  "runtime_admitted": false,
+  "artifacts": {
+    "era1-v1.json.gz": "77c69c3d5c3315fee31a64e29e022a574349bb506e567436f1cf5d2f2093cfc6",
+    "era2-v1.json.gz": "e29be6b6d6298d9322f636db14ab7ba502740cccadae60ebe34a9e5fef4442ae",
+    "resolutions-era1-v1.json.gz": "1f039a5dd4f90cdb545c5b759c37fd79ba01f0ce0455469c7b22ddbe8055dbf9",
+    "resolutions-era2-v1.json.gz": "0eb0263aaaf51f6e11cd9e19818255ad8660db2b6ca0962695de766c12c45e09",
+    "resume-v1.json": "ed9a7ad854061e66e60dbe0bd63bc86b105431a2c6e8f70b88fcb552f9fa4d56",
+    "review-v1.json": "e2ac2f72cb4c0f5189237d29387b49eec450efb91ce9a0c821689b6964c075b8"
+  }
+}

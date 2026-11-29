@@ -1,9 +1,12 @@
 mod catalog;
 pub mod control_prototype;
 mod controlled_stream;
+pub mod cooling_hardware;
+pub mod energy_supply;
 pub mod evidence;
 mod fuel_contract;
 pub mod fuel_preparation;
+pub mod hybrid_hardware;
 mod local_stream;
 pub mod physical_events;
 mod power_stream;

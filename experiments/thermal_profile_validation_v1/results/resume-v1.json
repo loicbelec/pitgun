@@ -1,0 +1,8 @@
+{
+  "schema": "pitgun.frozen-thermal-validation-resume/v1",
+  "sourceCommit": "cee045f",
+  "nativeCalls": 0,
+  "checkedFiles": 238,
+  "identicalBytesAndMtimes": true,
+  "reviewSha256": "20264dbb28068165774ce073bb5be5626212b6d126ae22eff6864c4f11600876"
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "pitgun.hybrid-screen-decision/v1",
+  "source_commit": "2635c3938413c5673ec93753b10fd69484e67625",
+  "status": "HYBRID_CHAIN_PASS_100KG_REFINE",
+  "attempts": 20,
+  "completed_gp": 5,
+  "accepted_laps": 1118,
+  "hybrid_chain_pass": true,
+  "modern100kg_gate": false,
+  "exact_historical_bridges": 6,
+  "exact_repeats": 2,
+  "runtime_admitted": false,
+  "artifacts": {
+    "era1-v1.json.gz": "ad044fe1fbd366e065b92256b26eeaacefc2345e8ff6d887a34b0333e4e050de",
+    "era2-v1.json.gz": "90a554e30906c191d3874be28f4f4dc94def634ed3079c82c6e49ad034c82e99",
+    "era3-v1.json.gz": "a4a2df2e263f277a317392509eb854e5cecd6ada233b6905639ad728e3feec72",
+    "resume-v1.json": "989e0445ee85e32b37993710c5c008bbfcad6ed15ba3bb736c44f0d990669102",
+    "review-v1.json": "1dc72f71ada8e727944ad9fe59411db969ce3b574535390bae91566a4b306fcc"
+  }
+}

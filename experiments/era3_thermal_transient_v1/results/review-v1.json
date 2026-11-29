@@ -1,0 +1,3094 @@
+{
+  "schema": "pitgun.era3-thermal-transient-review/v1",
+  "complete": true,
+  "numerical_pass": true,
+  "attempts": 57,
+  "reused_gp": 9,
+  "new_native_gp": 48,
+  "new_native_laps": 3152,
+  "exact_repeats": [
+    true,
+    true,
+    true
+  ],
+  "profiles": {
+    "rolling-heat-065": {
+      "screen_pass": false,
+      "contexts": [
+        {
+          "circuit": "BARCELONA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 3,
+              "first_lap_end_c": 81.50074711425175,
+              "second_lap_mean_temperature_grip": 0.8851035065965133
+            },
+            {
+              "starts_lap": 23,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 3,
+              "first_lap_end_c": 81.19664566112435,
+              "second_lap_mean_temperature_grip": 0.8814001967302849
+            },
+            {
+              "starts_lap": 45,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 3,
+              "first_lap_end_c": 80.89506144437465,
+              "second_lap_mean_temperature_grip": 0.877765787391426
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 33,
+              "surface_mean_c": 148.70016461344474,
+              "surface_max_c": 150.4004340032754,
+              "carcass_mean_c": 161.81423299393825,
+              "temperature_grip_mean": 0.7107101209439199,
+              "surface_drift_c": -1.5009079839678918
+            },
+            {
+              "ends_lap": 66,
+              "surface_mean_c": 148.09062951550408,
+              "surface_max_c": 149.93094033383065,
+              "carcass_mean_c": 161.44683381609207,
+              "temperature_grip_mean": 0.7183276924285692,
+              "surface_drift_c": -1.7021679641803757
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": false,
+            "second_lap_grip_floor093": false,
+            "late_surface_band": false,
+            "late_surface_peak_ceiling140": false,
+            "late_carcass_ceiling145": false,
+            "late_grip_floor093": false,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": false,
+          "plans": {
+            "1": {
+              "case_id": "III/stop-diagnostic-v1/BARCELONA/hard1",
+              "ok": true,
+              "time_s": 7240.329257537118,
+              "drive_s": 7218.329257537118,
+              "service_s": 22.0,
+              "finish_fuel_kg": 26.01721443775352,
+              "minimum_wear_grip": 0.8,
+              "mean_wear_grip": 0.9369006089115318,
+              "mean_temperature_grip": 0.7551775698300934,
+              "mean_surface_c": 139.4647251256678,
+              "hot_fraction": 0.8219864289019881,
+              "cold_fraction": 0.06643172128344661,
+              "near_full_wear_laps": 11,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                },
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/stop-diagnostic-v1/BARCELONA/hard2",
+              "ok": true,
+              "time_s": 6879.648060837071,
+              "drive_s": 6835.648060837071,
+              "service_s": 44.0,
+              "finish_fuel_kg": 20.037543345569958,
+              "minimum_wear_grip": 0.9352525665470736,
+              "mean_wear_grip": 0.9853588018677719,
+              "mean_temperature_grip": 0.7940625736387016,
+              "mean_surface_c": 133.02474075447654,
+              "hot_fraction": 0.7177867482504571,
+              "cold_fraction": 0.10514119777694149,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.7267494547277017,
+                  "end_wear_grip": 0.9352525665470736
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.7029744011419309,
+                  "end_wear_grip": 0.9419832587291552
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.6788636981089298,
+                  "end_wear_grip": 0.9481928537167672
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/stop-diagnostic-v1/BARCELONA/hard3",
+              "ok": true,
+              "time_s": 6665.888460079663,
+              "drive_s": 6599.888460079663,
+              "service_s": 66.0,
+              "finish_fuel_kg": 16.415609957995848,
+              "minimum_wear_grip": 0.9775804159457094,
+              "mean_wear_grip": 0.9935753716193958,
+              "mean_temperature_grip": 0.8408549648085303,
+              "mean_surface_c": 125.83239012487152,
+              "hot_fraction": 0.6082770902984789,
+              "cold_fraction": 0.1463215365490197,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.48437531295255654,
+                  "end_wear_grip": 0.9804041627275035
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.5103652085284897,
+                  "end_wear_grip": 0.9775804159457094
+                },
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.4615067727716006,
+                  "end_wear_grip": 0.9826043262400065
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.4869056081555749,
+                  "end_wear_grip": 0.9801448910483566
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -213.7596007574084
+        },
+        {
+          "circuit": "MONZA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 3,
+              "first_lap_end_c": 82.09560102354135,
+              "second_lap_mean_temperature_grip": 0.8994599964311689
+            },
+            {
+              "starts_lap": 18,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 3,
+              "first_lap_end_c": 81.77764809943503,
+              "second_lap_mean_temperature_grip": 0.8965232391878211
+            },
+            {
+              "starts_lap": 36,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 3,
+              "first_lap_end_c": 81.35961445328797,
+              "second_lap_mean_temperature_grip": 0.892212379828414
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 26,
+              "surface_mean_c": 165.77290006090251,
+              "surface_max_c": 168.8529339256803,
+              "carcass_mean_c": 183.01962430812438,
+              "temperature_grip_mean": 0.6500000000000002,
+              "surface_drift_c": -0.8140530484704414
+            },
+            {
+              "ends_lap": 53,
+              "surface_mean_c": 163.8810200102823,
+              "surface_max_c": 166.93568303462868,
+              "carcass_mean_c": 181.18988922732734,
+              "temperature_grip_mean": 0.6500000000000001,
+              "surface_drift_c": -1.0174222132606872
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": false,
+            "second_lap_grip_floor093": false,
+            "late_surface_band": false,
+            "late_surface_peak_ceiling140": false,
+            "late_carcass_ceiling145": false,
+            "late_grip_floor093": false,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": false,
+          "plans": {
+            "1": {
+              "case_id": "III/stop-diagnostic-v1/MONZA/hard1",
+              "ok": true,
+              "time_s": 6384.257152489267,
+              "drive_s": 6362.257152489267,
+              "service_s": 22.0,
+              "finish_fuel_kg": 18.508312085932804,
+              "minimum_wear_grip": 0.8,
+              "mean_wear_grip": 0.9416555012678539,
+              "mean_temperature_grip": 0.7276311901751871,
+              "mean_surface_c": 147.03493598891328,
+              "hot_fraction": 0.8169766717305116,
+              "cold_fraction": 0.07280403591462657,
+              "near_full_wear_laps": 8,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                },
+                {
+                  "compound": "hard",
+                  "laps": 27,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/stop-diagnostic-v1/MONZA/hard2",
+              "ok": true,
+              "time_s": 6103.58762013348,
+              "drive_s": 6059.58762013348,
+              "service_s": 44.0,
+              "finish_fuel_kg": 13.935593842594308,
+              "minimum_wear_grip": 0.9485661460758832,
+              "mean_wear_grip": 0.9889430320331155,
+              "mean_temperature_grip": 0.7726066079180275,
+              "mean_surface_c": 136.49809831467616,
+              "hot_fraction": 0.7110969497205339,
+              "cold_fraction": 0.11505574557982873,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.6485060962149761,
+                  "end_wear_grip": 0.9551931258836878
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.6773369352912402,
+                  "end_wear_grip": 0.9485661460758832
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.6434572344684982,
+                  "end_wear_grip": 0.9562740288969793
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/stop-diagnostic-v1/MONZA/hard3",
+              "ok": true,
+              "time_s": 5962.9835778349925,
+              "drive_s": 5896.9835778349925,
+              "service_s": 66.0,
+              "finish_fuel_kg": 11.628107260196014,
+              "minimum_wear_grip": 0.9842221680324827,
+              "mean_wear_grip": 0.9951577431421633,
+              "mean_temperature_grip": 0.8187697828372674,
+              "mean_surface_c": 127.26323721467443,
+              "hot_fraction": 0.6010292674665035,
+              "cold_fraction": 0.1572472514066899,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.43700027074296494,
+                  "end_wear_grip": 0.9846955297041522
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.423653774810106,
+                  "end_wear_grip": 0.9857284089475453
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.4105308185693446,
+                  "end_wear_grip": 0.9866766217564006
+                },
+                {
+                  "compound": "hard",
+                  "laps": 14,
+                  "end_wear": 0.44282280788785766,
+                  "end_wear_grip": 0.9842221680324827
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -140.6040422984879
+        },
+        {
+          "circuit": "MONACO",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 4,
+              "first_lap_end_c": 78.67958618630777,
+              "second_lap_mean_temperature_grip": 0.8271687464074172
+            },
+            {
+              "starts_lap": 27,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 5,
+              "first_lap_end_c": 78.37822292158174,
+              "second_lap_mean_temperature_grip": 0.8232458016347962
+            },
+            {
+              "starts_lap": 53,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 5,
+              "first_lap_end_c": 78.08756886118073,
+              "second_lap_mean_temperature_grip": 0.8194065604745389
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 39,
+              "surface_mean_c": 141.6137938057146,
+              "surface_max_c": 142.26433094089654,
+              "carcass_mean_c": 153.82529091451443,
+              "temperature_grip_mean": 0.7962386053111468,
+              "surface_drift_c": 0.07003419467289973
+            },
+            {
+              "ends_lap": 78,
+              "surface_mean_c": 140.20094581671748,
+              "surface_max_c": 140.84851187808368,
+              "carcass_mean_c": 152.6655466926076,
+              "temperature_grip_mean": 0.8122496530106591,
+              "surface_drift_c": 0.06268878215200857
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": false,
+            "second_lap_grip_floor093": false,
+            "late_surface_band": false,
+            "late_surface_peak_ceiling140": false,
+            "late_carcass_ceiling145": false,
+            "late_grip_floor093": false,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": false,
+          "plans": {
+            "1": {
+              "case_id": "III/stop-diagnostic-v1/MONACO/hard1",
+              "ok": true,
+              "time_s": 6578.1678601728345,
+              "drive_s": 6556.1678601728345,
+              "service_s": 22.0,
+              "finish_fuel_kg": 34.69415510761907,
+              "minimum_wear_grip": 0.9079267547215301,
+              "mean_wear_grip": 0.9798442655444407,
+              "mean_temperature_grip": 0.8715861372193786,
+              "mean_surface_c": 126.03419807384108,
+              "hot_fraction": 0.6719050508768767,
+              "cold_fraction": 0.10456567700276166,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.8059707726329235,
+                  "end_wear_grip": 0.9079267547215301
+                },
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.7609831891317961,
+                  "end_wear_grip": 0.924417066455078
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/stop-diagnostic-v1/MONACO/hard2",
+              "ok": true,
+              "time_s": 6432.588585572773,
+              "drive_s": 6388.588585572773,
+              "service_s": 44.0,
+              "finish_fuel_kg": 32.610916045127354,
+              "minimum_wear_grip": 0.9785303089583808,
+              "mean_wear_grip": 0.9934176825165676,
+              "mean_temperature_grip": 0.9068562686624773,
+              "mean_surface_c": 117.94496687448589,
+              "hot_fraction": 0.4890074166895409,
+              "cold_fraction": 0.16469599045170083,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.5019874700235121,
+                  "end_wear_grip": 0.9785303089583808
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.48271618869938165,
+                  "end_wear_grip": 0.980572404794283
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4667932811847675,
+                  "end_wear_grip": 0.9821179769098491
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/stop-diagnostic-v1/MONACO/hard3",
+              "ok": true,
+              "time_s": 6376.710467651078,
+              "drive_s": 6310.710467651078,
+              "service_s": 66.0,
+              "finish_fuel_kg": 31.770373064917848,
+              "minimum_wear_grip": 0.9897845481017938,
+              "mean_wear_grip": 0.9959920410642419,
+              "mean_temperature_grip": 0.92875382282263,
+              "mean_surface_c": 111.19953486341319,
+              "hot_fraction": 0.30750158963728036,
+              "cold_fraction": 0.22147537621432348,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.34932365705684865,
+                  "end_wear_grip": 0.9903332201241632
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.3598533388437533,
+                  "end_wear_grip": 0.9897845481017938
+                },
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3332968721438666,
+                  "end_wear_grip": 0.9911128124737676
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.34458935458050954,
+                  "end_wear_grip": 0.9905702812006987
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -55.878117921694866
+        }
+      ]
+    },
+    "capacity025": {
+      "screen_pass": false,
+      "contexts": [
+        {
+          "circuit": "BARCELONA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 103.6107874367698,
+              "second_lap_mean_temperature_grip": 0.9543935661862543
+            },
+            {
+              "starts_lap": 23,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 103.00332102822843,
+              "second_lap_mean_temperature_grip": 0.9583570550596852
+            },
+            {
+              "starts_lap": 45,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 102.42852344038008,
+              "second_lap_mean_temperature_grip": 0.9619504668984157
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 33,
+              "surface_mean_c": 147.25561809258105,
+              "surface_max_c": 152.00566133167902,
+              "carcass_mean_c": 160.21381729200976,
+              "temperature_grip_mean": 0.7283329122631896,
+              "surface_drift_c": -0.12297206020355134
+            },
+            {
+              "ends_lap": 66,
+              "surface_mean_c": 146.1908402116488,
+              "surface_max_c": 151.02808860800266,
+              "carcass_mean_c": 159.28742245430135,
+              "temperature_grip_mean": 0.7413790494609616,
+              "surface_drift_c": -0.2552639662891636
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": true,
+            "late_surface_band": false,
+            "late_surface_peak_ceiling140": false,
+            "late_carcass_ceiling145": false,
+            "late_grip_floor093": false,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": true,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard1/capacity025",
+              "ok": true,
+              "time_s": 7617.7926395566965,
+              "drive_s": 7595.7926395566965,
+              "service_s": 22.0,
+              "finish_fuel_kg": 31.532091986292894,
+              "minimum_wear_grip": 0.8,
+              "mean_wear_grip": 0.9193059769461004,
+              "mean_temperature_grip": 0.7058090424702739,
+              "mean_surface_c": 148.16031816943905,
+              "hot_fraction": 0.9567536573776816,
+              "cold_fraction": 0.016365863499209047,
+              "near_full_wear_laps": 17,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                },
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard2/capacity025",
+              "ok": true,
+              "time_s": 7438.6198157683475,
+              "drive_s": 7394.6198157683475,
+              "service_s": 44.0,
+              "finish_fuel_kg": 28.204089467901273,
+              "minimum_wear_grip": 0.880695495867971,
+              "mean_wear_grip": 0.9740388445793381,
+              "mean_temperature_grip": 0.69830154232645,
+              "mean_surface_c": 148.16757439216497,
+              "hot_fraction": 0.9332328303597253,
+              "cold_fraction": 0.025222910392409304,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.8675268134749559,
+                  "end_wear_grip": 0.880695495867971
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.8352653876254148,
+                  "end_wear_grip": 0.8956813101151642
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.8039117545433669,
+                  "end_wear_grip": 0.9087411245740227
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard3/capacity025",
+              "ok": true,
+              "time_s": 7360.185048507634,
+              "drive_s": 7294.185048507634,
+              "service_s": 66.0,
+              "finish_fuel_kg": 26.54648549909262,
+              "minimum_wear_grip": 0.9561300178426295,
+              "mean_wear_grip": 0.9889191524864771,
+              "mean_temperature_grip": 0.7061408340687807,
+              "mean_surface_c": 146.82751270691773,
+              "hot_fraction": 0.9097226123186816,
+              "cold_fraction": 0.034097141496485114,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.6250222302615956,
+                  "end_wear_grip": 0.9600298272106079
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.6441361387540071,
+                  "end_wear_grip": 0.9561300178426295
+                },
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.5878127349577299,
+                  "end_wear_grip": 0.9667541385395325
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.6094597472692057,
+                  "end_wear_grip": 0.9629764655450955
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -78.43476726071367
+        },
+        {
+          "circuit": "MONZA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 110.82230555114869,
+              "second_lap_mean_temperature_grip": 0.9262240212929699
+            },
+            {
+              "starts_lap": 18,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 110.19796368062822,
+              "second_lap_mean_temperature_grip": 0.9280759753605774
+            },
+            {
+              "starts_lap": 36,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 109.54962178548216,
+              "second_lap_mean_temperature_grip": 0.936915685285332
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 26,
+              "surface_mean_c": 163.01189819515497,
+              "surface_max_c": 169.13116140258717,
+              "carcass_mean_c": 179.65359334026675,
+              "temperature_grip_mean": 0.6500000000000009,
+              "surface_drift_c": -0.444870351345628
+            },
+            {
+              "ends_lap": 53,
+              "surface_mean_c": 160.63673375540583,
+              "surface_max_c": 166.50771375312578,
+              "carcass_mean_c": 177.22395654464154,
+              "temperature_grip_mean": 0.6500006200600152,
+              "surface_drift_c": -0.5207129625227935
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": false,
+            "late_surface_band": false,
+            "late_surface_peak_ceiling140": false,
+            "late_carcass_ceiling145": false,
+            "late_grip_floor093": false,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": false,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard1/capacity025",
+              "ok": true,
+              "time_s": 6740.967069370143,
+              "drive_s": 6718.967069370143,
+              "service_s": 22.0,
+              "finish_fuel_kg": 23.623995537470318,
+              "minimum_wear_grip": 0.8,
+              "mean_wear_grip": 0.9056053024391719,
+              "mean_temperature_grip": 0.6690066891472625,
+              "mean_surface_c": 161.75250330402548,
+              "hot_fraction": 0.9549489610141417,
+              "cold_fraction": 0.022560555327110113,
+              "near_full_wear_laps": 18,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                },
+                {
+                  "compound": "hard",
+                  "laps": 27,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard2/capacity025",
+              "ok": true,
+              "time_s": 6507.268940282137,
+              "drive_s": 6463.268940282137,
+              "service_s": 44.0,
+              "finish_fuel_kg": 19.581488391087415,
+              "minimum_wear_grip": 0.8248629820278103,
+              "mean_wear_grip": 0.9648578621045888,
+              "mean_temperature_grip": 0.6796803456188528,
+              "mean_surface_c": 160.85245786420802,
+              "hot_fraction": 0.9289379432796204,
+              "cold_fraction": 0.03513597346815736,
+              "near_full_wear_laps": 1,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.9478792660891381,
+                  "end_wear_grip": 0.8357360627238419
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.9646169056878564,
+                  "end_wear_grip": 0.8248629820278103
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.9131943588994019,
+                  "end_wear_grip": 0.8565588688979939
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard3/capacity025",
+              "ok": true,
+              "time_s": 6422.466178748964,
+              "drive_s": 6356.466178748966,
+              "service_s": 66.0,
+              "finish_fuel_kg": 17.906957334492535,
+              "minimum_wear_grip": 0.9442182570947242,
+              "mean_wear_grip": 0.9874089979431967,
+              "mean_temperature_grip": 0.690155733449268,
+              "mean_surface_c": 157.97153881380802,
+              "hot_fraction": 0.9035808755003177,
+              "cold_fraction": 0.047615751075943014,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.694561628159523,
+                  "end_wear_grip": 0.9442182570947242
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.6666724585247261,
+                  "end_wear_grip": 0.9511097596614619
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.6465538858408142,
+                  "end_wear_grip": 0.9556137976802199
+                },
+                {
+                  "compound": "hard",
+                  "laps": 14,
+                  "end_wear": 0.6771400427882274,
+                  "end_wear_grip": 0.9486141177681632
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -84.802761533173
+        },
+        {
+          "circuit": "MONACO",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 96.64975005211936,
+              "second_lap_mean_temperature_grip": 0.9843691001207788
+            },
+            {
+              "starts_lap": 27,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 96.02604147512307,
+              "second_lap_mean_temperature_grip": 0.9819479833604535
+            },
+            {
+              "starts_lap": 53,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 95.41420684375034,
+              "second_lap_mean_temperature_grip": 0.9793442811717786
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 39,
+              "surface_mean_c": 140.501573949926,
+              "surface_max_c": 143.69173501748892,
+              "carcass_mean_c": 152.41447670660045,
+              "temperature_grip_mean": 0.8086308817612818,
+              "surface_drift_c": -0.5477472104113019
+            },
+            {
+              "ends_lap": 78,
+              "surface_mean_c": 139.3298451382738,
+              "surface_max_c": 142.64147015262907,
+              "carcass_mean_c": 151.56039594808817,
+              "temperature_grip_mean": 0.8216460241111421,
+              "surface_drift_c": -0.5061044660425011
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": true,
+            "late_surface_band": false,
+            "late_surface_peak_ceiling140": false,
+            "late_carcass_ceiling145": false,
+            "late_grip_floor093": false,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": true,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard1/capacity025",
+              "ok": true,
+              "time_s": 6843.623349118759,
+              "drive_s": 6821.623349118759,
+              "service_s": 22.0,
+              "finish_fuel_kg": 38.14655684681027,
+              "minimum_wear_grip": 0.8676517081033117,
+              "mean_wear_grip": 0.9712348592941213,
+              "mean_temperature_grip": 0.8151107763084063,
+              "mean_surface_c": 137.59419619621036,
+              "hot_fraction": 0.9185440231465423,
+              "cold_fraction": 0.02519349063287419,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.8930409347605759,
+                  "end_wear_grip": 0.8676517081033117
+                },
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.8395621534496829,
+                  "end_wear_grip": 0.8937786157391143
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard2/capacity025",
+              "ok": true,
+              "time_s": 6770.763014844665,
+              "drive_s": 6726.763014844663,
+              "service_s": 44.0,
+              "finish_fuel_kg": 36.803912115733034,
+              "minimum_wear_grip": 0.9667060122657576,
+              "mean_wear_grip": 0.9909936928234206,
+              "mean_temperature_grip": 0.8220888135229416,
+              "mean_surface_c": 135.73449103334963,
+              "hot_fraction": 0.873593256969761,
+              "cold_fraction": 0.03840110613730887,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.588102055548559,
+                  "end_wear_grip": 0.9667060122657576
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.5614993873963644,
+                  "end_wear_grip": 0.970877568846107
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.5405343110093648,
+                  "end_wear_grip": 0.9738231459931249
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard3/capacity025",
+              "ok": true,
+              "time_s": 6742.699255680425,
+              "drive_s": 6676.699255680425,
+              "service_s": 66.0,
+              "finish_fuel_kg": 36.09042324031774,
+              "minimum_wear_grip": 0.9852619289931354,
+              "mean_wear_grip": 0.994996560965823,
+              "mean_temperature_grip": 0.8318319413510241,
+              "mean_surface_c": 133.645132785493,
+              "hot_fraction": 0.8323843707189282,
+              "cold_fraction": 0.05173324102150007,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.4220224932011589,
+                  "end_wear_grip": 0.985849828963006
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.4297957263898615,
+                  "end_wear_grip": 0.9852619289931354
+                },
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3968652051570047,
+                  "end_wear_grip": 0.9875974580027999
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.4064426640717401,
+                  "end_wear_grip": 0.986959018861964
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -28.063759164239855
+        }
+      ]
+    },
+    "exchange150": {
+      "screen_pass": false,
+      "contexts": [
+        {
+          "circuit": "BARCELONA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 4,
+              "first_lap_end_c": 76.89941228127863,
+              "second_lap_mean_temperature_grip": 0.8261659037783525
+            },
+            {
+              "starts_lap": 23,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 4,
+              "first_lap_end_c": 76.5893177043373,
+              "second_lap_mean_temperature_grip": 0.8217214775347658
+            },
+            {
+              "starts_lap": 45,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 5,
+              "first_lap_end_c": 76.26324704972077,
+              "second_lap_mean_temperature_grip": 0.8173905847576373
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 33,
+              "surface_mean_c": 122.86624733871069,
+              "surface_max_c": 124.34930370742195,
+              "carcass_mean_c": 142.3734299323401,
+              "temperature_grip_mean": 0.9625900076007118,
+              "surface_drift_c": -0.23088972331891
+            },
+            {
+              "ends_lap": 66,
+              "surface_mean_c": 122.34714316599326,
+              "surface_max_c": 123.76503944531538,
+              "carcass_mean_c": 142.23116044812016,
+              "temperature_grip_mean": 0.9654853019394686,
+              "surface_drift_c": -0.25569864962217537
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": false,
+            "second_lap_grip_floor093": false,
+            "late_surface_band": true,
+            "late_surface_peak_ceiling140": true,
+            "late_carcass_ceiling145": true,
+            "late_grip_floor093": true,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": false,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard1/exchange150",
+              "ok": true,
+              "time_s": 6233.362922071174,
+              "drive_s": 6211.362922071174,
+              "service_s": 22.0,
+              "finish_fuel_kg": 11.176771862843898,
+              "minimum_wear_grip": 0.9040271905617803,
+              "mean_wear_grip": 0.9766348104226189,
+              "mean_temperature_grip": 0.9560821446781235,
+              "mean_surface_c": 113.59799459914936,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.13226384991292453,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 0.8156282908507498,
+                  "end_wear_grip": 0.9040271905617803
+                },
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 0.78934196698522,
+                  "end_wear_grip": 0.9143363170396808
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard2/exchange150",
+              "ok": true,
+              "time_s": 6223.160520278478,
+              "drive_s": 6179.160520278478,
+              "service_s": 44.0,
+              "finish_fuel_kg": 10.570351072096626,
+              "minimum_wear_grip": 0.9730798836464829,
+              "mean_wear_grip": 0.9914700677915789,
+              "mean_temperature_grip": 0.9525593791759494,
+              "mean_surface_c": 108.85990487790626,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.20008610918921974,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5460214971016771,
+                  "end_wear_grip": 0.9730798836464829
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5354846928979574,
+                  "end_wear_grip": 0.9744903390965053
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5240463961819943,
+                  "end_wear_grip": 0.975943708803475
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard3/exchange150",
+              "ok": true,
+              "time_s": 6255.254798118953,
+              "drive_s": 6189.254798118953,
+              "service_s": 66.0,
+              "finish_fuel_kg": 10.579320896665726,
+              "minimum_wear_grip": 0.986045693480422,
+              "mean_wear_grip": 0.9947951709860285,
+              "mean_temperature_grip": 0.9476809517647132,
+              "mean_surface_c": 104.43664416890405,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.26574830465157895,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.4014657308012385,
+                  "end_wear_grip": 0.9872947723631524
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.41936158023565656,
+                  "end_wear_grip": 0.986045693480422
+                },
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.3902187399939894,
+                  "end_wear_grip": 0.988022081222273
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.4072014254249901,
+                  "end_wear_grip": 0.9869070602652583
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 32.094277840475115
+        },
+        {
+          "circuit": "MONZA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 4,
+              "first_lap_end_c": 77.26112537019807,
+              "second_lap_mean_temperature_grip": 0.8394919338823037
+            },
+            {
+              "starts_lap": 18,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 4,
+              "first_lap_end_c": 76.95339912568978,
+              "second_lap_mean_temperature_grip": 0.8364885943987553
+            },
+            {
+              "starts_lap": 36,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 4,
+              "first_lap_end_c": 76.62152312364125,
+              "second_lap_mean_temperature_grip": 0.8315641235073042
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 26,
+              "surface_mean_c": 127.45440709537468,
+              "surface_max_c": 129.501477434302,
+              "carcass_mean_c": 152.45054283934988,
+              "temperature_grip_mean": 0.932507934049441,
+              "surface_drift_c": 0.23895829047836514
+            },
+            {
+              "ends_lap": 53,
+              "surface_mean_c": 126.52584819471952,
+              "surface_max_c": 128.62166906027585,
+              "carcass_mean_c": 151.81756276174656,
+              "temperature_grip_mean": 0.9392599482254934,
+              "surface_drift_c": 0.42168500697037814
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": false,
+            "second_lap_grip_floor093": false,
+            "late_surface_band": true,
+            "late_surface_peak_ceiling140": true,
+            "late_carcass_ceiling145": false,
+            "late_grip_floor093": true,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": false,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard1/exchange150",
+              "ok": true,
+              "time_s": 5594.866475173532,
+              "drive_s": 5572.866475173532,
+              "service_s": 22.0,
+              "finish_fuel_kg": 7.808267078425544,
+              "minimum_wear_grip": 0.9536229180921084,
+              "mean_wear_grip": 0.986919498127691,
+              "mean_temperature_grip": 0.9429711209575041,
+              "mean_surface_c": 115.58186079034338,
+              "hot_fraction": 0.354799817422993,
+              "cold_fraction": 0.12754389746976377,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.6556550758556295,
+                  "end_wear_grip": 0.9536229180921084
+                },
+                {
+                  "compound": "hard",
+                  "laps": 27,
+                  "end_wear": 0.6464180301381545,
+                  "end_wear_grip": 0.9556429442161206
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard2/exchange150",
+              "ok": true,
+              "time_s": 5597.493473164274,
+              "drive_s": 5553.493473164274,
+              "service_s": 44.0,
+              "finish_fuel_kg": 7.356276977573211,
+              "minimum_wear_grip": 0.9841921915500402,
+              "mean_wear_grip": 0.9942358214146774,
+              "mean_temperature_grip": 0.9449688007993935,
+              "mean_surface_c": 110.01857517400391,
+              "hot_fraction": 0.1229935826922455,
+              "cold_fraction": 0.1932877294040908,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.4273425262108268,
+                  "end_wear_grip": 0.9854500304123509
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.44318573071554584,
+                  "end_wear_grip": 0.9841921915500402
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.42523392925338527,
+                  "end_wear_grip": 0.9856098108611995
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard3/exchange150",
+              "ok": true,
+              "time_s": 5624.797355146391,
+              "drive_s": 5558.797355146392,
+              "service_s": 66.0,
+              "finish_fuel_kg": 7.527726976919125,
+              "minimum_wear_grip": 0.9911893162460444,
+              "mean_wear_grip": 0.9961486023982377,
+              "mean_temperature_grip": 0.9433547175155097,
+              "mean_surface_c": 104.95744359581995,
+              "hot_fraction": 0.0019925261717439555,
+              "cold_fraction": 0.25791003258590683,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.32882808654480566,
+                  "end_wear_grip": 0.9913189421638386
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3236599141928485,
+                  "end_wear_grip": 0.9915515240027262
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.31506017535840297,
+                  "end_wear_grip": 0.9919252337921316
+                },
+                {
+                  "compound": "hard",
+                  "laps": 14,
+                  "end_wear": 0.33165024923136205,
+                  "end_wear_grip": 0.9911893162460444
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 27.303881982116764
+        },
+        {
+          "circuit": "MONACO",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 8,
+              "first_lap_end_c": 74.86609652888008,
+              "second_lap_mean_temperature_grip": 0.7738259959226474
+            },
+            {
+              "starts_lap": 27,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 9,
+              "first_lap_end_c": 74.57737002127101,
+              "second_lap_mean_temperature_grip": 0.7697446220093571
+            },
+            {
+              "starts_lap": 53,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 9,
+              "first_lap_end_c": 74.29097165862899,
+              "second_lap_mean_temperature_grip": 0.7657302994056385
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 39,
+              "surface_mean_c": 108.53636003668358,
+              "surface_max_c": 109.16550015109145,
+              "carcass_mean_c": 123.30470473613215,
+              "temperature_grip_mean": 0.9994536045279594,
+              "surface_drift_c": 0.06979186001605342
+            },
+            {
+              "ends_lap": 78,
+              "surface_mean_c": 107.09431658937366,
+              "surface_max_c": 107.7483748760706,
+              "carcass_mean_c": 121.82800247845773,
+              "temperature_grip_mean": 0.9980245667665822,
+              "surface_drift_c": 0.03795188784884829
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": false,
+            "second_lap_grip_floor093": false,
+            "late_surface_band": true,
+            "late_surface_peak_ceiling140": true,
+            "late_carcass_ceiling145": true,
+            "late_grip_floor093": true,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": false,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard1/exchange150",
+              "ok": true,
+              "time_s": 6258.944707821352,
+              "drive_s": 6236.944707821352,
+              "service_s": 22.0,
+              "finish_fuel_kg": 31.297817064640792,
+              "minimum_wear_grip": 0.9509106956412393,
+              "mean_wear_grip": 0.986002689703531,
+              "mean_temperature_grip": 0.9611530245292182,
+              "mean_surface_c": 100.62505926046654,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.21556799031968157,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.6675240764999777,
+                  "end_wear_grip": 0.9509106956412393
+                },
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.6464536394855566,
+                  "end_wear_grip": 0.955635306183958
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard2/exchange150",
+              "ok": true,
+              "time_s": 6321.044656102213,
+              "drive_s": 6277.044656102213,
+              "service_s": 44.0,
+              "finish_fuel_kg": 31.683886278121424,
+              "minimum_wear_grip": 0.9826079624495927,
+              "mean_wear_grip": 0.9935827828333966,
+              "mean_temperature_grip": 0.9418248519738737,
+              "mean_surface_c": 96.9567760295641,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.3275843697144099,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.46146671036919323,
+                  "end_wear_grip": 0.9826079624495927
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.45177178490010095,
+                  "end_wear_grip": 0.9834665041430394
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4443643596985687,
+                  "end_wear_grip": 0.984094453968953
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard3/exchange150",
+              "ok": true,
+              "time_s": 6395.683990726503,
+              "drive_s": 6329.683990726503,
+              "service_s": 66.0,
+              "finish_fuel_kg": 32.13707142894414,
+              "minimum_wear_grip": 0.989730766008815,
+              "mean_wear_grip": 0.9956672619204242,
+              "mean_temperature_grip": 0.9240279432320596,
+              "mean_surface_c": 93.8605257740232,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.4323402128860095,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.35036602431341607,
+                  "end_wear_grip": 0.9902802376060824
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.3608550236916533,
+                  "end_wear_grip": 0.989730766008815
+                },
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3413921033852656,
+                  "end_wear_grip": 0.9907271155551322
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.3523653822703533,
+                  "end_wear_grip": 0.9901778044403018
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 74.63933462429031
+        }
+      ]
+    },
+    "fast025_exchange135": {
+      "screen_pass": false,
+      "contexts": [
+        {
+          "circuit": "BARCELONA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 94.15958412379062,
+              "second_lap_mean_temperature_grip": 0.9896417325800798
+            },
+            {
+              "starts_lap": 23,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 93.56366306429966,
+              "second_lap_mean_temperature_grip": 0.9892047856872128
+            },
+            {
+              "starts_lap": 45,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 92.97892349755872,
+              "second_lap_mean_temperature_grip": 0.9885456483574516
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 33,
+              "surface_mean_c": 129.69285079326463,
+              "surface_max_c": 134.05505039845497,
+              "carcass_mean_c": 147.61691003297648,
+              "temperature_grip_mean": 0.9134359440414453,
+              "surface_drift_c": -0.7491707088250621
+            },
+            {
+              "ends_lap": 66,
+              "surface_mean_c": 129.13643119847669,
+              "surface_max_c": 133.5825501183475,
+              "carcass_mean_c": 147.4932331806278,
+              "temperature_grip_mean": 0.9179605133101244,
+              "surface_drift_c": -0.7004377305964624
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": true,
+            "late_surface_band": true,
+            "late_surface_peak_ceiling140": true,
+            "late_carcass_ceiling145": false,
+            "late_grip_floor093": false,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": true,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard1/fast025_exchange135",
+              "ok": true,
+              "time_s": 6446.91583232898,
+              "drive_s": 6424.91583232898,
+              "service_s": 22.0,
+              "finish_fuel_kg": 14.250809593672466,
+              "minimum_wear_grip": 0.8696492661977998,
+              "mean_wear_grip": 0.9701860552044717,
+              "mean_temperature_grip": 0.9064510622476044,
+              "mean_surface_c": 128.41088742676683,
+              "hot_fraction": 0.8236956830446454,
+              "cold_fraction": 0.03072185840884694,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 0.889268814579072,
+                  "end_wear_grip": 0.8696492661977998
+                },
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 0.854484290344343,
+                  "end_wear_grip": 0.8869506243289277
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard2/fast025_exchange135",
+              "ok": true,
+              "time_s": 6405.523932200219,
+              "drive_s": 6361.523932200219,
+              "service_s": 44.0,
+              "finish_fuel_kg": 13.21798816079398,
+              "minimum_wear_grip": 0.9661996576215175,
+              "mean_wear_grip": 0.9902675836425949,
+              "mean_temperature_grip": 0.905822755419144,
+              "mean_surface_c": 127.39126927271867,
+              "hot_fraction": 0.7849726504862757,
+              "cold_fraction": 0.04742996968802627,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5911235726288144,
+                  "end_wear_grip": 0.9661996576215175
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5766225592464969,
+                  "end_wear_grip": 0.9685681927805535
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5613496493846346,
+                  "end_wear_grip": 0.9708996418632018
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard3/fast025_exchange135",
+              "ok": true,
+              "time_s": 6407.4986089085805,
+              "drive_s": 6341.4986089085805,
+              "service_s": 66.0,
+              "finish_fuel_kg": 12.775333210580168,
+              "minimum_wear_grip": 0.9838704264438068,
+              "mean_wear_grip": 0.9944939538745614,
+              "mean_temperature_grip": 0.9081478047855246,
+              "mean_surface_c": 126.03551596226819,
+              "hot_fraction": 0.7414985091278322,
+              "cold_fraction": 0.06357559894785747,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.42925192823074043,
+                  "end_wear_grip": 0.9853038314133765
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.4470393641544729,
+                  "end_wear_grip": 0.9838704264438068
+                },
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.41303642844250293,
+                  "end_wear_grip": 0.9865005424446006
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.43068871330881703,
+                  "end_wear_grip": 0.9851928636926209
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 1.974676708361585
+        },
+        {
+          "circuit": "MONZA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 100.68869027728502,
+              "second_lap_mean_temperature_grip": 0.9946166258065223
+            },
+            {
+              "starts_lap": 18,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 100.07927463462481,
+              "second_lap_mean_temperature_grip": 0.9942430058288256
+            },
+            {
+              "starts_lap": 36,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 99.48213260377621,
+              "second_lap_mean_temperature_grip": 0.9950146342374632
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 26,
+              "surface_mean_c": 136.79961740967954,
+              "surface_max_c": 142.05263747323647,
+              "carcass_mean_c": 159.8834115365455,
+              "temperature_grip_mean": 0.847252987361345,
+              "surface_drift_c": -0.2823391246819824
+            },
+            {
+              "ends_lap": 53,
+              "surface_mean_c": 135.7531174139568,
+              "surface_max_c": 141.15744583631644,
+              "carcass_mean_c": 159.2203131683725,
+              "temperature_grip_mean": 0.8578963393885239,
+              "surface_drift_c": -0.29658280227016576
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": true,
+            "late_surface_band": false,
+            "late_surface_peak_ceiling140": false,
+            "late_carcass_ceiling145": false,
+            "late_grip_floor093": false,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": true,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard1/fast025_exchange135",
+              "ok": true,
+              "time_s": 5845.293715443418,
+              "drive_s": 5823.293715443418,
+              "service_s": 22.0,
+              "finish_fuel_kg": 10.059750647183755,
+              "minimum_wear_grip": 0.9183014805566679,
+              "mean_wear_grip": 0.9797699432850069,
+              "mean_temperature_grip": 0.8576311470144848,
+              "mean_surface_c": 133.3130743656124,
+              "hot_fraction": 0.9124048655301029,
+              "cold_fraction": 0.03256287362763059,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.7785346320656038,
+                  "end_wear_grip": 0.9183014805566679
+                },
+                {
+                  "compound": "hard",
+                  "laps": 27,
+                  "end_wear": 0.7648578524395314,
+                  "end_wear_grip": 0.9231007561882616
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard2/fast025_exchange135",
+              "ok": true,
+              "time_s": 5826.185531464733,
+              "drive_s": 5782.185531464733,
+              "service_s": 44.0,
+              "finish_fuel_kg": 9.62963663079043,
+              "minimum_wear_grip": 0.9770407985261204,
+              "mean_wear_grip": 0.9927797671943632,
+              "mean_temperature_grip": 0.8632953892295177,
+              "mean_surface_c": 131.48855872048708,
+              "hot_fraction": 0.8669528833926702,
+              "cold_fraction": 0.049341998912985637,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.503004173616966,
+                  "end_wear_grip": 0.9784170943608858
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.51497657031743,
+                  "end_wear_grip": 0.9770407985261204
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.4915517479086941,
+                  "end_wear_grip": 0.9796602531846316
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard3/fast025_exchange135",
+              "ok": true,
+              "time_s": 5826.760609955867,
+              "drive_s": 5760.760609955867,
+              "service_s": 66.0,
+              "finish_fuel_kg": 9.353881345702035,
+              "minimum_wear_grip": 0.9885808856158952,
+              "mean_wear_grip": 0.9956851214454175,
+              "mean_temperature_grip": 0.8693299158004187,
+              "mean_surface_c": 129.6222524502912,
+              "hot_fraction": 0.8215019209254886,
+              "cold_fraction": 0.06611688919156569,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3811037073425905,
+                  "end_wear_grip": 0.9885808856158952
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3708761688304682,
+                  "end_wear_grip": 0.9891769191248532
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3604664860210847,
+                  "end_wear_grip": 0.9897516606472366
+                },
+                {
+                  "compound": "hard",
+                  "laps": 14,
+                  "end_wear": 0.37658550872037566,
+                  "end_wear_grip": 0.9888481368624547
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 0.5750784911342635
+        },
+        {
+          "circuit": "MONACO",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 90.03599975231062,
+              "second_lap_mean_temperature_grip": 0.9413064810855373
+            },
+            {
+              "starts_lap": 27,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 89.41799295090497,
+              "second_lap_mean_temperature_grip": 0.9360892169404578
+            },
+            {
+              "starts_lap": 53,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 88.84124665580158,
+              "second_lap_mean_temperature_grip": 0.9303525202892231
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 39,
+              "surface_mean_c": 116.75837169454768,
+              "surface_max_c": 120.22092742736342,
+              "carcass_mean_c": 131.59939808048898,
+              "temperature_grip_mean": 0.9889018335508472,
+              "surface_drift_c": -0.0810596095192011
+            },
+            {
+              "ends_lap": 78,
+              "surface_mean_c": 115.1322897404629,
+              "surface_max_c": 118.17620820566886,
+              "carcass_mean_c": 130.02142379286664,
+              "temperature_grip_mean": 0.9933360259867398,
+              "surface_drift_c": -0.17245910384626484
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": true,
+            "late_surface_band": true,
+            "late_surface_peak_ceiling140": true,
+            "late_carcass_ceiling145": true,
+            "late_grip_floor093": true,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": false,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard1/fast025_exchange135",
+              "ok": true,
+              "time_s": 6190.566036872756,
+              "drive_s": 6168.566036872756,
+              "service_s": 22.0,
+              "finish_fuel_kg": 30.754472513285066,
+              "minimum_wear_grip": 0.9575707412722054,
+              "mean_wear_grip": 0.9882107709099527,
+              "mean_temperature_grip": 0.982655738674808,
+              "mean_surface_c": 113.9862508358121,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.044779153946693045,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.6372547460140676,
+                  "end_wear_grip": 0.9575707412722054
+                },
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.6076570285163232,
+                  "end_wear_grip": 0.9633050484200204
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard2/fast025_exchange135",
+              "ok": true,
+              "time_s": 6206.8793526257405,
+              "drive_s": 6162.8793526257405,
+              "service_s": 44.0,
+              "finish_fuel_kg": 30.75078251054966,
+              "minimum_wear_grip": 0.9853482810498843,
+              "mean_wear_grip": 0.9946980981409737,
+              "mean_temperature_grip": 0.9792115555100404,
+              "mean_surface_c": 112.62646435098766,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.06876731832339637,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4286733962323022,
+                  "end_wear_grip": 0.9853482810498843
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.41317696664358683,
+                  "end_wear_grip": 0.9864905980008513
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4042286579573733,
+                  "end_wear_grip": 0.9871094585160008
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard3/fast025_exchange135",
+              "ok": true,
+              "time_s": 6235.832709952468,
+              "drive_s": 6169.832709952468,
+              "service_s": 66.0,
+              "finish_fuel_kg": 30.785695074421685,
+              "minimum_wear_grip": 0.9915956501721033,
+              "mean_wear_grip": 0.9964571293240579,
+              "mean_temperature_grip": 0.9759461176137413,
+              "mean_surface_c": 111.28393825683895,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.09149633546501842,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.31581032879907645,
+                  "end_wear_grip": 0.9918932789983564
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.322663822515953,
+                  "end_wear_grip": 0.9915956501721033
+                },
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3021365693465042,
+                  "end_wear_grip": 0.9924572878834558
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.31186461000103183,
+                  "end_wear_grip": 0.9920600127142765
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 28.9533573267272
+        }
+      ]
+    },
+    "fast025_exchange150": {
+      "screen_pass": false,
+      "contexts": [
+        {
+          "circuit": "BARCELONA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 90.73602087706372,
+              "second_lap_mean_temperature_grip": 0.983370398059858
+            },
+            {
+              "starts_lap": 23,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 90.12842687100992,
+              "second_lap_mean_temperature_grip": 0.9814346595988253
+            },
+            {
+              "starts_lap": 45,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 89.55103507739817,
+              "second_lap_mean_temperature_grip": 0.9793476703482201
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 33,
+              "surface_mean_c": 122.29489107735436,
+              "surface_max_c": 126.78694864325982,
+              "carcass_mean_c": 141.57181322951428,
+              "temperature_grip_mean": 0.9638013759149796,
+              "surface_drift_c": -0.5558176348911559
+            },
+            {
+              "ends_lap": 66,
+              "surface_mean_c": 121.78653812677263,
+              "surface_max_c": 126.49372405440222,
+              "carcass_mean_c": 141.44668851789115,
+              "temperature_grip_mean": 0.966524382050026,
+              "surface_drift_c": -0.5274346586855501
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": true,
+            "late_surface_band": true,
+            "late_surface_peak_ceiling140": true,
+            "late_carcass_ceiling145": true,
+            "late_grip_floor093": true,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": true,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard1/fast025_exchange150",
+              "ok": true,
+              "time_s": 6238.383086757608,
+              "drive_s": 6216.383086757608,
+              "service_s": 22.0,
+              "finish_fuel_kg": 11.286289236551031,
+              "minimum_wear_grip": 0.9046155529686207,
+              "mean_wear_grip": 0.9769776743631506,
+              "mean_temperature_grip": 0.9567503852909339,
+              "mean_surface_c": 120.89310936259776,
+              "hot_fraction": 0.2988942469883688,
+              "cold_fraction": 0.03706551086366211,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 0.8141919946396453,
+                  "end_wear_grip": 0.9046155529686207
+                },
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 0.7861025194910931,
+                  "end_wear_grip": 0.9155411578424959
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard2/fast025_exchange150",
+              "ok": true,
+              "time_s": 6222.714435845554,
+              "drive_s": 6178.714435845554,
+              "service_s": 44.0,
+              "finish_fuel_kg": 10.590675043544698,
+              "minimum_wear_grip": 0.9733536925566073,
+              "mean_wear_grip": 0.9917350098241514,
+              "mean_temperature_grip": 0.9544874556959096,
+              "mean_surface_c": 119.93230606216378,
+              "hot_fraction": 0.32529064228856536,
+              "cold_fraction": 0.055869949292236626,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5440165287486118,
+                  "end_wear_grip": 0.9733536925566073
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5324442946630029,
+                  "end_wear_grip": 0.9748844227436683
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5196858125210766,
+                  "end_wear_grip": 0.9764771537701946
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard3/fast025_exchange150",
+              "ok": true,
+              "time_s": 6238.728034777127,
+              "drive_s": 6172.728034777127,
+              "service_s": 66.0,
+              "finish_fuel_kg": 10.381208927046883,
+              "minimum_wear_grip": 0.9864112528657397,
+              "mean_wear_grip": 0.9950644044059869,
+              "mean_temperature_grip": 0.9538648001828102,
+              "mean_surface_c": 118.69903983907392,
+              "hot_fraction": 0.29362920540623805,
+              "cold_fraction": 0.07456184431723231,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.39719858945846825,
+                  "end_wear_grip": 0.9875757674119371
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.4142946286942743,
+                  "end_wear_grip": 0.9864112528657397
+                },
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.3839701141665694,
+                  "end_wear_grip": 0.9884080270305887
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.400585311554188,
+                  "end_wear_grip": 0.9873532633552424
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 16.013598931572233
+        },
+        {
+          "circuit": "MONZA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 97.20968123250096,
+              "second_lap_mean_temperature_grip": 0.9958131097021764
+            },
+            {
+              "starts_lap": 18,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 96.6613884334453,
+              "second_lap_mean_temperature_grip": 0.994799775141245
+            },
+            {
+              "starts_lap": 36,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 95.9703112406579,
+              "second_lap_mean_temperature_grip": 0.9927655440348727
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 26,
+              "surface_mean_c": 127.25461427697579,
+              "surface_max_c": 132.7957060628187,
+              "carcass_mean_c": 152.06195702017177,
+              "temperature_grip_mean": 0.9318168604215017,
+              "surface_drift_c": -0.1760366585002089
+            },
+            {
+              "ends_lap": 53,
+              "surface_mean_c": 126.5687461539997,
+              "surface_max_c": 132.09028651617882,
+              "carcass_mean_c": 151.72171720763424,
+              "temperature_grip_mean": 0.9367715670566596,
+              "surface_drift_c": 0.3040923258963062
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": true,
+            "late_surface_band": true,
+            "late_surface_peak_ceiling140": true,
+            "late_carcass_ceiling145": false,
+            "late_grip_floor093": true,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": true,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard1/fast025_exchange150",
+              "ok": true,
+              "time_s": 5637.962195329562,
+              "drive_s": 5615.962195329562,
+              "service_s": 22.0,
+              "finish_fuel_kg": 8.41768407113529,
+              "minimum_wear_grip": 0.9522342690182034,
+              "mean_wear_grip": 0.986777354730792,
+              "mean_temperature_grip": 0.9342377663729154,
+              "mean_surface_c": 124.05262875761532,
+              "hot_fraction": 0.628398444549117,
+              "cold_fraction": 0.03651759564747334,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.6618047413747529,
+                  "end_wear_grip": 0.9522342690182034
+                },
+                {
+                  "compound": "hard",
+                  "laps": 27,
+                  "end_wear": 0.6490952541850484,
+                  "end_wear_grip": 0.9550654921415616
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard2/fast025_exchange150",
+              "ok": true,
+              "time_s": 5643.988718641431,
+              "drive_s": 5599.988718641431,
+              "service_s": 44.0,
+              "finish_fuel_kg": 7.990487673205804,
+              "minimum_wear_grip": 0.983763059446189,
+              "mean_wear_grip": 0.9943071892789034,
+              "mean_temperature_grip": 0.9336835851622906,
+              "mean_surface_c": 122.67765898214316,
+              "hot_fraction": 0.5866851182790108,
+              "cold_fraction": 0.05499175332871074,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.43308340594878253,
+                  "end_wear_grip": 0.9850060727417372
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.4483085082125183,
+                  "end_wear_grip": 0.983763059446189
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.42680032517976985,
+                  "end_wear_grip": 0.9854912829019773
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard3/fast025_exchange150",
+              "ok": true,
+              "time_s": 5661.278187946123,
+              "drive_s": 5595.278187946123,
+              "service_s": 66.0,
+              "finish_fuel_kg": 8.084779883591725,
+              "minimum_wear_grip": 0.9911974284731528,
+              "mean_wear_grip": 0.9963273614925601,
+              "mean_temperature_grip": 0.9352261444863784,
+              "mean_surface_c": 120.99113529416387,
+              "hot_fraction": 0.529985069984568,
+              "cold_fraction": 0.07355479045620514,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.331474826708353,
+                  "end_wear_grip": 0.9911974284731528
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3250582492355179,
+                  "end_wear_grip": 0.9914891996130226
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3134099317828175,
+                  "end_wear_grip": 0.991995106481321
+                },
+                {
+                  "compound": "hard",
+                  "laps": 14,
+                  "end_wear": 0.33044459951628546,
+                  "end_wear_grip": 0.9912449230881435
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 17.28946930469192
+        },
+        {
+          "circuit": "MONACO",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 87.56804745099282,
+              "second_lap_mean_temperature_grip": 0.9176034024915867
+            },
+            {
+              "starts_lap": 27,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 86.96604437373097,
+              "second_lap_mean_temperature_grip": 0.9116615122019048
+            },
+            {
+              "starts_lap": 53,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 86.36200455029625,
+              "second_lap_mean_temperature_grip": 0.9059669078615258
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 39,
+              "surface_mean_c": 108.81776600595585,
+              "surface_max_c": 112.25089461622943,
+              "carcass_mean_c": 123.68290480863033,
+              "temperature_grip_mean": 0.9989288707259023,
+              "surface_drift_c": -0.06028452890234348
+            },
+            {
+              "ends_lap": 78,
+              "surface_mean_c": 107.2825589879577,
+              "surface_max_c": 110.27547298978084,
+              "carcass_mean_c": 122.1052654029172,
+              "temperature_grip_mean": 0.9976567212147007,
+              "surface_drift_c": -0.1494149561256677
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": false,
+            "late_surface_band": true,
+            "late_surface_peak_ceiling140": true,
+            "late_carcass_ceiling145": true,
+            "late_grip_floor093": true,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": false,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard1/fast025_exchange150",
+              "ok": true,
+              "time_s": 6170.1265313168815,
+              "drive_s": 6148.1265313168815,
+              "service_s": 22.0,
+              "finish_fuel_kg": 30.728646229586897,
+              "minimum_wear_grip": 0.9595415379131256,
+              "mean_wear_grip": 0.9884226434111621,
+              "mean_temperature_grip": 0.9881584070727136,
+              "mean_surface_c": 106.42526401526563,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.055975980432015154,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.6275027533687196,
+                  "end_wear_grip": 0.9595415379131256
+                },
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.6074943567103899,
+                  "end_wear_grip": 0.9633345710027427
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard2/fast025_exchange150",
+              "ok": true,
+              "time_s": 6193.163268355275,
+              "drive_s": 6149.163268355275,
+              "service_s": 44.0,
+              "finish_fuel_kg": 30.763323888611605,
+              "minimum_wear_grip": 0.9858512956386625,
+              "mean_wear_grip": 0.9946973288715559,
+              "mean_temperature_grip": 0.9827012146174625,
+              "mean_surface_c": 105.346868817023,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.08441880635083435,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4220027037166412,
+                  "end_wear_grip": 0.9858512956386625
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.41336530027376334,
+                  "end_wear_grip": 0.9864772601454538
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4060289185488651,
+                  "end_wear_grip": 0.9869872648026435
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard3/fast025_exchange150",
+              "ok": true,
+              "time_s": 6228.23182819222,
+              "drive_s": 6162.231828192221,
+              "service_s": 66.0,
+              "finish_fuel_kg": 30.819677445684945,
+              "minimum_wear_grip": 0.9915868207092319,
+              "mean_wear_grip": 0.9964259213524788,
+              "mean_temperature_grip": 0.9773808338256479,
+              "mean_surface_c": 104.29062577180729,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.11252937230230584,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3121559937439722,
+                  "end_wear_grip": 0.992047812614754
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.3228635410170285,
+                  "end_wear_grip": 0.9915868207092319
+                },
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3036363158482714,
+                  "end_wear_grip": 0.9923972880302316
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.31447811285626476,
+                  "end_wear_grip": 0.9919499451433382
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 35.06855983694459
+        }
+      ]
+    },
+    "fast020_exchange150": {
+      "screen_pass": false,
+      "contexts": [
+        {
+          "circuit": "BARCELONA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 94.12495275852774,
+              "second_lap_mean_temperature_grip": 0.9909831951938965
+            },
+            {
+              "starts_lap": 23,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 93.48709357273663,
+              "second_lap_mean_temperature_grip": 0.990517227084834
+            },
+            {
+              "starts_lap": 45,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 92.88429912075034,
+              "second_lap_mean_temperature_grip": 0.9898479133310327
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 33,
+              "surface_mean_c": 122.19711353256898,
+              "surface_max_c": 127.66947871290327,
+              "carcass_mean_c": 141.43570877901413,
+              "temperature_grip_mean": 0.9638097047281753,
+              "surface_drift_c": -0.575819158585503
+            },
+            {
+              "ends_lap": 66,
+              "surface_mean_c": 121.6953132447573,
+              "surface_max_c": 127.45038146763225,
+              "carcass_mean_c": 141.31609425696442,
+              "temperature_grip_mean": 0.9664682808549507,
+              "surface_drift_c": -0.5333421218047079
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": true,
+            "late_surface_band": true,
+            "late_surface_peak_ceiling140": true,
+            "late_carcass_ceiling145": true,
+            "late_grip_floor093": true,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": true,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard1/fast020_exchange150",
+              "ok": true,
+              "time_s": 6241.530350988755,
+              "drive_s": 6219.530350988755,
+              "service_s": 22.0,
+              "finish_fuel_kg": 11.336302892255471,
+              "minimum_wear_grip": 0.9046942894585333,
+              "mean_wear_grip": 0.9769975836972216,
+              "mean_temperature_grip": 0.9566845267266667,
+              "mean_surface_c": 121.33190397631306,
+              "hot_fraction": 0.3258910828850155,
+              "cold_fraction": 0.028393220297158156,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 0.8139992356315425,
+                  "end_wear_grip": 0.9046942894585333
+                },
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 0.7859238050971558,
+                  "end_wear_grip": 0.9156072179528498
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard2/fast020_exchange150",
+              "ok": true,
+              "time_s": 6225.786930747699,
+              "drive_s": 6181.786930747699,
+              "service_s": 44.0,
+              "finish_fuel_kg": 10.652721149054223,
+              "minimum_wear_grip": 0.9733808070498474,
+              "mean_wear_grip": 0.9917458436955969,
+              "mean_temperature_grip": 0.9544763420299259,
+              "mean_surface_c": 120.63033993776503,
+              "hot_fraction": 0.3504344484052716,
+              "cold_fraction": 0.04370213500630616,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5438169505631334,
+                  "end_wear_grip": 0.9733808070498474
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5322556673993697,
+                  "end_wear_grip": 0.9749086846635819
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.5193866278303387,
+                  "end_wear_grip": 0.976513345284408
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/BARCELONA/hard3/fast020_exchange150",
+              "ok": true,
+              "time_s": 6241.6533840058955,
+              "drive_s": 6175.6533840058955,
+              "service_s": 66.0,
+              "finish_fuel_kg": 10.43772760689417,
+              "minimum_wear_grip": 0.9864216668068864,
+              "mean_wear_grip": 0.9950722085525249,
+              "mean_temperature_grip": 0.9538718267750916,
+              "mean_surface_c": 119.66168270069122,
+              "hot_fraction": 0.331228337851082,
+              "cold_fraction": 0.05905402178639314,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.3970399759894337,
+                  "end_wear_grip": 0.9875860918130281
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.4141483074324632,
+                  "end_wear_grip": 0.9864216668068864
+                },
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.3838168763724751,
+                  "end_wear_grip": 0.9884173338856621
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.40034620790004294,
+                  "end_wear_grip": 0.9873691018582191
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 15.866453258196088
+        },
+        {
+          "circuit": "MONZA",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 102.23137394205206,
+              "second_lap_mean_temperature_grip": 0.9954556939149426
+            },
+            {
+              "starts_lap": 18,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 101.66543596766773,
+              "second_lap_mean_temperature_grip": 0.994945188008594
+            },
+            {
+              "starts_lap": 36,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 1,
+              "first_lap_end_c": 101.06519509054213,
+              "second_lap_mean_temperature_grip": 0.9957752079842618
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 26,
+              "surface_mean_c": 127.11451814056173,
+              "surface_max_c": 133.85817969885136,
+              "carcass_mean_c": 151.85184683424774,
+              "temperature_grip_mean": 0.9320597073225868,
+              "surface_drift_c": -0.2044762669315361
+            },
+            {
+              "ends_lap": 53,
+              "surface_mean_c": 126.46884233571912,
+              "surface_max_c": 133.2253785218288,
+              "carcass_mean_c": 151.55497919797972,
+              "temperature_grip_mean": 0.9366714186221337,
+              "surface_drift_c": 0.3131726368632144
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": true,
+            "late_surface_band": true,
+            "late_surface_peak_ceiling140": true,
+            "late_carcass_ceiling145": false,
+            "late_grip_floor093": true,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": true,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard1/fast020_exchange150",
+              "ok": true,
+              "time_s": 5647.190846468894,
+              "drive_s": 5625.190846468894,
+              "service_s": 22.0,
+              "finish_fuel_kg": 8.545485152552391,
+              "minimum_wear_grip": 0.9522419564145251,
+              "mean_wear_grip": 0.9867757547503311,
+              "mean_temperature_grip": 0.9336436865088789,
+              "mean_surface_c": 124.51684410410985,
+              "hot_fraction": 0.6149852962122346,
+              "cold_fraction": 0.032116137095377806,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.6617711255629445,
+                  "end_wear_grip": 0.9522419564145251
+                },
+                {
+                  "compound": "hard",
+                  "laps": 27,
+                  "end_wear": 0.6492060949322629,
+                  "end_wear_grip": 0.9550414445853452
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard2/fast020_exchange150",
+              "ok": true,
+              "time_s": 5654.342439102485,
+              "drive_s": 5610.342439102485,
+              "service_s": 44.0,
+              "finish_fuel_kg": 8.13058859200261,
+              "minimum_wear_grip": 0.9837399593050048,
+              "mean_wear_grip": 0.9943045299926141,
+              "mean_temperature_grip": 0.9327103962191539,
+              "mean_surface_c": 123.43382491089326,
+              "hot_fraction": 0.5910252099243551,
+              "cold_fraction": 0.04834349959920142,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.43321686704796575,
+                  "end_wear_grip": 0.984995594391224
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.4485804922322343,
+                  "end_wear_grip": 0.9837399593050048
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.427123017976502,
+                  "end_wear_grip": 0.9854667452958235
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/MONZA/hard3/fast020_exchange150",
+              "ok": true,
+              "time_s": 5672.08091149557,
+              "drive_s": 5606.08091149557,
+              "service_s": 66.0,
+              "finish_fuel_kg": 8.244459313299618,
+              "minimum_wear_grip": 0.9911885410560382,
+              "mean_wear_grip": 0.9963279151339482,
+              "mean_temperature_grip": 0.9339956258074542,
+              "mean_surface_c": 122.04370440721466,
+              "hot_fraction": 0.5411341160551542,
+              "cold_fraction": 0.06454493912502438,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3316670040273114,
+                  "end_wear_grip": 0.9911885410560382
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3252809855638993,
+                  "end_wear_grip": 0.9914792310550354
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.31362534696867445,
+                  "end_wear_grip": 0.9919860185418073
+                },
+                {
+                  "compound": "hard",
+                  "laps": 14,
+                  "end_wear": 0.3307376805700305,
+                  "end_wear_grip": 0.9912314372727522
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 17.73847239308543
+        },
+        {
+          "circuit": "MONACO",
+          "warmups": [
+            {
+              "starts_lap": 1,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 90.97703069883488,
+              "second_lap_mean_temperature_grip": 0.9413740451756203
+            },
+            {
+              "starts_lap": 27,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 90.32375495788197,
+              "second_lap_mean_temperature_grip": 0.935978526399317
+            },
+            {
+              "starts_lap": 53,
+              "initial_c": 70.0,
+              "first_window_relative_lap": 2,
+              "first_lap_end_c": 89.68783995130609,
+              "second_lap_mean_temperature_grip": 0.9299058674632706
+            }
+          ],
+          "tails": [
+            {
+              "ends_lap": 39,
+              "surface_mean_c": 108.84397283967087,
+              "surface_max_c": 113.03289721435219,
+              "carcass_mean_c": 123.70672628087975,
+              "temperature_grip_mean": 0.9986507330772972,
+              "surface_drift_c": -0.08477237513224622
+            },
+            {
+              "ends_lap": 78,
+              "surface_mean_c": 107.30843010518412,
+              "surface_max_c": 110.99952718370353,
+              "carcass_mean_c": 122.12782591858837,
+              "temperature_grip_mean": 0.9974222221497451,
+              "surface_drift_c": -0.1496039407974621
+            }
+          ],
+          "gates": {
+            "cold_mount_preserved": true,
+            "window_by_second_lap": true,
+            "second_lap_grip_floor093": false,
+            "late_surface_band": true,
+            "late_surface_peak_ceiling140": true,
+            "late_carcass_ceiling145": true,
+            "late_grip_floor093": true,
+            "late_drift_within3C": true
+          },
+          "aspirational_second_lap_grip095": false,
+          "plans": {
+            "1": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard1/fast020_exchange150",
+              "ok": true,
+              "time_s": 6164.481148897975,
+              "drive_s": 6142.481148897975,
+              "service_s": 22.0,
+              "finish_fuel_kg": 30.685504181133055,
+              "minimum_wear_grip": 0.9599749084213911,
+              "mean_wear_grip": 0.9885565144777695,
+              "mean_temperature_grip": 0.9897094960066708,
+              "mean_surface_c": 106.8475037768364,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.046688714645718644,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.6253025449983609,
+                  "end_wear_grip": 0.9599749084213911
+                },
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.6052657555617186,
+                  "end_wear_grip": 0.9637369106521487
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard2/fast020_exchange150",
+              "ok": true,
+              "time_s": 6184.972123705343,
+              "drive_s": 6140.972123705343,
+              "service_s": 44.0,
+              "finish_fuel_kg": 30.699522682159923,
+              "minimum_wear_grip": 0.9860210873009223,
+              "mean_wear_grip": 0.9947682727543184,
+              "mean_temperature_grip": 0.9852035553257791,
+              "mean_surface_c": 105.96351538913146,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.07058476253852587,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4196978938480701,
+                  "end_wear_grip": 0.9860210873009223
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4109485863511066,
+                  "end_wear_grip": 0.9866474230467248
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.40365888423949725,
+                  "end_wear_grip": 0.9871478934414952
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/thermal-transient-v1/MONACO/hard3/fast020_exchange150",
+              "ok": true,
+              "time_s": 6217.5513875537745,
+              "drive_s": 6151.5513875537745,
+              "service_s": 66.0,
+              "finish_fuel_kg": 30.7453794734104,
+              "minimum_wear_grip": 0.9916932029047157,
+              "mean_wear_grip": 0.9964802864828168,
+              "mean_temperature_grip": 0.9807569347927437,
+              "mean_surface_c": 105.09482285034152,
+              "hot_fraction": 0.0,
+              "cold_fraction": 0.09503847572954,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3097843530014193,
+                  "end_wear_grip": 0.9921465958403001
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.32044361546556305,
+                  "end_wear_grip": 0.9916932029047157
+                },
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.30122256242381185,
+                  "end_wear_grip": 0.9924936364620598
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.3119160123111926,
+                  "end_wear_grip": 0.9920578618205429
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 32.579263848431765
+        }
+      ]
+    }
+  },
+  "eligible": [],
+  "selected": null,
+  "status": "REFINE",
+  "minimum_finish_reserve_kg": 7.356276977573211,
+  "runtime_admitted": false,
+  "scope": "Opened three-circuit hard-only thermal transient/equilibrium screen at one actual-exit preparation; own effective-parameter hypotheses, not measured F1 identification, all-compound/era validation or runtime admission."
+}

@@ -18,6 +18,9 @@ use pitgun_racing_solver::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+#[path = "support/tire_heat_observation.rs"]
+mod heat_observation;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Case {
@@ -34,6 +37,16 @@ struct Case {
     gear: f64,
     mode: RacingDrivingMode,
     strategy: CompetitorStintStrategy,
+    /// Explicit experimental energy revision; absent retains the historical path.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    energy_supply_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cooling_hardware_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    initial_fuel_kg: Option<f64>,
+    /// Offline observability only; false/absent retains historical output bytes.
+    #[serde(default, skip_serializing_if = "heat_observation::disabled")]
+    observe_heat_v1: bool,
 }
 
 fn execute(policy: &TireOperatingPolicyV1, case: &Case, audit_only: bool) -> Result<Value, String> {
@@ -71,8 +84,28 @@ fn execute(policy: &TireOperatingPolicyV1, case: &Case, audit_only: bool) -> Res
                 fixture["sliders"]["downforce"][1].as_f64().unwrap(),
             )
         }
-        "field" => {
-            let (lo, hi) = if era == 1 { (8, 12) } else { (12, 24) };
+        "field" | "field_envelope_v1" => {
+            // Explicit offline research scope. Historical field requests retain
+            // their original qualification bounds; this does not admit a runtime.
+            let (lo, hi) = if case.kind == "field_envelope_v1" {
+                let envelope: Value = serde_json::from_str(include_str!(
+                    "../../../experiments/validated_runtime_v1/game-budget-envelope-v1.json"
+                ))
+                .map_err(|e| e.to_string())?;
+                let bounds = &envelope["coverage"][era.to_string()];
+                (
+                    bounds["minimum"]
+                        .as_u64()
+                        .ok_or("missing envelope minimum")? as u16,
+                    bounds["maximum"]
+                        .as_u64()
+                        .ok_or("missing envelope maximum")? as u16,
+                )
+            } else if era == 1 {
+                (8, 12)
+            } else {
+                (12, 24)
+            };
             if !(lo..=hi).contains(&case.effective_budget) {
                 return Err("unqualified effective field budget".into());
             }
@@ -180,8 +213,59 @@ fn execute(policy: &TireOperatingPolicyV1, case: &Case, audit_only: bool) -> Res
         )?
     };
     apply_thermal_driver_v1(&mut input, &driver)?;
+    if let Some(kg) = case.initial_fuel_kg {
+        if !kg.is_finite() || !(1.0..=500.).contains(&kg) {
+            return Err("explicit initial fuel must be finite and within diagnostic bounds".into());
+        }
+        input.state.fuel_mass = kg;
+        ResolvedSimulationSessionV3::new(input.clone())?;
+    }
+    let energy_supply = if let Some(revision) = &case.energy_supply_revision {
+        let energy_policy: pitgun_racing_simulator::energy_supply::RacingEnergySupplyPolicyV1 =
+            serde_json::from_str(include_str!(
+                "../../../experiments/era_fuel_efficiency_v1/candidate-v1.json"
+            ))
+            .map_err(|e| e.to_string())?;
+        Some(
+            pitgun_racing_simulator::energy_supply::apply_energy_supply_v1(
+                &mut input,
+                &energy_policy,
+                components["engine_id"].as_str().unwrap_or("v8_1960"),
+                revision,
+            )?,
+        )
+    } else {
+        None
+    };
+    let cooling_hardware = if let Some(revision) = &case.cooling_hardware_revision {
+        let policy = serde_json::from_str(include_str!(
+            "../../../experiments/early_cooling_design_v1/candidate-v1.json"
+        ))
+        .map_err(|e| e.to_string())?;
+        Some(
+            pitgun_racing_simulator::cooling_hardware::apply_cooling_hardware_v1(
+                &mut input,
+                &policy,
+                components["engine_id"].as_str().unwrap_or("v8_1960"),
+                revision,
+                f64::from(a[3]) / 20.,
+            )?,
+        )
+    } else {
+        None
+    };
     let physical_digest = canonical_json_digest(&input).map_err(|e| e.to_string())?;
-    let receipt = json!({"policy_id":case.policy_id,"resolved_compounds":input.thermal_physics_v2.as_ref().unwrap().compounds,"policy_digest":compiled.policy_digest,"physical_input_digest":physical_digest,"request_digest":canonical_json_digest(&request).map_err(|e|e.to_string())?,"laps":laps,"budget":effective_budget,"fixture_available_effective_budget":fixture_budget,"kind":case.kind,"actor":case.actor,"bonus_offsets":offsets,"points":a,"fixture_id":case.fixture_id,"fixture_digest":canonical_json_digest(fixture).map_err(|e|e.to_string())?,"components":components,"driver":driver,"initial_state":input.state,"engine":input.vehicle.engine,"mechanical":input.mechanical,"pit_loss_s":input.config.pit_time_penalty_s,"stops":input.pit_plan.stops.iter().map(|s|s.lap).collect::<Vec<_>>()});
+    let mut receipt = json!({"policy_id":case.policy_id,"resolved_compounds":input.thermal_physics_v2.as_ref().unwrap().compounds,"policy_digest":compiled.policy_digest,"physical_input_digest":physical_digest,"request_digest":canonical_json_digest(&request).map_err(|e|e.to_string())?,"laps":laps,"budget":effective_budget,"fixture_available_effective_budget":fixture_budget,"kind":case.kind,"actor":case.actor,"bonus_offsets":offsets,"points":a,"fixture_id":case.fixture_id,"fixture_digest":canonical_json_digest(fixture).map_err(|e|e.to_string())?,"components":components,"driver":driver,"initial_state":input.state,"engine":input.vehicle.engine,"mechanical":input.mechanical,"pit_loss_s":input.config.pit_time_penalty_s,"stops":input.pit_plan.stops.iter().map(|s|s.lap).collect::<Vec<_>>()});
+    if let Some(energy) = energy_supply {
+        receipt["energy_supply_v1"] = serde_json::to_value(energy).map_err(|e| e.to_string())?;
+        receipt["energy_supply_v1"]["resolved_engine_heat"] =
+            serde_json::to_value(input.thermal_physics_v2.as_ref().unwrap().engine)
+                .map_err(|e| e.to_string())?;
+    }
+    if let Some(cooling) = cooling_hardware {
+        receipt["cooling_hardware_v1"] =
+            serde_json::to_value(cooling).map_err(|e| e.to_string())?;
+    }
     if audit_only {
         return Ok(json!({"case":case,"receipt":receipt,"resolved_only":true}));
     }
@@ -262,6 +346,10 @@ fn execute(policy: &TireOperatingPolicyV1, case: &Case, audit_only: bool) -> Res
                     }
                 }
                 rows.push(json!({"lap":lap.lap_index,"tire_id":ids[input.pit_plan.stops.iter().filter(|p|p.lap<lap.lap_index).count()],"time_s":lap.lap_time_s,"elapsed_s":lap.cumulative_time_s,"surface_mean_c":ts/duration,"hot_fraction":hot/duration,"cold_fraction":cold/duration,"temperature_grip_mean":grip_sum/duration,"wear_grip_mean":wear_grip_sum/duration,"surface_start_c":s.tire_temp[0],"surface_end_c":s.tire_temp.last(),"surface_max_c":s.tire_temp.iter().copied().fold(f64::NEG_INFINITY,f64::max),"carcass_max_c":s.tire_carcass_temp.iter().copied().fold(f64::NEG_INFINITY,f64::max),"fuel_after_lap_kg":lap.state_after_lap.fuel_mass,"thermal_ledger":lap.thermal_v2.unwrap().ledger,"carcass_mean_c":tb/duration,"peak_window_fraction":peak/duration,"wear_start":s.tire_wear[0],"wear_end":s.tire_wear.last(),"wear_grip_end":tire_wear_grip_factor(*s.tire_wear.last().unwrap(),tire),"minimum_temperature_grip":s.tire_temp.iter().map(|t|tire_temperature_grip_factor(*t,tire)).fold(1.0_f64,f64::min),"minimum_power_fraction":minimum_power,"derated_time_s":derated,"engine_max_c":s.temp.iter().copied().fold(f64::NEG_INFINITY,f64::max),"service_completed":lap.pit_stop_completed,"driver_lapses":s.driver_lapses_v1.len()}));
+                if case.observe_heat_v1 {
+                    rows.last_mut().unwrap()["heat_observation_v1"] =
+                        heat_observation::observe(&input, &lap, tire)?;
+                }
                 ledger.accumulate(&lap.thermal_v2.unwrap().ledger);
                 expected = lap.state_after_lap;
                 carcass = lap.thermal_v2.unwrap().carcass_temperature_c;
@@ -326,6 +414,134 @@ mod tests {
         .unwrap()
     }
     #[test]
+    fn cooling_hardware_changes_radiator_only_and_checks_compatibility() {
+        let mut c = case();
+        c.energy_supply_revision = Some("classic_v8_developed".into());
+        let before = execute(&policy(), &c, true).unwrap();
+        c.cooling_hardware_revision = Some("classic_developed_design".into());
+        let after = execute(&policy(), &c, true).unwrap();
+        for key in [
+            "engine",
+            "mechanical",
+            "driver",
+            "initial_state",
+            "components",
+            "points",
+            "resolved_compounds",
+            "request_digest",
+        ] {
+            assert_eq!(before["receipt"][key], after["receipt"][key]);
+        }
+        let mut a = before["receipt"]["energy_supply_v1"].clone();
+        let mut b = after["receipt"]["energy_supply_v1"].clone();
+        for r in [&mut a, &mut b] {
+            r["resolved_engine_heat"]
+                .as_object_mut()
+                .unwrap()
+                .remove("radiator_idle_conductance_w_per_k");
+            r["resolved_engine_heat"]
+                .as_object_mut()
+                .unwrap()
+                .remove("radiator_speed_conductance_w_per_k_mps");
+        }
+        assert_eq!(a, b);
+        assert_ne!(
+            before["receipt"]["physical_input_digest"],
+            after["receipt"]["physical_input_digest"]
+        );
+        assert_eq!(
+            after["receipt"]["cooling_hardware_v1"]["cooling_development_fraction"],
+            0.1
+        );
+        c.cooling_hardware_revision = Some("classic_initial_design".into());
+        assert!(execute(&policy(), &c, true).is_err());
+    }
+    #[test]
+    fn explicit_fuel_preserves_hardware_and_default_path() {
+        let mut c = case();
+        let before = execute(&policy(), &c, true).unwrap();
+        assert!(
+            serde_json::to_value(&c)
+                .unwrap()
+                .get("initial_fuel_kg")
+                .is_none()
+        );
+        c.initial_fuel_kg = Some(105.);
+        let after = execute(&policy(), &c, true).unwrap();
+        assert_eq!(after["receipt"]["initial_state"]["fuel_mass"], 105.);
+        for key in [
+            "engine",
+            "mechanical",
+            "driver",
+            "components",
+            "points",
+            "request_digest",
+            "resolved_compounds",
+        ] {
+            assert_eq!(before["receipt"][key], after["receipt"][key]);
+        }
+        assert_ne!(
+            before["receipt"]["physical_input_digest"],
+            after["receipt"]["physical_input_digest"]
+        );
+        c.initial_fuel_kg = Some(f64::NAN);
+        assert!(execute(&policy(), &c, true).is_err());
+    }
+    #[test]
+    fn explicit_energy_revision_preserves_hardware_and_binds_derived_consumption() {
+        let mut c = case();
+        assert!(
+            serde_json::to_value(&c)
+                .unwrap()
+                .get("energy_supply_revision")
+                .is_none()
+        );
+        let before = execute(&policy(), &c, true).unwrap();
+        c.energy_supply_revision = Some("classic_v8_developed".into());
+        let after = execute(&policy(), &c, true).unwrap();
+        for key in [
+            "engine",
+            "mechanical",
+            "driver",
+            "components",
+            "initial_state",
+            "points",
+            "resolved_compounds",
+            "request_digest",
+        ] {
+            assert_eq!(before["receipt"][key], after["receipt"][key]);
+        }
+        assert_ne!(
+            before["receipt"]["physical_input_digest"],
+            after["receipt"]["physical_input_digest"]
+        );
+        let e = &after["receipt"]["energy_supply_v1"];
+        assert_eq!(e["engine_revision_id"], "classic_v8_developed");
+        let b = e["fuel_consumption"]["brake_specific_fuel_consumption_kg_per_kwh"]
+            .as_f64()
+            .unwrap();
+        let eta = e["brake_thermal_efficiency"].as_f64().unwrap();
+        let lhv = e["lower_heating_value_j_per_kg"].as_f64().unwrap();
+        assert!((b * eta * lhv - 3_600_000.).abs() < 1e-8);
+        c.energy_supply_revision = Some("turbo_initial".into());
+        assert!(execute(&policy(), &c, true).is_err());
+    }
+    #[test]
+    fn heat_observation_is_output_only_and_absent_by_default() {
+        let mut c = case();
+        assert!(
+            serde_json::to_value(&c)
+                .unwrap()
+                .get("observe_heat_v1")
+                .is_none()
+        );
+        let baseline = execute(&policy(), &c, true).unwrap();
+        c.observe_heat_v1 = true;
+        let observed = execute(&policy(), &c, true).unwrap();
+        assert_eq!(baseline["receipt"], observed["receipt"]);
+        assert_eq!(observed["case"]["observe_heat_v1"], true);
+    }
+    #[test]
     fn field_budget_includes_floors_once_and_uses_frozen_driver() {
         let c = case();
         let v = execute(&policy(), &c, true).unwrap();
@@ -361,6 +577,34 @@ mod tests {
         c.effective_budget = 8;
         c.effective_allocation = [0, 3, 3, 2];
         c.downforce = 0.6;
+        assert!(execute(&p, &c, true).is_err());
+    }
+
+    #[test]
+    fn explicit_research_envelope_preserves_old_scope_and_caps() {
+        let p = policy();
+        let mut c = case();
+        c.effective_budget = 53;
+        c.effective_allocation = [8, 15, 20, 10];
+        assert!(execute(&p, &c, true).is_err());
+        c.kind = "field_envelope_v1".into();
+        let r = execute(&p, &c, true).unwrap();
+        assert_eq!(r["receipt"]["budget"], 53);
+        assert_eq!(r["receipt"]["points"], json!([8, 15, 20, 10]));
+        assert_eq!(r["receipt"]["components"]["engine_id"], "v8_1970");
+        c.effective_budget = 54;
+        c.effective_allocation = [9, 15, 20, 10];
+        assert!(execute(&p, &c, true).is_err());
+        c.effective_budget = 53;
+        c.effective_allocation = [8, 14, 21, 10];
+        assert!(execute(&p, &c, true).is_err());
+        c.fixture_id = "craft_engineering:era1-entry".into();
+        c.effective_budget = 27;
+        c.effective_allocation = [3, 9, 10, 5];
+        let r = execute(&p, &c, true).unwrap();
+        assert!(r["receipt"]["components"].is_null());
+        c.effective_budget = 28;
+        c.effective_allocation = [4, 9, 10, 5];
         assert!(execute(&p, &c, true).is_err());
     }
 }

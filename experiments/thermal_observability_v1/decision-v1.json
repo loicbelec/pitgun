@@ -1,0 +1,21 @@
+{
+  "schema": "pitgun.thermal-observability-decision/v1",
+  "source_commit": "622231d",
+  "status": "OBSERVABILITY_VALIDATED",
+  "native_gp": 15,
+  "accepted_laps": 795,
+  "exact_retained_data_bridges": 6,
+  "exact_observer_no_effect_matches": 6,
+  "exact_repeats": 3,
+  "new_gp_on_resume": 0,
+  "physical_equations_changed": false,
+  "runtime_admitted": false,
+  "artifacts": {
+    "results/era1-v1.json.gz": "080074af21deee945fe0d4f2fcb4bd084fe44216e35db0ba8b89d3c3bd541d18",
+    "results/era2-v1.json.gz": "620dfdbe40e5077a0a66e7414a3e4e5138b85a78b48d6cf77eb11dd87d59bcfe",
+    "results/era3-v1.json.gz": "7585abad98ecbb199c0744d99567e4a37a7075a028f1dd42e81c5851de9ef52c",
+    "results/resume-v1.json": "088600d2d3b19663ea732cf66ba2dfd708e5eb169cca24717b15e3a56e9af2bf",
+    "results/review-v1.json": "1d50b4e7d7d90f0ee1e81a588733b42fa09bd1d2bc9ce08efb5a661246a10d4d"
+  },
+  "next": "Freeze a bounded same-hardware source/load intervention and opt-in contact/speed-dependent exchange experiment; keep old shared-adoption rejection and game unchanged."
+}

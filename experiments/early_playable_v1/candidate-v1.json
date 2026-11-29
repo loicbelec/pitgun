@@ -1,0 +1,37 @@
+{
+  "schema": "pitgun.early-playable-candidate/v1",
+  "status": "FROZEN_DEVELOPMENT_NOT_ADMITTED",
+  "supported_eras": [
+    1,
+    2
+  ],
+  "initial_fuel_kg": {
+    "1": 100,
+    "2": 105
+  },
+  "hybrid_enabled": false,
+  "resources": {
+    "energy": {
+      "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+      "sha256": "e51aacc2671a5d8538ebeaba003a31daf2178a9afc00a3b3847736176ae1a667"
+    },
+    "radiator": {
+      "path": "experiments/early_cooling_design_v1/candidate-v1.json",
+      "sha256": "9122b8139c7d44a1d72ae904c5f7df8a880a286d4178bfeab4d37c1fb95b9420"
+    },
+    "tires": {
+      "path": "experiments/thermal_balance_sensitivity_v1/rolling-heat-065.json",
+      "sha256": "8b303f0189e3e174138a877d0eada425b37c672fe66dd07efcbc86b8d861e771"
+    },
+    "field": {
+      "path": "catalogs/racing/v1.10.3/simulation/qualified-career/profile-v1.json",
+      "sha256": "50e45952a5741659a5edccf4d14b985ae634d0903b984e17b0ce1398e0866c37"
+    },
+    "roster": {
+      "path": "experiments/fixed_opponents_v2/roster-v2.json",
+      "sha256": "cf8a427975c321b724d0f10d4654f48ae54db43442afa84658b6ee768efaaac4"
+    }
+  },
+  "racing_only": true,
+  "player_win_and_reserved_validation_pending": true
+}

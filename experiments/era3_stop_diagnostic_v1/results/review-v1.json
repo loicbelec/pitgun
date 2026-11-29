@@ -1,0 +1,3288 @@
+{
+  "schema": "pitgun.era3-stop-diagnostic-review/v1",
+  "complete": true,
+  "numerical_pass": true,
+  "status": "INVESTIGATE_MODEL",
+  "attempts": 88,
+  "reused_gp": 24,
+  "new_native_gp": 64,
+  "new_native_laps": 4114,
+  "minimum_finish_reserve_kg": 9.661884128794837,
+  "failures": [],
+  "repeats": [
+    {
+      "id": "III/stop-diagnostic-v1/BARCELONA/two_hmh",
+      "exact": true
+    },
+    {
+      "id": "III/stop-diagnostic-v1/SPIELBERG/hard2",
+      "exact": true
+    },
+    {
+      "id": "III/stop-diagnostic-v1/MONZA/hard3",
+      "exact": true
+    },
+    {
+      "id": "III/stop-diagnostic-v1/SPA/two_smh",
+      "exact": true
+    }
+  ],
+  "contexts": [
+    {
+      "circuit": "BARCELONA",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/BARCELONA/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 7408.397637199318,
+          "drive_s": 7386.397637199318,
+          "service_s": 22.0,
+          "finish_fuel_kg": 28.67480108465016,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.911099695717971,
+          "mean_temperature_grip": 0.7428017028137123,
+          "mean_surface_c": 139.01242969312472,
+          "hot_fraction": 0.8473029696173393,
+          "cold_fraction": 0.05403968130200944,
+          "near_full_wear_laps": 21,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 33,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 33,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/BARCELONA/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 6801.196152619848,
+          "drive_s": 6735.196152619848,
+          "service_s": 66.0,
+          "finish_fuel_kg": 18.46133293319989,
+          "minimum_wear_grip": 0.8908960524802075,
+          "mean_wear_grip": 0.9855228179986797,
+          "mean_temperature_grip": 0.8144070547981459,
+          "mean_surface_c": 127.66190890772522,
+          "hot_fraction": 0.6645096482209745,
+          "cold_fraction": 0.11843536835737384,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 16,
+              "end_wear": 0.48437531295255654,
+              "end_wear_grip": 0.9804041627275035
+            },
+            {
+              "compound": "medium",
+              "laps": 17,
+              "end_wear": 0.8459540641058179,
+              "end_wear_grip": 0.8908960524802075
+            },
+            {
+              "compound": "hard",
+              "laps": 16,
+              "end_wear": 0.4619031095361483,
+              "end_wear_grip": 0.9825683134651488
+            },
+            {
+              "compound": "medium",
+              "laps": 17,
+              "end_wear": 0.8017078829015262,
+              "end_wear_grip": 0.9096062293817815
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/BARCELONA/two_hmh",
+          "ok": true,
+          "time_s": 7120.253701655427,
+          "drive_s": 7076.253701655427,
+          "service_s": 44.0,
+          "finish_fuel_kg": 23.844847778084713,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9368255881430942,
+          "mean_temperature_grip": 0.7820484549422576,
+          "mean_surface_c": 132.65579069384634,
+          "hot_fraction": 0.7485916798594393,
+          "cold_fraction": 0.09120544613035117,
+          "near_full_wear_laps": 15,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 16,
+              "end_wear": 0.48437531295255654,
+              "end_wear_grip": 0.9804041627275035
+            },
+            {
+              "compound": "medium",
+              "laps": 33,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.48973387788613704,
+              "end_wear_grip": 0.9798512047648922
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/BARCELONA/two_smh",
+          "ok": true,
+          "time_s": 7250.603736672941,
+          "drive_s": 7206.603736672941,
+          "service_s": 44.0,
+          "finish_fuel_kg": 25.73322225479762,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9326670105172512,
+          "mean_temperature_grip": 0.7551553371240739,
+          "mean_surface_c": 134.45114046934432,
+          "hot_fraction": 0.7949273214642409,
+          "cold_fraction": 0.07060407994685994,
+          "near_full_wear_laps": 15,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 22,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 22,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 22,
+              "end_wear": 0.6820473198709363,
+              "end_wear_grip": 0.947406984512298
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/BARCELONA/hard1",
+          "ok": true,
+          "time_s": 7240.329257537118,
+          "drive_s": 7218.329257537118,
+          "service_s": 22.0,
+          "finish_fuel_kg": 26.01721443775352,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9369006089115318,
+          "mean_temperature_grip": 0.7551775698300934,
+          "mean_surface_c": 139.4647251256678,
+          "hot_fraction": 0.8219864289019881,
+          "cold_fraction": 0.06643172128344661,
+          "near_full_wear_laps": 11,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 33,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 33,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/BARCELONA/hard2",
+          "ok": true,
+          "time_s": 6879.648060837071,
+          "drive_s": 6835.648060837071,
+          "service_s": 44.0,
+          "finish_fuel_kg": 20.037543345569958,
+          "minimum_wear_grip": 0.9352525665470736,
+          "mean_wear_grip": 0.9853588018677719,
+          "mean_temperature_grip": 0.7940625736387016,
+          "mean_surface_c": 133.02474075447654,
+          "hot_fraction": 0.7177867482504571,
+          "cold_fraction": 0.10514119777694149,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 22,
+              "end_wear": 0.7267494547277017,
+              "end_wear_grip": 0.9352525665470736
+            },
+            {
+              "compound": "hard",
+              "laps": 22,
+              "end_wear": 0.7029744011419309,
+              "end_wear_grip": 0.9419832587291552
+            },
+            {
+              "compound": "hard",
+              "laps": 22,
+              "end_wear": 0.6788636981089298,
+              "end_wear_grip": 0.9481928537167672
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/BARCELONA/hard3",
+          "ok": true,
+          "time_s": 6665.888460079663,
+          "drive_s": 6599.888460079663,
+          "service_s": 66.0,
+          "finish_fuel_kg": 16.415609957995848,
+          "minimum_wear_grip": 0.9775804159457094,
+          "mean_wear_grip": 0.9935753716193958,
+          "mean_temperature_grip": 0.8408549648085303,
+          "mean_surface_c": 125.83239012487152,
+          "hot_fraction": 0.6082770902984789,
+          "cold_fraction": 0.1463215365490197,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 16,
+              "end_wear": 0.48437531295255654,
+              "end_wear_grip": 0.9804041627275035
+            },
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.5103652085284897,
+              "end_wear_grip": 0.9775804159457094
+            },
+            {
+              "compound": "hard",
+              "laps": 16,
+              "end_wear": 0.4615067727716006,
+              "end_wear_grip": 0.9826043262400065
+            },
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.4869056081555749,
+              "end_wear_grip": 0.9801448910483566
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -319.05754903557863,
+      "hard3_minus_hard2_s": -213.7596007574084
+    },
+    {
+      "circuit": "BUDAPEST",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/BUDAPEST/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 7673.291022744368,
+          "drive_s": 7651.291022744368,
+          "service_s": 22.0,
+          "finish_fuel_kg": 23.479387756482776,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.927619193031957,
+          "mean_temperature_grip": 0.8129541412706114,
+          "mean_surface_c": 132.08268666405746,
+          "hot_fraction": 0.8024844231556387,
+          "cold_fraction": 0.06836875879648184,
+          "near_full_wear_laps": 16,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/BUDAPEST/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 7171.336944931696,
+          "drive_s": 7105.336944931696,
+          "service_s": 66.0,
+          "finish_fuel_kg": 15.745898574786114,
+          "minimum_wear_grip": 0.9368116129912788,
+          "mean_wear_grip": 0.9902373656968586,
+          "mean_temperature_grip": 0.8776615687837503,
+          "mean_surface_c": 119.95466994522972,
+          "hot_fraction": 0.5631696054157092,
+          "cold_fraction": 0.1490747816929539,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.4300181525213696,
+              "end_wear_grip": 0.9852447559419575
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.7214348344750316,
+              "end_wear_grip": 0.9368116129912788
+            },
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.4082484151861894,
+              "end_wear_grip": 0.9868350255861522
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.6769983790197754,
+              "end_wear_grip": 0.9486486095546919
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/BUDAPEST/two_hmh",
+          "ok": true,
+          "time_s": 7472.334039475455,
+          "drive_s": 7428.334039475455,
+          "service_s": 44.0,
+          "finish_fuel_kg": 20.394417031101593,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9448869578276687,
+          "mean_temperature_grip": 0.8455191544584231,
+          "mean_surface_c": 125.48842100144941,
+          "hot_fraction": 0.6728075364246933,
+          "cold_fraction": 0.11327468985416958,
+          "near_full_wear_laps": 13,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.4300181525213696,
+              "end_wear_grip": 0.9852447559419575
+            },
+            {
+              "compound": "medium",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.42771132177969157,
+              "end_wear_grip": 0.9854219049510045
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/BUDAPEST/two_smh",
+          "ok": true,
+          "time_s": 7559.538490210105,
+          "drive_s": 7515.538490210105,
+          "service_s": 44.0,
+          "finish_fuel_kg": 21.500867999480224,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9468610425558317,
+          "mean_temperature_grip": 0.8202218224492978,
+          "mean_surface_c": 127.14052426928237,
+          "hot_fraction": 0.7321974459191218,
+          "cold_fraction": 0.08823579255382928,
+          "near_full_wear_laps": 11,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 23,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 23,
+              "end_wear": 0.984090468394788,
+              "end_wear_grip": 0.8115025789812763
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.6087577505553454,
+              "end_wear_grip": 0.963104728129541
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/BUDAPEST/hard1",
+          "ok": true,
+          "time_s": 7483.427169248124,
+          "drive_s": 7461.427169248124,
+          "service_s": 22.0,
+          "finish_fuel_kg": 20.66299180172051,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9570973101014801,
+          "mean_temperature_grip": 0.827762171674042,
+          "mean_surface_c": 132.04616317201987,
+          "hot_fraction": 0.761188020784361,
+          "cold_fraction": 0.08445217429992705,
+          "near_full_wear_laps": 4,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 0.9624125927667255,
+              "end_wear_grip": 0.8263267186968993
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/BUDAPEST/hard2",
+          "ok": true,
+          "time_s": 7209.592121118309,
+          "drive_s": 7165.592121118309,
+          "service_s": 44.0,
+          "finish_fuel_kg": 16.54118276300839,
+          "minimum_wear_grip": 0.9606396706141727,
+          "mean_wear_grip": 0.9896394823083154,
+          "mean_temperature_grip": 0.865505602882605,
+          "mean_surface_c": 124.91043471330582,
+          "hot_fraction": 0.6253183282264885,
+          "cold_fraction": 0.1321068180223662,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 23,
+              "end_wear": 0.6218864894059155,
+              "end_wear_grip": 0.9606396706141727
+            },
+            {
+              "compound": "hard",
+              "laps": 23,
+              "end_wear": 0.5989384683775996,
+              "end_wear_grip": 0.9648578824278465
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.6059563041324626,
+              "end_wear_grip": 0.963612664309068
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/BUDAPEST/hard3",
+          "ok": true,
+          "time_s": 7079.507329963265,
+          "drive_s": 7013.507329963265,
+          "service_s": 66.0,
+          "finish_fuel_kg": 14.529762734717028,
+          "minimum_wear_grip": 0.9837558665278382,
+          "mean_wear_grip": 0.9946762350340738,
+          "mean_temperature_grip": 0.8988521692839713,
+          "mean_surface_c": 118.09263116764838,
+          "hot_fraction": 0.4862371564862445,
+          "cold_fraction": 0.18048018992769727,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.4300181525213696,
+              "end_wear_grip": 0.9852447559419575
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4483932391243148,
+              "end_wear_grip": 0.9837558665278382
+            },
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.4080196748240339,
+              "end_wear_grip": 0.9868507969326071
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.42551652743034046,
+              "end_wear_grip": 0.985588497933852
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -300.997094543759,
+      "hard3_minus_hard2_s": -130.0847911550436
+    },
+    {
+      "circuit": "MELBOURNE",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/MELBOURNE/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 7181.175243243944,
+          "drive_s": 7159.175243243944,
+          "service_s": 22.0,
+          "finish_fuel_kg": 26.50249775023237,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.904944145999928,
+          "mean_temperature_grip": 0.7178378465764199,
+          "mean_surface_c": 143.1020474116635,
+          "hot_fraction": 0.8495583158300162,
+          "cold_fraction": 0.05369253769314748,
+          "near_full_wear_laps": 21,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 29,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 29,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/MELBOURNE/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 6526.4538235076425,
+          "drive_s": 6460.453823507643,
+          "service_s": 66.0,
+          "finish_fuel_kg": 16.42868664670005,
+          "minimum_wear_grip": 0.8605263338553658,
+          "mean_wear_grip": 0.9842894777512254,
+          "mean_temperature_grip": 0.801924097825552,
+          "mean_surface_c": 129.34404652285312,
+          "hot_fraction": 0.6661783676077526,
+          "cold_fraction": 0.11917050556114213,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 14,
+              "end_wear": 0.48817113021572595,
+              "end_wear_grip": 0.9800139890124567
+            },
+            {
+              "compound": "medium",
+              "laps": 15,
+              "end_wear": 0.9061345528782935,
+              "end_wear_grip": 0.8605263338553658
+            },
+            {
+              "compound": "hard",
+              "laps": 14,
+              "end_wear": 0.4590200114320043,
+              "end_wear_grip": 0.9828286392901583
+            },
+            {
+              "compound": "medium",
+              "laps": 15,
+              "end_wear": 0.8475063328279392,
+              "end_wear_grip": 0.8901865304412002
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/MELBOURNE/two_hmh",
+          "ok": true,
+          "time_s": 6865.736091273692,
+          "drive_s": 6821.736091273692,
+          "service_s": 44.0,
+          "finish_fuel_kg": 21.716683537520954,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9343506697994168,
+          "mean_temperature_grip": 0.7625634948648218,
+          "mean_surface_c": 135.77313529925274,
+          "hot_fraction": 0.7525868831750409,
+          "cold_fraction": 0.09107062160831497,
+          "near_full_wear_laps": 14,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 14,
+              "end_wear": 0.48817113021572595,
+              "end_wear_grip": 0.9800139890124567
+            },
+            {
+              "compound": "medium",
+              "laps": 29,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 15,
+              "end_wear": 0.4950518236526097,
+              "end_wear_grip": 0.9792877321042446
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/MELBOURNE/two_smh",
+          "ok": true,
+          "time_s": 6935.520675026214,
+          "drive_s": 6891.520675026214,
+          "service_s": 44.0,
+          "finish_fuel_kg": 22.49523630021201,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9320502905285675,
+          "mean_temperature_grip": 0.7446638479319895,
+          "mean_surface_c": 137.91570256091043,
+          "hot_fraction": 0.7956755124371938,
+          "cold_fraction": 0.07052703019809477,
+          "near_full_wear_laps": 13,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 19,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 19,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 20,
+              "end_wear": 0.7449575133368362,
+              "end_wear_grip": 0.9296640024731122
+            }
+          ],
+          "rank_vs_retained_field": 9
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/MELBOURNE/hard1",
+          "ok": true,
+          "time_s": 7031.661319448213,
+          "drive_s": 7009.661319448213,
+          "service_s": 22.0,
+          "finish_fuel_kg": 24.24649368186493,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9290732663549001,
+          "mean_temperature_grip": 0.7293331641894749,
+          "mean_surface_c": 143.0568924525135,
+          "hot_fraction": 0.8248799553934838,
+          "cold_fraction": 0.06485259259238076,
+          "near_full_wear_laps": 13,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 29,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 29,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/MELBOURNE/hard2",
+          "ok": true,
+          "time_s": 6619.493395195212,
+          "drive_s": 6575.4933951952125,
+          "service_s": 44.0,
+          "finish_fuel_kg": 17.86766186732343,
+          "minimum_wear_grip": 0.9289747883993271,
+          "mean_wear_grip": 0.9844740116577259,
+          "mean_temperature_grip": 0.7764129627424144,
+          "mean_surface_c": 135.25984983694823,
+          "hot_fraction": 0.720150798889761,
+          "cold_fraction": 0.10463401758280845,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 19,
+              "end_wear": 0.7471183158843969,
+              "end_wear_grip": 0.9289747883993271
+            },
+            {
+              "compound": "hard",
+              "laps": 19,
+              "end_wear": 0.7194679052076696,
+              "end_wear_grip": 0.937380537048517
+            },
+            {
+              "compound": "hard",
+              "laps": 20,
+              "end_wear": 0.7414362475840781,
+              "end_wear_grip": 0.9307751752748626
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/MELBOURNE/hard3",
+          "ok": true,
+          "time_s": 6409.933153894618,
+          "drive_s": 6343.933153894618,
+          "service_s": 66.0,
+          "finish_fuel_kg": 14.904373209978479,
+          "minimum_wear_grip": 0.9762868703579441,
+          "mean_wear_grip": 0.9937488223035487,
+          "mean_temperature_grip": 0.825616547872388,
+          "mean_surface_c": 127.13585180818932,
+          "hot_fraction": 0.6129674768469863,
+          "cold_fraction": 0.14464403398410253,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 14,
+              "end_wear": 0.48817113021572595,
+              "end_wear_grip": 0.9800139890124567
+            },
+            {
+              "compound": "hard",
+              "laps": 15,
+              "end_wear": 0.5212517759297998,
+              "end_wear_grip": 0.9762868703579441
+            },
+            {
+              "compound": "hard",
+              "laps": 14,
+              "end_wear": 0.458744426356744,
+              "end_wear_grip": 0.982853324073172
+            },
+            {
+              "compound": "hard",
+              "laps": 15,
+              "end_wear": 0.49223900970737405,
+              "end_wear_grip": 0.9795876136654592
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -339.2822677660497,
+      "hard3_minus_hard2_s": -209.5602413005936
+    },
+    {
+      "circuit": "MONTREAL",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/MONTREAL/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 7110.662222099714,
+          "drive_s": 7088.662222099714,
+          "service_s": 22.0,
+          "finish_fuel_kg": 20.658188151020315,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9258956803746735,
+          "mean_temperature_grip": 0.7353348257999215,
+          "mean_surface_c": 139.21376620525882,
+          "hot_fraction": 0.8263788126849927,
+          "cold_fraction": 0.06545205009695292,
+          "near_full_wear_laps": 16,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/MONTREAL/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 6539.041567857622,
+          "drive_s": 6473.041567857622,
+          "service_s": 66.0,
+          "finish_fuel_kg": 11.270479199886468,
+          "minimum_wear_grip": 0.937285426164471,
+          "mean_wear_grip": 0.9909727452855787,
+          "mean_temperature_grip": 0.8315495029538164,
+          "mean_surface_c": 124.75851655065345,
+          "hot_fraction": 0.6162052107916093,
+          "cold_fraction": 0.14401322369055664,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.40617371330249313,
+              "end_wear_grip": 0.9869773867679864
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.7197977760369547,
+              "end_wear_grip": 0.937285426164471
+            },
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.3852997509825298,
+              "end_wear_grip": 0.9883269573174426
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.6729142495051045,
+              "end_wear_grip": 0.9496344889564864
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/MONTREAL/two_hmh",
+          "ok": true,
+          "time_s": 6856.269233950069,
+          "drive_s": 6812.269233950069,
+          "service_s": 44.0,
+          "finish_fuel_kg": 16.37757644055787,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9437524157422368,
+          "mean_temperature_grip": 0.7850893978815047,
+          "mean_surface_c": 131.73652706622968,
+          "hot_fraction": 0.713637277250691,
+          "cold_fraction": 0.10943435585648902,
+          "near_full_wear_laps": 14,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.40617371330249313,
+              "end_wear_grip": 0.9869773867679864
+            },
+            {
+              "compound": "medium",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.40641882757769093,
+              "end_wear_grip": 0.9869606478095323
+            }
+          ],
+          "rank_vs_retained_field": 6
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/MONTREAL/two_smh",
+          "ok": true,
+          "time_s": 6898.139893317245,
+          "drive_s": 6854.139893317245,
+          "service_s": 44.0,
+          "finish_fuel_kg": 16.94112879379945,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9472311322658127,
+          "mean_temperature_grip": 0.7666002501046184,
+          "mean_surface_c": 133.68909026694533,
+          "hot_fraction": 0.7632796696232115,
+          "cold_fraction": 0.08501015234020455,
+          "near_full_wear_laps": 12,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 23,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 23,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.5972232852703119,
+              "end_wear_grip": 0.9651563805030319
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/MONTREAL/hard1",
+          "ok": true,
+          "time_s": 6926.888749010428,
+          "drive_s": 6904.888749010428,
+          "service_s": 22.0,
+          "finish_fuel_kg": 17.90461526378975,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9561848840882444,
+          "mean_temperature_grip": 0.7532879234869626,
+          "mean_surface_c": 138.82822895940652,
+          "hot_fraction": 0.7956088596756447,
+          "cold_fraction": 0.08033599362817676,
+          "near_full_wear_laps": 4,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 0.9787552654460224,
+              "end_wear_grip": 0.8152405248285114
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/MONTREAL/hard2",
+          "ok": true,
+          "time_s": 6609.693361514315,
+          "drive_s": 6565.693361514315,
+          "service_s": 44.0,
+          "finish_fuel_kg": 12.703159932325281,
+          "minimum_wear_grip": 0.962826179945751,
+          "mean_wear_grip": 0.9904999666717814,
+          "mean_temperature_grip": 0.8086264798143742,
+          "mean_surface_c": 130.5537134554535,
+          "hot_fraction": 0.6760777549307903,
+          "cold_fraction": 0.12696949149758704,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 23,
+              "end_wear": 0.6102795391731393,
+              "end_wear_grip": 0.962826179945751
+            },
+            {
+              "compound": "hard",
+              "laps": 23,
+              "end_wear": 0.586619846129114,
+              "end_wear_grip": 0.9669519073759306
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.5947965853617273,
+              "end_wear_grip": 0.9655748371040597
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/MONTREAL/hard3",
+          "ok": true,
+          "time_s": 6434.4169645628335,
+          "drive_s": 6368.4169645628335,
+          "service_s": 66.0,
+          "finish_fuel_kg": 9.661884128794837,
+          "minimum_wear_grip": 0.9855306574817906,
+          "mean_wear_grip": 0.9952798111812888,
+          "mean_temperature_grip": 0.858900570175716,
+          "mean_surface_c": 122.63034520663221,
+          "hot_fraction": 0.5534491957298616,
+          "cold_fraction": 0.17456075098502405,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.40617371330249313,
+              "end_wear_grip": 0.9869773867679864
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4262813824636897,
+              "end_wear_grip": 0.9855306574817906
+            },
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.3850671148110532,
+              "end_wear_grip": 0.9883411822587744
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.404029241730174,
+              "end_wear_grip": 0.9871229234483023
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -317.2276660924472,
+      "hard3_minus_hard2_s": -175.27639695148173
+    },
+    {
+      "circuit": "SILVERSTONE",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/SILVERSTONE/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 6972.770484193464,
+          "drive_s": 6950.770484193464,
+          "service_s": 22.0,
+          "finish_fuel_kg": 24.849083951629385,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9142691438180588,
+          "mean_temperature_grip": 0.7221209326466301,
+          "mean_surface_c": 142.45685231897897,
+          "hot_fraction": 0.8410548926138777,
+          "cold_fraction": 0.058707342736889594,
+          "near_full_wear_laps": 16,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 26,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 26,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/SILVERSTONE/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 6369.4116281498955,
+          "drive_s": 6303.4116281498955,
+          "service_s": 66.0,
+          "finish_fuel_kg": 15.722213228306444,
+          "minimum_wear_grip": 0.9203306925793031,
+          "mean_wear_grip": 0.9894642233443818,
+          "mean_temperature_grip": 0.8109791111934994,
+          "mean_surface_c": 127.90474706043459,
+          "hot_fraction": 0.6465751840114873,
+          "cold_fraction": 0.1300566618353486,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.4644893026166933,
+              "end_wear_grip": 0.9823315384455529
+            },
+            {
+              "compound": "medium",
+              "laps": 13,
+              "end_wear": 0.7728352818940619,
+              "end_wear_grip": 0.9203306925793031
+            },
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.4382205137089993,
+              "end_wear_grip": 0.9845974969244018
+            },
+            {
+              "compound": "medium",
+              "laps": 13,
+              "end_wear": 0.7209528558030474,
+              "end_wear_grip": 0.9369514242119825
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/SILVERSTONE/two_hmh",
+          "ok": true,
+          "time_s": 6692.424765534747,
+          "drive_s": 6648.424765534747,
+          "service_s": 44.0,
+          "finish_fuel_kg": 20.647785871264585,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.938828618671277,
+          "mean_temperature_grip": 0.7694014660049887,
+          "mean_surface_c": 134.81591314300232,
+          "hot_fraction": 0.7387773143957337,
+          "cold_fraction": 0.09913847089571147,
+          "near_full_wear_laps": 12,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.4644893026166933,
+              "end_wear_grip": 0.9823315384455529
+            },
+            {
+              "compound": "medium",
+              "laps": 26,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.42623763987127306,
+              "end_wear_grip": 0.9855339716002058
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/SILVERSTONE/two_smh",
+          "ok": true,
+          "time_s": 6747.606670590134,
+          "drive_s": 6703.606670590134,
+          "service_s": 44.0,
+          "finish_fuel_kg": 21.269276810037603,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9397104867336666,
+          "mean_temperature_grip": 0.7508696860825884,
+          "mean_surface_c": 136.87252929923312,
+          "hot_fraction": 0.7820933805862273,
+          "cold_fraction": 0.07622658602455704,
+          "near_full_wear_laps": 10,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 17,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 17,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.6730737739245587,
+              "end_wear_grip": 0.9495962883742418
+            }
+          ],
+          "rank_vs_retained_field": 9
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/SILVERSTONE/hard1",
+          "ok": true,
+          "time_s": 6822.829877109818,
+          "drive_s": 6800.829877109818,
+          "service_s": 22.0,
+          "finish_fuel_kg": 22.628788624791035,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9408228202324312,
+          "mean_temperature_grip": 0.733852368184625,
+          "mean_surface_c": 142.26731787779204,
+          "hot_fraction": 0.8150611927705838,
+          "cold_fraction": 0.07235745196572756,
+          "near_full_wear_laps": 8,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 26,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 26,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/SILVERSTONE/hard2",
+          "ok": true,
+          "time_s": 6462.491059684692,
+          "drive_s": 6418.491059684692,
+          "service_s": 44.0,
+          "finish_fuel_kg": 17.26470818858192,
+          "minimum_wear_grip": 0.9491836120299533,
+          "mean_wear_grip": 0.9880042627390825,
+          "mean_temperature_grip": 0.7843657186840257,
+          "mean_surface_c": 133.89403990077523,
+          "hot_fraction": 0.7057531693805246,
+          "cold_fraction": 0.11516700669479833,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.6747905059501699,
+              "end_wear_grip": 0.9491836120299533
+            },
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.6488074368129025,
+              "end_wear_grip": 0.9551278836230905
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.6707320006476822,
+              "end_wear_grip": 0.9501545679516458
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/SILVERSTONE/hard3",
+          "ok": true,
+          "time_s": 6269.26639000077,
+          "drive_s": 6203.26639000077,
+          "service_s": 66.0,
+          "finish_fuel_kg": 14.394361363648118,
+          "minimum_wear_grip": 0.9823315384455529,
+          "mean_wear_grip": 0.9946784134957318,
+          "mean_temperature_grip": 0.835739361798901,
+          "mean_surface_c": 125.74559337872893,
+          "hot_fraction": 0.5929239380141369,
+          "cold_fraction": 0.15907698561851083,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.4644893026166933,
+              "end_wear_grip": 0.9823315384455529
+            },
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.4505424078790666,
+              "end_wear_grip": 0.9835723750668343
+            },
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.43800582110481684,
+              "end_wear_grip": 0.9846147897340048
+            },
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.42273052837376,
+              "end_wear_grip": 0.9857972544916075
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -323.0131373848517,
+      "hard3_minus_hard2_s": -193.224669683922
+    },
+    {
+      "circuit": "MONZA",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/MONZA/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 6499.696321085384,
+          "drive_s": 6477.696321085384,
+          "service_s": 22.0,
+          "finish_fuel_kg": 20.320755037493143,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9155930358537663,
+          "mean_temperature_grip": 0.7178984071683538,
+          "mean_surface_c": 147.88826548313554,
+          "hot_fraction": 0.8437780202838137,
+          "cold_fraction": 0.06008575858415603,
+          "near_full_wear_laps": 16,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 26,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 27,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/MONZA/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 6030.72065441868,
+          "drive_s": 5964.72065441868,
+          "service_s": 66.0,
+          "finish_fuel_kg": 12.60210306165498,
+          "minimum_wear_grip": 0.9194646738079836,
+          "mean_wear_grip": 0.9898445485085601,
+          "mean_temperature_grip": 0.7988137291774878,
+          "mean_surface_c": 129.6866915191001,
+          "hot_fraction": 0.6564713836254967,
+          "cold_fraction": 0.12991095132665298,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.43700027074296494,
+              "end_wear_grip": 0.9846955297041522
+            },
+            {
+              "compound": "medium",
+              "laps": 13,
+              "end_wear": 0.7436821815413137,
+              "end_wear_grip": 0.9300681563542642
+            },
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.41068605287028903,
+              "end_wear_grip": 0.9866657795143923
+            },
+            {
+              "compound": "medium",
+              "laps": 14,
+              "end_wear": 0.7752821472069978,
+              "end_wear_grip": 0.9194646738079836
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/MONZA/two_hmh",
+          "ok": true,
+          "time_s": 6280.309713116589,
+          "drive_s": 6236.309713116589,
+          "service_s": 44.0,
+          "finish_fuel_kg": 16.729033463943583,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9423982104129143,
+          "mean_temperature_grip": 0.760906585762812,
+          "mean_surface_c": 138.54991554243702,
+          "hot_fraction": 0.7412293970495889,
+          "cold_fraction": 0.09915980915804867,
+          "near_full_wear_laps": 11,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.43700027074296494,
+              "end_wear_grip": 0.9846955297041522
+            },
+            {
+              "compound": "medium",
+              "laps": 26,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 14,
+              "end_wear": 0.44474905545221427,
+              "end_wear_grip": 0.9840624250470578
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/MONZA/two_smh",
+          "ok": true,
+          "time_s": 6323.994579201181,
+          "drive_s": 6279.994579201181,
+          "service_s": 44.0,
+          "finish_fuel_kg": 17.269293863783822,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9405153605778005,
+          "mean_temperature_grip": 0.7446524972875423,
+          "mean_surface_c": 140.6193743431703,
+          "hot_fraction": 0.7841650763278716,
+          "cold_fraction": 0.07900576111634881,
+          "near_full_wear_laps": 11,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 17,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.6453981982556702,
+              "end_wear_grip": 0.9558612079467368
+            }
+          ],
+          "rank_vs_retained_field": 9
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/MONZA/hard1",
+          "ok": true,
+          "time_s": 6384.257152489267,
+          "drive_s": 6362.257152489267,
+          "service_s": 22.0,
+          "finish_fuel_kg": 18.508312085932804,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9416555012678539,
+          "mean_temperature_grip": 0.7276311901751871,
+          "mean_surface_c": 147.03493598891328,
+          "hot_fraction": 0.8169766717305116,
+          "cold_fraction": 0.07280403591462657,
+          "near_full_wear_laps": 8,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 26,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 27,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/MONZA/hard2",
+          "ok": true,
+          "time_s": 6103.58762013348,
+          "drive_s": 6059.58762013348,
+          "service_s": 44.0,
+          "finish_fuel_kg": 13.935593842594308,
+          "minimum_wear_grip": 0.9485661460758832,
+          "mean_wear_grip": 0.9889430320331155,
+          "mean_temperature_grip": 0.7726066079180275,
+          "mean_surface_c": 136.49809831467616,
+          "hot_fraction": 0.7110969497205339,
+          "cold_fraction": 0.11505574557982873,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.6485060962149761,
+              "end_wear_grip": 0.9551931258836878
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.6773369352912402,
+              "end_wear_grip": 0.9485661460758832
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.6434572344684982,
+              "end_wear_grip": 0.9562740288969793
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/MONZA/hard3",
+          "ok": true,
+          "time_s": 5962.9835778349925,
+          "drive_s": 5896.9835778349925,
+          "service_s": 66.0,
+          "finish_fuel_kg": 11.628107260196014,
+          "minimum_wear_grip": 0.9842221680324827,
+          "mean_wear_grip": 0.9951577431421633,
+          "mean_temperature_grip": 0.8187697828372674,
+          "mean_surface_c": 127.26323721467443,
+          "hot_fraction": 0.6010292674665035,
+          "cold_fraction": 0.1572472514066899,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.43700027074296494,
+              "end_wear_grip": 0.9846955297041522
+            },
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.423653774810106,
+              "end_wear_grip": 0.9857284089475453
+            },
+            {
+              "compound": "hard",
+              "laps": 13,
+              "end_wear": 0.4105308185693446,
+              "end_wear_grip": 0.9866766217564006
+            },
+            {
+              "compound": "hard",
+              "laps": 14,
+              "end_wear": 0.44282280788785766,
+              "end_wear_grip": 0.9842221680324827
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -249.5890586979085,
+      "hard3_minus_hard2_s": -140.6040422984879
+    },
+    {
+      "circuit": "ZANDVOORT",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/ZANDVOORT/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 7523.967262341448,
+          "drive_s": 7501.967262341448,
+          "service_s": 22.0,
+          "finish_fuel_kg": 27.78583706073037,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9149390742259983,
+          "mean_temperature_grip": 0.7667237824800583,
+          "mean_surface_c": 136.76160384085463,
+          "hot_fraction": 0.8400304413028613,
+          "cold_fraction": 0.06035661540346952,
+          "near_full_wear_laps": 21,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/ZANDVOORT/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 6935.427864783579,
+          "drive_s": 6869.427864783579,
+          "service_s": 66.0,
+          "finish_fuel_kg": 19.125324722917732,
+          "minimum_wear_grip": 0.9164470354462071,
+          "mean_wear_grip": 0.9880009375671238,
+          "mean_temperature_grip": 0.8343371901938107,
+          "mean_surface_c": 125.46524642554553,
+          "hot_fraction": 0.6474696595139551,
+          "cold_fraction": 0.13119261209717537,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4902397144261084,
+              "end_wear_grip": 0.9797982434489879
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.7836417048863488,
+              "end_wear_grip": 0.9164470354462071
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4651947516130929,
+              "end_wear_grip": 0.9822664125115673
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.7364666762378472,
+              "end_wear_grip": 0.9323183568528938
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/ZANDVOORT/two_hmh",
+          "ok": true,
+          "time_s": 7260.04079385201,
+          "drive_s": 7216.04079385201,
+          "service_s": 44.0,
+          "finish_fuel_kg": 23.954508794731886,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9387401675711193,
+          "mean_temperature_grip": 0.8025955241003189,
+          "mean_surface_c": 130.45551965036103,
+          "hot_fraction": 0.735106870705838,
+          "cold_fraction": 0.10000448557398595,
+          "near_full_wear_laps": 16,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4902397144261084,
+              "end_wear_grip": 0.9797982434489879
+            },
+            {
+              "compound": "medium",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4561756453219512,
+              "end_wear_grip": 0.9830817605195492
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/ZANDVOORT/two_smh",
+          "ok": true,
+          "time_s": 7391.986405339057,
+          "drive_s": 7347.986405339057,
+          "service_s": 44.0,
+          "finish_fuel_kg": 25.897284083805328,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9355981278786851,
+          "mean_temperature_grip": 0.7751555613472945,
+          "mean_surface_c": 131.96292980902047,
+          "hot_fraction": 0.7806366615666722,
+          "cold_fraction": 0.07570188578482452,
+          "near_full_wear_laps": 15,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 24,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 24,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.6523850232688694,
+              "end_wear_grip": 0.9543469819408623
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/ZANDVOORT/hard1",
+          "ok": true,
+          "time_s": 7346.63705406863,
+          "drive_s": 7324.637054068631,
+          "service_s": 22.0,
+          "finish_fuel_kg": 25.24891266731789,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9417844921880787,
+          "mean_temperature_grip": 0.7796440475581977,
+          "mean_surface_c": 137.14525308106687,
+          "hot_fraction": 0.8128584462004205,
+          "cold_fraction": 0.07428600708492995,
+          "near_full_wear_laps": 10,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/ZANDVOORT/hard2",
+          "ok": true,
+          "time_s": 7003.51971862888,
+          "drive_s": 6959.51971862888,
+          "service_s": 44.0,
+          "finish_fuel_kg": 20.35133907670787,
+          "minimum_wear_grip": 0.9420372408704739,
+          "mean_wear_grip": 0.9866279644718086,
+          "mean_temperature_grip": 0.8174600826069174,
+          "mean_surface_c": 130.59602951438393,
+          "hot_fraction": 0.7014439821326383,
+          "cold_fraction": 0.11512471411012172,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.7027744782601401,
+              "end_wear_grip": 0.9420372408704739
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.6775140829585541,
+              "end_wear_grip": 0.9485229522653067
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.649336635807838,
+              "end_wear_grip": 0.9550131086263896
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/ZANDVOORT/hard3",
+          "ok": true,
+          "time_s": 6817.916934878505,
+          "drive_s": 6751.916934878505,
+          "service_s": 66.0,
+          "finish_fuel_kg": 17.57367022834543,
+          "minimum_wear_grip": 0.9797982434489879,
+          "mean_wear_grip": 0.9938316428140251,
+          "mean_temperature_grip": 0.858372431401661,
+          "mean_surface_c": 123.70608283132307,
+          "hot_fraction": 0.5888422037198783,
+          "cold_fraction": 0.1579864533564539,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4902397144261084,
+              "end_wear_grip": 0.9797982434489879
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4769758125821656,
+              "end_wear_grip": 0.9811438734199647
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4649467561709082,
+              "end_wear_grip": 0.9822893335363141
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4542693315000741,
+              "end_wear_grip": 0.9832493659706985
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -324.6129290684312,
+      "hard3_minus_hard2_s": -185.60278375037433
+    },
+    {
+      "circuit": "SPIELBERG",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/SPIELBERG/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 6774.523330853266,
+          "drive_s": 6752.523330853266,
+          "service_s": 22.0,
+          "finish_fuel_kg": 20.923270689524596,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9198246346301227,
+          "mean_temperature_grip": 0.7258804962878158,
+          "mean_surface_c": 142.86391853426235,
+          "hot_fraction": 0.8323003650224555,
+          "cold_fraction": 0.05976822128146721,
+          "near_full_wear_laps": 19,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/SPIELBERG/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 6235.981350787023,
+          "drive_s": 6169.981350787023,
+          "service_s": 66.0,
+          "finish_fuel_kg": 12.137736616379224,
+          "minimum_wear_grip": 0.9301986216901733,
+          "mean_wear_grip": 0.9908179504564775,
+          "mean_temperature_grip": 0.818278419910631,
+          "mean_surface_c": 126.6585886571526,
+          "hot_fraction": 0.6271027663195059,
+          "cold_fraction": 0.1333174320822602,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.4065977934498751,
+              "end_wear_grip": 0.9869484126161243
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.7432691750474791,
+              "end_wear_grip": 0.9301986216901733
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4158698160300256,
+              "end_wear_grip": 0.9862986401891721
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.6947721050028465,
+              "end_wear_grip": 0.9441632472220928
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/SPIELBERG/two_hmh",
+          "ok": true,
+          "time_s": 6533.935059246134,
+          "drive_s": 6489.935059246134,
+          "service_s": 44.0,
+          "finish_fuel_kg": 17.050272678624907,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9403360818721466,
+          "mean_temperature_grip": 0.7750521954623147,
+          "mean_surface_c": 134.48983998491693,
+          "hot_fraction": 0.7216608888897433,
+          "cold_fraction": 0.10033946954459903,
+          "near_full_wear_laps": 15,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.4065977934498751,
+              "end_wear_grip": 0.9869484126161243
+            },
+            {
+              "compound": "medium",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.40493857184797866,
+              "end_wear_grip": 0.9870614098716268
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/SPIELBERG/two_smh",
+          "ok": true,
+          "time_s": 6578.130710230416,
+          "drive_s": 6534.130710230416,
+          "service_s": 44.0,
+          "finish_fuel_kg": 17.50098428863447,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9429876521518816,
+          "mean_temperature_grip": 0.7557717869005364,
+          "mean_surface_c": 136.5756495092361,
+          "hot_fraction": 0.7670193079643888,
+          "cold_fraction": 0.08077284811901524,
+          "near_full_wear_laps": 13,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 23,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 24,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.6167541898820409,
+              "end_wear_grip": 0.9616201214556541
+            }
+          ],
+          "rank_vs_retained_field": 9
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/SPIELBERG/hard1",
+          "ok": true,
+          "time_s": 6632.75098975212,
+          "drive_s": 6610.75098975212,
+          "service_s": 22.0,
+          "finish_fuel_kg": 18.68923282803828,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9474896126485463,
+          "mean_temperature_grip": 0.7380707422919571,
+          "mean_surface_c": 142.38657992419695,
+          "hot_fraction": 0.80442999411729,
+          "cold_fraction": 0.07282141709768049,
+          "near_full_wear_laps": 8,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/SPIELBERG/hard2",
+          "ok": true,
+          "time_s": 6320.032176308188,
+          "drive_s": 6276.032176308188,
+          "service_s": 44.0,
+          "finish_fuel_kg": 13.60392198542009,
+          "minimum_wear_grip": 0.9564558357249786,
+          "mean_wear_grip": 0.9898143499941905,
+          "mean_temperature_grip": 0.7900011255159559,
+          "mean_surface_c": 133.04001911159415,
+          "hot_fraction": 0.6890533179900806,
+          "cold_fraction": 0.11535042199808815,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 23,
+              "end_wear": 0.6290864875675094,
+              "end_wear_grip": 0.9592270462332048
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.6425973626999838,
+              "end_wear_grip": 0.9564558357249786
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.6142537785735344,
+              "end_wear_grip": 0.9620899257321236
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/SPIELBERG/hard3",
+          "ok": true,
+          "time_s": 6147.438867931668,
+          "drive_s": 6081.438867931668,
+          "service_s": 66.0,
+          "finish_fuel_kg": 10.893393471150208,
+          "minimum_wear_grip": 0.9853599259289412,
+          "mean_wear_grip": 0.9953408030580048,
+          "mean_temperature_grip": 0.8433235783677273,
+          "mean_surface_c": 124.31230126045023,
+          "hot_fraction": 0.5691524317290652,
+          "cold_fraction": 0.15959626246452,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.4065977934498751,
+              "end_wear_grip": 0.9869484126161243
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4285215462227116,
+              "end_wear_grip": 0.9853599259289412
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.41565262834461375,
+              "end_wear_grip": 0.9863142222181258
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4026884205454627,
+              "end_wear_grip": 0.9872130946347215
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -297.9537084591111,
+      "hard3_minus_hard2_s": -172.59330837652033
+    },
+    {
+      "circuit": "MEXICO",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/MEXICO/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 7685.491118048156,
+          "drive_s": 7663.491118048156,
+          "service_s": 22.0,
+          "finish_fuel_kg": 24.30923393048338,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9374636379460662,
+          "mean_temperature_grip": 0.8134789982156847,
+          "mean_surface_c": 132.204108492594,
+          "hot_fraction": 0.8074158931876596,
+          "cold_fraction": 0.06384589921528337,
+          "near_full_wear_laps": 11,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 0.9154578981746604,
+              "end_wear_grip": 0.8552678662048726
+            },
+            {
+              "compound": "medium",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/MEXICO/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 7247.954383950013,
+          "drive_s": 7181.954383950013,
+          "service_s": 66.0,
+          "finish_fuel_kg": 17.03301354284363,
+          "minimum_wear_grip": 0.9531282602174114,
+          "mean_wear_grip": 0.991744914969755,
+          "mean_temperature_grip": 0.8731385609035168,
+          "mean_surface_c": 120.91818143716362,
+          "hot_fraction": 0.5850525231398224,
+          "cold_fraction": 0.13873906988337978,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.39995043850513645,
+              "end_wear_grip": 0.9873952745991598
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.6578637290640179,
+              "end_wear_grip": 0.9531282602174114
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4059267585121878,
+              "end_wear_grip": 0.9869942297644214
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.62074694340664,
+              "end_wear_grip": 0.9608592519020102
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/MEXICO/two_hmh",
+          "ok": true,
+          "time_s": 7521.175258793418,
+          "drive_s": 7477.175258793418,
+          "service_s": 44.0,
+          "finish_fuel_kg": 21.44787259671774,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9484003570760006,
+          "mean_temperature_grip": 0.8442107548481773,
+          "mean_surface_c": 125.94615175737331,
+          "hot_fraction": 0.6858651439635494,
+          "cold_fraction": 0.10757195762465163,
+          "near_full_wear_laps": 12,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.39995043850513645,
+              "end_wear_grip": 0.9873952745991598
+            },
+            {
+              "compound": "medium",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.3969835171624456,
+              "end_wear_grip": 0.9875897647395255
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/MEXICO/two_smh",
+          "ok": true,
+          "time_s": 7598.1400686269935,
+          "drive_s": 7554.1400686269935,
+          "service_s": 44.0,
+          "finish_fuel_kg": 22.446497131286254,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9528596406030788,
+          "mean_temperature_grip": 0.8196728959886171,
+          "mean_surface_c": 127.5051908234865,
+          "hot_fraction": 0.7439217430257713,
+          "cold_fraction": 0.08447352383606639,
+          "near_full_wear_laps": 8,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 23,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 24,
+              "end_wear": 0.9256420046375932,
+              "end_wear_grip": 0.849343989607318
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.5587083352802085,
+              "end_wear_grip": 0.9712864989303287
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/MEXICO/hard1",
+          "ok": true,
+          "time_s": 7506.040687105515,
+          "drive_s": 7484.040687105515,
+          "service_s": 22.0,
+          "finish_fuel_kg": 21.652615860446787,
+          "minimum_wear_grip": 0.8552678662048726,
+          "mean_wear_grip": 0.9676915686954589,
+          "mean_temperature_grip": 0.8268272491399848,
+          "mean_surface_c": 132.36606098700577,
+          "hot_fraction": 0.7718710201917365,
+          "cold_fraction": 0.07869672550137193,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 0.9154578981746604,
+              "end_wear_grip": 0.8552678662048726
+            },
+            {
+              "compound": "hard",
+              "laps": 36,
+              "end_wear": 0.895270130884515,
+              "end_wear_grip": 0.866459708831912
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/MEXICO/hard2",
+          "ok": true,
+          "time_s": 7287.461107640714,
+          "drive_s": 7243.461107640714,
+          "service_s": 44.0,
+          "finish_fuel_kg": 18.009186690479154,
+          "minimum_wear_grip": 0.9683004695107198,
+          "mean_wear_grip": 0.9909626462615536,
+          "mean_temperature_grip": 0.8612108692157939,
+          "mean_surface_c": 125.72055463871764,
+          "hot_fraction": 0.6448840081282199,
+          "cold_fraction": 0.12536280026981933,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 23,
+              "end_wear": 0.5699716786933584,
+              "end_wear_grip": 0.9696035406782664
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.5783100899787849,
+              "end_wear_grip": 0.9683004695107198
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.5562959311313724,
+              "end_wear_grip": 0.9716357176982057
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/MEXICO/hard3",
+          "ok": true,
+          "time_s": 7161.997275479852,
+          "drive_s": 7095.997275479852,
+          "service_s": 66.0,
+          "finish_fuel_kg": 15.785389910521719,
+          "minimum_wear_grip": 0.986271199825868,
+          "mean_wear_grip": 0.9951054629515712,
+          "mean_temperature_grip": 0.8932080725834047,
+          "mean_surface_c": 119.19689559028944,
+          "hot_fraction": 0.5148738417856743,
+          "cold_fraction": 0.17070685058607635,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.39995043850513645,
+              "end_wear_grip": 0.9873952745991598
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.41625169351521585,
+              "end_wear_grip": 0.986271199825868
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.40569215882734344,
+              "end_wear_grip": 0.9870102100038086
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.39513254809241155,
+              "end_wear_grip": 0.9877095803403864
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -273.220874843405,
+      "hard3_minus_hard2_s": -125.46383216086178
+    },
+    {
+      "circuit": "MONACO",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/MONACO/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 6732.443952031275,
+          "drive_s": 6710.443952031275,
+          "service_s": 22.0,
+          "finish_fuel_kg": 36.94760971490029,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9534740133291595,
+          "mean_temperature_grip": 0.8533346029346554,
+          "mean_surface_c": 126.81753689845935,
+          "hot_fraction": 0.7258369747279754,
+          "cold_fraction": 0.0875324461276485,
+          "near_full_wear_laps": 8,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 39,
+              "end_wear": 0.8059707726329235,
+              "end_wear_grip": 0.9079267547215301
+            },
+            {
+              "compound": "medium",
+              "laps": 39,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/MONACO/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 6413.493563471218,
+          "drive_s": 6347.493563471218,
+          "service_s": 66.0,
+          "finish_fuel_kg": 32.165946805716516,
+          "minimum_wear_grip": 0.9719413527842391,
+          "mean_wear_grip": 0.9940458021788372,
+          "mean_temperature_grip": 0.9158627965171797,
+          "mean_surface_c": 113.05178887203348,
+          "hot_fraction": 0.41279208136498996,
+          "cold_fraction": 0.1819522389572553,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 19,
+              "end_wear": 0.34932365705684865,
+              "end_wear_grip": 0.9903332201241632
+            },
+            {
+              "compound": "medium",
+              "laps": 20,
+              "end_wear": 0.5541621996415821,
+              "end_wear_grip": 0.9719413527842391
+            },
+            {
+              "compound": "hard",
+              "laps": 19,
+              "end_wear": 0.33336405977331685,
+              "end_wear_grip": 0.9911096770972779
+            },
+            {
+              "compound": "medium",
+              "laps": 20,
+              "end_wear": 0.5256281912292894,
+              "end_wear_grip": 0.9757474244109527
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/MONACO/two_hmh",
+          "ok": true,
+          "time_s": 6637.8158911860855,
+          "drive_s": 6593.8158911860855,
+          "service_s": 44.0,
+          "finish_fuel_kg": 35.5346301618901,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9595509879397216,
+          "mean_temperature_grip": 0.8799363006231962,
+          "mean_surface_c": 119.72268059745059,
+          "hot_fraction": 0.553750047560212,
+          "cold_fraction": 0.14201949777280157,
+          "near_full_wear_laps": 9,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 19,
+              "end_wear": 0.34932365705684865,
+              "end_wear_grip": 0.9903332201241632
+            },
+            {
+              "compound": "medium",
+              "laps": 39,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 20,
+              "end_wear": 0.3457308766550903,
+              "end_wear_grip": 0.9905136536297241
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/MONACO/two_smh",
+          "ok": true,
+          "time_s": 6668.638425220011,
+          "drive_s": 6624.638425220011,
+          "service_s": 44.0,
+          "finish_fuel_kg": 35.90227046047462,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9629676638352616,
+          "mean_temperature_grip": 0.8634312900281366,
+          "mean_surface_c": 121.05844596477979,
+          "hot_fraction": 0.6299938642179117,
+          "cold_fraction": 0.10750037719230558,
+          "near_full_wear_laps": 7,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 26,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 26,
+              "end_wear": 0.7706351634784754,
+              "end_wear_grip": 0.921102783833917
+            },
+            {
+              "compound": "hard",
+              "laps": 26,
+              "end_wear": 0.46830194028642774,
+              "end_wear_grip": 0.9819767834601455
+            }
+          ],
+          "rank_vs_retained_field": 9
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/MONACO/hard1",
+          "ok": true,
+          "time_s": 6578.1678601728345,
+          "drive_s": 6556.1678601728345,
+          "service_s": 22.0,
+          "finish_fuel_kg": 34.69415510761907,
+          "minimum_wear_grip": 0.9079267547215301,
+          "mean_wear_grip": 0.9798442655444407,
+          "mean_temperature_grip": 0.8715861372193786,
+          "mean_surface_c": 126.03419807384108,
+          "hot_fraction": 0.6719050508768767,
+          "cold_fraction": 0.10456567700276166,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 39,
+              "end_wear": 0.8059707726329235,
+              "end_wear_grip": 0.9079267547215301
+            },
+            {
+              "compound": "hard",
+              "laps": 39,
+              "end_wear": 0.7609831891317961,
+              "end_wear_grip": 0.924417066455078
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/MONACO/hard2",
+          "ok": true,
+          "time_s": 6432.588585572773,
+          "drive_s": 6388.588585572773,
+          "service_s": 44.0,
+          "finish_fuel_kg": 32.610916045127354,
+          "minimum_wear_grip": 0.9785303089583808,
+          "mean_wear_grip": 0.9934176825165676,
+          "mean_temperature_grip": 0.9068562686624773,
+          "mean_surface_c": 117.94496687448589,
+          "hot_fraction": 0.4890074166895409,
+          "cold_fraction": 0.16469599045170083,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 26,
+              "end_wear": 0.5019874700235121,
+              "end_wear_grip": 0.9785303089583808
+            },
+            {
+              "compound": "hard",
+              "laps": 26,
+              "end_wear": 0.48271618869938165,
+              "end_wear_grip": 0.980572404794283
+            },
+            {
+              "compound": "hard",
+              "laps": 26,
+              "end_wear": 0.4667932811847675,
+              "end_wear_grip": 0.9821179769098491
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/MONACO/hard3",
+          "ok": true,
+          "time_s": 6376.710467651078,
+          "drive_s": 6310.710467651078,
+          "service_s": 66.0,
+          "finish_fuel_kg": 31.770373064917848,
+          "minimum_wear_grip": 0.9897845481017938,
+          "mean_wear_grip": 0.9959920410642419,
+          "mean_temperature_grip": 0.92875382282263,
+          "mean_surface_c": 111.19953486341319,
+          "hot_fraction": 0.30750158963728036,
+          "cold_fraction": 0.22147537621432348,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 19,
+              "end_wear": 0.34932365705684865,
+              "end_wear_grip": 0.9903332201241632
+            },
+            {
+              "compound": "hard",
+              "laps": 20,
+              "end_wear": 0.3598533388437533,
+              "end_wear_grip": 0.9897845481017938
+            },
+            {
+              "compound": "hard",
+              "laps": 19,
+              "end_wear": 0.3332968721438666,
+              "end_wear_grip": 0.9911128124737676
+            },
+            {
+              "compound": "hard",
+              "laps": 20,
+              "end_wear": 0.34458935458050954,
+              "end_wear_grip": 0.9905702812006987
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -224.32232771486724,
+      "hard3_minus_hard2_s": -55.878117921694866
+    },
+    {
+      "circuit": "SPA",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/SPA/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 6883.017718581177,
+          "drive_s": 6861.017718581177,
+          "service_s": 22.0,
+          "finish_fuel_kg": 23.313524540393164,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9153618234467528,
+          "mean_temperature_grip": 0.7205017919393427,
+          "mean_surface_c": 144.29125376524894,
+          "hot_fraction": 0.8445546483498747,
+          "cold_fraction": 0.0598449790050193,
+          "near_full_wear_laps": 14,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 22,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 22,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/SPA/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 6323.539591135389,
+          "drive_s": 6257.539591135389,
+          "service_s": 66.0,
+          "finish_fuel_kg": 15.217828349393985,
+          "minimum_wear_grip": 0.9227798530784653,
+          "mean_wear_grip": 0.9900003772415138,
+          "mean_temperature_grip": 0.8062217173312123,
+          "mean_surface_c": 128.55715946918872,
+          "hot_fraction": 0.6581698024550757,
+          "cold_fraction": 0.13037673083768214,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 11,
+              "end_wear": 0.45516497456972405,
+              "end_wear_grip": 0.9831708225047213
+            },
+            {
+              "compound": "medium",
+              "laps": 11,
+              "end_wear": 0.7657941007091912,
+              "end_wear_grip": 0.9227798530784653
+            },
+            {
+              "compound": "hard",
+              "laps": 11,
+              "end_wear": 0.42944152152083476,
+              "end_wear_grip": 0.9852892356627958
+            },
+            {
+              "compound": "medium",
+              "laps": 11,
+              "end_wear": 0.7205573621954859,
+              "end_wear_grip": 0.9370659532267988
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/SPA/two_hmh",
+          "ok": true,
+          "time_s": 6625.339889994319,
+          "drive_s": 6581.339889994319,
+          "service_s": 44.0,
+          "finish_fuel_kg": 19.68649106214769,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9398144918455011,
+          "mean_temperature_grip": 0.7664377009647734,
+          "mean_surface_c": 136.09337604362477,
+          "hot_fraction": 0.744361045759037,
+          "cold_fraction": 0.09747727078274696,
+          "near_full_wear_laps": 10,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 11,
+              "end_wear": 0.45516497456972405,
+              "end_wear_grip": 0.9831708225047213
+            },
+            {
+              "compound": "medium",
+              "laps": 22,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 11,
+              "end_wear": 0.4177717911298088,
+              "end_wear_grip": 0.9861614289904531
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/SPA/two_smh",
+          "ok": true,
+          "time_s": 6677.824382709589,
+          "drive_s": 6633.824382709589,
+          "service_s": 44.0,
+          "finish_fuel_kg": 20.206556307958756,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9400350295544093,
+          "mean_temperature_grip": 0.7480325134253255,
+          "mean_surface_c": 138.09243221075846,
+          "hot_fraction": 0.7881818589620592,
+          "cold_fraction": 0.07626231906819246,
+          "near_full_wear_laps": 9,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 14,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 15,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 15,
+              "end_wear": 0.6549686881856658,
+              "end_wear_grip": 0.9537757199322419
+            }
+          ],
+          "rank_vs_retained_field": 9
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/SPA/hard1",
+          "ok": true,
+          "time_s": 6744.31867744851,
+          "drive_s": 6722.31867744851,
+          "service_s": 22.0,
+          "finish_fuel_kg": 21.29606656445036,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9418601401187484,
+          "mean_temperature_grip": 0.7315457464280671,
+          "mean_surface_c": 143.86405782772803,
+          "hot_fraction": 0.8196996706613797,
+          "cold_fraction": 0.06896493968681043,
+          "near_full_wear_laps": 7,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 22,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 22,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/SPA/hard2",
+          "ok": true,
+          "time_s": 6410.910681389753,
+          "drive_s": 6366.910681389753,
+          "service_s": 44.0,
+          "finish_fuel_kg": 16.567426102668847,
+          "minimum_wear_grip": 0.9479940762974051,
+          "mean_wear_grip": 0.9886402187311255,
+          "mean_temperature_grip": 0.780075531980939,
+          "mean_surface_c": 134.66235824801893,
+          "hot_fraction": 0.7129815835218879,
+          "cold_fraction": 0.10990163583620556,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 14,
+              "end_wear": 0.6436197894734783,
+              "end_wear_grip": 0.9562395848450177
+            },
+            {
+              "compound": "hard",
+              "laps": 15,
+              "end_wear": 0.6796728512191235,
+              "end_wear_grip": 0.9479940762974051
+            },
+            {
+              "compound": "hard",
+              "laps": 15,
+              "end_wear": 0.6498350756798205,
+              "end_wear_grip": 0.9549047715629576
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/SPA/hard3",
+          "ok": true,
+          "time_s": 6235.675176298408,
+          "drive_s": 6169.675176298408,
+          "service_s": 66.0,
+          "finish_fuel_kg": 14.241363524674542,
+          "minimum_wear_grip": 0.9831708225047213,
+          "mean_wear_grip": 0.9949434158024432,
+          "mean_temperature_grip": 0.8296720343528334,
+          "mean_surface_c": 126.26478088099527,
+          "hot_fraction": 0.6053421468521576,
+          "cold_fraction": 0.15020178484251992,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 11,
+              "end_wear": 0.45516497456972405,
+              "end_wear_grip": 0.9831708225047213
+            },
+            {
+              "compound": "hard",
+              "laps": 11,
+              "end_wear": 0.4386073565656907,
+              "end_wear_grip": 0.9845662896823377
+            },
+            {
+              "compound": "hard",
+              "laps": 11,
+              "end_wear": 0.42937438109102,
+              "end_wear_grip": 0.9852944060741791
+            },
+            {
+              "compound": "hard",
+              "laps": 11,
+              "end_wear": 0.41598213409993384,
+              "end_wear_grip": 0.9862905750701622
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -301.80029885892964,
+      "hard3_minus_hard2_s": -175.23550509134566
+    },
+    {
+      "circuit": "SAOPAULO",
+      "recipes": {
+        "one_hm": {
+          "case_id": "III/joint-v1/SAOPAULO/43/balanced_reference/career-exit-balanced",
+          "ok": true,
+          "time_s": 7233.536490563503,
+          "drive_s": 7211.536490563503,
+          "service_s": 22.0,
+          "finish_fuel_kg": 26.977643674506464,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9187934708352739,
+          "mean_temperature_grip": 0.7401246575231316,
+          "mean_surface_c": 138.94225530165477,
+          "hot_fraction": 0.8450984121976263,
+          "cold_fraction": 0.05892330330790413,
+          "near_full_wear_laps": 19,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "three_hmhm": {
+          "case_id": "III/joint-v1/SAOPAULO/43/balanced_reference/career-exit-three_stop",
+          "ok": true,
+          "time_s": 6646.584234631282,
+          "drive_s": 6580.584234631282,
+          "service_s": 66.0,
+          "finish_fuel_kg": 17.34539349201908,
+          "minimum_wear_grip": 0.9224738957096176,
+          "mean_wear_grip": 0.9888540511218803,
+          "mean_temperature_grip": 0.8167296255884889,
+          "mean_surface_c": 126.9924465542535,
+          "hot_fraction": 0.660107193816574,
+          "cold_fraction": 0.12833550323472248,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.44100247479972415,
+              "end_wear_grip": 0.9843716829948789
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.7666837426606758,
+              "end_wear_grip": 0.9224738957096176
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.45287651823898795,
+              "end_wear_grip": 0.9833707989476875
+            },
+            {
+              "compound": "medium",
+              "laps": 18,
+              "end_wear": 0.7282764744114462,
+              "end_wear_grip": 0.9347986759028575
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_hmh": {
+          "case_id": "III/stop-diagnostic-v1/SAOPAULO/two_hmh",
+          "ok": true,
+          "time_s": 6970.865382350712,
+          "drive_s": 6926.865382350712,
+          "service_s": 44.0,
+          "finish_fuel_kg": 22.63914141210686,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.938921594272642,
+          "mean_temperature_grip": 0.7816458544415242,
+          "mean_surface_c": 132.28828433267026,
+          "hot_fraction": 0.7456302571828728,
+          "cold_fraction": 0.09676611398366809,
+          "near_full_wear_laps": 15,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.44100247479972415,
+              "end_wear_grip": 0.9843716829948789
+            },
+            {
+              "compound": "medium",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4439032365436454,
+              "end_wear_grip": 0.9841327629019089
+            }
+          ],
+          "rank_vs_retained_field": 1
+        },
+        "two_smh": {
+          "case_id": "III/stop-diagnostic-v1/SAOPAULO/two_smh",
+          "ok": true,
+          "time_s": 7073.822187955593,
+          "drive_s": 7029.822187955593,
+          "service_s": 44.0,
+          "finish_fuel_kg": 24.09418285235105,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9392474076195182,
+          "mean_temperature_grip": 0.7558876450041326,
+          "mean_surface_c": 134.23153193942855,
+          "hot_fraction": 0.7909899451377908,
+          "cold_fraction": 0.07423740074104995,
+          "near_full_wear_laps": 13,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "soft",
+              "laps": 23,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "medium",
+              "laps": 24,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.6430955465499302,
+              "end_wear_grip": 0.9563505827855558
+            }
+          ],
+          "rank_vs_retained_field": 10
+        },
+        "hard1": {
+          "case_id": "III/stop-diagnostic-v1/SAOPAULO/hard1",
+          "ok": true,
+          "time_s": 7061.695613177509,
+          "drive_s": 7039.695613177509,
+          "service_s": 22.0,
+          "finish_fuel_kg": 24.35006574039241,
+          "minimum_wear_grip": 0.8,
+          "mean_wear_grip": 0.9466927564465331,
+          "mean_temperature_grip": 0.752943210094048,
+          "mean_surface_c": 139.33780451781496,
+          "hot_fraction": 0.8166362298871641,
+          "cold_fraction": 0.07168392461606118,
+          "near_full_wear_laps": 8,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 35,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            },
+            {
+              "compound": "hard",
+              "laps": 36,
+              "end_wear": 1.0,
+              "end_wear_grip": 0.8
+            }
+          ]
+        },
+        "hard2": {
+          "case_id": "III/stop-diagnostic-v1/SAOPAULO/hard2",
+          "ok": true,
+          "time_s": 6726.740270328797,
+          "drive_s": 6682.740270328797,
+          "service_s": 44.0,
+          "finish_fuel_kg": 18.94793629402185,
+          "minimum_wear_grip": 0.9518443976555349,
+          "mean_wear_grip": 0.9880386727753481,
+          "mean_temperature_grip": 0.795925994672546,
+          "mean_surface_c": 132.42259946902837,
+          "hot_fraction": 0.7108131398777696,
+          "cold_fraction": 0.1132227293572879,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 23,
+              "end_wear": 0.6494620092639884,
+              "end_wear_grip": 0.9549858797270615
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.6635034919773852,
+              "end_wear_grip": 0.9518443976555349
+            },
+            {
+              "compound": "hard",
+              "laps": 24,
+              "end_wear": 0.640563035937146,
+              "end_wear_grip": 0.956883340689399
+            }
+          ]
+        },
+        "hard3": {
+          "case_id": "III/stop-diagnostic-v1/SAOPAULO/hard3",
+          "ok": true,
+          "time_s": 6528.9718630397965,
+          "drive_s": 6462.971863039796,
+          "service_s": 66.0,
+          "finish_fuel_kg": 15.651819228524383,
+          "minimum_wear_grip": 0.9825570871102783,
+          "mean_wear_grip": 0.994420850539594,
+          "mean_temperature_grip": 0.8427509780723983,
+          "mean_surface_c": 125.0789066710659,
+          "hot_fraction": 0.6001782205265811,
+          "cold_fraction": 0.15616661464406728,
+          "near_full_wear_laps": 0,
+          "derated_s": 0.0,
+          "minimum_engine_power": 1.0,
+          "stints": [
+            {
+              "compound": "hard",
+              "laps": 17,
+              "end_wear": 0.44100247479972415,
+              "end_wear_grip": 0.9843716829948789
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.46202649805554646,
+              "end_wear_grip": 0.9825570871102783
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.4526278394521669,
+              "end_wear_grip": 0.9833923895347627
+            },
+            {
+              "compound": "hard",
+              "laps": 18,
+              "end_wear": 0.440986044524909,
+              "end_wear_grip": 0.9843730261566314
+            }
+          ]
+        }
+      },
+      "best_sampled_two": "two_hmh",
+      "three_minus_best_two_s": -324.28114771943,
+      "hard3_minus_hard2_s": -197.7684072890006
+    }
+  ],
+  "broad_mixed_three_stop_pressure": true,
+  "broad_same_hard_stop_pressure": true,
+  "runtime_admitted": false,
+  "scope": "Matched fixed exit preparation, opened seed, authored stint fractions; diagnostic single-compound plans are not game-legal. No global strategy optimum or physical validation/admission claim."
+}
