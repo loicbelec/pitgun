@@ -25,6 +25,11 @@ l'ère de l'événement. Aucun moteur n'est offert lors d'un changement d'ère.
 - `early_budget_envelope_v1` : 564/564 GP terminés, quatre niveaux de budget par
   ère, dix contextes, comptes physiques et réserves conformes. Les autres budgets
   ont une résolution/structure contrôlée, pas une simulation de chaque réglage.
+- Les sept GP d'entrée en II conservés dans `early_cooling_validation_v1`
+  utilisent l'ancien V8 (`classic_v8_initial`) avec105kg : tous terminent, avec
+  au moins43,645kg restants. Cela couvre ces sept configurations de référence,
+  pas chaque allocation possible avec cet ancien moteur. Ces preuves existaient
+  déjà ; aucun GP supplémentaire n'est lancé pour cette vérification d'archives.
 - La recherche `early_playable_v1` est plafonnée à 48 GP. Si nécessaire, au plus
   18 interventions sur les préparations des IA ; puis 30 essais de réserve.
   Le plafond de calibration est 96. Une victoire de développement seule ne
