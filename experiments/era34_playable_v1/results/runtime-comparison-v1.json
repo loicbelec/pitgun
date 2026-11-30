@@ -1,0 +1,85 @@
+{
+  "schema": "pitgun.four-era-runtime-timing-comparison/v1",
+  "status": "CROSS_TARGET_TIMING_REFINE",
+  "same_path_native_vs_standalone_exact_ms": true,
+  "native_vs_wasm_maximum_absolute_delta_ms": 3,
+  "native_vs_wasm_same_ranking": true,
+  "strict1ms_tolerance_passed": false,
+  "threshold_changed": false,
+  "wasm_complete_canonical_repeat_exact": true,
+  "raw_json_wire_order_equal": false,
+  "rows": [
+    {
+      "id": "luis_amilton",
+      "native_ms": 6668837,
+      "wasm_ms": 6668837,
+      "delta_ms": 0
+    },
+    {
+      "id": "player",
+      "native_ms": 6672293,
+      "wasm_ms": 6672293,
+      "delta_ms": 0
+    },
+    {
+      "id": "franz_hermann",
+      "native_ms": 6678575,
+      "wasm_ms": 6678575,
+      "delta_ms": 0
+    },
+    {
+      "id": "pedro_gaseoso",
+      "native_ms": 6679437,
+      "wasm_ms": 6679434,
+      "delta_ms": -3
+    },
+    {
+      "id": "battery_voltas",
+      "native_ms": 6698565,
+      "wasm_ms": 6698565,
+      "delta_ms": 0
+    },
+    {
+      "id": "smooth_operator",
+      "native_ms": 6706879,
+      "wasm_ms": 6706879,
+      "delta_ms": 0
+    },
+    {
+      "id": "charles_leclair",
+      "native_ms": 6744209,
+      "wasm_ms": 6744209,
+      "delta_ms": 0
+    },
+    {
+      "id": "goat_tifi",
+      "native_ms": 6751957,
+      "wasm_ms": 6751957,
+      "delta_ms": 0
+    },
+    {
+      "id": "isa_kadjar",
+      "native_ms": 6778132,
+      "wasm_ms": 6778132,
+      "delta_ms": 0
+    },
+    {
+      "id": "daniel_enchantier",
+      "native_ms": 6790244,
+      "wasm_ms": 6790244,
+      "delta_ms": 0
+    }
+  ],
+  "source_pins": {
+    "schema": "pitgun.four-era-runtime-diagnostic-preflight/v1",
+    "producing_commit": "a6ef95b7cb9cc0a62e43508d81c506d8fa08d3d8",
+    "native_binary_sha256": "abf1d21ec02a45c59d167b5107c32436f2439d907945b5653d51263ca12dea0f",
+    "protocol_sha256": "3c72ad937f75970d7b61ccf60f58db0b5c994f777cc2a6407b83160a9a5b2d10",
+    "prepared_request_sha256": "9f0b5ec8e5e95b3eb41775babd96d9d67642774e8191b0a1b53afc31c47f0986",
+    "case": "4/SAKHIR/nominal",
+    "additional_native_fields": 1,
+    "changed_coefficients": false,
+    "changed_seed_or_preparation": false
+  },
+  "interpretation": "The native runtime agrees with the standalone native reference for all ten times. A three-millisecond cross-target difference remains for Pedro; exact operation/source is not isolated. The actual WASM artifact repeats its complete canonical output exactly. Retain the strict gate as REFINE; do not retune physics to hide it."
+}

@@ -1833,7 +1833,8 @@
         "iea-gasoline-properties"
       ],
       "local_paths": [
-        "experiments/era_fuel_efficiency_v1/candidate-v1.json"
+        "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+        "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json"
       ],
       "bindings": [
         {
@@ -1859,9 +1860,21 @@
           "pointer": "/energy_hardware/energy/fuels/classic_petrol/lower_heating_value_j_per_kg",
           "value_key": "lhv_mj_per_kg",
           "scale": 1e-06
+        },
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/engine_revisions/classic_v8_initial/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/fuels/classic_petrol/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
         }
       ],
-      "availability": "local_runtime_I_II"
+      "availability": "local_unranked_candidate"
     },
     {
       "id": "engine-classic_v8_developed",
@@ -1878,7 +1891,8 @@
         "iea-gasoline-properties"
       ],
       "local_paths": [
-        "experiments/era_fuel_efficiency_v1/candidate-v1.json"
+        "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+        "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json"
       ],
       "bindings": [
         {
@@ -1904,9 +1918,21 @@
           "pointer": "/energy_hardware/energy/fuels/classic_racing_petrol/lower_heating_value_j_per_kg",
           "value_key": "lhv_mj_per_kg",
           "scale": 1e-06
+        },
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/engine_revisions/classic_v8_developed/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/fuels/classic_racing_petrol/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
         }
       ],
-      "availability": "local_runtime_I_II"
+      "availability": "local_unranked_candidate"
     },
     {
       "id": "engine-turbo_initial",
@@ -1923,7 +1949,8 @@
         "honda-racing-fuel-1989"
       ],
       "local_paths": [
-        "experiments/era_fuel_efficiency_v1/candidate-v1.json"
+        "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+        "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json"
       ],
       "bindings": [
         {
@@ -1937,9 +1964,21 @@
           "pointer": "/fuels/turbo_aromatic_surrogate/lower_heating_value_j_per_kg",
           "value_key": "lhv_mj_per_kg",
           "scale": 1e-06
+        },
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/engine_revisions/turbo_initial/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/fuels/turbo_aromatic_surrogate/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
         }
       ],
-      "availability": "native_research_only"
+      "availability": "local_unranked_candidate"
     },
     {
       "id": "engine-turbo_optimized",
@@ -1950,13 +1989,14 @@
       },
       "unit": "mixed",
       "evidence_status": "historical_identification_pending",
-      "scope": "Révision du matériel réellement installé. Valeurs de développement ; le minimum RA168E appuie seulement l’ordre de grandeur III. Les repères PU modernes ne mesurent pas directement eta ICE.",
+      "scope": "Révision du matériel réellement installé. Valeurs de développement ; le minimum RA168E appuie seulement l’ordre de grandeur III. Les repères PU modernes ne mesurent pas directement eta ICE. Le banc IV 1.10.5 déclare ce programme carburant/conversion pour le V6T installé, sur la même mécanique de couple ; un V8 conservé garde sa propre révision. Ce n’est pas une mesure historique identifiée.",
       "source_ids": [
         "mercedes-thermal-efficiency",
         "iea-gasoline-properties"
       ],
       "local_paths": [
-        "experiments/era_fuel_efficiency_v1/candidate-v1.json"
+        "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+        "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json"
       ],
       "bindings": [
         {
@@ -1970,9 +2010,21 @@
           "pointer": "/fuels/optimized_racing_petrol/lower_heating_value_j_per_kg",
           "value_key": "lhv_mj_per_kg",
           "scale": 1e-06
+        },
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/engine_revisions/turbo_optimized/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/fuels/optimized_racing_petrol/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
         }
       ],
-      "availability": "native_research_only"
+      "availability": "local_unranked_candidate"
     },
     {
       "id": "engine-direct_injection_advanced",
@@ -2053,16 +2105,22 @@
         "iea-gasoline-properties"
       ],
       "local_paths": [
-        "docs/physics/EARLY_PLAYABLE_QUALIFICATION_2026-11-29.json"
+        "docs/physics/EARLY_PLAYABLE_QUALIFICATION_2026-11-29.json",
+        "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json"
       ],
       "bindings": [
         {
           "path": "catalogs/racing/v1.10.4/simulation/qualified-career/profile-v1.json",
           "pointer": "/energy_hardware/initial_fuel_kg_by_era/1",
           "scale": 1
+        },
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/initial_fuel_kg_by_era/1",
+          "scale": 1
         }
       ],
-      "availability": "local_runtime_I_II"
+      "availability": "local_unranked_candidate"
     },
     {
       "id": "charge-era-2",
@@ -2077,16 +2135,22 @@
         "iea-gasoline-properties"
       ],
       "local_paths": [
-        "docs/physics/EARLY_PLAYABLE_QUALIFICATION_2026-11-29.json"
+        "docs/physics/EARLY_PLAYABLE_QUALIFICATION_2026-11-29.json",
+        "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json"
       ],
       "bindings": [
         {
           "path": "catalogs/racing/v1.10.4/simulation/qualified-career/profile-v1.json",
           "pointer": "/energy_hardware/initial_fuel_kg_by_era/2",
           "scale": 1
+        },
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/initial_fuel_kg_by_era/2",
+          "scale": 1
         }
       ],
-      "availability": "local_runtime_I_II"
+      "availability": "local_unranked_candidate"
     },
     {
       "id": "charge-era-3-candidate",
@@ -2094,23 +2158,29 @@
       "model_value": 180,
       "unit": "kg",
       "evidence_status": "bounded_candidate",
-      "scope": "Deux cas turbo et leurs répétitions seulement ; pas de sélection de charge commune de toute l’ère. Comparaison 220 L/1984 et mélange 1988 illustrative, pas véhicule historique identifié.",
+      "scope": "Pilote initial de deux cas turbo, puis charge commune du banc local 1.10.5 : 37 essais III, 35 cas distincts, réserve minimale 30,071 kg. Qualification locale bornée, pas couverture de toutes les préparations ni admission publique. La comparaison de capacité 220 L/1984 reste illustrative ; aucun véhicule/GP historique exact n’est identifié.",
       "source_ids": [
         "fia-1986-fuel",
         "honda-f1-history-2009",
         "honda-racing-fuel-1989"
       ],
       "local_paths": [
-        "experiments/era3_energy_qualification_v2/results/decision-v2.json"
+        "experiments/era3_energy_qualification_v2/results/decision-v2.json",
+        "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json"
       ],
       "bindings": [
         {
           "path": "experiments/era3_energy_qualification_v2/plan-v2.json",
           "pointer": "/pilot_fuel_kg",
           "scale": 1
+        },
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/initial_fuel_kg_by_era/3",
+          "scale": 1
         }
       ],
-      "availability": "native_research_only"
+      "availability": "local_unranked_candidate"
     },
     {
       "id": "charge-modern-objective",
@@ -2160,6 +2230,28 @@
         }
       ],
       "availability": "local_I_II_and_experimental_III_profiles"
+    },
+    {
+      "id": "charge-era-4-local-candidate",
+      "label": "Charge candidate locale — ère IV",
+      "model_value": 170,
+      "unit": "kg",
+      "evidence_status": "bounded_candidate",
+      "scope": "Valeur conservatrice déclarée avant le calcul, pour tous les acteurs du banc IV 1.10.5. 43 essais / 41 cas distincts finissent avec au moins 33,072 kg de réserve. Aucune mesure historique identifiée dans ce registre ne justifie précisément 170 kg ; le bilan de simulation et le choix de gameplay ne deviennent pas une référence de consommation réelle. La cible moderne 100 kg reste séparée.",
+      "source_ids": [],
+      "local_paths": [
+        "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+        "experiments/era34_playable_v1/ACCEPTANCE.md",
+        "experiments/era34_playable_v1/results/review-v1.json"
+      ],
+      "bindings": [
+        {
+          "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/initial_fuel_kg_by_era/4",
+          "scale": 1
+        }
+      ],
+      "availability": "local_unranked_candidate"
     }
   ],
   "open_gaps": [
