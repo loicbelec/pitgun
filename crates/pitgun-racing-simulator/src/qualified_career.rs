@@ -16,6 +16,11 @@ const VALIDATED_BYTES: &[u8] = include_bytes!(concat!(
     "/../../catalogs/racing/v1.10.3/simulation/qualified-career/profile-v1.json"
 ));
 
+const FOUR_ERA_BYTES: &[u8] = include_bytes!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json"
+));
+
 const EARLY_ENERGY_BYTES: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../catalogs/racing/v1.10.4/simulation/qualified-career/profile-v1.json"
@@ -46,6 +51,8 @@ pub struct QualifiedCareerProfile {
     pub tires: TirePerformanceProfileV1,
     #[serde(default)]
     pub tire_operating: Option<crate::tire_operating::TireOperatingPolicyV1>,
+    #[serde(default)]
+    pub tire_operating_by_era: BTreeMap<String, crate::tire_operating::TireOperatingPolicyV1>,
     pub roster: BTreeMap<String, QualifiedPerson>,
     pub contexts: Vec<QualifiedContext>,
     pub derating_events: physical_events::DeratingEventPolicyV1,
@@ -63,6 +70,8 @@ pub struct QualifiedContext {
     pub era: i32,
     pub circuit: String,
     pub cases: Vec<QualifiedPreparation>,
+    #[serde(default)]
+    pub allocation_projection: Option<String>,
 }
 #[derive(Clone, Deserialize)]
 pub struct QualifiedPreparation {
@@ -95,28 +104,50 @@ pub struct QualifiedEnergyHardwareV1 {
     pub cooling: crate::cooling_hardware::RacingCoolingHardwarePolicyV1,
     pub initial_fuel_kg_by_era: BTreeMap<String, f64>,
     pub engines: BTreeMap<String, QualifiedEngineEnergyV1>,
+    #[serde(default)]
+    pub engine_bindings_by_era: BTreeMap<String, BTreeMap<String, QualifiedEngineEnergyV1>>,
 }
 
 impl QualifiedEnergyHardwareV1 {
     fn validate(&self) -> Result<(), String> {
         self.energy.validate()?;
         self.cooling.validate()?;
+        let eras: Vec<_> = self
+            .initial_fuel_kg_by_era
+            .keys()
+            .map(String::as_str)
+            .collect();
+        let engines: Vec<_> = self.engines.keys().map(String::as_str).collect();
+        let extended = eras == ["1", "2", "3", "4"];
         if self.schema_version != "pitgun.racing-qualified-energy/v1"
-            || self
-                .initial_fuel_kg_by_era
-                .keys()
-                .map(String::as_str)
-                .collect::<Vec<_>>()
-                != ["1", "2"]
+            || (!extended && eras != ["1", "2"])
             || self
                 .initial_fuel_kg_by_era
                 .values()
                 .any(|x| !x.is_finite() || !(1. ..=500.).contains(x))
-            || self.engines.keys().map(String::as_str).collect::<Vec<_>>() != ["v8_1960", "v8_1970"]
+            || engines
+                != if extended {
+                    vec!["v6t", "v8_1960", "v8_1970"]
+                } else {
+                    vec!["v8_1960", "v8_1970"]
+                }
+            || (!extended && !self.engine_bindings_by_era.is_empty())
+            || self
+                .engine_bindings_by_era
+                .keys()
+                .any(|e| !self.initial_fuel_kg_by_era.contains_key(e))
         {
-            return Err("early energy schema/charge/hardware scope mismatch".into());
+            return Err("energy schema/charge/hardware scope mismatch".into());
         }
-        for (engine, binding) in &self.engines {
+        for (engine, binding) in self
+            .engines
+            .iter()
+            .chain(self.engine_bindings_by_era.values().flat_map(|v| v.iter()))
+        {
+            if !self.engines.contains_key(engine) {
+                return Err("unregistered installed engine overlay".into());
+            }
+
             self.energy.resolve(engine, &binding.energy_revision)?;
             if !self
                 .cooling
@@ -157,7 +188,9 @@ pub fn three_compound_model_identity() -> ArtifactIdentity {
 pub fn model_identity_for(snapshot: &RacingCatalogSnapshot) -> Result<ArtifactIdentity, String> {
     profile(snapshot)?;
     Ok(
-        if snapshot.qualified_career_profile_bytes() == Some(EARLY_ENERGY_BYTES) {
+        if snapshot.qualified_career_profile_bytes() == Some(FOUR_ERA_BYTES) {
+            four_era_model_identity()
+        } else if snapshot.qualified_career_profile_bytes() == Some(EARLY_ENERGY_BYTES) {
             early_energy_model_identity()
         } else if snapshot.qualified_career_profile_bytes() == Some(VALIDATED_BYTES) {
             validated_model_identity()
@@ -182,6 +215,63 @@ pub fn service_model_identity_for(
         return Err("qualified preview has no compiled signed-service support".into());
     }
     Ok(model)
+}
+
+/// Explicit local-only successor. Signed-service dispatch remains closed.
+pub fn four_era_model_identity() -> ArtifactIdentity {
+    ArtifactIdentity {
+        id: "pitgun.racing-v3-candidate".parse().unwrap(),
+        version: "0.16.5".parse().unwrap(),
+        digest: Digest::from_bytes(
+            format!(
+                "pitgun.racing:0.16.5:four-era-local:projected-field-v1:{}",
+                Digest::from_bytes(FOUR_ERA_BYTES)
+            )
+            .as_bytes(),
+        ),
+    }
+}
+pub fn four_era_profile_identity() -> ArtifactIdentity {
+    ArtifactIdentity {
+        id: "pitgun.racing.qualified-career.profile-v1".parse().unwrap(),
+        version: "1.4.0".parse().unwrap(),
+        digest: canonical_json_digest(&serde_json::from_slice::<Value>(FOUR_ERA_BYTES).unwrap())
+            .unwrap(),
+    }
+}
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn four_era_career_metadata_json() -> String {
+    serialize_json(
+        &serde_json::json!({"model":four_era_model_identity(),"profile":four_era_profile_identity(),
+      "control_policy":crate::service_control::four_era_local_control_policy_identity(),
+      "physics":"pitgun.local-qualified-career/v1","signed_service_admitted":false,
+      "scope":"I-IV local preview; III/IV projected fixed field, no battery or public admission"}),
+    )
+}
+
+/// Integer-only highest-quotient allocation; fixed tie order, four capped axes.
+/// Budget is the available cap, never the player's spent points or race outcome.
+pub fn project_allocation(weights: [u16; 4], budget: u16) -> Result<[u16; 4], String> {
+    if weights.contains(&0) || budget > 500 {
+        return Err("invalid projected weights/budget".into());
+    }
+    let mut allocation = [0u16; 4];
+    for _ in 0..budget.min(80) {
+        let mut best = None;
+        for i in 0..4 {
+            if allocation[i] == 20 {
+                continue;
+            }
+            if best.is_none_or(|j: usize| {
+                u64::from(weights[i]) * u64::from(allocation[j] + 1)
+                    > u64::from(weights[j]) * u64::from(allocation[i] + 1)
+            }) {
+                best = Some(i);
+            }
+        }
+        allocation[best.ok_or("no remaining projected capacity")?] += 1;
+    }
+    Ok(allocation)
 }
 
 pub fn early_energy_model_identity() -> ArtifactIdentity {
@@ -309,12 +399,18 @@ pub fn profile(snapshot: &RacingCatalogSnapshot) -> Result<QualifiedCareerProfil
         && bytes != THREE_COMPOUND_BYTES
         && bytes != VALIDATED_BYTES
         && bytes != EARLY_ENERGY_BYTES
+        && bytes != FOUR_ERA_BYTES
     {
         return Err("qualified career profile differs from the compiled candidate".into());
     }
     let p: QualifiedCareerProfile = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
     if p.schema_version != "pitgun.racing-qualified-career/v1"
-        || p.supported_eras != [1, 2]
+        || p.supported_eras
+            != if bytes == FOUR_ERA_BYTES {
+                vec![1, 2, 3, 4]
+            } else {
+                vec![1, 2]
+            }
         || p.roster.len() != 9
     {
         return Err("qualified career schema/scope/roster mismatch".into());
@@ -324,16 +420,28 @@ pub fn profile(snapshot: &RacingCatalogSnapshot) -> Result<QualifiedCareerProfil
     if (bytes != PROFILE_BYTES) != p.tire_operating.is_some() {
         return Err("operating policy/profile identity mismatch".into());
     }
-    if (bytes == VALIDATED_BYTES || bytes == EARLY_ENERGY_BYTES)
+    if (bytes == VALIDATED_BYTES || bytes == EARLY_ENERGY_BYTES || bytes == FOUR_ERA_BYTES)
         != (p.preparation_basis.as_deref() == Some("effective-cap-table/v1"))
     {
         return Err("preparation table/profile identity mismatch".into());
     }
-    if (bytes == EARLY_ENERGY_BYTES) != p.energy_hardware.is_some() {
+    if (bytes == EARLY_ENERGY_BYTES || bytes == FOUR_ERA_BYTES) != p.energy_hardware.is_some() {
         return Err("energy hardware/profile identity mismatch".into());
     }
     if let Some(energy) = &p.energy_hardware {
         energy.validate()?;
+    }
+    if bytes != FOUR_ERA_BYTES
+        && (!p.tire_operating_by_era.is_empty()
+            || p.contexts.iter().any(|c| c.allocation_projection.is_some()))
+    {
+        return Err("extended fields require the four-era identity".into());
+    }
+    for (era, operating) in &p.tire_operating_by_era {
+        if !["3", "4"].contains(&era.as_str()) {
+            return Err("unsupported tire override".into());
+        }
+        crate::tire_operating::compile_tire_operating_v1(snapshot, &p.thermal, operating)?;
     }
     if p.tire_operating
         .as_ref()
@@ -371,7 +479,7 @@ pub fn prepare_request(
                 && normalize_track_id(&c.circuit)
                     == normalize_track_id(&request.input.race.track_id)
         })
-        .ok_or("qualified career supports only the recorded I/II circuit contexts")?;
+        .ok_or("qualified career supports only its recorded circuit contexts")?;
     if request.input.vehicle_id.as_deref() != Some(p.base_vehicle_id.as_str()) {
         return Err("qualified career baseline vehicle mismatch".into());
     }
@@ -407,7 +515,12 @@ pub fn prepare_request(
     // never lower, strengthen or otherwise adapt the frozen field.
     let available = if p.preparation_basis.is_some() {
         let cap = cars[0].budget_cap;
-        if !cap.is_finite() || cap.fract() != 0. || !(0. ..=80.).contains(&cap) {
+        let maximum = if context.allocation_projection.is_some() {
+            500.
+        } else {
+            80.
+        };
+        if !cap.is_finite() || cap.fract() != 0. || !(0. ..=maximum).contains(&cap) {
             return Err("qualified field requires an integer available effective cap".into());
         }
         Some(cap as u16)
@@ -417,7 +530,9 @@ pub fn prepare_request(
     let cases: Vec<_> = context
         .cases
         .iter()
-        .filter(|c| available.is_none_or(|b| c.budget == b))
+        .filter(|c| {
+            context.allocation_projection.is_some() || available.is_none_or(|b| c.budget == b)
+        })
         .collect();
     if cases.len() != 9
         || cases
@@ -432,8 +547,15 @@ pub fn prepare_request(
     for case in cases {
         let person = &p.roster[&case.actor];
         let base = &p.installed_component_baseline_by_era[&era.to_string()];
-        let points: Vec<f64> = case
-            .allocation
+        let allocation = if let Some(kind) = &context.allocation_projection {
+            if kind != "capped-weighted-integer/v1" {
+                return Err("unknown field projection".into());
+            }
+            project_allocation(case.allocation, available.ok_or("projection needs cap")?)?
+        } else {
+            case.allocation
+        };
+        let points: Vec<f64> = allocation
             .iter()
             .zip(base.offsets)
             .map(|(a, b)| f64::from(if available.is_some() { *a } else { a + b }))
@@ -448,7 +570,7 @@ pub fn prepare_request(
             "driver_id":"balanced_reference","budget_cap":points.iter().sum::<f64>(),
             "tuning":{"aero_points":points[0],"chassis_points":points[1],"engine_points":points[2],"cooling_points":points[3],"gear_ratio_slider":case.gear,"downforce_slider":case.downforce},"stint_strategy":strategy
         })).map_err(|e| e.to_string())?;
-        if era == 2 {
+        if era >= 2 {
             let selection = serde_json::from_value(serde_json::json!({"schema_version":"pitgun.racing-vehicle-components/v1","engine_id":base.engine_id,"aero_id":"basic"})).map_err(|e|e.to_string())?;
             request
                 .input
@@ -485,7 +607,13 @@ pub fn resolve_inputs(
         &driver_policy,
         &BTreeMap::new(),
     )?;
-    let tires = compile_tires(snapshot, &p)?;
+    let tires = match p.tire_operating_by_era.get(&request.input.era.to_string()) {
+        Some(operating) => {
+            crate::tire_operating::compile_tire_operating_v1(snapshot, &p.thermal, operating)?
+                .performance
+        }
+        None => compile_tires(snapshot, &p)?,
+    };
     field
         .competitors
         .into_iter()
@@ -516,8 +644,10 @@ pub fn resolve_inputs(
             tires.apply_initial_to_input(&mut input, &ids)?;
             if let Some(energy) = &p.energy_hardware {
                 let binding = energy
-                    .engines
-                    .get(&car.engine_id)
+                    .engine_bindings_by_era
+                    .get(&request.input.era.to_string())
+                    .and_then(|engines| engines.get(&car.engine_id))
+                    .or_else(|| energy.engines.get(&car.engine_id))
                     .ok_or("unsupported installed early engine")?;
                 crate::energy_supply::apply_energy_supply_v1(
                     &mut input,
@@ -678,6 +808,54 @@ pub fn resolved_qualified_career_inputs_json(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn four_era_projection_conserves_caps_and_has_no_negative_budget_feedback() {
+        for weights in [[3, 4, 5, 4], [4, 4, 5, 3], [1, 1, 1, 1]] {
+            let mut previous = [0; 4];
+            for cap in 0..=109 {
+                let actual = project_allocation(weights, cap).unwrap();
+                assert_eq!(actual.iter().sum::<u16>(), cap.min(80));
+                assert!(
+                    actual
+                        .iter()
+                        .zip(previous)
+                        .all(|(a, b)| *a <= 20 && *a >= b)
+                );
+                previous = actual;
+            }
+        }
+        assert_eq!(project_allocation([1; 4], 3).unwrap(), [1, 1, 1, 0]);
+        assert!(project_allocation([0, 1, 1, 1], 10).is_err());
+        assert!(project_allocation([1; 4], 501).is_err());
+    }
+    #[test]
+    fn four_era_resources_are_explicit_and_not_signed_service_admitted() {
+        let catalog = RacingCatalogSnapshot::embedded_four_era().unwrap();
+        let p = profile(&catalog).unwrap();
+        assert_eq!(p.supported_eras, [1, 2, 3, 4]);
+        assert_eq!(p.contexts.len(), 38);
+        assert_eq!(
+            p.contexts
+                .iter()
+                .filter(|c| c.allocation_projection.is_some())
+                .count(),
+            28
+        );
+        assert!(!is_service_model(&four_era_model_identity()));
+        assert!(service_model_identity_for(&catalog).is_err());
+        let energy = p.energy_hardware.unwrap();
+        assert_eq!(energy.initial_fuel_kg_by_era["3"], 180.);
+        assert_eq!(energy.initial_fuel_kg_by_era["4"], 170.);
+        assert_eq!(
+            energy.engines["v8_1970"].energy_revision,
+            "classic_v8_developed"
+        );
+        assert_eq!(energy.engines["v6t"].energy_revision, "turbo_initial");
+        assert_eq!(
+            energy.engine_bindings_by_era["4"]["v6t"].energy_revision,
+            "turbo_optimized"
+        );
+    }
     #[test]
     fn early_energy_preserves_installed_hardware_and_matches_explicit_native_properties() {
         let old = RacingCatalogSnapshot::embedded_validated_career().unwrap();
