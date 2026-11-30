@@ -1,0 +1,101 @@
+{
+  "schema": "pitgun.era3-energy-pilot-observations/v2",
+  "scope": "Read-only descriptive lap summaries from the two completed180kg turbo samples. These are not additional acceptance gates or a tire-profile qualification.",
+  "new_simulations": 0,
+  "cases": [
+    {
+      "case_id": "era3-energy-v2/MONZA/turbo32/180kg",
+      "physical_input_digest": "sha256:e2c7ce9a248cfb8b95fe330760a19367eb09937c19f62ef7a4b843a03905729f",
+      "engine_max_c": 97.26096349695838,
+      "minimum_power_fraction": 1.0,
+      "stints": [
+        {
+          "starts_lap": 1,
+          "ends_lap": 17,
+          "compound": "hard",
+          "mount_temperature_c": 70.0,
+          "first_window_relative_lap": 1,
+          "second_lap_temperature_grip_mean": 0.9939938194416245,
+          "late_surface_mean_c": 120.05192359942582,
+          "late_surface_max_c": 128.01029855018027,
+          "late_carcass_mean_c": 145.13787126461077,
+          "late_temperature_grip_mean": 0.9719347989856232,
+          "final_wear": 0.4259557335792995
+        },
+        {
+          "starts_lap": 18,
+          "ends_lap": 35,
+          "compound": "medium",
+          "mount_temperature_c": 70.0,
+          "first_window_relative_lap": 1,
+          "second_lap_temperature_grip_mean": 0.9769367443032023,
+          "late_surface_mean_c": 118.86107517481632,
+          "late_surface_max_c": 127.64216525825434,
+          "late_carcass_mean_c": 143.32041793033542,
+          "late_temperature_grip_mean": 0.9514771872945258,
+          "final_wear": 0.6550293024626723
+        },
+        {
+          "starts_lap": 36,
+          "ends_lap": 53,
+          "compound": "hard",
+          "mount_temperature_c": 70.0,
+          "first_window_relative_lap": 1,
+          "second_lap_temperature_grip_mean": 0.9955515507541048,
+          "late_surface_mean_c": 117.55930767871018,
+          "late_surface_max_c": 125.65006448560734,
+          "late_carcass_mean_c": 142.61828480520637,
+          "late_temperature_grip_mean": 0.9819398314512123,
+          "final_wear": 0.41753961838809295
+        }
+      ]
+    },
+    {
+      "case_id": "era3-energy-v2/MONTREAL/turbo32/180kg",
+      "physical_input_digest": "sha256:f19a92bdda75c3c000eacb7a2d2afac52ff9d4c0b5d1608526fc308c69531c8f",
+      "engine_max_c": 95.33312878951335,
+      "minimum_power_fraction": 1.0,
+      "stints": [
+        {
+          "starts_lap": 1,
+          "ends_lap": 23,
+          "compound": "hard",
+          "mount_temperature_c": 70.0,
+          "first_window_relative_lap": 1,
+          "second_lap_temperature_grip_mean": 0.9936927070271078,
+          "late_surface_mean_c": 116.50381280397318,
+          "late_surface_max_c": 123.14977572969266,
+          "late_carcass_mean_c": 139.70704785263516,
+          "late_temperature_grip_mean": 0.9867932351690137,
+          "final_wear": 0.429537430278546
+        },
+        {
+          "starts_lap": 24,
+          "ends_lap": 46,
+          "compound": "medium",
+          "mount_temperature_c": 70.0,
+          "first_window_relative_lap": 1,
+          "second_lap_temperature_grip_mean": 0.9929269327756111,
+          "late_surface_mean_c": 115.27313640646439,
+          "late_surface_max_c": 122.61260613536108,
+          "late_carcass_mean_c": 138.0367965439536,
+          "late_temperature_grip_mean": 0.9723345691312602,
+          "final_wear": 0.6087487973154991
+        },
+        {
+          "starts_lap": 47,
+          "ends_lap": 70,
+          "compound": "hard",
+          "mount_temperature_c": 70.0,
+          "first_window_relative_lap": 1,
+          "second_lap_temperature_grip_mean": 0.9906482737858957,
+          "late_surface_mean_c": 115.11448674924698,
+          "late_surface_max_c": 122.39119630562624,
+          "late_carcass_mean_c": 138.5408218796348,
+          "late_temperature_grip_mean": 0.9905308496427012,
+          "final_wear": 0.4221849145964718
+        }
+      ]
+    }
+  ]
+}

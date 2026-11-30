@@ -1,0 +1,78 @@
+{
+  "schema": "pitgun.era3-energy-pilot-resume/v2",
+  "passed": true,
+  "native_calls": 0,
+  "compared_files": 16,
+  "bytes_and_mtimes_unchanged": true,
+  "excluded_operational_files": [
+    "pilot-v2/preflight.json",
+    "pilot-v2/progress.json"
+  ],
+  "scope": "Native cache, source pin, durable journal, complete archive and review. Operational preflight/progress metadata excluded explicitly.",
+  "inventory": {
+    "pilot-v2/journal/manifest.json": {
+      "sha256": "a05585a7e493f5e90640c42845d16e6a86058cdd391f40ad8460ef29e0b5be4d",
+      "mtime_ns": 1796061644788179890
+    },
+    "pilot-v2/journal/rows.jsonl": {
+      "sha256": "a09c2318685e5c31be188fb4e0dbd4a9426ae35762db5f9aecc99f01b33ac0d3",
+      "mtime_ns": 1796061876366014654
+    },
+    "pilot-v2/native/7b217bae5e0510cf50c6de5691bf61ed8ca22101e93dc569223805669d75332e.fresh.json": {
+      "sha256": "49613b40d91f046f80d236b176d4e1e41490d75de3ff3683b9928b18cbf0f591",
+      "mtime_ns": 1796061876364125345
+    },
+    "pilot-v2/native/7b217bae5e0510cf50c6de5691bf61ed8ca22101e93dc569223805669d75332e.json": {
+      "sha256": "173d842972a2ef8726f3aed181109f1e55deb491ec339096480a4c1c219d09a8",
+      "mtime_ns": 1796061799416991707
+    },
+    "pilot-v2/native/7b217bae5e0510cf50c6de5691bf61ed8ca22101e93dc569223805669d75332e.resolve.json": {
+      "sha256": "418f77c8714ff56e42bfab6cd288ce54f937cf8749c9e8a98493a2f81ea8f121",
+      "mtime_ns": 1796061644768293084
+    },
+    "pilot-v2/native/ae78baec81a2641f8453c265b280aacfb071a2d2b4a6f1a594fc2358fad9053b.fresh.json": {
+      "sha256": "87b0f284b06d1a3c36334b8519ee5f835735567b527a2f950e97271b0f048ed7",
+      "mtime_ns": 1796061843458047379
+    },
+    "pilot-v2/native/ae78baec81a2641f8453c265b280aacfb071a2d2b4a6f1a594fc2358fad9053b.json": {
+      "sha256": "cf47f5597792ca4d0c83ec4952f199cdc2357e9f95ba584ad67578e2f9cc095f",
+      "mtime_ns": 1796061764191058524
+    },
+    "pilot-v2/native/ae78baec81a2641f8453c265b280aacfb071a2d2b4a6f1a594fc2358fad9053b.resolve.json": {
+      "sha256": "a520a3c8996a5806a55d77034abf2ffa0c47c4ed94af0446b0b1cb20cf3f8941",
+      "mtime_ns": 1796061642068783464
+    },
+    "pilot-v2/native/c371c26f49bb4b8b04de47195288394adf430b220745906bda08e0580edc6f46.json": {
+      "sha256": "a9cf191a69b9db4caedbb731ea3e761ed29ee5ab08687d72e1ad5e800c246359",
+      "mtime_ns": 1796061687730078296
+    },
+    "pilot-v2/native/c371c26f49bb4b8b04de47195288394adf430b220745906bda08e0580edc6f46.resolve.json": {
+      "sha256": "54096f19bb4003647c09f416b3b9b33030a343122ee4b7f5e7b2e3187c659d5a",
+      "mtime_ns": 1796061636669363803
+    },
+    "pilot-v2/native/current-case.json": {
+      "sha256": "d631b7aa9daf99092d1480e522eed18ff91c79ed7e53e9dc4c3b1047bca6f0c3",
+      "mtime_ns": 1796061843504089214
+    },
+    "pilot-v2/native/fe52ac19cd1cfbf6ca2227f37b8fd7a2acb87ab13251f5e281968c7e5981e425.json": {
+      "sha256": "a39f3f1a7a0fa2ef7442b7d0d1aaacfc8a52d8449b9b0610f3c444abcf0faaa1",
+      "mtime_ns": 1796061715150390110
+    },
+    "pilot-v2/native/fe52ac19cd1cfbf6ca2227f37b8fd7a2acb87ab13251f5e281968c7e5981e425.resolve.json": {
+      "sha256": "2286485fab8f219d103405918e226f5259295b15c4621fe15bd54c123bbf6b7c",
+      "mtime_ns": 1796061639118667444
+    },
+    "pilot-v2/native/pin-v1.json": {
+      "sha256": "05b8bc0b6431ccaf642a9230860af8d4018ff3cf439cb093fb99a90388060172",
+      "mtime_ns": 1796061633692969670
+    },
+    "pilot-v2/results.json.gz": {
+      "sha256": "30e02658cfedd08defc0d8c3834094678d8a238a19fc6a2a426df1560f442a9e",
+      "mtime_ns": 1796061876453950077
+    },
+    "review-v2.json": {
+      "sha256": "8f0d29570d64153f23d873a8a74fe2e933fb959b694d8dd46b581a11e9d9cde5",
+      "mtime_ns": 1796061876484323936
+    }
+  }
+}

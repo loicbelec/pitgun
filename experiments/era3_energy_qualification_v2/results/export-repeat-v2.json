@@ -1,0 +1,7 @@
+{
+  "schema": "pitgun.era3-fixture-export-repeat/v2",
+  "passed": true,
+  "raw_sha256": "78450ee75f3c4369395d4c0393eb1672cab998eaa813c0108288a39a9eebb47c",
+  "new_simulations": 0,
+  "game_commit": "33e21feb3a63dac5dcf9d3de87e5dcd80cc95b9a"
+}
