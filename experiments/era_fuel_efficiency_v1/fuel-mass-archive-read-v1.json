@@ -1,0 +1,23 @@
+{
+  "schema": "pitgun.fuel-reference-archive-read/v1",
+  "new_simulations": 0,
+  "samples": {
+    "1": {
+      "starting_fuel_kg": 100,
+      "unique_complete_samples": 168,
+      "minimum_burned_kg": 54.88062861433105,
+      "maximum_burned_kg": 61.22340339709474,
+      "minimum_finish_reserve_kg": 38.77659660290526,
+      "archive_sha256": "77c69c3d5c3315fee31a64e29e022a574349bb506e567436f1cf5d2f2093cfc6"
+    },
+    "2": {
+      "starting_fuel_kg": 105,
+      "unique_complete_samples": 392,
+      "minimum_burned_kg": 84.58151822640599,
+      "maximum_burned_kg": 97.67760164152354,
+      "minimum_finish_reserve_kg": 7.3223983584764625,
+      "archive_sha256": "e29be6b6d6298d9322f636db14ab7ba502740cccadae60ebe34a9e5fef4442ae"
+    }
+  },
+  "scope": "Existing frozen I/II field-envelope samples; fuel burn differs from starting mass and tank capacity. Not historical vehicle identification."
+}

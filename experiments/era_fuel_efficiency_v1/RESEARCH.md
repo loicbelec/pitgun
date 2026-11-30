@@ -124,3 +124,71 @@ are frozen. Retain old profiles and replay/leaderboard identities.
 
 `proposal-v1.json` is executable research data only: all six BSFC values have
 been checked against the efficiency/LHV conversion. No native campaign launched.
+
+## Fuel-mass reference review — 2026-11-30
+
+This dated addition follows the I/II local integration and III six-attempt fuel
+pilot. The original proposal above and native calibration data remain history.
+Owner direction: preserve the modern100kg starting-charge objective and check
+historical plausibility in early eras. No physical coefficients or charges
+change during this bibliographic/archive review; no new simulation is run.
+
+### Capacity, initial charge and fuel used are different measurements
+
+- [Honda RA271,1964](https://global.honda/en/F1/machine/1964_HondaRA271/)
+  documents a130L tank and a1.5L/220hp engine. This is a nearby early-era physical
+  reference, not identification of Pitgun's authored V8 or its race consumption.
+- [McLaren M7A,1968](https://www.mclaren.com/racing/heritage/formula-1/cars/1968-formula-1-mclaren-m7a/)
+  describes40gallons across four bag tanks. The page does not specify the gallon
+  convention; retain its stated unit instead of silently choosing a conversion.
+  A tank's capacity does not give the amount used on a particular race distance.
+- [IEA-AMF gasoline properties](https://iea-amf.org/content/fuel_information/diesel_gasoline/fuel_properties)
+  gives a720–775kg/m³ density envelope at15°C for its listed contemporary petrol
+  specifications. An illustrative750kg/m³ gives100kg≈133L and105kg≈140L.
+  This supports a dimensional order check only: it is not the measured density
+  of a1960s racing blend and is not added to the current model as a new property.
+
+The early charges therefore have a plausible capacity scale, but early historic
+race-by-race fuel consumption is **not identified or validated**. Match vehicle
+power/drag, course/distance, driving conditions and actual fuel blend before
+claiming historical accuracy. The game eras are not exact calendar-year cars.
+
+### What the existing I/II model actually consumes
+
+Read-only reduction of `early_budget_envelope_v1/results/era{1,2}-v1.json.gz`,
+deduplicating repeated field case IDs; actual-entry historical controls are
+excluded from this table. Source archive hashes are retained in
+`fuel-mass-archive-read-v1.json` alongside this note.
+
+| Era / field scope | Starting mass | Sampled fuel used | Lowest finish reserve |
+|---|---:|---:|---:|
+| I,168distinct complete field cases |100kg|54.881–61.223kg|38.777kg|
+| II,392distinct complete field cases |105kg|84.582–97.678kg|7.322kg|
+
+I has a deliberately conservative starting charge in these samples. This table
+does not establish that all legal setups consume within that range, or that a
+historical F1 car of the era used55–61kg. Keep the current owner-tested gameplay
+and identities; changing the starting charge requires a new explicit physical
+comparison because mass changes the trajectory and therefore consumption.
+
+### Modern100kg target: primary support and accounting boundary
+
+- [FIA World Motor Sport Council,2013 announcement for2014](https://www.fia.com/news/world-motor-sport-council-1)
+  specifies at most100kg **used between race start and finish**; the separate
+  flow restriction is100kg/hour. Neither is automatically a100kg starting mass.
+- [Renault Energy F1-2014 manufacturer press kit](https://nl.media.renaultgroup.com/wp-content/uploads/2013/06/F1_motor_presskit.pdf)
+  links the100kg race allowance to efficiency and explicit thermal/electrical
+  energy management. It anticipates that some circuits require fuel saving;
+  a regulation is not proof every setup can finish flat out on that quantity.
+- [Formula1,2019 rule explanation](https://www.formula1.com/en/latest/article/f1-rules-and-regulations-what%C3%A2%E2%82%AC%E2%84%A2s-new-for-2019.2DIt7TEs9YqI8IY6mEcwsM)
+  records110kg allowed race use, previously105kg.100kg is thus a well-grounded
+  historical hybrid-era engineering target, not a universal current-era limit.
+
+Retain the owner's **100kg initial-charge objective** for actually capable
+modern hardware. Qualify full-distance finishes with the stated reserve and
+explicit battery/regen/loss accounting. The existing5kg reserve would imply
+at most95kg used from a100kg start, a stricter target than that2014 consumption
+allowance. Actual V/VI hardware/technology gates and full field coverage remain
+pending; the bounded modern surrogate result is separate evidence. Do not
+inflate ICE efficiency, reduce work after solving, or substitute a battery
+benefit without a real causal energy path to force the target.
