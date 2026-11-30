@@ -9,7 +9,7 @@ import { resolve, relative, join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-const [gameArg, catalogArg, outputArg] = process.argv.slice(2);
+const [gameArg, catalogArg, outputArg, summaryOutputArg] = process.argv.slice(2);
 if (!outputArg) throw new Error('Require GAME_CHECKOUT CATALOG_DIRECTORY OUTPUT');
 const game = resolve(gameArg), catalogDir = resolve(catalogArg);
 if (execFileSync('git', ['status', '--porcelain'], { cwd: game, encoding: 'utf8' }).trim()) throw new Error('Pin a clean game checkout');
@@ -26,7 +26,7 @@ const load = path => import(pathToFileURL(join(game, path)));
 const career = await load('src/economy/seasonCareer.ts');
 const { currentSeasonId } = await load('src/economy/seasonProgression.ts');
 const { PLAYABLE_SEASONS, SEASON_DEVELOPMENTS, SEASON_DOCTRINES, SEASON_INVITATIONS, SEASON_CIRCUIT_INTRODUCTIONS } = await load('src/economy/seasonContent.ts');
-const { start, enter, finish, circuits } = await load('src/economy/seasonTestFixtures.ts');
+const { start, enter, finish, recordRun, circuits } = await load('src/economy/seasonTestFixtures.ts');
 const { PUBLIC_SEASON_ROUTE } = await load('scripts/economy/public-season-route.ts');
 const { resolveStrategyCapabilities } = await load('src/engineer/strategyCapabilities.ts');
 const { resolveEngineerCapabilities } = await load('src/engineer/capabilities.ts');
@@ -47,6 +47,13 @@ const drivers = await Promise.all(driverFiles.filter(f => f.endsWith('.json')).m
 const hash = bytes => 'sha256:' + createHash('sha256').update(bytes).digest('hex');
 const stateDigest = state => hash(JSON.stringify(state));
 const fixtures = [];
+const {summarizeSeasonRun}=await load('src/economy/seasonReplayRetention.ts');
+const summaries=[];
+const finishAccounting=async state=>{
+ const {ready,record}=await recordRun(state);
+ if(summaryOutputArg)summaries.push({id:record.prepared.executionId,summary:await summarizeSeasonRun(record)});
+ return career.settleSeasonRun(ready,record);
+};
 const command = career.applySeasonCommand;
 
 function capture(state, stage, ledger) {
@@ -90,7 +97,7 @@ for (const doctrine of SEASON_DOCTRINES.map(d=>d.id)) {
     if([3,5].includes(index))capture(state,`era${state.era}-entry`,ledger);
     for(let round=0;round<state.rounds.length;round++) {
       for(const id of PUBLIC_SEASON_ROUTE.slice(0,index+1).flat())buy(id);
-      state=enter(state);for(let session=0;session<4;session++)state=await finish(state);
+      state=enter(state);for(let session=0;session<4;session++)state=await finishAccounting(state);
       ledger.push({kind:'authored-accounting-weekend',season:currentSeasonId(state),circuit:state.active.circuitId,sessionLaps:2,fixturePosition:9});
       state=command(state,{kind:'leave'});
     }
@@ -114,3 +121,5 @@ const payload = { schema: 'pitgun.era34-real-career-physics-fixtures/v1', eras:[
 const output = JSON.stringify(payload, null, 2) + '\n';
 await writeFile(resolve(outputArg), output, { flag: 'wx' });
 console.log(JSON.stringify({ fixtures: fixtures.length, preparedRequests: fixtures.reduce((n, f) => n + f.preparedRequests.length, 0), digest: hash(output) }));
+
+if(summaryOutputArg)await writeFile(resolve(summaryOutputArg),JSON.stringify({schema:'pitgun.local-authored-accounting-summaries/v1',scope:'Retired summaries of authored two-lap P9 bookkeeping fixtures, not simulated or verified race results.',records:summaries})+'\n',{flag:'wx'});
