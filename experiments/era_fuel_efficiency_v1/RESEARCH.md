@@ -192,3 +192,15 @@ allowance. Actual V/VI hardware/technology gates and full field coverage remain
 pending; the bounded modern surrogate result is separate evidence. Do not
 inflate ICE efficiency, reduce work after solving, or substitute a battery
 benefit without a real causal energy path to force the target.
+
+## Central source register and historical qualification
+
+The [reference registry](../../docs/physics/REFERENCE_REGISTRY.md) is the common
+entry point for the future game/model blueprint. It records primary sources,
+units, conditions, review depth, local use and current parameter bindings. The
+historical-fidelity policy requires a coherent reference period/vehicle and
+explicitly separates published values, derived values, calibration assumptions
+and gameplay adaptations. This note remains the dated research history; its
+26/29% early efficiencies and authored fuel properties are not retrospectively
+relabeled as identified historical measurements. No coefficient or charge is
+changed by the bibliography consolidation.

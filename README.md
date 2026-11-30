@@ -119,6 +119,12 @@ The current [physics qualification sequence](docs/physics/DELIVERY_2026-11-25.md
 keeps thermal/strategy experiments, budget-aware opponents and runtime admission
 as separate gates, with immutable policies and retained native evidence.
 
+The [physics reference registry](docs/physics/REFERENCE_REGISTRY.md) connects
+primary literature and historical sources to model assumptions, parameter values
+and experiment reports. It defines the historical-fidelity checks and preserves
+review depth, provenance and unresolved gaps for the future game/model blueprint.
+Its machine-readable JSON and offline checker are independent of runtime physics.
+
 ## Try the Deterministic Boundary
 
 ### Prerequisites

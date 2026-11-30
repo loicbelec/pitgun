@@ -1,0 +1,2263 @@
+{
+  "schema": "pitgun.physics-reference-registry/v1",
+  "updated_on": "2026-11-30",
+  "scope": "Registre documentaire Racing et références de framework ; aucune adoption runtime implicite.",
+  "blueprint_repository": "loicbelec/pitgun-blueprints",
+  "historical_fidelity_rules": [
+    "Choisir une période, une famille de moteur et des conditions représentatives avant de qualifier la fidélité historique d’une ère ; les ères du jeu ne sont pas des saisons réglementaires exactes.",
+    "Traiter rendement au vilebrequin, rendement complet du PU et récupération électrique comme des frontières distinctes. Documenter régime/charge et minimum de banc versus moyenne de course.",
+    "Conserver PCI (MJ/kg), masse volumique (kg/L à température donnée) et énergie volumique (MJ/L) séparés ; documenter les conversions. Séparer capacité du réservoir, charge initiale, masse consommée et débit.",
+    "Toute valeur doit indiquer source, unité, conditions, plage/incertitude disponible et statut : publiée, dérivée, hypothèse calibrée ou adaptation de gameplay.",
+    "Privilégier une plage historique cohérente à une valeur artificiellement précise. Ne pas modifier PCI/rendement uniquement pour forcer une masse cible ou un classement.",
+    "En cas d’écart à l’histoire, soit requalifier les paramètres, soit déclarer explicitement une adaptation de gameplay avec sa raison et son effet ; ne pas l’attribuer à la publication.",
+    "Distinguer calibration, vérification numérique, validation sur cas réservés et identification par mesures réelles ; une bibliographie ne ferme pas ces quatre gates.",
+    "Lors d’un changement physique, versionner les ressources et conserver les résultats négatifs et anciennes identités. Cette consolidation ne change aucun catalogue ni runtime.",
+    "Pour le blueprint, citer la source et la section réellement utilisées, la réduction de modèle, les hypothèses, les limites et la campagne qui les éprouve. Les dates de consultation restent celles des lectures réelles."
+  ],
+  "legacy_registers": [
+    {
+      "path": "docs/physics/REFERENCES_V1.json",
+      "sha256": "8afbe430c1d4d02475189e1f3ac21a9823fdac91784c4ec9c91544cdfb5e04bc"
+    },
+    {
+      "path": "docs/physics/REFERENCES_ENERGY_V1.json",
+      "sha256": "7f9e05c1a6bcbae508f8ea547c6fd3b849496ab34b9ea7b07db7dabfe4c29782"
+    },
+    {
+      "path": "docs/physics/REFERENCES_THERMAL_V2.json",
+      "sha256": "14f5e0a8aef9b77ac7b2923e4f4a62c9898e5a4f7bc3857c1cb197d626db097e"
+    },
+    {
+      "path": "docs/physics/REFERENCES_HYBRID_V1.json",
+      "sha256": "17cf46b62c6f763d36a6e42f4e113b1260707d33c37958b3a34223ace60e225b"
+    }
+  ],
+  "sources": [
+    {
+      "id": "nascar-thermal-2024",
+      "title": "Tyre and brake thermal management in NASCAR",
+      "organization": "D. J. N. Limebeer, R. A. Dollar, S. Sivaramakrishnan, N. Gordhan",
+      "url": "https://www.tandfonline.com/doi/full/10.1080/00423114.2024.2342534",
+      "topics": [
+        "tire thermal",
+        "wear",
+        "brake thermal"
+      ],
+      "role": "candidate",
+      "pitgun_use": "Compare contact dissipation/temperature/wear coupling and brake thermal states. Do not transfer NASCAR fitted parameters to Pitgun.",
+      "limitations": "Circuit, vehicle, tire and instrumented test conditions differ; no independent Pitgun parameter identification yet.",
+      "review": "publisher indexed abstract and equation excerpts; direct full-text request returned403; full derivation/data review remains required",
+      "doi": "10.1080/00423114.2024.2342534",
+      "locator": null,
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_V1.json",
+          "record_index": 0,
+          "original_id": "nascar-thermal-2024",
+          "record": {
+            "id": "nascar-thermal-2024",
+            "title": "Tyre and brake thermal management in NASCAR",
+            "authors": [
+              "D. J. N. Limebeer",
+              "R. A. Dollar",
+              "S. Sivaramakrishnan",
+              "N. Gordhan"
+            ],
+            "year": 2025,
+            "online_year": 2024,
+            "doi": "10.1080/00423114.2024.2342534",
+            "url": "https://www.tandfonline.com/doi/full/10.1080/00423114.2024.2342534",
+            "type": "primary-research",
+            "review_depth": "publisher indexed abstract and equation excerpts; direct full-text request returned403; full derivation/data review remains required",
+            "submodels": [
+              "tire thermal",
+              "wear",
+              "brake thermal"
+            ],
+            "use": "Compare contact dissipation/temperature/wear coupling and brake thermal states. Do not transfer NASCAR fitted parameters to Pitgun.",
+            "limitation": "Circuit, vehicle, tire and instrumented test conditions differ; no independent Pitgun parameter identification yet.",
+            "consulted_on": "2026-11-21",
+            "adoption_status": "candidate-reference-not-an-implemented-Pitgun-equation"
+          }
+        }
+      ],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "docs/physics/FOUNDATION_2026-11-21.md",
+        "docs/physics/REFERENCES_V1.json",
+        "experiments/era3_thermal_transient_v1/AUDIT.md"
+      ],
+      "review_dates": [
+        "2026-11-21"
+      ],
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "sorniotti-2009",
+      "title": "Tire Thermal Model for Enhanced Vehicle Dynamics Simulation",
+      "organization": "Aldo Sorniotti",
+      "url": "https://saemobilus.sae.org/papers/tire-thermal-model-enhanced-vehicle-dynamics-simulation-2009-01-0441",
+      "topics": [
+        "tire thermal",
+        "grip"
+      ],
+      "role": "candidate",
+      "pitgun_use": "Study how working conditions and temperature influence a brush-model force response.",
+      "limitations": "Not evidence that one/two temperature states or a particular parameter set are adequate for this game.",
+      "review": "publisher abstract and university bibliographic record; full equations not reviewed",
+      "doi": "10.4271/2009-01-0441",
+      "locator": null,
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_V1.json",
+          "record_index": 1,
+          "original_id": "sorniotti-2009",
+          "record": {
+            "id": "sorniotti-2009",
+            "title": "Tire Thermal Model for Enhanced Vehicle Dynamics Simulation",
+            "authors": [
+              "Aldo Sorniotti"
+            ],
+            "year": 2009,
+            "doi": "10.4271/2009-01-0441",
+            "url": "https://saemobilus.sae.org/papers/tire-thermal-model-enhanced-vehicle-dynamics-simulation-2009-01-0441",
+            "type": "primary-research",
+            "review_depth": "publisher abstract and university bibliographic record; full equations not reviewed",
+            "submodels": [
+              "tire thermal",
+              "grip"
+            ],
+            "use": "Study how working conditions and temperature influence a brush-model force response.",
+            "limitation": "Not evidence that one/two temperature states or a particular parameter set are adequate for this game.",
+            "consulted_on": "2026-11-21",
+            "adoption_status": "candidate-reference-not-an-implemented-Pitgun-equation"
+          }
+        }
+      ],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "docs/physics/FOUNDATION_2026-11-21.md",
+        "docs/physics/REFERENCES_V1.json"
+      ],
+      "review_dates": [
+        "2026-11-21"
+      ],
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2009,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "fastsim-2015",
+      "title": "FASTSim: A Model to Estimate Vehicle Efficiency, Cost and Performance",
+      "organization": "Aaron Brooker, Jeffrey Gonder, Lijuan Wang, Eric Wood, Sean Lopp, Laurie Ramroth",
+      "url": "https://research-hub.nlr.gov/en/publications/fastsim-a-model-to-estimate-vehicle-efficiency-cost-and-performan-2/",
+      "topics": [
+        "powertrain",
+        "regeneration",
+        "vehicle energy"
+      ],
+      "role": "structure",
+      "pitgun_use": "Reference for reduced-order vehicle energy flows, efficiencies, component power limits and regenerative braking. | Motivates reduced component energy flows, explicit losses/limits and separation of component model from calibration. No FASTSim coefficients, efficiency curve or source code copied. Newtonian work-energy equations and discretization derived in Pitgun.",
+      "limitations": "Drive-cycle efficiency evidence does not validate racing tire forces or lap-time predictions.",
+      "review": "laboratory publication abstract and metadata; not a completed implementation comparison | Full PDF available; abstract and Powertrain Components/Vehicle/Fuel Converter/Motor/Battery sections on PDF pages1–3 read; not a complete source-code or validation-data replication.",
+      "doi": "10.4271/2015-01-0973",
+      "locator": null,
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_V1.json",
+          "record_index": 2,
+          "original_id": "fastsim-2015",
+          "record": {
+            "id": "fastsim-2015",
+            "title": "FASTSim: A Model to Estimate Vehicle Efficiency, Cost and Performance",
+            "authors": [
+              "Aaron Brooker",
+              "Jeffrey Gonder",
+              "Lijuan Wang",
+              "Eric Wood",
+              "Sean Lopp",
+              "Laurie Ramroth"
+            ],
+            "year": 2015,
+            "doi": "10.4271/2015-01-0973",
+            "url": "https://research-hub.nlr.gov/en/publications/fastsim-a-model-to-estimate-vehicle-efficiency-cost-and-performan-2/",
+            "type": "primary-research",
+            "review_depth": "laboratory publication abstract and metadata; not a completed implementation comparison",
+            "submodels": [
+              "powertrain",
+              "regeneration",
+              "vehicle energy"
+            ],
+            "use": "Reference for reduced-order vehicle energy flows, efficiencies, component power limits and regenerative braking.",
+            "limitation": "Drive-cycle efficiency evidence does not validate racing tire forces or lap-time predictions.",
+            "consulted_on": "2026-11-21",
+            "adoption_status": "candidate-reference-not-an-implemented-Pitgun-equation"
+          }
+        },
+        {
+          "path": "docs/physics/REFERENCES_ENERGY_V1.json",
+          "record_index": 0,
+          "original_id": "fastsim-2015-energy",
+          "record": {
+            "id": "fastsim-2015-energy",
+            "title": "FASTSim: A Model to Estimate Vehicle Efficiency, Cost and Performance",
+            "authors": [
+              "Aaron Brooker",
+              "Jeffrey Gonder",
+              "Lijuan Wang",
+              "Eric Wood",
+              "Sean Lopp",
+              "Laurie Ramroth"
+            ],
+            "year": 2015,
+            "doi": "10.4271/2015-01-0973",
+            "url": "https://docs.nlr.gov/docs/fy15osti/63623.pdf",
+            "retrieved_sha256": "ad76ae3f101933f234a7f439ffb9d52163c85c9165dec591158564e94c068a71",
+            "review_depth": "Full PDF available; abstract and Powertrain Components/Vehicle/Fuel Converter/Motor/Battery sections on PDF pages1–3 read; not a complete source-code or validation-data replication.",
+            "adoption": "Motivates reduced component energy flows, explicit losses/limits and separation of component model from calibration. No FASTSim coefficients, efficiency curve or source code copied. Newtonian work-energy equations and discretization derived in Pitgun.",
+            "limitation": "Drive-cycle fuel-economy validation of FASTSim is not validation of racing tires or Pitgun lap times.",
+            "consulted_on": "2026-11-21"
+          }
+        }
+      ],
+      "url_aliases": [
+        "https://docs.nlr.gov/docs/fy15osti/63623.pdf"
+      ],
+      "claims": [],
+      "used_in": [
+        "docs/physics/FOUNDATION_2026-11-21.md",
+        "docs/physics/REFERENCES_ENERGY_V1.json",
+        "docs/physics/REFERENCES_V1.json"
+      ],
+      "review_dates": [
+        "2026-11-21"
+      ],
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2015,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "pybamm-2021",
+      "title": "Python Battery Mathematical Modelling (PyBaMM)",
+      "organization": "Valentin Sulzer, Scott G. Marquis, Robert Timms, Martin Robinson, S. Jon Chapman",
+      "url": "https://pybamm.org/publications/",
+      "topics": [
+        "battery reference model"
+      ],
+      "role": "candidate",
+      "pitgun_use": "Candidate offline reference environment and guidance toward model-specific citations.",
+      "limitations": "Software credibility is not battery parameter identification or validation of a Pitgun battery.",
+      "review": "official publications page and citation metadata",
+      "doi": "10.5334/jors.309",
+      "locator": null,
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_V1.json",
+          "record_index": 3,
+          "original_id": "pybamm-2021",
+          "record": {
+            "id": "pybamm-2021",
+            "title": "Python Battery Mathematical Modelling (PyBaMM)",
+            "authors": [
+              "Valentin Sulzer",
+              "Scott G. Marquis",
+              "Robert Timms",
+              "Martin Robinson",
+              "S. Jon Chapman"
+            ],
+            "year": 2021,
+            "doi": "10.5334/jors.309",
+            "url": "https://pybamm.org/publications/",
+            "type": "primary-software-publication",
+            "review_depth": "official publications page and citation metadata",
+            "submodels": [
+              "battery reference model"
+            ],
+            "use": "Candidate offline reference environment and guidance toward model-specific citations.",
+            "limitation": "Software credibility is not battery parameter identification or validation of a Pitgun battery.",
+            "consulted_on": "2026-11-21",
+            "adoption_status": "candidate-reference-not-an-implemented-Pitgun-equation"
+          }
+        }
+      ],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "docs/physics/FOUNDATION_2026-11-21.md",
+        "docs/physics/REFERENCES_V1.json"
+      ],
+      "review_dates": [
+        "2026-11-21"
+      ],
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2021,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "pybamm-thevenin-25-12",
+      "title": "PyBaMM Thevenin model documentation",
+      "organization": "Publication primaire / documentation officielle",
+      "url": "https://docs.pybamm.org/en/v25.12.0/source/api/models/equivalent_circuit/thevenin.html",
+      "topics": [
+        "battery equivalent circuit",
+        "battery thermal"
+      ],
+      "role": "candidate",
+      "pitgun_use": "Compare a bounded energy-store model with OCV/resistance/one-RC dynamics if voltage/temperature constraints prove relevant.",
+      "limitations": "An equivalent circuit still needs chemistry/cell-specific data; runtime dependency not introduced.",
+      "review": "model structure/options and thermal-coupling documentation reviewed",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_V1.json",
+          "record_index": 4,
+          "original_id": "pybamm-thevenin-25-12",
+          "record": {
+            "id": "pybamm-thevenin-25-12",
+            "title": "PyBaMM Thevenin model documentation",
+            "url": "https://docs.pybamm.org/en/v25.12.0/source/api/models/equivalent_circuit/thevenin.html",
+            "version": "25.12.0",
+            "type": "official-model-documentation",
+            "review_depth": "model structure/options and thermal-coupling documentation reviewed",
+            "submodels": [
+              "battery equivalent circuit",
+              "battery thermal"
+            ],
+            "use": "Compare a bounded energy-store model with OCV/resistance/one-RC dynamics if voltage/temperature constraints prove relevant.",
+            "limitation": "An equivalent circuit still needs chemistry/cell-specific data; runtime dependency not introduced.",
+            "consulted_on": "2026-11-21",
+            "adoption_status": "candidate-reference-not-an-implemented-Pitgun-equation"
+          }
+        }
+      ],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "docs/physics/FOUNDATION_2026-11-21.md",
+        "docs/physics/REFERENCES_V1.json"
+      ],
+      "review_dates": [
+        "2026-11-21"
+      ],
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": "25.12.0"
+      }
+    },
+    {
+      "id": "nasa-induced-drag",
+      "title": "Induced Drag Coefficient",
+      "organization": "Publication primaire / documentation officielle",
+      "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/induced-drag-coefficient/",
+      "topics": [
+        "aerodynamics"
+      ],
+      "role": "candidate",
+      "pitgun_use": "Explain the qualitative appui/drag tradeoff and reference-area consistency.",
+      "limitations": "Finite-wing theory is not a validated whole-racecar aerodynamic map, especially with ground effect.",
+      "review": "equation and reference-area conventions reviewed",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_V1.json",
+          "record_index": 5,
+          "original_id": "nasa-induced-drag",
+          "record": {
+            "id": "nasa-induced-drag",
+            "title": "Induced Drag Coefficient",
+            "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/induced-drag-coefficient/",
+            "type": "official-technical-reference",
+            "review_depth": "equation and reference-area conventions reviewed",
+            "submodels": [
+              "aerodynamics"
+            ],
+            "use": "Explain the qualitative appui/drag tradeoff and reference-area consistency.",
+            "limitation": "Finite-wing theory is not a validated whole-racecar aerodynamic map, especially with ground effect.",
+            "consulted_on": "2026-11-21",
+            "adoption_status": "candidate-reference-not-an-implemented-Pitgun-equation"
+          }
+        }
+      ],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "docs/physics/FOUNDATION_2026-11-21.md",
+        "docs/physics/REFERENCES_V1.json",
+        "experiments/aero_tradeoff_audit_v1/README.md"
+      ],
+      "review_dates": [
+        "2026-11-21"
+      ],
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "pypowsybl-docs",
+      "title": "pypowsybl documentation",
+      "organization": "Publication primaire / documentation officielle",
+      "url": "https://powsybl.readthedocs.io/projects/pypowsybl/en/stable/",
+      "topics": [
+        "future energy workload"
+      ],
+      "role": "candidate",
+      "pitgun_use": "Assess a future adapter using an existing network solver to test generic simulation/controller lifecycle.",
+      "limitations": "A moving stable URL must be replaced by a pinned release/data set for an experiment. No RTE endorsement, data access or partnership is inferred.",
+      "review": "network/load-flow/security-analysis API overview reviewed; no integration executed",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_V1.json",
+          "record_index": 6,
+          "original_id": "pypowsybl-docs",
+          "record": {
+            "id": "pypowsybl-docs",
+            "title": "pypowsybl documentation",
+            "url": "https://powsybl.readthedocs.io/projects/pypowsybl/en/stable/",
+            "type": "official-software-documentation",
+            "review_depth": "network/load-flow/security-analysis API overview reviewed; no integration executed",
+            "submodels": [
+              "future energy workload"
+            ],
+            "use": "Assess a future adapter using an existing network solver to test generic simulation/controller lifecycle.",
+            "limitation": "A moving stable URL must be replaced by a pinned release/data set for an experiment. No RTE endorsement, data access or partnership is inferred.",
+            "consulted_on": "2026-11-21",
+            "adoption_status": "candidate-reference-not-an-implemented-Pitgun-equation"
+          }
+        }
+      ],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "docs/physics/FOUNDATION_2026-11-21.md",
+        "docs/physics/REFERENCES_V1.json"
+      ],
+      "review_dates": [
+        "2026-11-21"
+      ],
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "illinois-me420-lumped",
+      "title": "ME420 Lecture7: Conduction — 1D Fins and Lumped Capacitance",
+      "organization": "Nenad Miljkovic",
+      "url": "https://etrl.mechanical.illinois.edu/pdf/ME420/Lecture%207%20-%20Conduction%20-%201D%20Fins%20and%20Lumped%20Capacitance.pdf",
+      "topics": [
+        "hybrid"
+      ],
+      "role": "structure",
+      "pitgun_use": "C dT/dt = Q - H(T-Tamb), constant-input exact step independently derived; Q is the additional held heat source. Numerical expm1/adiabatic treatment implemented and tested locally.",
+      "limitations": "The course states a uniform-temperature/small-Biot assumption. An aggregate engine temperature is a reduced proxy; no validation of Pitgun engine heat capacity, conductance, heat fraction or multi-node engine temperature is supplied.",
+      "review": "Scanned primary course PDF; rendered PDF pages7–9 (handwritten60–62) visually reviewed. Pages7–8 contain aggregate thermal balance, exponential cooling, isothermal assumption and small Biot criterion.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_ENERGY_V1.json",
+          "record_index": 1,
+          "original_id": "illinois-me420-lumped",
+          "record": {
+            "id": "illinois-me420-lumped",
+            "title": "ME420 Lecture7: Conduction — 1D Fins and Lumped Capacitance",
+            "authors": [
+              "Nenad Miljkovic"
+            ],
+            "url": "https://etrl.mechanical.illinois.edu/pdf/ME420/Lecture%207%20-%20Conduction%20-%201D%20Fins%20and%20Lumped%20Capacitance.pdf",
+            "retrieved_sha256": "a68e9ac793976c5662be12d3d493fedcea313ee48a14de53a1c4fd56ba0aaf26",
+            "review_depth": "Scanned primary course PDF; rendered PDF pages7–9 (handwritten60–62) visually reviewed. Pages7–8 contain aggregate thermal balance, exponential cooling, isothermal assumption and small Biot criterion.",
+            "adoption": "C dT/dt = Q - H(T-Tamb), constant-input exact step independently derived; Q is the additional held heat source. Numerical expm1/adiabatic treatment implemented and tested locally.",
+            "limitation": "The course states a uniform-temperature/small-Biot assumption. An aggregate engine temperature is a reduced proxy; no validation of Pitgun engine heat capacity, conductance, heat fraction or multi-node engine temperature is supplied.",
+            "consulted_on": "2026-11-21"
+          }
+        }
+      ],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "docs/physics/REFERENCES_ENERGY_V1.json"
+      ],
+      "review_dates": [
+        "2026-11-21"
+      ],
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "choi-cooling-2020",
+      "title": "Comparative Study of Physics-Based Modeling and Neural Network Approach to Predict Cooling in Vehicle Integrated Thermal Management System",
+      "organization": "Choi et al.",
+      "url": "https://www.mdpi.com/1996-1073/13/20/5301",
+      "topics": [
+        "thermal"
+      ],
+      "role": "structure",
+      "pitgun_use": "Explicit chemical/shaft/waste energy accounting; own one-node aggregate coolant model and provisional radiator parameters.",
+      "limitations": "Full circuits, measured transfer coefficients, vehicle-specific percentages, NN or parameter identification.",
+      "review": "Publisher HTML sections2.1–2.1.1, equation1 chemical input/shaft/coolant/oil/exhaust and thermostat context.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_THERMAL_V2.json",
+          "record_index": 0,
+          "original_id": null,
+          "record": {
+            "title": "Comparative Study of Physics-Based Modeling and Neural Network Approach to Predict Cooling in Vehicle Integrated Thermal Management System",
+            "authors": "Choi et al.",
+            "year": 2020,
+            "url": "https://www.mdpi.com/1996-1073/13/20/5301",
+            "read": "Publisher HTML sections2.1–2.1.1, equation1 chemical input/shaft/coolant/oil/exhaust and thermostat context.",
+            "adoption": "Explicit chemical/shaft/waste energy accounting; own one-node aggregate coolant model and provisional radiator parameters.",
+            "not_adopted": "Full circuits, measured transfer coefficients, vehicle-specific percentages, NN or parameter identification."
+          }
+        }
+      ],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "docs/physics/REFERENCES_THERMAL_V2.json",
+        "docs/physics/THERMAL_PHYSICS_V2.md"
+      ],
+      "review_dates": [],
+      "origin": "legacy_register",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2020,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "schabauer-tyre-2024",
+      "title": "A Semi-physical Multi-layer Tyre Temperature Model that Enables a Pragmatic Parameter Identification",
+      "organization": "Schabauer, Scherndl, Lex",
+      "url": "https://link.springer.com/chapter/10.1007/978-3-031-66968-2_29",
+      "topics": [
+        "thermal"
+      ],
+      "role": "structure",
+      "pitgun_use": "Principle of separate fast surface and slow structure; explicit dissipative sources and signed air/road exchange. Own two-node reduction.",
+      "limitations": "Full three-layer+sidewall model, force/slip characteristics or measured parameters. Pitgun k*N*u^2 closure and work-based wear are hypotheses, not equations attributed to this paper.",
+      "review": "Publisher HTML sections1–2, equations1–7: capacities, interlayer conduction, rolling/hysteresis/sliding heat, road and air boundaries.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_THERMAL_V2.json",
+          "record_index": 1,
+          "original_id": null,
+          "record": {
+            "title": "A Semi-physical Multi-layer Tyre Temperature Model that Enables a Pragmatic Parameter Identification",
+            "authors": "Schabauer, Scherndl, Lex",
+            "year": 2024,
+            "url": "https://link.springer.com/chapter/10.1007/978-3-031-66968-2_29",
+            "read": "Publisher HTML sections1–2, equations1–7: capacities, interlayer conduction, rolling/hysteresis/sliding heat, road and air boundaries.",
+            "adoption": "Principle of separate fast surface and slow structure; explicit dissipative sources and signed air/road exchange. Own two-node reduction.",
+            "not_adopted": "Full three-layer+sidewall model, force/slip characteristics or measured parameters. Pitgun k*N*u^2 closure and work-based wear are hypotheses, not equations attributed to this paper."
+          }
+        }
+      ],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "docs/physics/REFERENCES_THERMAL_V2.json",
+        "docs/physics/THERMAL_PHYSICS_V2.md",
+        "experiments/three_compound_thermal_v1/README.md"
+      ],
+      "review_dates": [],
+      "origin": "legacy_register",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2024,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "fia-2025-tr-issue3-energy",
+      "title": "2025 Formula 1 Technical Regulations, issue 3",
+      "organization": "FIA",
+      "url": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf",
+      "topics": [
+        "hybrid"
+      ],
+      "role": "structure",
+      "pitgun_use": "Mechanical power and stored-energy order-of-magnitude reference",
+      "limitations": "Kinetic-only Pitgun model does not include the architecture's MGU-H; stored counters are not regulatory DC measurements",
+      "review": "Power-unit energy-flow diagram, page 53",
+      "doi": null,
+      "locator": "Power-unit energy-flow diagram, page 53",
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_HYBRID_V1.json",
+          "record_index": 0,
+          "original_id": "fia-2025-tr-issue3-energy",
+          "record": {
+            "id": "fia-2025-tr-issue3-energy",
+            "title": "2025 Formula 1 Technical Regulations, issue 3",
+            "publisher": "FIA",
+            "published": "2025-04-07",
+            "accessed": "2026-11-28",
+            "url": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf",
+            "locator": "Power-unit energy-flow diagram, page 53",
+            "use": "Mechanical power and stored-energy order-of-magnitude reference",
+            "limits": "Kinetic-only Pitgun model does not include the architecture's MGU-H; stored counters are not regulatory DC measurements"
+          }
+        }
+      ],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "docs/physics/REFERENCES_HYBRID_V1.json",
+        "experiments/hybrid_energy_screen_v1/NOTES.md",
+        "experiments/mechanical_work_audit_v1/NEXT_EXPERIMENT.md"
+      ],
+      "review_dates": [
+        "2026-11-28"
+      ],
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": "2025 rules",
+        "version": null
+      }
+    },
+    {
+      "id": "fia-2026-c-issue21-energy",
+      "title": "2026 Formula 1 Regulations, Section C, issue 21",
+      "organization": "FIA",
+      "url": "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_21_-_2026-10-19.pdf",
+      "topics": [
+        "hybrid"
+      ],
+      "role": "structure",
+      "pitgun_use": "Chemical-flow ceiling, electrical power/storage and torque orders of magnitude",
+      "limitations": "Only a constant chemical ceiling is transferred; RPM, partial-load, per-cylinder, speed and event-dependent limits are not implemented; ECU conversion convention is not measured efficiency",
+      "review": "C5.2.3-C5.2.11, C5.2.21",
+      "doi": null,
+      "locator": "C5.2.3-C5.2.11, C5.2.21",
+      "legacy_records": [
+        {
+          "path": "docs/physics/REFERENCES_HYBRID_V1.json",
+          "record_index": 1,
+          "original_id": "fia-2026-c-issue21-energy",
+          "record": {
+            "id": "fia-2026-c-issue21-energy",
+            "title": "2026 Formula 1 Regulations, Section C, issue 21",
+            "publisher": "FIA",
+            "published": "2026-10-19",
+            "accessed": "2026-11-28",
+            "url": "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_21_-_2026-10-19.pdf",
+            "locator": "C5.2.3-C5.2.11, C5.2.21",
+            "use": "Chemical-flow ceiling, electrical power/storage and torque orders of magnitude",
+            "limits": "Only a constant chemical ceiling is transferred; RPM, partial-load, per-cylinder, speed and event-dependent limits are not implemented; ECU conversion convention is not measured efficiency"
+          }
+        }
+      ],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "docs/physics/REFERENCES_HYBRID_V1.json",
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md",
+        "experiments/hybrid_energy_screen_v1/NOTES.md",
+        "experiments/mechanical_work_audit_v1/NEXT_EXPERIMENT.md",
+        "experiments/modern_flow_limit_v1/NOTES.md"
+      ],
+      "review_dates": [
+        "2026-11-28"
+      ],
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2026,
+        "online_year": null,
+        "reference_period": "2026 rules",
+        "version": null
+      }
+    },
+    {
+      "id": "honda-ra168e-bsfc-1989",
+      "title": "Honda Formula One Turbo-charged V-6 1.5L Engine",
+      "organization": "Otobe et al. — Honda R&D / SAE",
+      "url": "https://saemobilus.sae.org/papers/honda-formula-one-turbo-charged-v-6-15l-engine-890877",
+      "topics": [
+        "engine",
+        "fuel",
+        "history"
+      ],
+      "role": "parameter_anchor",
+      "pitgun_use": "Comparer la conversion rendement/PCI à la consommation spécifique minimale publiée.",
+      "limitations": "Un minimum au banc ne représente pas toute la carte régime/charge ni une consommation moyenne en GP.",
+      "review": "Résumé primaire SAE consulté ; pas de revendication de lecture intégrale du papier SAE.",
+      "doi": "10.4271/890877",
+      "locator": "Résumé, RA168E 1988",
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [
+        {
+          "id": "ra168e-min-bsfc",
+          "statement": "Consommation spécifique minimale publiée",
+          "value": 272,
+          "unit": "g/kWh",
+          "conditions": "RA168E 1988 ; minimum au banc, hors attribution à un cycle complet de course."
+        }
+      ],
+      "used_in": [
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md"
+      ],
+      "review_dates": [
+        "2026-11-30"
+      ],
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": 1989,
+        "online_year": null,
+        "reference_period": "RA168E 1988",
+        "version": null
+      }
+    },
+    {
+      "id": "honda-racing-fuel-1989",
+      "title": "Développement du moteur Honda F1 V6 turbo 1,5 L",
+      "organization": "Honda R&D Technical Review",
+      "url": "https://www.jstage.jst.go.jp/article/hondatechnicalreview/1/0/1_1989_1_1/_pdf/-char/en",
+      "topics": [
+        "fuel",
+        "history"
+      ],
+      "role": "parameter_anchor",
+      "pitgun_use": "Propriétés du carburant de course : densité et PCI ; distinguer masse et volume.",
+      "limitations": "Carburant Honda/Elf spécifique ; ne pas étendre sa densité à toutes les saisons ou essences.",
+      "review": "Table 3 dans les extraits primaires indexés consultée ; téléchargement intégral en échec de délai lors de la vérification.",
+      "doi": "10.69239/hondatechnicalreview.1989_1_1",
+      "locator": "Table 3 : carburant de course, masse volumique à 15 °C",
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [
+        {
+          "id": "honda-fuel-density",
+          "statement": "Masse volumique du mélange de course décrit",
+          "value": 0.84,
+          "unit": "kg/L",
+          "conditions": "Table 3 à 15 °C ; mélange spécifique Honda/Elf ; pas une densité de toutes les saisons."
+        },
+        {
+          "id": "honda-fuel-lhv",
+          "statement": "Pouvoir calorifique inférieur du mélange décrit",
+          "value": 9816.7,
+          "unit": "kcal/kg",
+          "conditions": "Table 3 ; conversion explicite éventuelle vers MJ/kg, pas une constante par saison."
+        }
+      ],
+      "used_in": [],
+      "review_dates": [
+        "2026-11-30"
+      ],
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": 1989,
+        "online_year": null,
+        "reference_period": "Honda/Elf racing fuel, 1988 context",
+        "version": null
+      }
+    },
+    {
+      "id": "honda-ra168e-history",
+      "title": "RA168E — histoire du moteur 1988",
+      "organization": "Honda",
+      "url": "https://global.honda/en/POWEREDbyHONDA/1988_ra168e/",
+      "topics": [
+        "engine",
+        "fuel",
+        "history"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Identifier le moteur et le contexte des carburants aromatiques.",
+      "limitations": "Une page historique ne fournit pas une carte d’efficacité complète.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": "1988",
+        "version": null
+      }
+    },
+    {
+      "id": "honda-combustion-efficiency",
+      "title": "Powertrain — Combustion Efficiency",
+      "organization": "Honda",
+      "url": "https://global.honda/en/tech/motorsports/Formula-1/Powertrain_Combustion_Efficiency/",
+      "topics": [
+        "engine",
+        "hybrid"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Documenter les progrès de combustion et leur environnement technique.",
+      "limitations": "Les comparaisons intégrant le MGU-K ne sont pas une mesure directe du seul rendement ICE.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "mercedes-thermal-efficiency",
+      "title": "The Trickle-Down Effect of F1 Technology",
+      "organization": "Mercedes-AMG F1",
+      "url": "https://www.mercedesamgf1.com/news/the-trickle-down-effect-of-f1-technology",
+      "topics": [
+        "engine",
+        "hybrid",
+        "history"
+      ],
+      "role": "parameter_anchor",
+      "pitgun_use": "Ordres de grandeur publiés des V8 précédant 2014 et des PU modernes.",
+      "limitations": "Le V8 évoqué ne constitue pas une mesure d’un moteur de 1960/1970 ; conserver les frontières ICE/PU.",
+      "review": "Page officielle, paragraphe rendement, revérifié le 2026-11-30.",
+      "doi": null,
+      "locator": "Paragraphe thermal efficiency",
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [
+        {
+          "id": "mercedes-v8-efficiency",
+          "statement": "Rendement des V8 de la génération évoquée",
+          "value": 30,
+          "unit": "percent_approx",
+          "conditions": "Génération précédant les V6 turbo hybrides 2014 ; pas une mesure des V8 1960/1970 de Pitgun."
+        },
+        {
+          "id": "mercedes-pu-efficiency",
+          "statement": "Rendement PU moderne annoncé",
+          "value": 50,
+          "unit": "percent_lower_bound_exclusive",
+          "conditions": "Frontière PU de la communication constructeur ; ne pas assimiler automatiquement au rendement ICE seul."
+        }
+      ],
+      "used_in": [
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md"
+      ],
+      "review_dates": [
+        "2026-11-30"
+      ],
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "mercedes-sustainable-pu",
+      "title": "Mercedes-Benz Accelerates Sustainable Change in Motorsport",
+      "organization": "Mercedes-AMG F1",
+      "url": "https://www.mercedesamgf1.com/news/mercedes-benz-accelerates-sustainable-change-in-motorsport",
+      "topics": [
+        "engine",
+        "hybrid"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Contexte du rendement de la chaîne hybride et de son évolution.",
+      "limitations": "La communication constructeur ne valide pas les paramètres batterie ni un turbo non hybride de Pitgun.",
+      "review": "Page officielle, paragraphe PU 2014 et rendement, revérifié le 2026-11-30.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/advanced_fuel_100kg_v1/README.md"
+      ],
+      "review_dates": [
+        "2026-11-30"
+      ],
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "iea-gasoline-properties",
+      "title": "Fuel properties — gasoline",
+      "organization": "IEA Advanced Motor Fuels",
+      "url": "https://iea-amf.org/content/fuel_information/diesel_gasoline/fuel_properties",
+      "topics": [
+        "fuel"
+      ],
+      "role": "parameter_anchor",
+      "pitgun_use": "Distinguer PCI/PCS, densité massique et énergie volumique ; ordres de grandeur essence.",
+      "limitations": "Les exemples et spécifications contemporaines ne caractérisent pas un mélange historique précis.",
+      "review": "Tables essence 3/4 lues ; données déjà vérifiées dans la passe bibliographique du 2026-11-30.",
+      "doi": null,
+      "locator": "Gasoline : Tables 3 et 4",
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [
+        {
+          "id": "gasoline-reference-density",
+          "statement": "Enveloppe des spécifications essence présentées",
+          "value": [
+            720,
+            775
+          ],
+          "unit": "kg/m3",
+          "conditions": "15 °C, spécifications contemporaines sélectionnées ; pas une identification d’essence historique."
+        }
+      ],
+      "used_in": [
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "honda-ra271-1964",
+      "title": "Honda RA271 — caractéristiques",
+      "organization": "Honda",
+      "url": "https://global.honda/en/F1/machine/1964_HondaRA271/",
+      "topics": [
+        "fuel",
+        "history"
+      ],
+      "role": "history",
+      "pitgun_use": "Repère précoce de capacité de réservoir et de puissance.",
+      "limitations": "Capacité de réservoir, ni charge obligatoire ni consommation réelle ; la voiture n’est pas le V8 de Pitgun.",
+      "review": "Fiche constructeur, tableau châssis/moteur consulté.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [
+        {
+          "id": "ra271-tank",
+          "statement": "Capacité du réservoir",
+          "value": 130,
+          "unit": "L",
+          "conditions": "RA271 1964 ; capacité, pas masse effectivement embarquée/consommée."
+        }
+      ],
+      "used_in": [
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": "1964",
+        "version": null
+      }
+    },
+    {
+      "id": "mclaren-m7a-1968",
+      "title": "M7A — 1968 Formula 1 McLaren",
+      "organization": "McLaren Racing",
+      "url": "https://www.mclaren.com/racing/heritage/formula-1/cars/1968-formula-1-mclaren-m7a/",
+      "topics": [
+        "fuel",
+        "history"
+      ],
+      "role": "history",
+      "pitgun_use": "Repère de capacité pour un véhicule à moteur DFV.",
+      "limitations": "Le texte donne 40 gallons sans préciser la convention ; ne pas convertir silencieusement ni déduire une consommation.",
+      "review": "Description constructeur consultée.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [
+        {
+          "id": "m7a-tanks",
+          "statement": "Capacité décrite",
+          "value": 40,
+          "unit": "gallon_unspecified",
+          "conditions": "McLaren M7A 1968 ; convention de gallon non explicitée sur la page."
+        }
+      ],
+      "used_in": [
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": "1968",
+        "version": null
+      }
+    },
+    {
+      "id": "fia-1986-fuel",
+      "title": "Formula One Technical Regulations 1986",
+      "organization": "FIA",
+      "url": "https://historicdb.fia.com/sites/default/files/regulations/1728483242/formula_one_techical_regulations_1986.pdf",
+      "topics": [
+        "fuel",
+        "history"
+      ],
+      "role": "history",
+      "pitgun_use": "Documenter le plafond volumique des réservoirs du turbo historique.",
+      "limitations": "La règle est datée et exprimée en litres ; elle ne fixe pas la masse sans densité.",
+      "review": "Article 6.1 consulté.",
+      "doi": null,
+      "locator": "Article 6.1",
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [
+        {
+          "id": "fia-1986-tank-limit",
+          "statement": "Capacité maximale réglementaire",
+          "value": 195,
+          "unit": "L",
+          "conditions": "Règlement F1 1986, article 6.1 ; aucune masse implicite."
+        }
+      ],
+      "used_in": [],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 1986,
+        "online_year": null,
+        "reference_period": "1986",
+        "version": null
+      }
+    },
+    {
+      "id": "honda-f1-history-2009",
+      "title": "Summary of Honda Formula One Engine in Third-Era Activities",
+      "organization": "Kazuo Sakurahara — Honda R&D",
+      "url": "https://www.jstage.jst.go.jp/article/hondatechnicalreview/F1/SP/F1_2009_F1_SP_3/_pdf/-char/en",
+      "topics": [
+        "engine",
+        "fuel",
+        "history"
+      ],
+      "role": "history",
+      "pitgun_use": "Historique des capacités/règlements et évolutions de moteurs.",
+      "limitations": "Les capacités 1984/1986 et le mélange de carburant 1988 sont des références distinctes.",
+      "review": "Table 1 consultée ; pas de revendication de revue intégrale.",
+      "doi": null,
+      "locator": "Table 1, page imprimée 13",
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [
+        {
+          "id": "fia-1984-tank-limit",
+          "statement": "Repère du tableau historique",
+          "value": 220,
+          "unit": "L",
+          "conditions": "Règle 1984 citée dans Table 1 ; ne pas coupler au mélange Honda 1988 comme s’il s’agissait de la même voiture."
+        }
+      ],
+      "used_in": [],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2009,
+        "online_year": null,
+        "reference_period": "1984-2009",
+        "version": null
+      }
+    },
+    {
+      "id": "fia-2014-race-fuel",
+      "title": "World Motor Sport Council — règlement 2014",
+      "organization": "FIA",
+      "url": "https://www.fia.com/news/world-motor-sport-council-1",
+      "topics": [
+        "fuel",
+        "hybrid",
+        "history"
+      ],
+      "role": "history",
+      "pitgun_use": "Ancrer l’objectif moderne de 100 kg dans une référence datée de carburant consommé.",
+      "limitations": "Consommation départ-arrivée, débit et masse embarquée sont trois quantités distinctes.",
+      "review": "Communiqué primaire consulté.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [
+        {
+          "id": "fia-2014-race-use",
+          "statement": "Maximum de carburant consommé en course",
+          "value": 100,
+          "unit": "kg",
+          "conditions": "2014, extinction des feux à l’arrivée ; ni charge de départ ni débit."
+        },
+        {
+          "id": "fia-2014-flow",
+          "statement": "Débit maximal distinct",
+          "value": 100,
+          "unit": "kg/h",
+          "conditions": "Limite de débit ; ne pas confondre avec la masse de course."
+        }
+      ],
+      "used_in": [
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2013,
+        "online_year": null,
+        "reference_period": "2014",
+        "version": null
+      }
+    },
+    {
+      "id": "renault-energy-2014",
+      "title": "Renault reveals race-intent 2014 power unit — Energy F1-2014",
+      "organization": "Renault Sport F1",
+      "url": "https://nl.media.renaultgroup.com/wp-content/uploads/2013/06/F1_motor_presskit.pdf",
+      "topics": [
+        "fuel",
+        "engine",
+        "hybrid"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Lier le budget carburant à l’efficacité et aux flux électriques explicitement comptabilisés.",
+      "limitations": "Dossier de présentation, pas identification du modèle Pitgun ; certaines conditions demandent de gérer le carburant.",
+      "review": "Sections introduction et energy management consultées.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2013,
+        "online_year": null,
+        "reference_period": "2014",
+        "version": null
+      }
+    },
+    {
+      "id": "f1-2019-fuel",
+      "title": "F1 Rules & Regulations: What’s new for 2019?",
+      "organization": "Formula 1",
+      "url": "https://www.formula1.com/en/latest/article/f1-rules-and-regulations-what%C3%A2%E2%82%AC%E2%84%A2s-new-for-2019.2DIt7TEs9YqI8IY6mEcwsM",
+      "topics": [
+        "fuel",
+        "history"
+      ],
+      "role": "history",
+      "pitgun_use": "Dater l’évolution de l’allocation de course 105 vers 110 kg.",
+      "limitations": "100 kg n’est pas un plafond universel de toutes les générations modernes.",
+      "review": "Section increased fuel allowance consultée.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [
+        {
+          "id": "f1-2019-race-use",
+          "statement": "Allocation consommable de course",
+          "value": 110,
+          "unit": "kg",
+          "conditions": "2019, précédemment 105 kg ; référence datée, pas règle universelle moderne."
+        }
+      ],
+      "used_in": [
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2019,
+        "online_year": null,
+        "reference_period": "2019",
+        "version": null
+      }
+    },
+    {
+      "id": "mercedes-tyre-temperature",
+      "title": "INSIGHT: Temperature Talk",
+      "organization": "Mercedes-AMG F1",
+      "url": "https://www.mercedesamgf1.com/news/insight-temperature-talk",
+      "topics": [
+        "tire"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Fenêtre thermique utile, froid/chaud, réglages et pilotage.",
+      "limitations": "Ne détermine pas les capacités, conductances ou gaussiennes de Pitgun.",
+      "review": "Explication constructeur consultée dans les rapports thermiques ; URL revue le 2026-11-30.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/era3_grip_ablation_v1/REFERENCES.md",
+        "experiments/gear_threshold_v1/OWNER_FEEDBACK_2026-11-24.md",
+        "experiments/three_compound_thermal_v1/README.md",
+        "experiments/tyre_operating_policy_v1/README.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "mercedes-surface-bulk",
+      "title": "What impact do temperatures have on an F1 tyre?",
+      "organization": "Mercedes-AMG F1",
+      "url": "https://www.linkedin.com/posts/mercedes-amg-petronas-formula-one-team_what-impact-do-temperatures-have-on-an-f1-activity-7115015810992988160-kJk7",
+      "topics": [
+        "tire"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Séparer réponse rapide de surface et réchauffement plus lent du volume.",
+      "limitations": "Une température localisée ne se confond pas avec le nœud agrégé de Pitgun.",
+      "review": "Référence officielle issue du retour propriétaire du 2026-11-24 ; contenu non relu intégralement dans cette consolidation.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/gear_threshold_v1/OWNER_FEEDBACK_2026-11-24.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "pirelli-2019-windows",
+      "title": "What’s new with Pirelli’s 2019 Formula 1 tyres?",
+      "organization": "Pirelli",
+      "url": "https://press.pirelli.com/whats-new-with-pirellis-2019-formula-1-tyres/",
+      "topics": [
+        "tire",
+        "history"
+      ],
+      "role": "parameter_anchor",
+      "pitgun_use": "Fenêtres publiées par gomme et génération.",
+      "limitations": "Génération 2019 seulement ; couche thermique de mesure non précisée sur cette page ; pas une valeur universelle pour les pneus historiques.",
+      "review": "Section Wider working ranges revérifiée le 2026-11-30.",
+      "doi": null,
+      "locator": "Wider working ranges",
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [
+        {
+          "id": "pirelli-2019-c3",
+          "statement": "Fenêtre publiée C3",
+          "value": [
+            105,
+            135
+          ],
+          "unit": "degC",
+          "conditions": "Génération 2019 ; frontière de mesure/couche non précisée sur cette page."
+        },
+        {
+          "id": "pirelli-2019-c4",
+          "statement": "Fenêtre publiée C4",
+          "value": [
+            90,
+            120
+          ],
+          "unit": "degC",
+          "conditions": "Génération 2019, pas toutes les constructions/ères."
+        },
+        {
+          "id": "pirelli-2019-c5",
+          "statement": "Fenêtre publiée C5",
+          "value": [
+            85,
+            115
+          ],
+          "unit": "degC",
+          "conditions": "Génération 2019, pas une température de couverture."
+        }
+      ],
+      "used_in": [
+        "experiments/gear_threshold_v1/OWNER_FEEDBACK_2026-11-24.md"
+      ],
+      "review_dates": [
+        "2026-11-30"
+      ],
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": 2019,
+        "online_year": null,
+        "reference_period": "2019",
+        "version": null
+      }
+    },
+    {
+      "id": "pirelli-2022-preheat",
+      "title": "2022 Pirelli Motorsport season presentation",
+      "organization": "Pirelli",
+      "url": "https://press.pirelli.com/2022-pirelli-motorsport-season-presentation/",
+      "topics": [
+        "tire",
+        "history"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Repère de préchauffage 70 °C en F1.",
+      "limitations": "Température de couverture et état homogène surface/carcasse au montage ne sont pas identiques.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/gear_threshold_v1/OWNER_FEEDBACK_2026-11-24.md",
+        "experiments/tyre_operating_policy_v1/README.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2022,
+        "online_year": null,
+        "reference_period": "2022",
+        "version": null
+      }
+    },
+    {
+      "id": "fia-pirelli-monza-2026",
+      "title": "Italian GP 2026 — Pirelli preview",
+      "organization": "FIA / Pirelli",
+      "url": "https://www.fia.com/system/files/decision-document/2026_italian_grand_prix_-_competition_notes_-_pirelli_preview.pdf",
+      "topics": [
+        "tire"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Prescriptions de chauffe : limite externe et durée.",
+      "limitations": "Ne valide ni une carcasse à 70 °C ni une politique historique universelle.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": null,
+      "locator": "Document 3 du 2 septembre 2026, annexe page 2",
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/tyre_operating_policy_v1/README.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2026,
+        "online_year": null,
+        "reference_period": "Italian GP 2026",
+        "version": null
+      }
+    },
+    {
+      "id": "fia-pirelli-bahrain-2025",
+      "title": "Bahrain GP 2025 — Pirelli preview",
+      "organization": "FIA / Pirelli",
+      "url": "https://www.fia.com/system/files/decision-document/2025_bahrain_grand_prix_-_event_notes_-_pirelli_preview.pdf",
+      "topics": [
+        "tire"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Distinguer mesure de surface et consigne du contrôleur de couverture.",
+      "limitations": "Les couches et conditions de mesure ne sont pas interchangeables.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/gear_threshold_v1/OWNER_FEEDBACK_2026-11-24.md",
+        "experiments/three_compound_thermal_v1/README.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": "Bahrain GP 2025",
+        "version": null
+      }
+    },
+    {
+      "id": "pirelli-2025-compounds",
+      "title": "The 2025 Formula 1 season in numbers",
+      "organization": "Pirelli",
+      "url": "https://press.pirelli.com/the-2025-formula-1-season-in-numbers/",
+      "topics": [
+        "tire"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Justification du choix réduit C3/C4/C5 à partir de leur usage.",
+      "limitations": "La fréquence d’usage ne donne aucun coefficient de grip ou de chaleur.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/three_compound_thermal_v1/README.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": "2025",
+        "version": null
+      }
+    },
+    {
+      "id": "pirelli-mexico-test-2025",
+      "title": "Final day of Pirelli testing: Bottas and Vesti on track",
+      "organization": "Pirelli",
+      "url": "https://press.pirelli.com/final-day-of-pirelli-testing-bottas-and-vesti-on-track-0/",
+      "topics": [
+        "tire"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Contexte de réchauffement et conditions du test de développement 2026.",
+      "limitations": "Ne démontre pas un tour de chauffe universel pour chaque voiture/gomme/circuit.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/era3_grip_ablation_v1/REFERENCES.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": "2025 test for 2026 tires",
+        "version": null
+      }
+    },
+    {
+      "id": "fia-tyre-tender-2025-2027",
+      "title": "Invitation to tender: F1 tyres 2025–2027",
+      "organization": "FIA",
+      "url": "https://legal.fia.com/web/appeloffre.nsf/0F43EC70A0FACADFC1258991006043A9/%24FILE/ITT%20F1%20TYRES%202025-2027%20%28including%20F2%20and%20F3%29_UPDATE%2014.04.2023.pdf?openelement=",
+      "topics": [
+        "tire"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Distinguer durée de performance, usure, durabilité et objectif de fenêtre de grip.",
+      "limitations": "Cahier de conception daté, pas une mesure d’un pneu fabriqué ni des coefficients de Pitgun.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": null,
+      "locator": "Annexe F1 A2/A4",
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/pit_strategy_audit_v1/RESULTS_V1.md",
+        "experiments/tire_performance_v1/README.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2023,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "west-limebeer-tyre-management",
+      "title": "Optimal Tyre Management for a High-Performance Race Car — manuscrit",
+      "organization": "West et Limebeer",
+      "url": "https://repository.up.ac.za/server/api/core/bitstreams/a08bc69d-ba39-4611-b73d-905d3f494118/content",
+      "topics": [
+        "tire",
+        "strategy"
+      ],
+      "role": "structure",
+      "pitgun_use": "Séparer états thermiques, usure et adhérence non linéaire.",
+      "limitations": "Pas de transfert direct des paramètres ; la date du manuscrit ne vaut pas date de publication finale.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/pit_strategy_audit_v1/RESULTS_V1.md",
+        "experiments/tire_performance_v1/README.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2022,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "pirelli-qatar-2024",
+      "title": "What the teams said — race day in Qatar 2024",
+      "organization": "Formula 1 / déclarations Pirelli",
+      "url": "https://www.formula1.com/en/latest/article/what-the-teams-said-race-day-in-qatar-2024.51c2RZOH7QrgX8NhNsAYSI",
+      "topics": [
+        "tire"
+      ],
+      "role": "operating_context",
+      "pitgun_use": "Exemple de différence entre usure matérielle et perte de performance.",
+      "limitations": "Une observation d’événement ne constitue pas une loi universelle de dégradation.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/pit_strategy_audit_v1/RESULTS_V1.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2024,
+        "online_year": null,
+        "reference_period": "Qatar GP 2024",
+        "version": null
+      }
+    },
+    {
+      "id": "farroni-trt-evo",
+      "title": "TRT EVO: Advances in real-time thermodynamic tire modeling for vehicle dynamics simulations",
+      "organization": "Farroni et al.",
+      "url": "https://journals.sagepub.com/doi/10.1177/0954407018808992",
+      "topics": [
+        "tire"
+      ],
+      "role": "structure",
+      "pitgun_use": "États thermiques distincts, propriétés du pneu et identification.",
+      "limitations": "Le modèle à deux nœuds de Pitgun n’est pas TRT EVO ; aucun coefficient n’est identifié par cette référence.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": "10.1177/0954407018808992",
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [
+        "https://www.megaride.eu/wp-content/uploads/2022/06/0954407018808992.pdf"
+      ],
+      "claims": [],
+      "used_in": [
+        "experiments/era3_thermal_transient_v1/AUDIT.md",
+        "experiments/thermal_operating_range_v1/NEXT_EXPERIMENT.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2019,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "cattani-road-heat-2023",
+      "title": "Tyre–Road Heat Transfer Coefficient Equation Proposal",
+      "organization": "Paolo Cattani, Lucia Cattani, Anna Magrini",
+      "url": "https://www.mdpi.com/2076-3417/13/21/11996",
+      "topics": [
+        "tire"
+      ],
+      "role": "candidate",
+      "pitgun_use": "Comparer échanges de contact en fonction de vitesse et longueur d’empreinte.",
+      "limitations": "Coefficient W/(m² K) distinct d’une conductance agrégée W/K ; hypothèse candidate, pas loi déjà installée.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": "10.3390/app132111996",
+      "locator": "Équations 1, 11–12",
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/thermal_operating_range_v1/NEXT_EXPERIMENT.md"
+      ],
+      "review_dates": [
+        "2026-11-30"
+      ],
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": 2023,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "hyttinen-rolling-2023",
+      "title": "A semi-physical thermodynamic transient rolling resistance model with nonlinear viscoelasticity",
+      "organization": "Hyttinen, Österlöf, Jerrelind, Drugge",
+      "url": "https://link.springer.com/article/10.1007/s11043-023-09650-8",
+      "topics": [
+        "tire",
+        "energy"
+      ],
+      "role": "candidate",
+      "pitgun_use": "Étudier le couplage température et résistance au roulement.",
+      "limitations": "Paramètres de pneus poids lourds non transférables à la F1 ; publication en ligne 2023, volume 2024.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": "10.1007/s11043-023-09650-8",
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/thermal_operating_range_v1/NEXT_EXPERIMENT.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2024,
+        "online_year": 2023,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "michelin-ev-rolling",
+      "title": "How tires impact your electric vehicle’s range",
+      "organization": "Michelin",
+      "url": "https://www.michelin.ca/en/auto/learn/electric-mobility-guide/how-tires-impact-your-electric-vehicle-range",
+      "topics": [
+        "tire",
+        "energy"
+      ],
+      "role": "candidate",
+      "pitgun_use": "Contexte constructeur sur l’hystérésis, les pertes au roulement et l’énergie.",
+      "limitations": "Pneus routiers/VE, pas données de pneus F1 ni coefficient repris dans Pitgun.",
+      "review": "Nouvelle source primaire HTML consultée le 2026-11-30 ; non utilisée rétrospectivement dans les calibrations antérieures.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [],
+      "review_dates": [
+        "2026-11-30"
+      ],
+      "origin": "new_candidate",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "michelin-rolling-book-candidate",
+      "title": "Michelin — The Tyre / Rolling Resistance and Fuel Savings (édition à vérifier)",
+      "organization": "Document attribué à Michelin, copie universitaire",
+      "url": "https://www.dimnp.unipi.it/guiggiani-m/Michelin_Tire_Rolling_Resistance.pdf",
+      "topics": [
+        "tire",
+        "energy"
+      ],
+      "role": "candidate",
+      "pitgun_use": "Piste technique à retrouver et lire avant adoption.",
+      "limitations": "Pas de donnée ni équation attribuée à ce document avant lecture et identification de son édition.",
+      "review": "Métadonnées indexées seulement ; accès au PDF en erreur 502 le 2026-11-30.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [],
+      "review_dates": [
+        "2026-11-30"
+      ],
+      "origin": "new_candidate",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    },
+    {
+      "id": "nasa-drag-equation",
+      "title": "Drag Equation",
+      "organization": "NASA Glenn",
+      "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/",
+      "topics": [
+        "aero"
+      ],
+      "role": "structure",
+      "pitgun_use": "Conventions de force de traînée, surface et pression dynamique.",
+      "limitations": "Ne fournit pas une carte aérodynamique de voiture de course avec effet de sol.",
+      "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
+      "doi": null,
+      "locator": null,
+      "legacy_records": [],
+      "url_aliases": [],
+      "claims": [],
+      "used_in": [
+        "experiments/aero_tradeoff_audit_v1/README.md"
+      ],
+      "review_dates": [],
+      "origin": "previous_local_reports",
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
+    }
+  ],
+  "parameter_evidence": [
+    {
+      "id": "engine-classic_v8_initial",
+      "label": "Ère 1 — rendement ICE / PCI",
+      "model_value": {
+        "eta_ice": 0.26,
+        "lhv_mj_per_kg": 43
+      },
+      "unit": "mixed",
+      "evidence_status": "historical_identification_pending",
+      "scope": "Révision du matériel réellement installé. Valeurs de développement ; le minimum RA168E appuie seulement l’ordre de grandeur III. Les repères PU modernes ne mesurent pas directement eta ICE.",
+      "source_ids": [
+        "mercedes-thermal-efficiency",
+        "iea-gasoline-properties"
+      ],
+      "local_paths": [
+        "experiments/era_fuel_efficiency_v1/candidate-v1.json"
+      ],
+      "bindings": [
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/engine_revisions/classic_v8_initial/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/fuels/classic_petrol/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
+        },
+        {
+          "path": "catalogs/racing/v1.10.4/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/engine_revisions/classic_v8_initial/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "catalogs/racing/v1.10.4/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/fuels/classic_petrol/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
+        }
+      ],
+      "availability": "local_runtime_I_II"
+    },
+    {
+      "id": "engine-classic_v8_developed",
+      "label": "Ère 2 — rendement ICE / PCI",
+      "model_value": {
+        "eta_ice": 0.29,
+        "lhv_mj_per_kg": 43.5
+      },
+      "unit": "mixed",
+      "evidence_status": "historical_identification_pending",
+      "scope": "Révision du matériel réellement installé. Valeurs de développement ; le minimum RA168E appuie seulement l’ordre de grandeur III. Les repères PU modernes ne mesurent pas directement eta ICE.",
+      "source_ids": [
+        "mercedes-thermal-efficiency",
+        "iea-gasoline-properties"
+      ],
+      "local_paths": [
+        "experiments/era_fuel_efficiency_v1/candidate-v1.json"
+      ],
+      "bindings": [
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/engine_revisions/classic_v8_developed/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/fuels/classic_racing_petrol/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
+        },
+        {
+          "path": "catalogs/racing/v1.10.4/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/engine_revisions/classic_v8_developed/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "catalogs/racing/v1.10.4/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/energy/fuels/classic_racing_petrol/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
+        }
+      ],
+      "availability": "local_runtime_I_II"
+    },
+    {
+      "id": "engine-turbo_initial",
+      "label": "Ère 3 — rendement ICE / PCI",
+      "model_value": {
+        "eta_ice": 0.32,
+        "lhv_mj_per_kg": 41.5
+      },
+      "unit": "mixed",
+      "evidence_status": "order_of_magnitude_supported",
+      "scope": "Révision du matériel réellement installé. Valeurs de développement ; le minimum RA168E appuie seulement l’ordre de grandeur III. Les repères PU modernes ne mesurent pas directement eta ICE.",
+      "source_ids": [
+        "honda-ra168e-bsfc-1989",
+        "honda-racing-fuel-1989"
+      ],
+      "local_paths": [
+        "experiments/era_fuel_efficiency_v1/candidate-v1.json"
+      ],
+      "bindings": [
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/engine_revisions/turbo_initial/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/fuels/turbo_aromatic_surrogate/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
+        }
+      ],
+      "availability": "native_research_only"
+    },
+    {
+      "id": "engine-turbo_optimized",
+      "label": "Ère 4 — rendement ICE / PCI",
+      "model_value": {
+        "eta_ice": 0.34,
+        "lhv_mj_per_kg": 42.8
+      },
+      "unit": "mixed",
+      "evidence_status": "historical_identification_pending",
+      "scope": "Révision du matériel réellement installé. Valeurs de développement ; le minimum RA168E appuie seulement l’ordre de grandeur III. Les repères PU modernes ne mesurent pas directement eta ICE.",
+      "source_ids": [
+        "mercedes-thermal-efficiency",
+        "iea-gasoline-properties"
+      ],
+      "local_paths": [
+        "experiments/era_fuel_efficiency_v1/candidate-v1.json"
+      ],
+      "bindings": [
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/engine_revisions/turbo_optimized/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/fuels/optimized_racing_petrol/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
+        }
+      ],
+      "availability": "native_research_only"
+    },
+    {
+      "id": "engine-direct_injection_advanced",
+      "label": "Ère 5 — rendement ICE / PCI",
+      "model_value": {
+        "eta_ice": 0.42,
+        "lhv_mj_per_kg": 41.5
+      },
+      "unit": "mixed",
+      "evidence_status": "historical_identification_pending",
+      "scope": "Révision du matériel réellement installé. Valeurs de développement ; le minimum RA168E appuie seulement l’ordre de grandeur III. Les repères PU modernes ne mesurent pas directement eta ICE.",
+      "source_ids": [
+        "mercedes-thermal-efficiency",
+        "iea-gasoline-properties"
+      ],
+      "local_paths": [
+        "experiments/era_fuel_efficiency_v1/candidate-v1.json"
+      ],
+      "bindings": [
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/engine_revisions/direct_injection_advanced/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/fuels/oxygenated_e10_surrogate/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
+        }
+      ],
+      "availability": "native_research_only"
+    },
+    {
+      "id": "engine-hybrid_ice_candidate",
+      "label": "Ère 6 — rendement ICE / PCI",
+      "model_value": {
+        "eta_ice": 0.46,
+        "lhv_mj_per_kg": 39.5
+      },
+      "unit": "mixed",
+      "evidence_status": "historical_identification_pending",
+      "scope": "Révision du matériel réellement installé. Valeurs de développement ; le minimum RA168E appuie seulement l’ordre de grandeur III. Les repères PU modernes ne mesurent pas directement eta ICE.",
+      "source_ids": [
+        "mercedes-thermal-efficiency",
+        "iea-gasoline-properties"
+      ],
+      "local_paths": [
+        "experiments/era_fuel_efficiency_v1/candidate-v1.json"
+      ],
+      "bindings": [
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/engine_revisions/hybrid_ice_candidate/brake_thermal_efficiency",
+          "value_key": "eta_ice",
+          "scale": 1
+        },
+        {
+          "path": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+          "pointer": "/fuels/advanced_sustainable_petrol/lower_heating_value_j_per_kg",
+          "value_key": "lhv_mj_per_kg",
+          "scale": 1e-06
+        }
+      ],
+      "availability": "native_research_only"
+    },
+    {
+      "id": "charge-era-1",
+      "label": "Charge de départ commune — ère 1",
+      "model_value": 100,
+      "unit": "kg",
+      "evidence_status": "native_qualified_history_pending",
+      "scope": "Qualification native des cas retenus ; référence historique de consommation/voiture correspondante encore à établir. Capacité ne vaut pas consommation.",
+      "source_ids": [
+        "honda-ra271-1964",
+        "mclaren-m7a-1968",
+        "iea-gasoline-properties"
+      ],
+      "local_paths": [
+        "docs/physics/EARLY_PLAYABLE_QUALIFICATION_2026-11-29.json"
+      ],
+      "bindings": [
+        {
+          "path": "catalogs/racing/v1.10.4/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/initial_fuel_kg_by_era/1",
+          "scale": 1
+        }
+      ],
+      "availability": "local_runtime_I_II"
+    },
+    {
+      "id": "charge-era-2",
+      "label": "Charge de départ commune — ère 2",
+      "model_value": 105,
+      "unit": "kg",
+      "evidence_status": "native_qualified_history_pending",
+      "scope": "Qualification native des cas retenus ; référence historique de consommation/voiture correspondante encore à établir. Capacité ne vaut pas consommation.",
+      "source_ids": [
+        "honda-ra271-1964",
+        "mclaren-m7a-1968",
+        "iea-gasoline-properties"
+      ],
+      "local_paths": [
+        "docs/physics/EARLY_PLAYABLE_QUALIFICATION_2026-11-29.json"
+      ],
+      "bindings": [
+        {
+          "path": "catalogs/racing/v1.10.4/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/initial_fuel_kg_by_era/2",
+          "scale": 1
+        }
+      ],
+      "availability": "local_runtime_I_II"
+    },
+    {
+      "id": "charge-era-3-candidate",
+      "label": "Charge candidate — ère III",
+      "model_value": 180,
+      "unit": "kg",
+      "evidence_status": "bounded_candidate",
+      "scope": "Deux cas turbo et leurs répétitions seulement ; pas de sélection de charge commune de toute l’ère. Comparaison 220 L/1984 et mélange 1988 illustrative, pas véhicule historique identifié.",
+      "source_ids": [
+        "fia-1986-fuel",
+        "honda-f1-history-2009",
+        "honda-racing-fuel-1989"
+      ],
+      "local_paths": [
+        "experiments/era3_energy_qualification_v2/results/decision-v2.json"
+      ],
+      "bindings": [
+        {
+          "path": "experiments/era3_energy_qualification_v2/plan-v2.json",
+          "pointer": "/pilot_fuel_kg",
+          "scale": 1
+        }
+      ],
+      "availability": "native_research_only"
+    },
+    {
+      "id": "charge-modern-objective",
+      "label": "Objectif des ères modernes",
+      "model_value": 100,
+      "unit": "kg",
+      "evidence_status": "owner_target",
+      "scope": "Charge initiale ; réserve de 5 kg implique au plus 95 kg consommés. La référence 2014 limite 100 kg consommés, frontière différente. Matériel moderne/hybridation à qualifier explicitement.",
+      "source_ids": [
+        "fia-2014-race-fuel",
+        "renault-energy-2014",
+        "f1-2019-fuel"
+      ],
+      "local_paths": [
+        "experiments/era_fuel_efficiency_v1/RESEARCH.md"
+      ],
+      "bindings": [],
+      "availability": "owner_objective"
+    },
+    {
+      "id": "hard-window-attribution",
+      "label": "Gomme hard étiquetée C3 : fenêtre actuelle",
+      "model_value": [
+        95,
+        125
+      ],
+      "unit": "degC",
+      "evidence_status": "attribution_gap",
+      "scope": "La source Pirelli2019 donne C3=[105,135]. La fenêtre de Pitgun est une hypothèse ; ne pas la présenter comme copiée de2019 ni la corriger partout sans choisir une génération et requalifier.",
+      "source_ids": [
+        "pirelli-2019-windows"
+      ],
+      "local_paths": [
+        "experiments/thermal_balance_sensitivity_v1/rolling-heat-065.json",
+        "experiments/era3_thermal_transient_v2/selected-profile.json"
+      ],
+      "bindings": [
+        {
+          "path": "experiments/thermal_balance_sensitivity_v1/rolling-heat-065.json",
+          "pointer": "/compounds/hard/peak_grip_window_c",
+          "scale": 1
+        },
+        {
+          "path": "experiments/era3_thermal_transient_v2/selected-profile.json",
+          "pointer": "/compounds/hard/peak_grip_window_c",
+          "scale": 1
+        }
+      ],
+      "availability": "local_I_II_and_experimental_III_profiles"
+    }
+  ],
+  "open_gaps": [
+    {
+      "id": "early-history",
+      "topic": "engine/fuel/history",
+      "description": "Identifier rendements et carburants de références précoces comparables :26/29% et43/43,5MJ/kg restent des hypothèses, pas des mesures des moteurs historiques nommés.",
+      "source_ids": [
+        "mercedes-thermal-efficiency",
+        "iea-gasoline-properties"
+      ],
+      "issue": "https://github.com/loicbelec/pitgun/issues/445"
+    },
+    {
+      "id": "capacity-vs-use",
+      "topic": "fuel/history",
+      "description": "Compléter les capacités de réservoir par des consommations sur distances/conditions comparables avant de revendiquer une calibration historique des100/105kg.",
+      "source_ids": [
+        "honda-ra271-1964",
+        "mclaren-m7a-1968"
+      ],
+      "issue": "https://github.com/loicbelec/pitgun/issues/492"
+    },
+    {
+      "id": "hard-window-attribution",
+      "topic": "tire",
+      "description": "Choisir la génération et la signification de la fenêtre hard/C3 ;95–125°C est différent du105–135°C publié par Pirelli en2019. Aucun remplacement automatique des politiques.",
+      "source_ids": [
+        "pirelli-2019-windows"
+      ],
+      "issue": "https://github.com/loicbelec/pitgun/issues/472"
+    },
+    {
+      "id": "michelin-review",
+      "topic": "tire/energy",
+      "description": "Référence Michelin technique à retrouver/lire ; la nouvelle page VE fournit du contexte, pas les paramètres F1 des campagnes précédentes.",
+      "source_ids": [
+        "michelin-rolling-book-candidate",
+        "michelin-ev-rolling"
+      ],
+      "issue": null
+    },
+    {
+      "id": "paper-depth",
+      "topic": "literature",
+      "description": "Les lectures intégrales et dérivations encore non faites restent visibles ; ne pas réattribuer à NASCAR ou Sorniotti une équation seulement inspirée d’un résumé.",
+      "source_ids": [
+        "nascar-thermal-2024",
+        "sorniotti-2009"
+      ],
+      "issue": null
+    }
+  ],
+  "aliases": {
+    "fastsim-2015-energy": "fastsim-2015"
+  },
+  "blueprint_outline": [
+    {
+      "section": "Moteurs, carburants et histoire",
+      "topics": [
+        "engine",
+        "fuel",
+        "history"
+      ],
+      "content": "Période et véhicule de référence, frontière ICE/PU, PCI/densité et masse initiale/consommée."
+    },
+    {
+      "section": "Pneus et thermique",
+      "topics": [
+        "tire",
+        "thermal"
+      ],
+      "content": "États surface/carcasse, bilans, grip/usure, génération des gommes et paramètres mesurés ou calibrés."
+    },
+    {
+      "section": "Mécanique et aérodynamique",
+      "topics": [
+        "aero",
+        "powertrain",
+        "vehicle energy"
+      ],
+      "content": "Travail, pertes, unités, carte traînée/appui et domaine de validité."
+    },
+    {
+      "section": "Hybridation et mobilité",
+      "topics": [
+        "hybrid",
+        "regeneration",
+        "battery reference model"
+      ],
+      "content": "Flux causaux, stock d’énergie, rendement des conversions et limites ; matériel disponible."
+    },
+    {
+      "section": "Méthode et framework",
+      "topics": [
+        "future energy workload"
+      ],
+      "content": "Source → hypothèse → équation → ressource versionnée → campagne → verdict → runtime ; autre domaine industriel."
+    }
+  ]
+}
