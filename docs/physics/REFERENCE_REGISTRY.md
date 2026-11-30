@@ -83,6 +83,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Circuit, vehicle, tire and instrumented test conditions differ; no independent Pitgun parameter identification yet.
 - Lecture : publisher indexed abstract and equation excerpts; direct full-text request returned403; full derivation/data review remains required
 - Dates de lecture annotées : 2026-11-21.
+- Année de publication / volume : 2025.
 - Rapports liés : [docs/physics/FOUNDATION_2026-11-21.md](../../docs/physics/FOUNDATION_2026-11-21.md), [docs/physics/REFERENCES_V1.json](../../docs/physics/REFERENCES_V1.json), [experiments/era3_thermal_transient_v1/AUDIT.md](../../experiments/era3_thermal_transient_v1/AUDIT.md).
 
 ### sorniotti-2009
@@ -96,6 +97,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Not evidence that one/two temperature states or a particular parameter set are adequate for this game.
 - Lecture : publisher abstract and university bibliographic record; full equations not reviewed
 - Dates de lecture annotées : 2026-11-21.
+- Année de publication / volume : 2009.
 - Rapports liés : [docs/physics/FOUNDATION_2026-11-21.md](../../docs/physics/FOUNDATION_2026-11-21.md), [docs/physics/REFERENCES_V1.json](../../docs/physics/REFERENCES_V1.json).
 
 ### fastsim-2015
@@ -109,6 +111,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Drive-cycle efficiency evidence does not validate racing tire forces or lap-time predictions.
 - Lecture : laboratory publication abstract and metadata; not a completed implementation comparison | Full PDF available; abstract and Powertrain Components/Vehicle/Fuel Converter/Motor/Battery sections on PDF pages1–3 read; not a complete source-code or validation-data replication.
 - Dates de lecture annotées : 2026-11-21.
+- Année de publication / volume : 2015.
 - Rapports liés : [docs/physics/FOUNDATION_2026-11-21.md](../../docs/physics/FOUNDATION_2026-11-21.md), [docs/physics/REFERENCES_ENERGY_V1.json](../../docs/physics/REFERENCES_ENERGY_V1.json), [docs/physics/REFERENCES_V1.json](../../docs/physics/REFERENCES_V1.json).
 
 ### pybamm-2021
@@ -122,6 +125,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Software credibility is not battery parameter identification or validation of a Pitgun battery.
 - Lecture : official publications page and citation metadata
 - Dates de lecture annotées : 2026-11-21.
+- Année de publication / volume : 2021.
 - Rapports liés : [docs/physics/FOUNDATION_2026-11-21.md](../../docs/physics/FOUNDATION_2026-11-21.md), [docs/physics/REFERENCES_V1.json](../../docs/physics/REFERENCES_V1.json).
 
 ### pybamm-thevenin-25-12
@@ -135,6 +139,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : An equivalent circuit still needs chemistry/cell-specific data; runtime dependency not introduced.
 - Lecture : model structure/options and thermal-coupling documentation reviewed
 - Dates de lecture annotées : 2026-11-21.
+- Version documentaire : 25.12.0.
 - Rapports liés : [docs/physics/FOUNDATION_2026-11-21.md](../../docs/physics/FOUNDATION_2026-11-21.md), [docs/physics/REFERENCES_V1.json](../../docs/physics/REFERENCES_V1.json).
 
 ### nasa-induced-drag
@@ -187,6 +192,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Full circuits, measured transfer coefficients, vehicle-specific percentages, NN or parameter identification.
 - Lecture : Publisher HTML sections2.1–2.1.1, equation1 chemical input/shaft/coolant/oil/exhaust and thermostat context.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2020.
 - Rapports liés : [docs/physics/REFERENCES_THERMAL_V2.json](../../docs/physics/REFERENCES_THERMAL_V2.json), [docs/physics/THERMAL_PHYSICS_V2.md](../../docs/physics/THERMAL_PHYSICS_V2.md).
 
 ### schabauer-tyre-2024
@@ -200,6 +206,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Full three-layer+sidewall model, force/slip characteristics or measured parameters. Pitgun k*N*u^2 closure and work-based wear are hypotheses, not equations attributed to this paper.
 - Lecture : Publisher HTML sections1–2, equations1–7: capacities, interlayer conduction, rolling/hysteresis/sliding heat, road and air boundaries.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2024.
 - Rapports liés : [docs/physics/REFERENCES_THERMAL_V2.json](../../docs/physics/REFERENCES_THERMAL_V2.json), [docs/physics/THERMAL_PHYSICS_V2.md](../../docs/physics/THERMAL_PHYSICS_V2.md), [experiments/three_compound_thermal_v1/README.md](../../experiments/three_compound_thermal_v1/README.md).
 
 ### fia-2025-tr-issue3-energy
@@ -214,6 +221,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Lecture : Power-unit energy-flow diagram, page 53
 - Dates de lecture annotées : 2026-11-28.
 - Repère : Power-unit energy-flow diagram, page 53.
+- Année de publication / volume : 2025.
+- Période ou objet historique : 2025 rules.
 - Rapports liés : [docs/physics/REFERENCES_HYBRID_V1.json](../../docs/physics/REFERENCES_HYBRID_V1.json), [experiments/hybrid_energy_screen_v1/NOTES.md](../../experiments/hybrid_energy_screen_v1/NOTES.md), [experiments/mechanical_work_audit_v1/NEXT_EXPERIMENT.md](../../experiments/mechanical_work_audit_v1/NEXT_EXPERIMENT.md).
 
 ### fia-2026-c-issue21-energy
@@ -228,6 +237,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Lecture : C5.2.3-C5.2.11, C5.2.21
 - Dates de lecture annotées : 2026-11-28.
 - Repère : C5.2.3-C5.2.11, C5.2.21.
+- Année de publication / volume : 2026.
+- Période ou objet historique : 2026 rules.
 - Rapports liés : [docs/physics/REFERENCES_HYBRID_V1.json](../../docs/physics/REFERENCES_HYBRID_V1.json), [experiments/era_fuel_efficiency_v1/RESEARCH.md](../../experiments/era_fuel_efficiency_v1/RESEARCH.md), [experiments/hybrid_energy_screen_v1/NOTES.md](../../experiments/hybrid_energy_screen_v1/NOTES.md), [experiments/mechanical_work_audit_v1/NEXT_EXPERIMENT.md](../../experiments/mechanical_work_audit_v1/NEXT_EXPERIMENT.md), [experiments/modern_flow_limit_v1/NOTES.md](../../experiments/modern_flow_limit_v1/NOTES.md).
 
 ### honda-ra168e-bsfc-1989
@@ -242,6 +253,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Lecture : Résumé primaire SAE consulté ; pas de revendication de lecture intégrale du papier SAE.
 - Dates de lecture annotées : 2026-11-30.
 - Repère : Résumé, RA168E 1988.
+- Année de publication / volume : 1989.
+- Période ou objet historique : RA168E 1988.
 - Donnée `ra168e-min-bsfc` : Consommation spécifique minimale publiée = **272 g/kWh**. Conditions : RA168E 1988 ; minimum au banc, hors attribution à un cycle complet de course.
 - Rapports liés : [experiments/era_fuel_efficiency_v1/RESEARCH.md](../../experiments/era_fuel_efficiency_v1/RESEARCH.md).
 
@@ -257,6 +270,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Lecture : Table 3 dans les extraits primaires indexés consultée ; téléchargement intégral en échec de délai lors de la vérification.
 - Dates de lecture annotées : 2026-11-30.
 - Repère : Table 3 : carburant de course, masse volumique à 15 °C.
+- Année de publication / volume : 1989.
+- Période ou objet historique : Honda/Elf racing fuel, 1988 context.
 - Donnée `honda-fuel-density` : Masse volumique du mélange de course décrit = **0.84 kg/L**. Conditions : Table 3 à 15 °C ; mélange spécifique Honda/Elf ; pas une densité de toutes les saisons.
 - Donnée `honda-fuel-lhv` : Pouvoir calorifique inférieur du mélange décrit = **9816.7 kcal/kg**. Conditions : Table 3 ; conversion explicite éventuelle vers MJ/kg, pas une constante par saison.
 
@@ -271,6 +286,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Une page historique ne fournit pas une carte d’efficacité complète.
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Période ou objet historique : 1988.
 - Rapports liés : [experiments/era_fuel_efficiency_v1/RESEARCH.md](../../experiments/era_fuel_efficiency_v1/RESEARCH.md).
 
 ### honda-combustion-efficiency
@@ -341,6 +357,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Capacité de réservoir, ni charge obligatoire ni consommation réelle ; la voiture n’est pas le V8 de Pitgun.
 - Lecture : Fiche constructeur, tableau châssis/moteur consulté.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Période ou objet historique : 1964.
 - Donnée `ra271-tank` : Capacité du réservoir = **130 L**. Conditions : RA271 1964 ; capacité, pas masse effectivement embarquée/consommée.
 - Rapports liés : [experiments/era_fuel_efficiency_v1/RESEARCH.md](../../experiments/era_fuel_efficiency_v1/RESEARCH.md).
 
@@ -355,6 +372,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Le texte donne 40 gallons sans préciser la convention ; ne pas convertir silencieusement ni déduire une consommation.
 - Lecture : Description constructeur consultée.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2025.
+- Période ou objet historique : 1968.
 - Donnée `m7a-tanks` : Capacité décrite = **40 gallon_unspecified**. Conditions : McLaren M7A 1968 ; convention de gallon non explicitée sur la page.
 - Rapports liés : [experiments/era_fuel_efficiency_v1/RESEARCH.md](../../experiments/era_fuel_efficiency_v1/RESEARCH.md).
 
@@ -370,6 +389,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Lecture : Article 6.1 consulté.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
 - Repère : Article 6.1.
+- Année de publication / volume : 1986.
+- Période ou objet historique : 1986.
 - Donnée `fia-1986-tank-limit` : Capacité maximale réglementaire = **195 L**. Conditions : Règlement F1 1986, article 6.1 ; aucune masse implicite.
 
 ### honda-f1-history-2009
@@ -384,6 +405,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Lecture : Table 1 consultée ; pas de revendication de revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
 - Repère : Table 1, page imprimée 13.
+- Année de publication / volume : 2009.
+- Période ou objet historique : 1984-2009.
 - Donnée `fia-1984-tank-limit` : Repère du tableau historique = **220 L**. Conditions : Règle 1984 citée dans Table 1 ; ne pas coupler au mélange Honda 1988 comme s’il s’agissait de la même voiture.
 
 ### fia-2014-race-fuel
@@ -397,6 +420,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Consommation départ-arrivée, débit et masse embarquée sont trois quantités distinctes.
 - Lecture : Communiqué primaire consulté.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2013.
+- Période ou objet historique : 2014.
 - Donnée `fia-2014-race-use` : Maximum de carburant consommé en course = **100 kg**. Conditions : 2014, extinction des feux à l’arrivée ; ni charge de départ ni débit.
 - Donnée `fia-2014-flow` : Débit maximal distinct = **100 kg/h**. Conditions : Limite de débit ; ne pas confondre avec la masse de course.
 - Rapports liés : [experiments/era_fuel_efficiency_v1/RESEARCH.md](../../experiments/era_fuel_efficiency_v1/RESEARCH.md).
@@ -412,6 +437,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Dossier de présentation, pas identification du modèle Pitgun ; certaines conditions demandent de gérer le carburant.
 - Lecture : Sections introduction et energy management consultées.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2013.
+- Période ou objet historique : 2014.
 - Rapports liés : [experiments/era_fuel_efficiency_v1/RESEARCH.md](../../experiments/era_fuel_efficiency_v1/RESEARCH.md).
 
 ### f1-2019-fuel
@@ -425,6 +452,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : 100 kg n’est pas un plafond universel de toutes les générations modernes.
 - Lecture : Section increased fuel allowance consultée.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2019.
+- Période ou objet historique : 2019.
 - Donnée `f1-2019-race-use` : Allocation consommable de course = **110 kg**. Conditions : 2019, précédemment 105 kg ; référence datée, pas règle universelle moderne.
 - Rapports liés : [experiments/era_fuel_efficiency_v1/RESEARCH.md](../../experiments/era_fuel_efficiency_v1/RESEARCH.md).
 
@@ -466,6 +495,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Lecture : Section Wider working ranges revérifiée le 2026-11-30.
 - Dates de lecture annotées : 2026-11-30.
 - Repère : Wider working ranges.
+- Année de publication / volume : 2019.
+- Période ou objet historique : 2019.
 - Donnée `pirelli-2019-c3` : Fenêtre publiée C3 = **[105, 135] degC**. Conditions : Génération 2019 ; frontière de mesure/couche non précisée sur cette page.
 - Donnée `pirelli-2019-c4` : Fenêtre publiée C4 = **[90, 120] degC**. Conditions : Génération 2019, pas toutes les constructions/ères.
 - Donnée `pirelli-2019-c5` : Fenêtre publiée C5 = **[85, 115] degC**. Conditions : Génération 2019, pas une température de couverture.
@@ -482,6 +513,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Température de couverture et état homogène surface/carcasse au montage ne sont pas identiques.
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2022.
+- Période ou objet historique : 2022.
 - Rapports liés : [experiments/gear_threshold_v1/OWNER_FEEDBACK_2026-11-24.md](../../experiments/gear_threshold_v1/OWNER_FEEDBACK_2026-11-24.md), [experiments/tyre_operating_policy_v1/README.md](../../experiments/tyre_operating_policy_v1/README.md).
 
 ### fia-pirelli-monza-2026
@@ -496,6 +529,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
 - Repère : Document 3 du 2 septembre 2026, annexe page 2.
+- Année de publication / volume : 2026.
+- Période ou objet historique : Italian GP 2026.
 - Rapports liés : [experiments/tyre_operating_policy_v1/README.md](../../experiments/tyre_operating_policy_v1/README.md).
 
 ### fia-pirelli-bahrain-2025
@@ -509,6 +544,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Les couches et conditions de mesure ne sont pas interchangeables.
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2025.
+- Période ou objet historique : Bahrain GP 2025.
 - Rapports liés : [experiments/gear_threshold_v1/OWNER_FEEDBACK_2026-11-24.md](../../experiments/gear_threshold_v1/OWNER_FEEDBACK_2026-11-24.md), [experiments/three_compound_thermal_v1/README.md](../../experiments/three_compound_thermal_v1/README.md).
 
 ### pirelli-2025-compounds
@@ -522,6 +559,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : La fréquence d’usage ne donne aucun coefficient de grip ou de chaleur.
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2025.
+- Période ou objet historique : 2025.
 - Rapports liés : [experiments/three_compound_thermal_v1/README.md](../../experiments/three_compound_thermal_v1/README.md).
 
 ### pirelli-mexico-test-2025
@@ -535,6 +574,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Ne démontre pas un tour de chauffe universel pour chaque voiture/gomme/circuit.
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2025.
+- Période ou objet historique : 2025 test for 2026 tires.
 - Rapports liés : [experiments/era3_grip_ablation_v1/REFERENCES.md](../../experiments/era3_grip_ablation_v1/REFERENCES.md).
 
 ### fia-tyre-tender-2025-2027
@@ -549,6 +590,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
 - Repère : Annexe F1 A2/A4.
+- Année de publication / volume : 2023.
 - Rapports liés : [experiments/pit_strategy_audit_v1/RESULTS_V1.md](../../experiments/pit_strategy_audit_v1/RESULTS_V1.md), [experiments/tire_performance_v1/README.md](../../experiments/tire_performance_v1/README.md).
 
 ### west-limebeer-tyre-management
@@ -562,6 +604,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Pas de transfert direct des paramètres ; la date du manuscrit ne vaut pas date de publication finale.
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2022.
 - Rapports liés : [experiments/pit_strategy_audit_v1/RESULTS_V1.md](../../experiments/pit_strategy_audit_v1/RESULTS_V1.md), [experiments/tire_performance_v1/README.md](../../experiments/tire_performance_v1/README.md).
 
 ### pirelli-qatar-2024
@@ -575,6 +618,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Une observation d’événement ne constitue pas une loi universelle de dégradation.
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2024.
+- Période ou objet historique : Qatar GP 2024.
 - Rapports liés : [experiments/pit_strategy_audit_v1/RESULTS_V1.md](../../experiments/pit_strategy_audit_v1/RESULTS_V1.md).
 
 ### farroni-trt-evo
@@ -588,6 +633,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Le modèle à deux nœuds de Pitgun n’est pas TRT EVO ; aucun coefficient n’est identifié par cette référence.
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2019.
 - Rapports liés : [experiments/era3_thermal_transient_v1/AUDIT.md](../../experiments/era3_thermal_transient_v1/AUDIT.md), [experiments/thermal_operating_range_v1/NEXT_EXPERIMENT.md](../../experiments/thermal_operating_range_v1/NEXT_EXPERIMENT.md).
 
 ### cattani-road-heat-2023
@@ -602,6 +648,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Dates de lecture annotées : 2026-11-30.
 - Repère : Équations 1, 11–12.
+- Année de publication / volume : 2023.
 - Rapports liés : [experiments/thermal_operating_range_v1/NEXT_EXPERIMENT.md](../../experiments/thermal_operating_range_v1/NEXT_EXPERIMENT.md).
 
 ### hyttinen-rolling-2023
@@ -615,6 +662,8 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Paramètres de pneus poids lourds non transférables à la F1 ; publication en ligne 2023, volume 2024.
 - Lecture : Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.
 - Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.
+- Année de publication / volume : 2024.
+- Première publication en ligne : 2023.
 - Rapports liés : [experiments/thermal_operating_range_v1/NEXT_EXPERIMENT.md](../../experiments/thermal_operating_range_v1/NEXT_EXPERIMENT.md).
 
 ### michelin-ev-rolling
@@ -628,6 +677,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Portée et limites : Pneus routiers/VE, pas données de pneus F1 ni coefficient repris dans Pitgun.
 - Lecture : Nouvelle source primaire HTML consultée le 2026-11-30 ; non utilisée rétrospectivement dans les calibrations antérieures.
 - Dates de lecture annotées : 2026-11-30.
+- Année de publication / volume : 2025.
 - Nouvelle piste enregistrée lors de cette consolidation ; aucune utilisation rétroactive attribuée aux anciennes campagnes.
 
 ### michelin-rolling-book-candidate

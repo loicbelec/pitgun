@@ -49,7 +49,6 @@
       "review": "publisher indexed abstract and equation excerpts; direct full-text request returned403; full derivation/data review remains required",
       "doi": "10.1080/00423114.2024.2342534",
       "locator": null,
-      "year": 2025,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_V1.json",
@@ -92,7 +91,13 @@
       "review_dates": [
         "2026-11-21"
       ],
-      "origin": "legacy_register"
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "sorniotti-2009",
@@ -109,7 +114,6 @@
       "review": "publisher abstract and university bibliographic record; full equations not reviewed",
       "doi": "10.4271/2009-01-0441",
       "locator": null,
-      "year": 2009,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_V1.json",
@@ -146,7 +150,13 @@
       "review_dates": [
         "2026-11-21"
       ],
-      "origin": "legacy_register"
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2009,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "fastsim-2015",
@@ -164,7 +174,6 @@
       "review": "laboratory publication abstract and metadata; not a completed implementation comparison | Full PDF available; abstract and Powertrain Components/Vehicle/Fuel Converter/Motor/Battery sections on PDF pages1–3 read; not a complete source-code or validation-data replication.",
       "doi": "10.4271/2015-01-0973",
       "locator": null,
-      "year": 2015,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_V1.json",
@@ -235,7 +244,13 @@
       "review_dates": [
         "2026-11-21"
       ],
-      "origin": "legacy_register"
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2015,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "pybamm-2021",
@@ -251,7 +266,6 @@
       "review": "official publications page and citation metadata",
       "doi": "10.5334/jors.309",
       "locator": null,
-      "year": 2021,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_V1.json",
@@ -291,7 +305,13 @@
       "review_dates": [
         "2026-11-21"
       ],
-      "origin": "legacy_register"
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2021,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "pybamm-thevenin-25-12",
@@ -308,7 +328,6 @@
       "review": "model structure/options and thermal-coupling documentation reviewed",
       "doi": null,
       "locator": null,
-      "year": null,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_V1.json",
@@ -341,7 +360,13 @@
       "review_dates": [
         "2026-11-21"
       ],
-      "origin": "legacy_register"
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": "25.12.0"
+      }
     },
     {
       "id": "nasa-induced-drag",
@@ -357,7 +382,6 @@
       "review": "equation and reference-area conventions reviewed",
       "doi": null,
       "locator": null,
-      "year": null,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_V1.json",
@@ -389,7 +413,13 @@
       "review_dates": [
         "2026-11-21"
       ],
-      "origin": "legacy_register"
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "pypowsybl-docs",
@@ -405,7 +435,6 @@
       "review": "network/load-flow/security-analysis API overview reviewed; no integration executed",
       "doi": null,
       "locator": null,
-      "year": null,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_V1.json",
@@ -436,7 +465,13 @@
       "review_dates": [
         "2026-11-21"
       ],
-      "origin": "legacy_register"
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "illinois-me420-lumped",
@@ -452,7 +487,6 @@
       "review": "Scanned primary course PDF; rendered PDF pages7–9 (handwritten60–62) visually reviewed. Pages7–8 contain aggregate thermal balance, exponential cooling, isothermal assumption and small Biot criterion.",
       "doi": null,
       "locator": null,
-      "year": null,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_ENERGY_V1.json",
@@ -481,7 +515,13 @@
       "review_dates": [
         "2026-11-21"
       ],
-      "origin": "legacy_register"
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "choi-cooling-2020",
@@ -497,7 +537,6 @@
       "review": "Publisher HTML sections2.1–2.1.1, equation1 chemical input/shaft/coolant/oil/exhaust and thermostat context.",
       "doi": null,
       "locator": null,
-      "year": 2020,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_THERMAL_V2.json",
@@ -522,7 +561,13 @@
       ],
       "review_dates": [],
       "origin": "legacy_register",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2020,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "schabauer-tyre-2024",
@@ -538,7 +583,6 @@
       "review": "Publisher HTML sections1–2, equations1–7: capacities, interlayer conduction, rolling/hysteresis/sliding heat, road and air boundaries.",
       "doi": null,
       "locator": null,
-      "year": 2024,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_THERMAL_V2.json",
@@ -564,7 +608,13 @@
       ],
       "review_dates": [],
       "origin": "legacy_register",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2024,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "fia-2025-tr-issue3-energy",
@@ -580,7 +630,6 @@
       "review": "Power-unit energy-flow diagram, page 53",
       "doi": null,
       "locator": "Power-unit energy-flow diagram, page 53",
-      "year": null,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_HYBRID_V1.json",
@@ -609,7 +658,13 @@
       "review_dates": [
         "2026-11-28"
       ],
-      "origin": "legacy_register"
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": "2025 rules",
+        "version": null
+      }
     },
     {
       "id": "fia-2026-c-issue21-energy",
@@ -625,7 +680,6 @@
       "review": "C5.2.3-C5.2.11, C5.2.21",
       "doi": null,
       "locator": "C5.2.3-C5.2.11, C5.2.21",
-      "year": null,
       "legacy_records": [
         {
           "path": "docs/physics/REFERENCES_HYBRID_V1.json",
@@ -656,7 +710,13 @@
       "review_dates": [
         "2026-11-28"
       ],
-      "origin": "legacy_register"
+      "origin": "legacy_register",
+      "bibliography": {
+        "publication_year": 2026,
+        "online_year": null,
+        "reference_period": "2026 rules",
+        "version": null
+      }
     },
     {
       "id": "honda-ra168e-bsfc-1989",
@@ -674,7 +734,6 @@
       "review": "Résumé primaire SAE consulté ; pas de revendication de lecture intégrale du papier SAE.",
       "doi": "10.4271/890877",
       "locator": "Résumé, RA168E 1988",
-      "year": 1989,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [
@@ -692,7 +751,13 @@
       "review_dates": [
         "2026-11-30"
       ],
-      "origin": "previous_local_reports"
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": 1989,
+        "online_year": null,
+        "reference_period": "RA168E 1988",
+        "version": null
+      }
     },
     {
       "id": "honda-racing-fuel-1989",
@@ -709,7 +774,6 @@
       "review": "Table 3 dans les extraits primaires indexés consultée ; téléchargement intégral en échec de délai lors de la vérification.",
       "doi": "10.69239/hondatechnicalreview.1989_1_1",
       "locator": "Table 3 : carburant de course, masse volumique à 15 °C",
-      "year": 1989,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [
@@ -732,7 +796,13 @@
       "review_dates": [
         "2026-11-30"
       ],
-      "origin": "previous_local_reports"
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": 1989,
+        "online_year": null,
+        "reference_period": "Honda/Elf racing fuel, 1988 context",
+        "version": null
+      }
     },
     {
       "id": "honda-ra168e-history",
@@ -750,7 +820,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": null,
       "locator": null,
-      "year": 1988,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -759,7 +828,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": "1988",
+        "version": null
+      }
     },
     {
       "id": "honda-combustion-efficiency",
@@ -776,7 +851,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": null,
       "locator": null,
-      "year": null,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -785,7 +859,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "mercedes-thermal-efficiency",
@@ -803,7 +883,6 @@
       "review": "Page officielle, paragraphe rendement, revérifié le 2026-11-30.",
       "doi": null,
       "locator": "Paragraphe thermal efficiency",
-      "year": null,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [
@@ -828,7 +907,13 @@
       "review_dates": [
         "2026-11-30"
       ],
-      "origin": "previous_local_reports"
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "mercedes-sustainable-pu",
@@ -845,7 +930,6 @@
       "review": "Page officielle, paragraphe PU 2014 et rendement, revérifié le 2026-11-30.",
       "doi": null,
       "locator": null,
-      "year": null,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -855,7 +939,13 @@
       "review_dates": [
         "2026-11-30"
       ],
-      "origin": "previous_local_reports"
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "iea-gasoline-properties",
@@ -871,7 +961,6 @@
       "review": "Tables essence 3/4 lues ; données déjà vérifiées dans la passe bibliographique du 2026-11-30.",
       "doi": null,
       "locator": "Gasoline : Tables 3 et 4",
-      "year": null,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [
@@ -891,7 +980,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "honda-ra271-1964",
@@ -908,7 +1003,6 @@
       "review": "Fiche constructeur, tableau châssis/moteur consulté.",
       "doi": null,
       "locator": null,
-      "year": 1964,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [
@@ -925,7 +1019,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": "1964",
+        "version": null
+      }
     },
     {
       "id": "mclaren-m7a-1968",
@@ -942,7 +1042,6 @@
       "review": "Description constructeur consultée.",
       "doi": null,
       "locator": null,
-      "year": 1968,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [
@@ -959,7 +1058,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": "1968",
+        "version": null
+      }
     },
     {
       "id": "fia-1986-fuel",
@@ -976,7 +1081,6 @@
       "review": "Article 6.1 consulté.",
       "doi": null,
       "locator": "Article 6.1",
-      "year": 1986,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [
@@ -991,7 +1095,13 @@
       "used_in": [],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 1986,
+        "online_year": null,
+        "reference_period": "1986",
+        "version": null
+      }
     },
     {
       "id": "honda-f1-history-2009",
@@ -1009,7 +1119,6 @@
       "review": "Table 1 consultée ; pas de revendication de revue intégrale.",
       "doi": null,
       "locator": "Table 1, page imprimée 13",
-      "year": 2009,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [
@@ -1024,7 +1133,13 @@
       "used_in": [],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2009,
+        "online_year": null,
+        "reference_period": "1984-2009",
+        "version": null
+      }
     },
     {
       "id": "fia-2014-race-fuel",
@@ -1042,7 +1157,6 @@
       "review": "Communiqué primaire consulté.",
       "doi": null,
       "locator": null,
-      "year": 2013,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [
@@ -1066,7 +1180,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2013,
+        "online_year": null,
+        "reference_period": "2014",
+        "version": null
+      }
     },
     {
       "id": "renault-energy-2014",
@@ -1084,7 +1204,6 @@
       "review": "Sections introduction et energy management consultées.",
       "doi": null,
       "locator": null,
-      "year": 2013,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1093,7 +1212,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2013,
+        "online_year": null,
+        "reference_period": "2014",
+        "version": null
+      }
     },
     {
       "id": "f1-2019-fuel",
@@ -1110,7 +1235,6 @@
       "review": "Section increased fuel allowance consultée.",
       "doi": null,
       "locator": null,
-      "year": 2019,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [
@@ -1127,7 +1251,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2019,
+        "online_year": null,
+        "reference_period": "2019",
+        "version": null
+      }
     },
     {
       "id": "mercedes-tyre-temperature",
@@ -1143,7 +1273,6 @@
       "review": "Explication constructeur consultée dans les rapports thermiques ; URL revue le 2026-11-30.",
       "doi": null,
       "locator": null,
-      "year": null,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1155,7 +1284,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "mercedes-surface-bulk",
@@ -1171,7 +1306,6 @@
       "review": "Référence officielle issue du retour propriétaire du 2026-11-24 ; contenu non relu intégralement dans cette consolidation.",
       "doi": null,
       "locator": null,
-      "year": null,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1180,7 +1314,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "pirelli-2019-windows",
@@ -1197,7 +1337,6 @@
       "review": "Section Wider working ranges revérifiée le 2026-11-30.",
       "doi": null,
       "locator": "Wider working ranges",
-      "year": 2019,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [
@@ -1238,7 +1377,13 @@
       "review_dates": [
         "2026-11-30"
       ],
-      "origin": "previous_local_reports"
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": 2019,
+        "online_year": null,
+        "reference_period": "2019",
+        "version": null
+      }
     },
     {
       "id": "pirelli-2022-preheat",
@@ -1255,7 +1400,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": null,
       "locator": null,
-      "year": 2022,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1265,7 +1409,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2022,
+        "online_year": null,
+        "reference_period": "2022",
+        "version": null
+      }
     },
     {
       "id": "fia-pirelli-monza-2026",
@@ -1281,7 +1431,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": null,
       "locator": "Document 3 du 2 septembre 2026, annexe page 2",
-      "year": 2026,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1290,7 +1439,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2026,
+        "online_year": null,
+        "reference_period": "Italian GP 2026",
+        "version": null
+      }
     },
     {
       "id": "fia-pirelli-bahrain-2025",
@@ -1306,7 +1461,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": null,
       "locator": null,
-      "year": 2025,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1316,7 +1470,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": "Bahrain GP 2025",
+        "version": null
+      }
     },
     {
       "id": "pirelli-2025-compounds",
@@ -1332,7 +1492,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": null,
       "locator": null,
-      "year": 2025,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1341,7 +1500,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": "2025",
+        "version": null
+      }
     },
     {
       "id": "pirelli-mexico-test-2025",
@@ -1357,7 +1522,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": null,
       "locator": null,
-      "year": 2025,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1366,7 +1530,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": "2025 test for 2026 tires",
+        "version": null
+      }
     },
     {
       "id": "fia-tyre-tender-2025-2027",
@@ -1382,7 +1552,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": null,
       "locator": "Annexe F1 A2/A4",
-      "year": 2023,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1392,7 +1561,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2023,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "west-limebeer-tyre-management",
@@ -1409,7 +1584,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": null,
       "locator": null,
-      "year": 2022,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1419,7 +1593,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2022,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "pirelli-qatar-2024",
@@ -1435,7 +1615,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": null,
       "locator": null,
-      "year": 2024,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1444,7 +1623,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2024,
+        "online_year": null,
+        "reference_period": "Qatar GP 2024",
+        "version": null
+      }
     },
     {
       "id": "farroni-trt-evo",
@@ -1460,7 +1645,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": "10.1177/0954407018808992",
       "locator": null,
-      "year": 2019,
       "legacy_records": [],
       "url_aliases": [
         "https://www.megaride.eu/wp-content/uploads/2022/06/0954407018808992.pdf"
@@ -1472,7 +1656,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2019,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "cattani-road-heat-2023",
@@ -1488,7 +1678,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": "10.3390/app132111996",
       "locator": "Équations 1, 11–12",
-      "year": 2023,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1498,7 +1687,13 @@
       "review_dates": [
         "2026-11-30"
       ],
-      "origin": "previous_local_reports"
+      "origin": "previous_local_reports",
+      "bibliography": {
+        "publication_year": 2023,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "hyttinen-rolling-2023",
@@ -1515,7 +1710,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": "10.1007/s11043-023-09650-8",
       "locator": null,
-      "year": 2023,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1524,7 +1718,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": 2024,
+        "online_year": 2023,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "michelin-ev-rolling",
@@ -1541,7 +1741,6 @@
       "review": "Nouvelle source primaire HTML consultée le 2026-11-30 ; non utilisée rétrospectivement dans les calibrations antérieures.",
       "doi": null,
       "locator": null,
-      "year": 2025,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1549,7 +1748,13 @@
       "review_dates": [
         "2026-11-30"
       ],
-      "origin": "new_candidate"
+      "origin": "new_candidate",
+      "bibliography": {
+        "publication_year": 2025,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "michelin-rolling-book-candidate",
@@ -1566,7 +1771,6 @@
       "review": "Métadonnées indexées seulement ; accès au PDF en erreur 502 le 2026-11-30.",
       "doi": null,
       "locator": null,
-      "year": null,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1574,7 +1778,13 @@
       "review_dates": [
         "2026-11-30"
       ],
-      "origin": "new_candidate"
+      "origin": "new_candidate",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     },
     {
       "id": "nasa-drag-equation",
@@ -1590,7 +1800,6 @@
       "review": "Annotations des rapports locaux ; profondeur de lecture conservée, sans nouvelle revue intégrale.",
       "doi": null,
       "locator": null,
-      "year": null,
       "legacy_records": [],
       "url_aliases": [],
       "claims": [],
@@ -1599,7 +1808,13 @@
       ],
       "review_dates": [],
       "origin": "previous_local_reports",
-      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture."
+      "review_dates_note": "Date exacte à retrouver dans les rapports cités ; la consolidation ne vaut pas relecture.",
+      "bibliography": {
+        "publication_year": null,
+        "online_year": null,
+        "reference_period": null,
+        "version": null
+      }
     }
   ],
   "parameter_evidence": [

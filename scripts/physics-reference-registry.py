@@ -153,6 +153,15 @@ def render(data, counts):
             lines.append('- '+s['review_dates_note'])
         if s['locator']:
             lines.append('- Repère : '+s['locator']+'.')
+        meta = s['bibliography']
+        if meta['publication_year'] is not None:
+            lines.append('- Année de publication / volume : '+str(meta['publication_year'])+'.')
+        if meta['online_year'] is not None:
+            lines.append('- Première publication en ligne : '+str(meta['online_year'])+'.')
+        if meta['reference_period']:
+            lines.append('- Période ou objet historique : '+meta['reference_period']+'.')
+        if meta['version']:
+            lines.append('- Version documentaire : '+meta['version']+'.')
         for c in s['claims']:
             value=json.dumps(c['value'],ensure_ascii=False)
             lines.append(f'- Donnée `{c["id"]}` : {c["statement"]} = **{value} {c["unit"]}**. Conditions : {c["conditions"]}')
