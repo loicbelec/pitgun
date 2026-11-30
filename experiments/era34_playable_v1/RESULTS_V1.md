@@ -14,8 +14,13 @@ work-to-fuel reconstruction pass. The completed-cache check starts zero native
 computations and preserves all80 row bytes/mtimes. The archive retains every
 request, actual resolved input, per-lap diagnostic and binary identity.
 
-The table below will be completed from the retained machine review. Surface and
-carcass are distinct reduced-model states; neither is silently equated to a
+| New era | Complete GP attempts | Distinct cases | Accepted laps | Minimum fuel reserve | Peak engine | Peak surface | Peak carcass |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 3 | 37 | 35 | 2275 | 30.071kg | 102.76°C | 130.42°C | 155.27°C |
+| 4 | 43 | 41 | 2640 | 33.072kg | 97.54°C | 130.33°C | 155.25°C |
+
+4,915 accepted laps in total; III has12 circuit contexts and IV16, including
+invitations/practice access. Surface and carcass are distinct reduced-model states; neither is silently equated to a
 manufacturer's measured temperature. In particular, the hottest stress carcass
 is above the earlier145C research guard. That physical attribution/refinement
 remains open under#472 and is not waived as historical validation by this local
@@ -39,10 +44,25 @@ integration. Earlier rejection of a uniform fast015 profile in I/II remains.
   **fails at3ms for Pedro**, with nine other times and field order identical.
   Preserve this failure; do not raise its threshold to label it a pass.
 
-The new580-input check and the separately preregistered single native ten-car
-same-path runtime diagnostic are running. See NATIVE_FIELD_DIAGNOSTIC.md and its
-preflight hash record. Final interpretation and local handover status follow
-that result; no physical coefficient, preparation, seed or fuel search is made.
+The new580-input check passes (980 input fingerprints including I/II). The
+separately preregistered native ten-car runtime field agrees with all ten
+standalone native times exactly. Comparing this same runtime path to WASM
+retains the3ms Pedro discrepancy: the strict1ms gate stays **REFINE**. There
+is no evidence here that changing the collection path fixes it, and the exact
+floating operation causing it is not yet isolated. No physics coefficient,
+preparation, seed, threshold or fuel value was changed to erase this result.
+
+Local handover decision: **LOCAL_PLAYTEST_READY_WITH_CROSS_TARGET_TIMING_NOTE**.
+The owner can test I-IV, including real reload/Resume and result/HQ journeys.
+Exact repetition is proved for the actual complete canonical WASM output;
+raw HashMap metadata member order is deliberately outside that claim. The
+native/WASM strict timing, historical and tire physical gates remain open;
+public/signed admission is not implied. This explicit local-scope decision is
+separate from claiming every original technical/physical gate has passed.
+
+See `results/runtime-comparison-v1.json`, `decision-v1.json` and the preflight
+hash record in NATIVE_FIELD_DIAGNOSTIC.md. The extra native diagnostic is one
+ten-car GP, additional to the80 single-car cohort, not a refit or new search.
 
 ## Scope still open
 

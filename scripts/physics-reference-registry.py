@@ -118,7 +118,7 @@ def render(data, counts):
         '', '## Règles de calibration','']
     lines += [f'{i}. {rule}' for i,rule in enumerate(data['historical_fidelity_rules'],1)]
     lines += ['', '## Valeurs actuelles et niveau de preuve','',
-        'Les valeurs de recherche III–VI ne sont pas des propriétés déjà admises dans le jeu. Les paramètres ci-dessous sont contrôlés contre leurs fichiers, sans modifier les politiques physiques.',
+        'Dans cette branche, III/IV sont ouvertes dans un banc local non classé ; V/VI restent en recherche. Cela ne vaut pas admission publique de ce candidat. Les paramètres ci-dessous sont contrôlés contre leurs fichiers, sans modifier les politiques physiques.',
         '', '| Élément | Valeur | Statut de preuve | Sources |','|---|---|---|---|']
     for p in data['parameter_evidence']:
         if isinstance(p['model_value'],dict):
@@ -127,7 +127,7 @@ def render(data, counts):
             value = '–'.join(str(x) for x in p['model_value'])+' °C'
         else:
             value = str(p['model_value'])+' '+p['unit']
-        refs = ', '.join(f'[{id}](#{id})' for id in p['source_ids'])
+        refs = ', '.join(f'[{id}](#{id})' for id in p['source_ids']) or 'Aucune mesure historique identifiée'
         lines.append(f'| {cell(p["label"])} | {cell(value)} | {STATUS[p["evidence_status"]]} | {refs} |')
     lines += ['', 'Le JSON stocke `eta_ice` comme fraction sans dimension ; le tableau l’exprime en %. Les PCI sont en MJ/kg. Aucun rapprochement de sources ne vaut identification historique ou admission du runtime.', '']
     for p in data['parameter_evidence']:

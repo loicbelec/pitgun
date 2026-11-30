@@ -1,0 +1,43 @@
+{
+  "schema": "pitgun.four-era-local-handover/v1",
+  "status": "LOCAL_PLAYTEST_READY_WITH_CROSS_TARGET_TIMING_NOTE",
+  "eras": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "native_cohort_status": "BOUNDED_LOCAL_PASS",
+  "native_attempts": 80,
+  "accepted_laps": 4915,
+  "exact_native_repeats": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "native_wasm_inputs_identical": 980,
+  "wasm_canonical_full_repetition_exact": true,
+  "game_tests": 792,
+  "game_build_passed": true,
+  "chrome_era3_weekend_passed": true,
+  "chrome_era4_interrupted_resumed_weekend_passed": true,
+  "strict_native_wasm_1ms_gate": "REFINE:3ms for one rival, same ranking",
+  "public_admission": false,
+  "physics_historical_identification_complete": false,
+  "tire_research_guard_145c_met": false,
+  "fine_iii_iv_opponent_calibration_complete": false,
+  "preview_url": "http://127.0.0.1:5271/",
+  "selector_url": "http://127.0.0.1:5271/dev/era-playtest",
+  "old_preview_5270_unchanged": true,
+  "framework_producing_commit": "a6ef95b7cb9cc0a62e43508d81c506d8fa08d3d8",
+  "game_recipe_commit": "d1dace32883c51e9ced0c1fcc03650c0099f5637",
+  "runtime_digest": "sha256:88d39e137f83ae494cc37340bb566e23322d2886fa1f96678d91b411fe847ea8",
+  "initial_fuel_kg": {
+    "1": 100,
+    "2": 105,
+    "3": 180,
+    "4": 170
+  },
+  "owner_test_scope": "Bounded local I-IV gameplay and physics feedback. Exact native/WASM bitwise numeric equivalence, all legal setup coverage, tire/historical fidelity, eraV and signed/hosted admission remain separate gates."
+}
