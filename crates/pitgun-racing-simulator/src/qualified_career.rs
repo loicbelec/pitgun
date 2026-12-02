@@ -16,6 +16,11 @@ const VALIDATED_BYTES: &[u8] = include_bytes!(concat!(
     "/../../catalogs/racing/v1.10.3/simulation/qualified-career/profile-v1.json"
 ));
 
+const HYBRID_ERA_BYTES: &[u8] = include_bytes!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json"
+));
+
 const FOUR_ERA_BYTES: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json"
@@ -47,6 +52,10 @@ pub struct QualifiedCareerProfile {
     pub initial_fuel_mass_kg: f64,
     #[serde(default)]
     pub energy_hardware: Option<QualifiedEnergyHardwareV1>,
+    #[serde(default)]
+    pub hybrid_hardware: Option<crate::hybrid_hardware::RacingHybridHardwarePolicyV1>,
+    #[serde(default)]
+    pub hybrid_bindings_by_engine: BTreeMap<String, String>,
     pub thermal: ThermalCareerPolicyV1,
     pub tires: TirePerformanceProfileV1,
     #[serde(default)]
@@ -103,6 +112,8 @@ pub struct QualifiedEnergyHardwareV1 {
     pub energy: crate::energy_supply::RacingEnergySupplyPolicyV1,
     pub cooling: crate::cooling_hardware::RacingCoolingHardwarePolicyV1,
     pub initial_fuel_kg_by_era: BTreeMap<String, f64>,
+    #[serde(default)]
+    pub initial_fuel_kg_by_player_engine_by_era: BTreeMap<String, BTreeMap<String, f64>>,
     pub engines: BTreeMap<String, QualifiedEngineEnergyV1>,
     #[serde(default)]
     pub engine_bindings_by_era: BTreeMap<String, BTreeMap<String, QualifiedEngineEnergyV1>>,
@@ -118,7 +129,8 @@ impl QualifiedEnergyHardwareV1 {
             .map(String::as_str)
             .collect();
         let engines: Vec<_> = self.engines.keys().map(String::as_str).collect();
-        let extended = eras == ["1", "2", "3", "4"];
+        let hybrid = eras == ["1", "2", "3", "4", "5"];
+        let extended = hybrid || eras == ["1", "2", "3", "4"];
         if self.schema_version != "pitgun.racing-qualified-energy/v1"
             || (!extended && eras != ["1", "2"])
             || self
@@ -126,7 +138,9 @@ impl QualifiedEnergyHardwareV1 {
                 .values()
                 .any(|x| !x.is_finite() || !(1. ..=500.).contains(x))
             || engines
-                != if extended {
+                != if hybrid {
+                    vec!["v6t", "v6t_hybrid", "v8_1960", "v8_1970"]
+                } else if extended {
                     vec!["v6t", "v8_1960", "v8_1970"]
                 } else {
                     vec!["v8_1960", "v8_1970"]
@@ -138,6 +152,17 @@ impl QualifiedEnergyHardwareV1 {
                 .any(|e| !self.initial_fuel_kg_by_era.contains_key(e))
         {
             return Err("energy schema/charge/hardware scope mismatch".into());
+        }
+        for (era, bindings) in &self.initial_fuel_kg_by_player_engine_by_era {
+            if !hybrid
+                || era != "5"
+                || bindings.len() != 4
+                || bindings.iter().any(|(id, kg)| {
+                    !self.engines.contains_key(id) || !kg.is_finite() || !(1. ..=500.).contains(kg)
+                })
+            {
+                return Err("invalid installed-engine common charge binding".into());
+            }
         }
         for (engine, binding) in self
             .engines
@@ -188,7 +213,9 @@ pub fn three_compound_model_identity() -> ArtifactIdentity {
 pub fn model_identity_for(snapshot: &RacingCatalogSnapshot) -> Result<ArtifactIdentity, String> {
     profile(snapshot)?;
     Ok(
-        if snapshot.qualified_career_profile_bytes() == Some(FOUR_ERA_BYTES) {
+        if snapshot.qualified_career_profile_bytes() == Some(HYBRID_ERA_BYTES) {
+            hybrid_era_model_identity()
+        } else if snapshot.qualified_career_profile_bytes() == Some(FOUR_ERA_BYTES) {
             four_era_model_identity()
         } else if snapshot.qualified_career_profile_bytes() == Some(EARLY_ENERGY_BYTES) {
             early_energy_model_identity()
@@ -246,6 +273,38 @@ pub fn four_era_career_metadata_json() -> String {
       "control_policy":crate::service_control::four_era_local_control_policy_identity(),
       "physics":"pitgun.local-qualified-career/v1","signed_service_admitted":false,
       "scope":"I-IV local preview; III/IV projected fixed field, no battery or public admission"}),
+    )
+}
+
+/// Explicit additive local preview. No public or signed-service admission.
+pub fn hybrid_era_model_identity() -> ArtifactIdentity {
+    ArtifactIdentity {
+        id: "pitgun.racing-v3-candidate".parse().unwrap(),
+        version: "0.16.6".parse().unwrap(),
+        digest: Digest::from_bytes(
+            format!(
+                "pitgun.racing:0.16.6:works-hybrid-local:deployment-v1:{}",
+                Digest::from_bytes(HYBRID_ERA_BYTES)
+            )
+            .as_bytes(),
+        ),
+    }
+}
+pub fn hybrid_era_profile_identity() -> ArtifactIdentity {
+    ArtifactIdentity {
+        id: "pitgun.racing.qualified-career.profile-v1".parse().unwrap(),
+        version: "1.5.0".parse().unwrap(),
+        digest: canonical_json_digest(&serde_json::from_slice::<Value>(HYBRID_ERA_BYTES).unwrap())
+            .unwrap(),
+    }
+}
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn hybrid_era_career_metadata_json() -> String {
+    serialize_json(
+        &serde_json::json!({"model":hybrid_era_model_identity(),"profile":hybrid_era_profile_identity(),
+        "control_policy":crate::service_control::hybrid_era_local_control_policy_identity(),
+        "physics":"pitgun.local-qualified-career/v1","signed_service_admitted":false,
+        "scope":"I-V local candidate; explicit works kinetic hybrid and bounded initial deployment mode; qualification pending"}),
     )
 }
 
@@ -400,13 +459,16 @@ pub fn profile(snapshot: &RacingCatalogSnapshot) -> Result<QualifiedCareerProfil
         && bytes != VALIDATED_BYTES
         && bytes != EARLY_ENERGY_BYTES
         && bytes != FOUR_ERA_BYTES
+        && bytes != HYBRID_ERA_BYTES
     {
         return Err("qualified career profile differs from the compiled candidate".into());
     }
     let p: QualifiedCareerProfile = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
     if p.schema_version != "pitgun.racing-qualified-career/v1"
         || p.supported_eras
-            != if bytes == FOUR_ERA_BYTES {
+            != if bytes == HYBRID_ERA_BYTES {
+                vec![1, 2, 3, 4, 5]
+            } else if bytes == FOUR_ERA_BYTES {
                 vec![1, 2, 3, 4]
             } else {
                 vec![1, 2]
@@ -415,30 +477,41 @@ pub fn profile(snapshot: &RacingCatalogSnapshot) -> Result<QualifiedCareerProfil
     {
         return Err("qualified career schema/scope/roster mismatch".into());
     }
+    if (bytes == HYBRID_ERA_BYTES) != p.hybrid_hardware.is_some()
+        || (bytes != HYBRID_ERA_BYTES && !p.hybrid_bindings_by_engine.is_empty())
+    {
+        return Err("hybrid hardware requires its own catalog identity".into());
+    }
     p.thermal.validate()?;
     p.tires.validate()?;
     if (bytes != PROFILE_BYTES) != p.tire_operating.is_some() {
         return Err("operating policy/profile identity mismatch".into());
     }
-    if (bytes == VALIDATED_BYTES || bytes == EARLY_ENERGY_BYTES || bytes == FOUR_ERA_BYTES)
+    if (bytes == VALIDATED_BYTES
+        || bytes == EARLY_ENERGY_BYTES
+        || bytes == FOUR_ERA_BYTES
+        || bytes == HYBRID_ERA_BYTES)
         != (p.preparation_basis.as_deref() == Some("effective-cap-table/v1"))
     {
         return Err("preparation table/profile identity mismatch".into());
     }
-    if (bytes == EARLY_ENERGY_BYTES || bytes == FOUR_ERA_BYTES) != p.energy_hardware.is_some() {
+    if (bytes == EARLY_ENERGY_BYTES || bytes == FOUR_ERA_BYTES || bytes == HYBRID_ERA_BYTES)
+        != p.energy_hardware.is_some()
+    {
         return Err("energy hardware/profile identity mismatch".into());
     }
     if let Some(energy) = &p.energy_hardware {
         energy.validate()?;
     }
     if bytes != FOUR_ERA_BYTES
+        && bytes != HYBRID_ERA_BYTES
         && (!p.tire_operating_by_era.is_empty()
             || p.contexts.iter().any(|c| c.allocation_projection.is_some()))
     {
         return Err("extended fields require the four-era identity".into());
     }
     for (era, operating) in &p.tire_operating_by_era {
-        if !["3", "4"].contains(&era.as_str()) {
+        if !["3", "4", "5"].contains(&era.as_str()) {
             return Err("unsupported tire override".into());
         }
         crate::tire_operating::compile_tire_operating_v1(snapshot, &p.thermal, operating)?;
@@ -583,10 +656,25 @@ pub fn prepare_request(
     request.input.competitor_profiles.clear();
     request.input.era = era;
     request.input.initial_fuel_mass_kg = Some(match &p.energy_hardware {
-        Some(energy) => *energy
-            .initial_fuel_kg_by_era
-            .get(&era.to_string())
-            .ok_or("missing early common charge")?,
+        Some(energy) => {
+            let era_key = era.to_string();
+            if let Some(bindings) = energy.initial_fuel_kg_by_player_engine_by_era.get(&era_key) {
+                let engine = request
+                    .input
+                    .competitor_vehicle_components
+                    .get("player")
+                    .and_then(|c| c.engine_id.as_deref())
+                    .unwrap_or("v8_1960");
+                *bindings
+                    .get(engine)
+                    .ok_or("missing installed-engine common charge")?
+            } else {
+                *energy
+                    .initial_fuel_kg_by_era
+                    .get(&era_key)
+                    .ok_or("missing early common charge")?
+            }
+        }
         None => p.initial_fuel_mass_kg,
     });
     Ok(request)
@@ -594,11 +682,31 @@ pub fn prepare_request(
 
 /// Starts the already qualified resolved inputs inside the ordinary stream host.
 /// No race is run during preparation, and no accepted prefix is rewritten.
+#[derive(Debug, Clone, Serialize)]
+pub struct QualifiedResolvedCarV1 {
+    pub input: ResolvedSimulationRequestV3,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hybrid: Option<crate::hybrid_hardware::RacingHybridHardwareReceiptV1>,
+}
+
 pub fn resolve_inputs(
     request: &RunRaceRequest,
     snapshot: &RacingCatalogSnapshot,
 ) -> Result<BTreeMap<String, ResolvedSimulationRequestV3>, String> {
+    Ok(resolve_cars(request, snapshot)?
+        .into_iter()
+        .map(|(id, car)| (id, car.input))
+        .collect())
+}
+
+pub fn resolve_cars(
+    request: &RunRaceRequest,
+    snapshot: &RacingCatalogSnapshot,
+) -> Result<BTreeMap<String, QualifiedResolvedCarV1>, String> {
     let p = profile(snapshot)?;
+    if request.input.hybrid_deployment_mode_v1.is_some() && p.hybrid_hardware.is_none() {
+        return Err("deployment command requires the hybrid catalog identity".into());
+    }
     let driver_policy = ThermalDriverPolicyV1::from_catalog(snapshot)?;
     let field = resolve_thermal_career_v1(
         request,
@@ -642,6 +750,7 @@ pub fn resolve_inputs(
                 .ok_or("qualified career requires explicit stint identities")?;
             let ids: Vec<_> = strategy.stints.iter().map(|s| s.tire_id.clone()).collect();
             tires.apply_initial_to_input(&mut input, &ids)?;
+            let mut hybrid = None;
             if let Some(energy) = &p.energy_hardware {
                 let binding = energy
                     .engine_bindings_by_era
@@ -662,8 +771,30 @@ pub fn resolve_inputs(
                     &binding.radiator_revision,
                     car.cooling_development_fraction,
                 )?;
+                if let Some(hardware_id) = p.hybrid_bindings_by_engine.get(&car.engine_id) {
+                    if request.input.era != 5 {
+                        return Err("hybrid engine is not admitted before era V".into());
+                    }
+                    let mut receipt = crate::hybrid_hardware::apply_hybrid_hardware_v1(
+                        &mut input,
+                        p.hybrid_hardware.as_ref().ok_or("missing hybrid policy")?,
+                        &car.engine_id,
+                        &binding.energy_revision,
+                        hardware_id,
+                    )?;
+                    receipt.energy.deployment_mode_v1 = Some(if id == "player" {
+                        request.input.hybrid_deployment_mode_v1.unwrap_or(
+                            pitgun_racing_solver::hybrid_energy::HybridDeploymentModeV1::Balanced,
+                        )
+                    } else {
+                        pitgun_racing_solver::hybrid_energy::HybridDeploymentModeV1::Balanced
+                    });
+                    hybrid = Some(receipt);
+                } else if id == "player" && request.input.hybrid_deployment_mode_v1.is_some() {
+                    return Err("deployment requires installed works hybrid hardware".into());
+                }
             }
-            Ok((id, input))
+            Ok((id, QualifiedResolvedCarV1 { input, hybrid }))
         })
         .collect()
 }
@@ -681,7 +812,7 @@ pub fn start(
     {
         return Err("qualified career input must be prepared before execution".into());
     }
-    let mut inputs = resolve_inputs(&request, snapshot)?;
+    let mut inputs = resolve_cars(&request, snapshot)?;
     let baseline_profile = V3CandidateExperimentProfile {
         schema_version: V3CandidateExperimentProfileVersion::V9,
         engine_thermal_resolution: None,
@@ -698,9 +829,10 @@ pub fn start(
         service,
     )?;
     for car in &mut session.competitors {
-        let input = inputs
+        let resolved = inputs
             .remove(&car.competitor_id)
             .ok_or("missing qualified physical input")?;
+        let input = resolved.input;
         car.physical_vehicle = input.vehicle.clone();
         car.engine_thermal = input.engine_thermal;
         car.power_projection_mechanical = input.mechanical;
@@ -711,15 +843,24 @@ pub fn start(
         car.request.config = input.config.clone();
         car.request.pit_plan = input.pit_plan.clone();
         car.request.driver = input.driver.clone();
-        car.solver = ResolvedSimulationSessionV3::new_boundary_diagnostic(
-            BoundaryDiagnosticRequestV1 {
-                schema_version: BoundaryDiagnosticVersionV1::V1,
-                forecast: BoundaryForecastV1::ReachableWearV1,
-                recompute_invariant: false,
-                input,
-            },
-            service && car.is_player,
-        )?;
+        let boundary = BoundaryDiagnosticRequestV1 {
+            schema_version: BoundaryDiagnosticVersionV1::V1,
+            forecast: BoundaryForecastV1::ReachableWearV1,
+            recompute_invariant: false,
+            input,
+        };
+        car.solver = if let Some(hybrid) = resolved.hybrid {
+            ResolvedSimulationSessionV3::new_hybrid_boundary_diagnostic_v1(
+                boundary,
+                service && car.is_player,
+                hybrid.energy,
+            )?
+        } else {
+            ResolvedSimulationSessionV3::new_boundary_diagnostic(
+                boundary,
+                service && car.is_player,
+            )?
+        };
         car.physical_event_detector = Some(physical_events::NativeDeratingEventDetector::new(
             car.competitor_id.clone(),
             p.derating_events.clone(),
@@ -794,6 +935,24 @@ pub fn resolved_qualified_career_inputs_json(
             })
             .collect::<Result<_, String>>()?;
         let mut result = serde_json::json!({"physical_inputs":digests});
+        if profile(&catalog)?.hybrid_hardware.is_some() {
+            let cars = resolve_cars(&request, &catalog)?;
+            let car_digests: BTreeMap<_, _> = cars
+                .iter()
+                .map(|(id, car)| {
+                    Ok((
+                        id.clone(),
+                        canonical_json_digest(car).map_err(|e| e.to_string())?,
+                    ))
+                })
+                .collect::<Result<_, String>>()?;
+            result["resolved_car_digests"] =
+                serde_json::to_value(car_digests).map_err(|e| e.to_string())?;
+            if include_values {
+                result["resolved_car_values"] =
+                    serde_json::to_value(cars).map_err(|e| e.to_string())?;
+            }
+        }
         if include_values {
             result["physical_values"] = serde_json::to_value(inputs).map_err(|e| e.to_string())?;
         }

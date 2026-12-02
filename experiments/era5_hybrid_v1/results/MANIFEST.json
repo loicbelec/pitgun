@@ -1,0 +1,12 @@
+{
+  "schema": "pitgun.era5-retained-evidence-manifest/v1",
+  "files": {
+    "audit-v1.json": "sha256:676165cfdb3ccc8735d184088f5b15460664a45c648105fcd82642cd5b9ead81",
+    "cache-resume-v1.json": "sha256:3be5a487a68552ee0e834f92bab89b231e4027e0935fae1e68e42eee79b47356",
+    "career-fixtures-v1.json": "sha256:ed173eda6b8062f716e00a227b79ab179768da66e8b5fc1b07541fd2442c9e2f",
+    "exploratory-pilot-v1.json.gz": "sha256:dc73be401bf94416ddb76eb3653dfeff75284cea9240b119c523356191f87fb0",
+    "native-v1.json.gz": "sha256:f8e57035c9392bda071370c18899ff032822db08d40fc4bdc5050abf1471c551",
+    "review-v1.json": "sha256:b0b778828d936c4bdf6f0684c8005cd1507bb0cdfc70e291cb2f54fa8c8e0567",
+    "toolchain-v1.json": "sha256:bfff2f7b209f6e99407f0b0bd70a6fa1174f7473c11ed7a0acc927050204f3f2"
+  }
+}

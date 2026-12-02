@@ -1187,7 +1187,8 @@ impl ResolvedSimulationSessionV3 {
         service_boundaries: bool,
         hybrid: hybrid_energy::HybridEnergyInputV1,
     ) -> Result<Self, String> {
-        let controller = hybrid_energy::HybridEnergyControllerV1::new(hybrid.parameters)?;
+        let controller = hybrid_energy::HybridEnergyControllerV1::new(hybrid.parameters)?
+            .with_mode(hybrid.deployment_mode_v1);
         controller.validate_state(&hybrid.initial_state)?;
         if hybrid.initial_state.charged_store_energy_this_lap_j != 0.
             || hybrid.initial_state.discharged_store_energy_this_lap_j != 0.
@@ -1936,7 +1937,10 @@ async fn run_resolved_simulation_kernel_incremental(
     let mut energy_ledger = EnergyLedgerV1::default();
     let mut thermal_ledger = ThermalLedgerV2::default();
     let hybrid_controller = hybrid_input
-        .map(|h| hybrid_energy::HybridEnergyControllerV1::new(h.parameters))
+        .map(|h| {
+            hybrid_energy::HybridEnergyControllerV1::new(h.parameters)
+                .map(|c| c.with_mode(h.deployment_mode_v1))
+        })
         .transpose()?;
     let mut hybrid_state = hybrid_input.map(|h| h.initial_state);
     let mut carcass_temperature = thermal_model.map(|p| p.initial_carcass_temperature_c);
