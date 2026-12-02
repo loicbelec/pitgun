@@ -1,0 +1,20 @@
+{
+  "schema": "pitgun.era5-local-build-environment/v1",
+  "rustc": "rustc 1.89.0 (29483883e 2025-08-04)\nbinary: rustc\ncommit-hash: 29483883eed69d5fb4db01964cdf2af4d86e9cb2\ncommit-date: 2025-08-04\nhost: aarch64-apple-darwin\nrelease: 1.89.0\nLLVM version: 20.1.7",
+  "cargo": "cargo 1.89.0 (c24e10642 2025-06-23)",
+  "architecture": "arm64",
+  "nativeBuild": {
+    "profile": "release",
+    "locked": true,
+    "offline": true,
+    "CARGO_BUILD_JOBS": 1,
+    "CARGO_INCREMENTAL": 0
+  },
+  "campaignLimiter": {
+    "nice": 15,
+    "activeSeconds": 0.05,
+    "idleSeconds": 0.2,
+    "maxRequestedSingleCoreFraction": 0.2
+  },
+  "scope": "Recorded after same-session build and campaign. Binary/source/resource identities remain the authoritative receipts; this is not a claim of bitwise native equivalence across toolchains or architectures."
+}

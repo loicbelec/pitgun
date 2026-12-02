@@ -2265,7 +2265,10 @@
       "local_paths": [
         "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
         "experiments/era5_hybrid_v1/README.md",
-        "experiments/era5_hybrid_v1/ACCEPTANCE.md"
+        "experiments/era5_hybrid_v1/ACCEPTANCE.md",
+        "experiments/era5_hybrid_v1/RESULTS_V1.md",
+        "experiments/era5_hybrid_v1/results/review-v1.json",
+        "experiments/era5_hybrid_v1/results/audit-v1.json"
       ],
       "bindings": [
         {
@@ -2287,7 +2290,10 @@
       "local_paths": [
         "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
         "experiments/era5_hybrid_v1/README.md",
-        "experiments/era5_hybrid_v1/ACCEPTANCE.md"
+        "experiments/era5_hybrid_v1/ACCEPTANCE.md",
+        "experiments/era5_hybrid_v1/RESULTS_V1.md",
+        "experiments/era5_hybrid_v1/results/review-v1.json",
+        "experiments/era5_hybrid_v1/results/audit-v1.json"
       ],
       "bindings": [
         {
@@ -2311,7 +2317,10 @@
       "local_paths": [
         "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
         "experiments/era5_hybrid_v1/README.md",
-        "experiments/era5_hybrid_v1/ACCEPTANCE.md"
+        "experiments/era5_hybrid_v1/ACCEPTANCE.md",
+        "experiments/era5_hybrid_v1/RESULTS_V1.md",
+        "experiments/era5_hybrid_v1/results/review-v1.json",
+        "experiments/era5_hybrid_v1/results/audit-v1.json"
       ],
       "bindings": [
         {
@@ -2333,7 +2342,10 @@
       "local_paths": [
         "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
         "experiments/era5_hybrid_v1/README.md",
-        "experiments/era5_hybrid_v1/ACCEPTANCE.md"
+        "experiments/era5_hybrid_v1/ACCEPTANCE.md",
+        "experiments/era5_hybrid_v1/RESULTS_V1.md",
+        "experiments/era5_hybrid_v1/results/review-v1.json",
+        "experiments/era5_hybrid_v1/results/audit-v1.json"
       ],
       "bindings": [
         {
@@ -2355,7 +2367,10 @@
       "local_paths": [
         "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
         "experiments/era5_hybrid_v1/README.md",
-        "experiments/era5_hybrid_v1/ACCEPTANCE.md"
+        "experiments/era5_hybrid_v1/ACCEPTANCE.md",
+        "experiments/era5_hybrid_v1/RESULTS_V1.md",
+        "experiments/era5_hybrid_v1/results/review-v1.json",
+        "experiments/era5_hybrid_v1/results/audit-v1.json"
       ],
       "bindings": [
         {

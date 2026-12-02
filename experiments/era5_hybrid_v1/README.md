@@ -27,3 +27,7 @@ Read-only real-game export: three doctrines × entry/developed/exit,216 prepared
 `run.py` freezes43 physical attempts under a single nice15, requested20%-of-one-core worker. Checks and nonclaims are frozen in [ACCEPTANCE.md](ACCEPTANCE.md). Preserve earlier failed hybrid/flow screens and the preliminary100 kg legacy failure. Do not merge their evidence into successful actual-works claims.
 
 Additive catalog1.10.6, model0.16.6, qualified profile1.5.0, local control identity3.5.0. No public catalog/LATEST promotion, Authority/Verifier admission, hosting or deployment. Existing I–IV3 ms cross-target timing and tire-attribution caveats remain open.
+
+## Retained verdict
+
+See [RESULTS_V1.md](RESULTS_V1.md): 43/43 GP / 2,686 laps, independent ledger audit and exact repeats pass within the frozen scope. Balanced outperforms persistent Attack on the two paired contexts; retain that finding before exposing player controls. The separate game evidence covers 430 resolved native/WASM cars, short-field exact timing/replay and a real interrupted/recovered full weekend. Admission and live energy actions remain separate.
