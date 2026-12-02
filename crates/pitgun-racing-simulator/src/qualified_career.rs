@@ -935,6 +935,24 @@ pub fn resolved_qualified_career_inputs_json(
             })
             .collect::<Result<_, String>>()?;
         let mut result = serde_json::json!({"physical_inputs":digests});
+        if profile(&catalog)?.hybrid_hardware.is_some() {
+            let cars = resolve_cars(&request, &catalog)?;
+            let car_digests: BTreeMap<_, _> = cars
+                .iter()
+                .map(|(id, car)| {
+                    Ok((
+                        id.clone(),
+                        canonical_json_digest(car).map_err(|e| e.to_string())?,
+                    ))
+                })
+                .collect::<Result<_, String>>()?;
+            result["resolved_car_digests"] =
+                serde_json::to_value(car_digests).map_err(|e| e.to_string())?;
+            if include_values {
+                result["resolved_car_values"] =
+                    serde_json::to_value(cars).map_err(|e| e.to_string())?;
+            }
+        }
         if include_values {
             result["physical_values"] = serde_json::to_value(inputs).map_err(|e| e.to_string())?;
         }

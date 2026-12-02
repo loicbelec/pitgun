@@ -186,3 +186,18 @@ fn earlier_physical_inputs_remain_exact_and_energy_commands_fail_closed() {
         }
     }
 }
+
+#[test]
+fn ordinary_incremental_host_retains_final_electrical_accounting_for_all_cars() {
+    let catalog = RacingCatalogSnapshot::embedded_hybrid_era().unwrap();
+    let request = qualified_career::prepare_request(request("developed", true), &catalog).unwrap();
+    let result = qualified_career::run(request, &catalog).unwrap();
+    assert_eq!(result.standings.len(), 10);
+    assert_eq!(result.competitor_hybrid_energy_v1.len(), 10);
+    for accounting in result.competitor_hybrid_energy_v1.values() {
+        assert!(accounting.ledger.deployed_shaft_j > 0.);
+        assert!(accounting.ledger.charged_store_energy_j > 0.);
+        assert!(accounting.ledger.balance_residual_j().abs() < 1e-3);
+        assert_eq!(accounting.initial_state.stored_energy_j, 2e6);
+    }
+}
