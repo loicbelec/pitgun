@@ -2,7 +2,7 @@
 
 Source canonique : [REFERENCE_REGISTRY.json](REFERENCE_REGISTRY.json). Index généré, versionné dans Git.
 
-Consolidation du 2026-11-30 : **43 sources**, 4 registres historiques préservés, 12 paramètres/cibles reliés à 33 valeurs de fichiers.
+Consolidation du 2026-12-02 : **43 sources**, 4 registres historiques préservés, 17 paramètres/cibles reliés à 38 valeurs de fichiers.
 
 La date de consolidation ne signifie pas que tous les articles ont été relus. La profondeur et les dates de lecture connues sont indiquées par source. Une référence de structure, une mesure, un règlement, une hypothèse et une validation expérimentale ont des portées différentes.
 
@@ -36,6 +36,11 @@ Dans cette branche, III/IV sont ouvertes dans un banc local non classé ; V/VI r
 | Objectif des ères modernes | 100 kg | Objectif de conception | [fia-2014-race-fuel](#fia-2014-race-fuel), [renault-energy-2014](#renault-energy-2014), [f1-2019-fuel](#f1-2019-fuel) |
 | Gomme hard étiquetée C3 : fenêtre actuelle | 95–125 °C | Attribution / génération à clarifier | [pirelli-2019-windows](#pirelli-2019-windows) |
 | Charge candidate locale — ère IV | 170 kg | Candidat à couverture limitée | Aucune mesure historique identifiée |
+| Stock utile du groupe hybride V | 4 MJ | Candidat à couverture limitée | Aucune mesure historique identifiée |
+| Assistance électrique maximale du groupe V | 300 kW | Candidat à couverture limitée | Aucune mesure historique identifiée |
+| Plafond chimique constant du groupe V | 3000 MJ/h | Ordre de grandeur étayé | [fia-2026-c-issue21-energy](#fia-2026-c-issue21-energy) |
+| Charge commune V avant achat du groupe hybride | 170 kg | Candidat à couverture limitée | Aucune mesure historique identifiée |
+| Charge commune V avec groupe hybride installé | 100 kg | Objectif de conception | Aucune mesure historique identifiée |
 
 Le JSON stocke `eta_ice` comme fraction sans dimension ; le tableau l’exprime en %. Les PCI sont en MJ/kg. Aucun rapprochement de sources ne vaut identification historique ou admission du runtime.
 
@@ -51,6 +56,11 @@ Le JSON stocke `eta_ice` comme fraction sans dimension ; le tableau l’exprime 
 - **charge-modern-objective** — Charge initiale ; réserve de 5 kg implique au plus 95 kg consommés. La référence 2014 limite 100 kg consommés, frontière différente. Matériel moderne/hybridation à qualifier explicitement. Fichiers : [experiments/era_fuel_efficiency_v1/RESEARCH.md](../../experiments/era_fuel_efficiency_v1/RESEARCH.md).
 - **hard-window-attribution** — La source Pirelli2019 donne C3=[105,135]. La fenêtre de Pitgun est une hypothèse ; ne pas la présenter comme copiée de2019 ni la corriger partout sans choisir une génération et requalifier. Fichiers : [experiments/thermal_balance_sensitivity_v1/rolling-heat-065.json](../../experiments/thermal_balance_sensitivity_v1/rolling-heat-065.json), [experiments/era3_thermal_transient_v2/selected-profile.json](../../experiments/era3_thermal_transient_v2/selected-profile.json).
 - **charge-era-4-local-candidate** — Valeur conservatrice déclarée avant le calcul, pour tous les acteurs du banc IV 1.10.5. 43 essais / 41 cas distincts finissent avec au moins 33,072 kg de réserve. Aucune mesure historique identifiée dans ce registre ne justifie précisément 170 kg ; le bilan de simulation et le choix de gameplay ne deviennent pas une référence de consommation réelle. La cible moderne 100 kg reste séparée. Fichiers : [catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json](../../catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json), [experiments/era34_playable_v1/ACCEPTANCE.md](../../experiments/era34_playable_v1/ACCEPTANCE.md), [experiments/era34_playable_v1/results/review-v1.json](../../experiments/era34_playable_v1/results/review-v1.json).
+- **era5-works-store** — Hypothèse de matériel retenue du candidat natif, non mesure de batterie industrielle. Stock utilisable, différent des flux DC réglementaires. Fichiers : [catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json](../../catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json), [experiments/era5_hybrid_v1/README.md](../../experiments/era5_hybrid_v1/README.md), [experiments/era5_hybrid_v1/ACCEPTANCE.md](../../experiments/era5_hybrid_v1/ACCEPTANCE.md).
+- **era5-works-shaft** — Plafond mécanique de recherche, non transposition du plafond FIA350 kW DC. Conserve/Balanced/Attack demandent0/60/100% du plafond, sans créer de charge. Fichiers : [catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json](../../catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json), [experiments/era5_hybrid_v1/README.md](../../experiments/era5_hybrid_v1/README.md), [experiments/era5_hybrid_v1/ACCEPTANCE.md](../../experiments/era5_hybrid_v1/ACCEPTANCE.md).
+- **era5-works-chemical** — Seul le plafond constant est transféré. Régimes, limites partielles, vitesses et règles événementielles non reproduits : aucune conformité FIA revendiquée. Fichiers : [catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json](../../catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json), [experiments/era5_hybrid_v1/README.md](../../experiments/era5_hybrid_v1/README.md), [experiments/era5_hybrid_v1/ACCEPTANCE.md](../../experiments/era5_hybrid_v1/ACCEPTANCE.md).
+- **era5-preworks-charge** — Choix conservateur préalable au calcul ; tous les concurrents reçoivent la même masse. Le contrôle170 kg reste séparé du contre-exemple100 kg épuisé au tour41 de Monza. Pas de mesure historique identifiée. Fichiers : [catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json](../../catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json), [experiments/era5_hybrid_v1/README.md](../../experiments/era5_hybrid_v1/README.md), [experiments/era5_hybrid_v1/ACCEPTANCE.md](../../experiments/era5_hybrid_v1/ACCEPTANCE.md).
+- **era5-works-charge** — Objectif de gameplay du propriétaire, non une consommation FIA mesurée. Exiger la réserve5 kg dans les cas qualifiés ; pas de redimensionnement après résultat. Fichiers : [catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json](../../catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json), [experiments/era5_hybrid_v1/README.md](../../experiments/era5_hybrid_v1/README.md), [experiments/era5_hybrid_v1/ACCEPTANCE.md](../../experiments/era5_hybrid_v1/ACCEPTANCE.md).
 
 ## Points à compléter
 
@@ -241,7 +251,7 @@ Chaque chapitre doit relier sa source à la réduction de modèle, aux équation
 - Repère : C5.2.3-C5.2.11, C5.2.21.
 - Année de publication / volume : 2026.
 - Période ou objet historique : 2026 rules.
-- Rapports liés : [docs/physics/REFERENCES_HYBRID_V1.json](../../docs/physics/REFERENCES_HYBRID_V1.json), [experiments/era_fuel_efficiency_v1/RESEARCH.md](../../experiments/era_fuel_efficiency_v1/RESEARCH.md), [experiments/hybrid_energy_screen_v1/NOTES.md](../../experiments/hybrid_energy_screen_v1/NOTES.md), [experiments/mechanical_work_audit_v1/NEXT_EXPERIMENT.md](../../experiments/mechanical_work_audit_v1/NEXT_EXPERIMENT.md), [experiments/modern_flow_limit_v1/NOTES.md](../../experiments/modern_flow_limit_v1/NOTES.md).
+- Rapports liés : [docs/physics/REFERENCES_HYBRID_V1.json](../../docs/physics/REFERENCES_HYBRID_V1.json), [experiments/era_fuel_efficiency_v1/RESEARCH.md](../../experiments/era_fuel_efficiency_v1/RESEARCH.md), [experiments/hybrid_energy_screen_v1/NOTES.md](../../experiments/hybrid_energy_screen_v1/NOTES.md), [experiments/mechanical_work_audit_v1/NEXT_EXPERIMENT.md](../../experiments/mechanical_work_audit_v1/NEXT_EXPERIMENT.md), [experiments/modern_flow_limit_v1/NOTES.md](../../experiments/modern_flow_limit_v1/NOTES.md), [experiments/era5_hybrid_v1/README.md](../../experiments/era5_hybrid_v1/README.md).
 
 ### honda-ra168e-bsfc-1989
 

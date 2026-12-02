@@ -1568,6 +1568,7 @@ fn thermal_v2_request() -> ResolvedSimulationRequestV3 {
 fn hybrid_test_input() -> pitgun_racing_solver::hybrid_energy::HybridEnergyInputV1 {
     use pitgun_racing_solver::hybrid_energy::*;
     HybridEnergyInputV1 {
+        deployment_mode_v1: None,
         schema_version: HybridEnergyVersionV1::V1,
         parameters: HybridEnergyParamsV1 {
             usable_energy_j: 4e6,

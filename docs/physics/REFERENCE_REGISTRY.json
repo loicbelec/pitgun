@@ -1,6 +1,6 @@
 {
   "schema": "pitgun.physics-reference-registry/v1",
-  "updated_on": "2026-11-30",
+  "updated_on": "2026-12-02",
   "scope": "Registre documentaire Racing et références de framework ; aucune adoption runtime implicite.",
   "blueprint_repository": "loicbelec/pitgun-blueprints",
   "historical_fidelity_rules": [
@@ -705,7 +705,8 @@
         "experiments/era_fuel_efficiency_v1/RESEARCH.md",
         "experiments/hybrid_energy_screen_v1/NOTES.md",
         "experiments/mechanical_work_audit_v1/NEXT_EXPERIMENT.md",
-        "experiments/modern_flow_limit_v1/NOTES.md"
+        "experiments/modern_flow_limit_v1/NOTES.md",
+        "experiments/era5_hybrid_v1/README.md"
       ],
       "review_dates": [
         "2026-11-28"
@@ -2248,6 +2249,118 @@
         {
           "path": "catalogs/racing/v1.10.5/simulation/qualified-career/profile-v1.json",
           "pointer": "/energy_hardware/initial_fuel_kg_by_era/4",
+          "scale": 1
+        }
+      ],
+      "availability": "local_unranked_candidate"
+    },
+    {
+      "id": "era5-works-store",
+      "label": "Stock utile du groupe hybride V",
+      "model_value": 4,
+      "unit": "MJ",
+      "evidence_status": "bounded_candidate",
+      "scope": "Hypothèse de matériel retenue du candidat natif, non mesure de batterie industrielle. Stock utilisable, différent des flux DC réglementaires.",
+      "source_ids": [],
+      "local_paths": [
+        "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
+        "experiments/era5_hybrid_v1/README.md",
+        "experiments/era5_hybrid_v1/ACCEPTANCE.md"
+      ],
+      "bindings": [
+        {
+          "path": "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
+          "pointer": "/hybrid_hardware/hardware/works_kinetic_v1/energy/parameters/usable_energy_j",
+          "scale": 1e-06
+        }
+      ],
+      "availability": "local_unranked_candidate"
+    },
+    {
+      "id": "era5-works-shaft",
+      "label": "Assistance électrique maximale du groupe V",
+      "model_value": 300,
+      "unit": "kW",
+      "evidence_status": "bounded_candidate",
+      "scope": "Plafond mécanique de recherche, non transposition du plafond FIA350 kW DC. Conserve/Balanced/Attack demandent0/60/100% du plafond, sans créer de charge.",
+      "source_ids": [],
+      "local_paths": [
+        "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
+        "experiments/era5_hybrid_v1/README.md",
+        "experiments/era5_hybrid_v1/ACCEPTANCE.md"
+      ],
+      "bindings": [
+        {
+          "path": "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
+          "pointer": "/hybrid_hardware/hardware/works_kinetic_v1/energy/parameters/max_deploy_shaft_power_w",
+          "scale": 0.001
+        }
+      ],
+      "availability": "local_unranked_candidate"
+    },
+    {
+      "id": "era5-works-chemical",
+      "label": "Plafond chimique constant du groupe V",
+      "model_value": 3000,
+      "unit": "MJ/h",
+      "evidence_status": "order_of_magnitude_supported",
+      "scope": "Seul le plafond constant est transféré. Régimes, limites partielles, vitesses et règles événementielles non reproduits : aucune conformité FIA revendiquée.",
+      "source_ids": [
+        "fia-2026-c-issue21-energy"
+      ],
+      "local_paths": [
+        "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
+        "experiments/era5_hybrid_v1/README.md",
+        "experiments/era5_hybrid_v1/ACCEPTANCE.md"
+      ],
+      "bindings": [
+        {
+          "path": "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
+          "pointer": "/hybrid_hardware/hardware/works_kinetic_v1/fuel_energy_flow_limit_w",
+          "scale": 0.0036
+        }
+      ],
+      "availability": "local_unranked_candidate"
+    },
+    {
+      "id": "era5-preworks-charge",
+      "label": "Charge commune V avant achat du groupe hybride",
+      "model_value": 170,
+      "unit": "kg",
+      "evidence_status": "bounded_candidate",
+      "scope": "Choix conservateur préalable au calcul ; tous les concurrents reçoivent la même masse. Le contrôle170 kg reste séparé du contre-exemple100 kg épuisé au tour41 de Monza. Pas de mesure historique identifiée.",
+      "source_ids": [],
+      "local_paths": [
+        "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
+        "experiments/era5_hybrid_v1/README.md",
+        "experiments/era5_hybrid_v1/ACCEPTANCE.md"
+      ],
+      "bindings": [
+        {
+          "path": "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/initial_fuel_kg_by_player_engine_by_era/5/v6t",
+          "scale": 1
+        }
+      ],
+      "availability": "local_unranked_candidate"
+    },
+    {
+      "id": "era5-works-charge",
+      "label": "Charge commune V avec groupe hybride installé",
+      "model_value": 100,
+      "unit": "kg",
+      "evidence_status": "owner_target",
+      "scope": "Objectif de gameplay du propriétaire, non une consommation FIA mesurée. Exiger la réserve5 kg dans les cas qualifiés ; pas de redimensionnement après résultat.",
+      "source_ids": [],
+      "local_paths": [
+        "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
+        "experiments/era5_hybrid_v1/README.md",
+        "experiments/era5_hybrid_v1/ACCEPTANCE.md"
+      ],
+      "bindings": [
+        {
+          "path": "catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json",
+          "pointer": "/energy_hardware/initial_fuel_kg_by_player_engine_by_era/5/v6t_hybrid",
           "scale": 1
         }
       ],

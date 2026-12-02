@@ -74,9 +74,22 @@ pub struct HybridEnergyStateV1 {
     pub discharged_store_energy_this_lap_j: f64,
 }
 
+/// Bounded controller request, distinct from physical hardware. Conserve keeps
+/// recovered energy; Balanced caps assistance at 60%; Attack may use the full
+/// installed envelope. None preserves the retained research dispatcher exactly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HybridDeploymentModeV1 {
+    Conserve,
+    Balanced,
+    Attack,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct HybridEnergyInputV1 {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deployment_mode_v1: Option<HybridDeploymentModeV1>,
     pub schema_version: HybridEnergyVersionV1,
     pub parameters: HybridEnergyParamsV1,
     pub initial_state: HybridEnergyStateV1,
@@ -188,13 +201,25 @@ pub struct HybridStepV1 {
 }
 
 pub struct HybridEnergyControllerV1 {
+    deployment_fraction: f64,
     parameters: HybridEnergyParamsV1,
 }
 
 impl HybridEnergyControllerV1 {
     pub fn new(parameters: HybridEnergyParamsV1) -> Result<Self, String> {
         parameters.validate()?;
-        Ok(Self { parameters })
+        Ok(Self {
+            parameters,
+            deployment_fraction: 1.,
+        })
+    }
+    pub fn with_mode(mut self, mode: Option<HybridDeploymentModeV1>) -> Self {
+        self.deployment_fraction = match mode {
+            Some(HybridDeploymentModeV1::Conserve) => 0.,
+            Some(HybridDeploymentModeV1::Balanced) => 0.6,
+            Some(HybridDeploymentModeV1::Attack) | None => 1.,
+        };
+        self
     }
     pub(crate) fn ice_power_limit_w(&self) -> Option<f64> {
         self.parameters.maximum_ice_shaft_power_w
@@ -204,7 +229,7 @@ impl HybridEnergyControllerV1 {
         let p = &self.parameters;
         let auxiliary = p.auxiliary_power_w * dt;
         let available = s.stored_energy_j - auxiliary;
-        (p.max_deploy_shaft_power_w * dt)
+        (p.max_deploy_shaft_power_w * self.deployment_fraction * dt)
             .min(p.maximum_shaft_torque_nm * omega * dt)
             .min((available - p.reserve_energy_j).max(0.) * p.discharge_efficiency)
             .min(
@@ -526,5 +551,28 @@ mod tests {
         }
         assert!(ledger.balance_residual_j().abs() < 1e-4);
         assert!((state.stored_energy_j - 2e6 - ledger.storage_change_j).abs() < 1e-5);
+    }
+    #[test]
+    fn controller_modes_limit_deployment_without_rewriting_state_or_hardware() {
+        let state = HybridEnergyStateV1 {
+            stored_energy_j: 3e6,
+            ..Default::default()
+        };
+        let mut previous = -1.;
+        for mode in [
+            HybridDeploymentModeV1::Conserve,
+            HybridDeploymentModeV1::Balanced,
+            HybridDeploymentModeV1::Attack,
+        ] {
+            let controller = HybridEnergyControllerV1::new(params())
+                .unwrap()
+                .with_mode(Some(mode));
+            let step = controller.step(state, demand(1e6, 0.)).unwrap();
+            assert!(step.ledger.deployed_shaft_j > previous);
+            assert_eq!(state.stored_energy_j, 3e6);
+            assert!((step.ice_shaft_j + step.ledger.deployed_shaft_j - 1e6).abs() < 1e-8);
+            assert!(step.ledger.balance_residual_j().abs() < 1e-8);
+            previous = step.ledger.deployed_shaft_j;
+        }
     }
 }

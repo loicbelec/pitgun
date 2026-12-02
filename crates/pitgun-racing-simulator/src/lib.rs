@@ -93,6 +93,10 @@ include!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../generated/racing_catalog_four_era.rs"
 ));
+include!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../generated/racing_catalog_hybrid_era.rs"
+));
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::hash::{Hash, Hasher};
 
@@ -142,6 +146,10 @@ pub use pitgun_racing_solver::{
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunRaceInput {
+    /// Explicit local V controller setting; absent legacy requests stay byte-identical.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hybrid_deployment_mode_v1:
+        Option<pitgun_racing_solver::hybrid_energy::HybridDeploymentModeV1>,
     #[serde(flatten)]
     pub race: RaceInput,
     #[serde(default)]
@@ -219,6 +227,12 @@ pub struct TelemetryEnvelope {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RaceOutput {
+    /// Bounded final electrical accounting, omitted from all non-hybrid outputs.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub competitor_hybrid_energy_v1: std::collections::BTreeMap<
+        String,
+        pitgun_racing_solver::hybrid_energy::HybridEnergyAccountingV1,
+    >,
     pub standings: Vec<StandingEntry>,
     pub total_time_ms: u64,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -3877,6 +3891,7 @@ impl IncrementalRacingSession {
         let mut player_mechanical_diagnostics_v3 = None;
         let mut player_fuel_mass_diagnostics_v3 = None;
         let mut player_tire_degradation_diagnostics_v3 = None;
+        let mut competitor_hybrid_energy_v1 = std::collections::BTreeMap::new();
         let mut competitor_driver_control_resolutions_v3 = std::collections::BTreeMap::new();
         let mut competitor_driver_control_diagnostics_v3 = std::collections::BTreeMap::new();
         let mut competitor_driver_instruction_schedules_v3 = std::collections::BTreeMap::new();
@@ -3888,6 +3903,13 @@ impl IncrementalRacingSession {
                     competitor.competitor_id
                 )
             })?;
+            if let Some(accounting) = result
+                .longitudinal_energy_v1
+                .as_ref()
+                .and_then(|l| l.hybrid_energy_v1)
+            {
+                competitor_hybrid_energy_v1.insert(competitor.competitor_id.clone(), accounting);
+            }
             if let Some(resolution) = competitor.driver_control_resolution.as_ref() {
                 competitor_driver_control_resolutions_v3
                     .insert(competitor.competitor_id.clone(), resolution.clone());
@@ -3972,6 +3994,7 @@ impl IncrementalRacingSession {
             .collect();
 
         let output = RaceOutput {
+            competitor_hybrid_energy_v1,
             standings,
             total_time_ms: leader,
             player_pit_laps: if player_resolved_pit_laps.is_empty() {
@@ -4406,6 +4429,7 @@ fn run_single_session(
         .collect::<Vec<_>>();
 
     Ok(RaceOutput {
+        competitor_hybrid_energy_v1: Default::default(),
         standings,
         total_time_ms: leader,
         player_pit_laps: player_resolved_pit_laps,
@@ -7026,6 +7050,7 @@ mod tests {
     fn one_lap_request() -> RunRaceRequest {
         RunRaceRequest {
             input: RunRaceInput {
+                hybrid_deployment_mode_v1: None,
                 race: RaceInput {
                     track_id: "it-1922".to_string(),
                     laps: 1,
