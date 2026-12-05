@@ -311,9 +311,18 @@ fn build_signed_racing_service_authorization(
         .signing_key
         .as_ref()
         .ok_or_else(|| ContractError::Unavailable("signing key unavailable".into()))?;
-    let catalog = state.service_catalog.as_ref().ok_or_else(|| {
+    let primary_catalog = state.service_catalog.as_ref().ok_or_else(|| {
         ContractError::Unavailable("service-control catalog is not configured".into())
     })?;
+    // An unstarted retained weekend still needs its original service contract.
+    // Select only operator-loaded, exact manifest identities; never relabel it
+    // with the primary service model or accept a request-provided catalog path.
+    let catalog = std::iter::once(primary_catalog)
+        .chain(&state.retained_catalogs)
+        .find(|catalog| catalog.release_identity() == &request.catalog_release)
+        .ok_or_else(|| {
+            ContractError::BadRequest("service-control catalog is not admitted".into())
+        })?;
     let runtime = state.service_runtime.ok_or_else(|| {
         ContractError::Unavailable("service-control runtime is not configured".into())
     })?;
@@ -1373,6 +1382,118 @@ mod tests {
                 .version
                 .to_string(),
             "1.8.0"
+        );
+    }
+
+    #[test]
+    fn service_admission_preserves_primary_and_retained_catalog_models() {
+        let mut state = test_state_for("0.14.0", "v1.8.1");
+        let load = |version: &str| {
+            RacingCatalogSnapshot::from_release_dir(
+                PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                    .join("../../catalogs/racing")
+                    .join(version),
+            )
+            .unwrap()
+        };
+        let old = load("v1.8.1");
+        let old_release = old.release_identity().clone();
+        state.retained_catalogs.push(old);
+        state.service_catalog = Some(load("v1.10.7"));
+        let primary_release = state
+            .service_catalog
+            .as_ref()
+            .unwrap()
+            .release_identity()
+            .clone();
+        let new_runtime: Digest =
+            "sha256:f22314c7e3f5dde8f8e126cbc76fea3b4f3083c27d8e9b7c0055eefe988e6535"
+                .parse()
+                .unwrap();
+        state.service_runtime = Some(new_runtime);
+        let old_runtimes: Vec<Digest> = [
+            "sha256:07f5bd5c16502c7b4efc77211957c99dd360e31bf481f8ed0385c6abcf86b92f",
+            "sha256:9af4de2faa031c589dea4d1e8a967a287be44ecdc411f97ea8e8c40282925fa5",
+        ]
+        .into_iter()
+        .map(|s| s.parse().unwrap())
+        .collect();
+        state.service_admitted_runtimes = old_runtimes.clone();
+        let fixture: JsonValue = serde_json::from_str(include_str!(
+            "../../../crates/pitgun-racing-simulator/fixtures/control/monza-five-laps.json"
+        ))
+        .unwrap();
+        let mut old_input: RunRaceInput = serde_json::from_value(fixture["input"].clone()).unwrap();
+        old_input.era = 3;
+        old_input.hz = 5.0;
+        let make_request = |input, release, runtime| RacingServiceAuthorizationRequestV1 {
+            subject: "test.retained-service".parse().unwrap(),
+            execution_id: "018f3b78-7e9a-7d20-a5e1-4ed92f02a591".parse().unwrap(),
+            seed: Seed::new(7),
+            input,
+            catalog_release: release,
+            runtime_digest: Some(runtime),
+        };
+        for runtime in old_runtimes {
+            let response = build_signed_racing_service_authorization(
+                1_000,
+                &state,
+                make_request(old_input.clone(), old_release.clone(), runtime),
+            )
+            .unwrap();
+            assert_eq!(response.catalog_release, old_release);
+            assert_eq!(response.decision_envelope.runtime_digest, runtime);
+            assert_eq!(
+                response.signed.authorization.initial_contract.model,
+                pitgun_racing_simulator::racing_model_v3_component_candidate_identity()
+            );
+        }
+        let mut primary_input = old_input.clone();
+        primary_input.race.track_id = "MONZA".into();
+        primary_input.vehicle_id = Some("classic_v8_1960".into());
+        primary_input.era = 1;
+        primary_input.race.competitors[0].driver_id = Some("balanced_reference".into());
+        primary_input.race.competitors[0].budget_cap = 10.0;
+        primary_input.race.competitors[0].tuning.engine_points = 3.0;
+        primary_input.race.competitors[0].tuning.cooling_points = 1.0;
+        primary_input.race.competitors[0].tuning.chassis_points = 3.0;
+        primary_input.race.competitors[0].tuning.aero_points = 3.0;
+        let primary = build_signed_racing_service_authorization(
+            1_000,
+            &state,
+            make_request(primary_input, primary_release.clone(), new_runtime),
+        )
+        .unwrap();
+        assert_eq!(primary.catalog_release, primary_release);
+        assert_eq!(
+            primary.signed.authorization.initial_contract.model,
+            pitgun_racing_simulator::qualified_career::five_era_model_identity()
+        );
+        let mut unknown = old_release.clone();
+        unknown.manifest_digest = Digest::from_bytes(b"unknown manifest");
+        assert!(matches!(
+            build_signed_racing_service_authorization(
+                1_000,
+                &state,
+                make_request(old_input.clone(), unknown, new_runtime)
+            ),
+            Err(ContractError::BadRequest(_))
+        ));
+        assert!(matches!(
+            build_signed_racing_service_authorization(
+                1_000,
+                &state,
+                make_request(
+                    old_input,
+                    old_release,
+                    Digest::from_bytes(b"unknown runtime")
+                )
+            ),
+            Err(ContractError::BadRequest(_))
+        ));
+        assert_eq!(
+            state.service_catalog.as_ref().unwrap().release_identity(),
+            &primary_release
         );
     }
 
