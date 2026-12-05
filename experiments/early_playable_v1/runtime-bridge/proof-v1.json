@@ -1,0 +1,14 @@
+{
+  "schema": "pitgun.early-energy-native-input-proof/v1",
+  "checked_fields": 40,
+  "checked_inputs": 400,
+  "new_gp": 0,
+  "actual_doctrine_fixture_states": 12,
+  "actual_fixture_car_inputs_checked": 120,
+  "focused_native_tests_passed": 2,
+  "signed_service_checks": "pending",
+  "artifacts": {
+    "inputs-v1.json.gz": "8cbe4fd922a87fe083eee4eb2f061e7b1c806dd4ecf6ea068b75eb945ffe8bf9",
+    "native-v1.json.gz": "316e32274375298f67ccd10019d0adbc4d416b0e4629f22fe644a533dcf59c70"
+  }
+}

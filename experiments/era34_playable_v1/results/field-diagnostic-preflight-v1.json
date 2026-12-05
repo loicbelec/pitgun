@@ -1,0 +1,11 @@
+{
+  "schema": "pitgun.four-era-runtime-diagnostic-preflight/v1",
+  "producing_commit": "a6ef95b7cb9cc0a62e43508d81c506d8fa08d3d8",
+  "native_binary_sha256": "abf1d21ec02a45c59d167b5107c32436f2439d907945b5653d51263ca12dea0f",
+  "protocol_sha256": "3c72ad937f75970d7b61ccf60f58db0b5c994f777cc2a6407b83160a9a5b2d10",
+  "prepared_request_sha256": "9f0b5ec8e5e95b3eb41775babd96d9d67642774e8191b0a1b53afc31c47f0986",
+  "case": "4/SAKHIR/nominal",
+  "additional_native_fields": 1,
+  "changed_coefficients": false,
+  "changed_seed_or_preparation": false
+}

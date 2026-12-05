@@ -1,0 +1,34 @@
+{
+  "schema": "pitgun.racing-cooling-design-points/v1",
+  "scope": "Authored steady full-open sizing hypotheses, not measured radiator identification. Runtime hardware does not rescale itself with actual efficiency/weather.",
+  "designs": {
+    "classic_initial_design": {
+      "reference_shaft_power_w": 80000.0,
+      "reference_eta": 0.26,
+      "reference_lhv_j_per_kg": 43000000.0,
+      "reference_idle_fuel_kg_per_s": 0.0004,
+      "coolant_waste_fraction": 0.45,
+      "reference_air_speed_mps": 50.0,
+      "reference_ambient_c": 35.0,
+      "reference_coolant_c": 115.0,
+      "base_size": 0.75,
+      "passive_conductance_w_per_k": 30.0,
+      "coolant_heat_w": 110201.53846153845,
+      "derived_radiator_speed_conductance_w_per_k_mps": 34.533846153846156
+    },
+    "classic_developed_design": {
+      "reference_shaft_power_w": 160000.0,
+      "reference_eta": 0.29,
+      "reference_lhv_j_per_kg": 43500000.0,
+      "reference_idle_fuel_kg_per_s": 0.0004,
+      "coolant_waste_fraction": 0.45,
+      "reference_air_speed_mps": 50.0,
+      "reference_ambient_c": 35.0,
+      "reference_coolant_c": 115.0,
+      "base_size": 0.75,
+      "passive_conductance_w_per_k": 30.0,
+      "coolant_heat_w": 184105.86206896554,
+      "derived_radiator_speed_conductance_w_per_k_mps": 59.16862068965518
+    }
+  }
+}

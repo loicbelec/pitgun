@@ -103,8 +103,12 @@ pub struct PlannedStopReview {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CareerControlPhysics {
+    #[serde(rename = "pitgun.local-qualified-career/v1")]
+    QualifiedCareerV1,
     #[serde(rename = "pitgun.local-career-power-unit-thermal/v1")]
     PowerUnitThermalV1,
+    #[serde(rename = "pitgun.local-career-power-unit-thermal/v2")]
+    PowerUnitThermalPowerV2,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -332,9 +336,33 @@ impl LocalControlledRacingSession {
                 return Err("delegated tires must be unique".to_string());
             }
         }
+        if config.physics == Some(CareerControlPhysics::QualifiedCareerV1) {
+            let mut profile = crate::qualified_career::profile(snapshot)?;
+            // The new candidate's live replacements must use the same era-specific
+            // compounds and arithmetic as its initially resolved thermal model.
+            // Keep historical service identities on their original compiler path.
+            let portable = crate::qualified_career::model_identity_for(snapshot)?
+                == crate::qualified_career::five_era_model_identity();
+            if portable
+                && let Some(operating) = profile
+                    .tire_operating_by_era
+                    .get(&request.era.unwrap_or(request.input.era).to_string())
+            {
+                profile.tire_operating = Some(operating.clone());
+            }
+            let compiled = crate::qualified_career::compile_tires(snapshot, &profile)?;
+            for (id, tire) in &mut tires {
+                *tire = compiled.tire(id)?.clone();
+                if portable {
+                    tire.math_semantics = Some(pitgun_racing_solver::PortableMathV1::SoftwareLibm);
+                }
+            }
+        }
         let run_digest = canonical_json_digest(&(
             PrototypeVersion::V1,
-            if config.physics.is_some() {
+            if config.physics == Some(CareerControlPhysics::QualifiedCareerV1) {
+                crate::qualified_career::model_identity_for(snapshot)?
+            } else if config.physics.is_some() {
                 crate::workload::racing_model_v3_component_candidate_identity()
             } else {
                 racing_model_v3_fuel_contract_candidate_identity()
@@ -352,7 +380,12 @@ impl LocalControlledRacingSession {
         {
             return Err("service closing margin exceeds 30 seconds".into());
         }
-        let mut session = if config.physics.is_some() {
+        let mut session = if config.physics == Some(CareerControlPhysics::QualifiedCareerV1) {
+            if !timeline.events.is_empty() {
+                return Err("qualified career currently uses fixed Balanced driving mode".into());
+            }
+            crate::qualified_career::start(request, snapshot, config.service_windows.is_some())?
+        } else if config.physics.is_some() {
             if !timeline.events.is_empty() {
                 return Err("career thermal control does not accept driver instructions".into());
             }
@@ -381,6 +414,9 @@ impl LocalControlledRacingSession {
                 config.service_windows.is_some(),
             )?
         };
+        if config.physics == Some(CareerControlPhysics::PowerUnitThermalPowerV2) {
+            session.enable_power_telemetry_v1()?;
+        }
         if (config.planned_stop_reviews.is_some() || config.strategy_observation.is_some())
             && session
                 .competitors
@@ -416,6 +452,14 @@ impl LocalControlledRacingSession {
 
     pub fn journal(&self) -> &[JournalEntry] {
         &self.journal
+    }
+
+    /// Read-only offline power contract; not part of historical evidence/streams.
+    pub fn latest_player_power_telemetry_v1(
+        &self,
+    ) -> Result<Option<(u16, pitgun_racing_solver::power_telemetry::PowerTelemetryV1)>, String>
+    {
+        self.session.latest_player_power_telemetry_v1()
     }
 
     pub fn advance(&mut self) -> Result<ControlStep, String> {

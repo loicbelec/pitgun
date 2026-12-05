@@ -1,0 +1,21 @@
+{
+  "schema": "pitgun.thermal-operating-range-decision/v1",
+  "source_commit": "0fa21be",
+  "status": "DIAGNOSTIC_ONLY",
+  "attempts": 15,
+  "completed_gp": 15,
+  "accepted_laps": 795,
+  "exact_repeats": 3,
+  "new_solver_calls_on_resume": 0,
+  "selected_policy": null,
+  "prior_shared_adoption_rejection_preserved": true,
+  "runtime_admitted": false,
+  "artifacts": {
+    "results/era1-v1.json.gz": "fce525b7ae1b22d864933a35f692838dd3253c90efd8d34a3ddf93ada61c97f1",
+    "results/era2-v1.json.gz": "6731deba2fa97d31739a3e0b24636a481650f0d0c3f70239195a007ef0120a09",
+    "results/era3-v1.json.gz": "87435d41f19d1f12b6bc0f74fbd24f6ca1c44b0227246ffedbd66a09b6a1b753",
+    "results/resume-v1.json": "9ae926203f99e13c7b9ad267eb114fdcce599d00e3e6a5dd54231f12ac491619",
+    "results/review-v1.json": "8f54d202edafc32563d959b1fafc4e01f37810d7c92f5bb2076565b611d5d99f"
+  },
+  "next": "Offline load/speed/per-path observability and opt-in contact-geometry exchange hypothesis; freeze a new bounded protocol before compute. Common conservative III fuel requalification follows thermal selection."
+}

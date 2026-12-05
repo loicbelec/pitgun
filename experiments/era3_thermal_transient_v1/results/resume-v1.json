@@ -1,0 +1,8 @@
+{
+  "schema": "pitgun.thermal-transient-completed-resume/v1",
+  "sourceCommit": "b6dcc33",
+  "nativeCalls": 0,
+  "checkedFiles": 117,
+  "identicalBytesAndMtimes": true,
+  "archiveSha256": "901bda402c352b1d5af41914f5f600fe29b3a9904210536232cb69a52417a8bf"
+}

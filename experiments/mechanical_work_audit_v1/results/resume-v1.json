@@ -1,0 +1,8 @@
+{
+  "schema": "pitgun.mechanical-work-resume/v1",
+  "sourceCommit": "7c3c8e6538c8b70a447959858618f470e1f231e3",
+  "nativeCalls": 0,
+  "checkedFiles": 16,
+  "identicalBytesAndMtimes": true,
+  "reviewSha256": "c3611b7b5f5f5208f9c85269e4ab90de960d180ee551c78bc84f9ef2500651bc"
+}

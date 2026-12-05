@@ -1,0 +1,613 @@
+{
+  "model": {
+    "digest": "sha256:29abc1b65bfd75c7c99df071b1f1294a995c47265dd5772954f4b6e6ec7426a3",
+    "id": "pitgun.racing-v3-candidate",
+    "version": "0.16.5"
+  },
+  "request": {
+    "era": 4,
+    "hz": 5.0,
+    "input": {
+      "competitor_profiles": {},
+      "competitor_vehicle_components": {
+        "battery_voltas": {
+          "aero_id": "basic",
+          "engine_id": "v6t",
+          "schema_version": "pitgun.racing-vehicle-components/v1"
+        },
+        "charles_leclair": {
+          "aero_id": "basic",
+          "engine_id": "v6t",
+          "schema_version": "pitgun.racing-vehicle-components/v1"
+        },
+        "daniel_enchantier": {
+          "aero_id": "basic",
+          "engine_id": "v6t",
+          "schema_version": "pitgun.racing-vehicle-components/v1"
+        },
+        "franz_hermann": {
+          "aero_id": "basic",
+          "engine_id": "v6t",
+          "schema_version": "pitgun.racing-vehicle-components/v1"
+        },
+        "goat_tifi": {
+          "aero_id": "basic",
+          "engine_id": "v6t",
+          "schema_version": "pitgun.racing-vehicle-components/v1"
+        },
+        "isa_kadjar": {
+          "aero_id": "basic",
+          "engine_id": "v6t",
+          "schema_version": "pitgun.racing-vehicle-components/v1"
+        },
+        "luis_amilton": {
+          "aero_id": "basic",
+          "engine_id": "v6t",
+          "schema_version": "pitgun.racing-vehicle-components/v1"
+        },
+        "pedro_gaseoso": {
+          "aero_id": "basic",
+          "engine_id": "v6t",
+          "schema_version": "pitgun.racing-vehicle-components/v1"
+        },
+        "player": {
+          "aero_id": "basic",
+          "engine_id": "v6t",
+          "schema_version": "pitgun.racing-vehicle-components/v1"
+        },
+        "smooth_operator": {
+          "aero_id": "basic",
+          "engine_id": "v6t",
+          "schema_version": "pitgun.racing-vehicle-components/v1"
+        }
+      },
+      "competitors": [
+        {
+          "budget_cap": 52.0,
+          "driver_id": "balanced_reference",
+          "id": "player",
+          "is_player": true,
+          "name": "Player",
+          "stint_strategy": {
+            "pit_laps": [
+              19,
+              38
+            ],
+            "stints": [
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              },
+              {
+                "laps": 19,
+                "tire_id": "medium"
+              },
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              }
+            ]
+          },
+          "team_id": "PLAYER_TEAM",
+          "tuning": {
+            "aero_points": 10.0,
+            "chassis_points": 13.0,
+            "cooling_points": 13.0,
+            "downforce_slider": 0.5,
+            "engine_points": 16.0,
+            "gear_ratio_slider": 0.5
+          }
+        },
+        {
+          "budget_cap": 52.0,
+          "driver_id": "balanced_reference",
+          "id": "franz_hermann",
+          "is_player": false,
+          "name": "Franz Hermann",
+          "stint_strategy": {
+            "pit_laps": [
+              19,
+              38
+            ],
+            "stints": [
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              },
+              {
+                "laps": 19,
+                "tire_id": "medium"
+              },
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              }
+            ]
+          },
+          "team_id": "FIXED_franz_hermann",
+          "tuning": {
+            "aero_points": 10.0,
+            "chassis_points": 13.0,
+            "cooling_points": 13.0,
+            "downforce_slider": 0.45,
+            "engine_points": 16.0,
+            "gear_ratio_slider": 0.4
+          }
+        },
+        {
+          "budget_cap": 52.0,
+          "driver_id": "balanced_reference",
+          "id": "charles_leclair",
+          "is_player": false,
+          "name": "Charles L’Éclair",
+          "stint_strategy": {
+            "pit_laps": [
+              28
+            ],
+            "stints": [
+              {
+                "laps": 28,
+                "tire_id": "medium"
+              },
+              {
+                "laps": 29,
+                "tire_id": "hard"
+              }
+            ]
+          },
+          "team_id": "FIXED_charles_leclair",
+          "tuning": {
+            "aero_points": 13.0,
+            "chassis_points": 13.0,
+            "cooling_points": 10.0,
+            "downforce_slider": 0.5,
+            "engine_points": 16.0,
+            "gear_ratio_slider": 0.45
+          }
+        },
+        {
+          "budget_cap": 52.0,
+          "driver_id": "balanced_reference",
+          "id": "luis_amilton",
+          "is_player": false,
+          "name": "Luis Amilton",
+          "stint_strategy": {
+            "pit_laps": [
+              19,
+              38
+            ],
+            "stints": [
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              },
+              {
+                "laps": 19,
+                "tire_id": "medium"
+              },
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              }
+            ]
+          },
+          "team_id": "FIXED_luis_amilton",
+          "tuning": {
+            "aero_points": 10.0,
+            "chassis_points": 16.0,
+            "cooling_points": 13.0,
+            "downforce_slider": 0.55,
+            "engine_points": 13.0,
+            "gear_ratio_slider": 0.5
+          }
+        },
+        {
+          "budget_cap": 52.0,
+          "driver_id": "balanced_reference",
+          "id": "smooth_operator",
+          "is_player": false,
+          "name": "Smooth Operator",
+          "stint_strategy": {
+            "pit_laps": [
+              19,
+              38
+            ],
+            "stints": [
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              },
+              {
+                "laps": 19,
+                "tire_id": "medium"
+              },
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              }
+            ]
+          },
+          "team_id": "FIXED_smooth_operator",
+          "tuning": {
+            "aero_points": 13.0,
+            "chassis_points": 10.0,
+            "cooling_points": 13.0,
+            "downforce_slider": 0.45,
+            "engine_points": 16.0,
+            "gear_ratio_slider": 0.4
+          }
+        },
+        {
+          "budget_cap": 52.0,
+          "driver_id": "balanced_reference",
+          "id": "isa_kadjar",
+          "is_player": false,
+          "name": "Isa Kadjar",
+          "stint_strategy": {
+            "pit_laps": [
+              28
+            ],
+            "stints": [
+              {
+                "laps": 28,
+                "tire_id": "medium"
+              },
+              {
+                "laps": 29,
+                "tire_id": "hard"
+              }
+            ]
+          },
+          "team_id": "FIXED_isa_kadjar",
+          "tuning": {
+            "aero_points": 10.0,
+            "chassis_points": 13.0,
+            "cooling_points": 9.0,
+            "downforce_slider": 0.5,
+            "engine_points": 20.0,
+            "gear_ratio_slider": 0.45
+          }
+        },
+        {
+          "budget_cap": 52.0,
+          "driver_id": "balanced_reference",
+          "id": "pedro_gaseoso",
+          "is_player": false,
+          "name": "Pedro Gaseoso",
+          "stint_strategy": {
+            "pit_laps": [
+              19,
+              38
+            ],
+            "stints": [
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              },
+              {
+                "laps": 19,
+                "tire_id": "medium"
+              },
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              }
+            ]
+          },
+          "team_id": "FIXED_pedro_gaseoso",
+          "tuning": {
+            "aero_points": 16.0,
+            "chassis_points": 13.0,
+            "cooling_points": 10.0,
+            "downforce_slider": 0.55,
+            "engine_points": 13.0,
+            "gear_ratio_slider": 0.5
+          }
+        },
+        {
+          "budget_cap": 52.0,
+          "driver_id": "balanced_reference",
+          "id": "battery_voltas",
+          "is_player": false,
+          "name": "Battery Voltas",
+          "stint_strategy": {
+            "pit_laps": [
+              19,
+              38
+            ],
+            "stints": [
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              },
+              {
+                "laps": 19,
+                "tire_id": "medium"
+              },
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              }
+            ]
+          },
+          "team_id": "FIXED_battery_voltas",
+          "tuning": {
+            "aero_points": 10.0,
+            "chassis_points": 16.0,
+            "cooling_points": 10.0,
+            "downforce_slider": 0.45,
+            "engine_points": 16.0,
+            "gear_ratio_slider": 0.4
+          }
+        },
+        {
+          "budget_cap": 52.0,
+          "driver_id": "balanced_reference",
+          "id": "daniel_enchantier",
+          "is_player": false,
+          "name": "Daniel Enchantier",
+          "stint_strategy": {
+            "pit_laps": [
+              28
+            ],
+            "stints": [
+              {
+                "laps": 28,
+                "tire_id": "medium"
+              },
+              {
+                "laps": 29,
+                "tire_id": "hard"
+              }
+            ]
+          },
+          "team_id": "FIXED_daniel_enchantier",
+          "tuning": {
+            "aero_points": 13.0,
+            "chassis_points": 13.0,
+            "cooling_points": 13.0,
+            "downforce_slider": 0.5,
+            "engine_points": 13.0,
+            "gear_ratio_slider": 0.45
+          }
+        },
+        {
+          "budget_cap": 52.0,
+          "driver_id": "balanced_reference",
+          "id": "goat_tifi",
+          "is_player": false,
+          "name": "Goat Tifi",
+          "stint_strategy": {
+            "pit_laps": [
+              19,
+              38
+            ],
+            "stints": [
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              },
+              {
+                "laps": 19,
+                "tire_id": "medium"
+              },
+              {
+                "laps": 19,
+                "tire_id": "hard"
+              }
+            ]
+          },
+          "team_id": "FIXED_goat_tifi",
+          "tuning": {
+            "aero_points": 10.0,
+            "chassis_points": 10.0,
+            "cooling_points": 16.0,
+            "downforce_slider": 0.55,
+            "engine_points": 16.0,
+            "gear_ratio_slider": 0.5
+          }
+        }
+      ],
+      "era": 4,
+      "hz": 5.0,
+      "initial_fuel_mass_kg": 170.0,
+      "laps": 57,
+      "pit_strategy": {
+        "pit_loss_ms": null,
+        "player_pit_laps": [
+          19,
+          38
+        ]
+      },
+      "track_id": "SAKHIR",
+      "track_profile": null,
+      "vehicle_id": "classic_v8_1960"
+    },
+    "seed": 94127
+  },
+  "physical_inputs": {
+    "battery_voltas": "sha256:aefec1006660e20108cfae56660d3bee7322f433b05b57e6534add1aaa116475",
+    "charles_leclair": "sha256:b3b5a6ece442db80305f4d5f1402c1681eee7045f6d6fa9e8b426c271b80cc47",
+    "daniel_enchantier": "sha256:15e5acdbe3b3aa48bd05ce265e226b58aba4e5192b2cf8c95c405027f9c6725a",
+    "franz_hermann": "sha256:cf467cf116bb7126cd526c771dd489df5bfeb58c30536cf5aeb1b486815f54ac",
+    "goat_tifi": "sha256:4de3c827be8e7d5e1adb355fd61a04bd002bb99263e003f2fd57559fd56d16ed",
+    "isa_kadjar": "sha256:1393a2a80150f8bd109b854d8e3a87d05ab4a302b9bde94ca8ebfb60c6c38935",
+    "luis_amilton": "sha256:442910abbb0e3f63c466b73fd1c6ca31b9388aba2829a0d3fafffcefda6c7e3d",
+    "pedro_gaseoso": "sha256:621f4130dc02c055c591d5856a3234204a29ad67cafaed15b3f14d4cd1ae83a0",
+    "player": "sha256:9e2b6a7eeb09e1dd0eeb8852d606e8c624b3ee8f1a214c71b46959899a37a632",
+    "smooth_operator": "sha256:79197b6b360bfd20e71bd646d5b117f6ca21a70755b24b09bbdfd8721a036326"
+  },
+  "standings": [
+    {
+      "best_lap_ms": 113976,
+      "competitor_id": "luis_amilton",
+      "gap_to_leader_ms": 0,
+      "laps_completed": 57,
+      "position": 1,
+      "status": {
+        "type": "finished"
+      },
+      "total_time_ms": 6668837
+    },
+    {
+      "best_lap_ms": 114046,
+      "competitor_id": "player",
+      "gap_to_leader_ms": 3456,
+      "laps_completed": 57,
+      "position": 2,
+      "status": {
+        "type": "finished"
+      },
+      "total_time_ms": 6672293
+    },
+    {
+      "best_lap_ms": 114177,
+      "competitor_id": "franz_hermann",
+      "gap_to_leader_ms": 9738,
+      "laps_completed": 57,
+      "position": 3,
+      "status": {
+        "type": "finished"
+      },
+      "total_time_ms": 6678575
+    },
+    {
+      "best_lap_ms": 114053,
+      "competitor_id": "pedro_gaseoso",
+      "gap_to_leader_ms": 10600,
+      "laps_completed": 57,
+      "position": 4,
+      "status": {
+        "type": "finished"
+      },
+      "total_time_ms": 6679437
+    },
+    {
+      "best_lap_ms": 114561,
+      "competitor_id": "battery_voltas",
+      "gap_to_leader_ms": 29728,
+      "laps_completed": 57,
+      "position": 5,
+      "status": {
+        "type": "finished"
+      },
+      "total_time_ms": 6698565
+    },
+    {
+      "best_lap_ms": 114633,
+      "competitor_id": "smooth_operator",
+      "gap_to_leader_ms": 38042,
+      "laps_completed": 57,
+      "position": 6,
+      "status": {
+        "type": "finished"
+      },
+      "total_time_ms": 6706879
+    },
+    {
+      "best_lap_ms": 114425,
+      "competitor_id": "charles_leclair",
+      "gap_to_leader_ms": 75372,
+      "laps_completed": 57,
+      "position": 7,
+      "status": {
+        "type": "finished"
+      },
+      "total_time_ms": 6744209
+    },
+    {
+      "best_lap_ms": 115364,
+      "competitor_id": "goat_tifi",
+      "gap_to_leader_ms": 83120,
+      "laps_completed": 57,
+      "position": 8,
+      "status": {
+        "type": "finished"
+      },
+      "total_time_ms": 6751957
+    },
+    {
+      "best_lap_ms": 115038,
+      "competitor_id": "isa_kadjar",
+      "gap_to_leader_ms": 109295,
+      "laps_completed": 57,
+      "position": 9,
+      "status": {
+        "type": "finished"
+      },
+      "total_time_ms": 6778132
+    },
+    {
+      "best_lap_ms": 115361,
+      "competitor_id": "daniel_enchantier",
+      "gap_to_leader_ms": 121407,
+      "laps_completed": 57,
+      "position": 10,
+      "status": {
+        "type": "finished"
+      },
+      "total_time_ms": 6790244
+    }
+  ],
+  "player_lap_times_ms": [
+    128204,
+    116920,
+    116782,
+    116802,
+    116783,
+    116752,
+    116716,
+    116697,
+    116680,
+    117850,
+    116618,
+    116653,
+    116673,
+    116689,
+    116731,
+    116783,
+    116868,
+    116961,
+    139208,
+    122711,
+    115342,
+    115694,
+    115762,
+    115750,
+    115730,
+    115723,
+    115732,
+    115751,
+    115797,
+    115867,
+    115977,
+    116118,
+    116319,
+    116573,
+    116904,
+    117306,
+    117790,
+    140512,
+    126522,
+    114643,
+    114302,
+    114282,
+    114254,
+    114210,
+    114166,
+    114140,
+    114106,
+    114079,
+    114060,
+    114051,
+    114046,
+    114062,
+    114087,
+    114105,
+    114166,
+    114238,
+    114046
+  ],
+  "full_raw_transport_sha256": "f7979f563fab2be7ea12f0b0963acf254ffd4eda93162ec343676ae86cba99ef",
+  "retained_full_raw_local": true
+}

@@ -108,6 +108,23 @@ The Racing fixture now produces the same `run_id`, `output_digest`, and
 artifacts are compared before their hashes so a regression identifies the first
 changed result rather than only reporting a digest mismatch.
 
+Local physics research is tracked separately from admitted game runtimes: the
+[work–energy candidate](docs/physics/LONGITUDINAL_ENERGY_V1.md) changes equations
+behind an opt-in native selector and preserves historical canonical results.
+Its [paired local experiment](experiments/longitudinal_energy/README.md) records
+energy balances, sensitivity, explicit failure cases and compute cost; it does
+not claim experimental model validation or native/WASM admission.
+
+The current [physics qualification sequence](docs/physics/DELIVERY_2026-11-25.md)
+keeps thermal/strategy experiments, budget-aware opponents and runtime admission
+as separate gates, with immutable policies and retained native evidence.
+
+The [physics reference registry](docs/physics/REFERENCE_REGISTRY.md) connects
+primary literature and historical sources to model assumptions, parameter values
+and experiment reports. It defines the historical-fidelity checks and preserves
+review depth, provenance and unresolved gaps for the future game/model blueprint.
+Its machine-readable JSON and offline checker are independent of runtime physics.
+
 ## Try the Deterministic Boundary
 
 ### Prerequisites
@@ -399,6 +416,10 @@ The current sequence remains proof-driven:
 - [Racing Model Approximation Audit V1](docs/RACING_MODEL_APPROXIMATION_AUDIT_V1.md) — equation review, validity domains, Game/Reference fidelity, and Model V3 direction
 - [Racing Model V3 fuel contract V1](docs/RACING_V3_FUEL_CONTRACT_V1.md) — explicit full-distance mass and consumption boundary in Catalog 1.9
 - [Deterministic driver instructions V1](docs/RACING_DETERMINISTIC_DRIVER_INSTRUCTIONS_V1.md) — replayable mode timelines and future live-control boundary
+- [Thermal driver V1](docs/physics/THERMAL_DRIVER_V1.md) — native opt-in ability/commitment, accounted corrections and recoverable throttle hesitations
+- [Native fuel preparation/outcomes](experiments/fuel_preparation_v1/README.md) — bounded initial-load estimate, isolated shortfalls and explicit qualification limits
+- [Native lap-boundary audit](experiments/lap_boundary_v1/RESULTS_V1.md) — exact-output forecast cache, paired cost and rejected held-state continuity shortcut
+- [Fixed-nine-opponent campaign and tire/stand audit](experiments/pit_strategy_audit_v1/RESULTS_V1.md) — preserved failed fits, exact pit accounting and paired diagnosis before a two-stop game policy; no admitted opponent field yet
 - [Racing control prototype](docs/RACING_CONTROL_PROTOTYPE_V1.md) — local experimental pit/tyre decisions and exact native replay; not a published contract
 - [Racing Model V3 tire degradation](experiments/racing_v3_tire_degradation/README.md) — compound wear law, diagnostics, local evidence, and governed Databricks replay
 - [Racing Model V3 Unified Decision Screen V1](docs/RACING_V3_UNIFIED_DECISION_SCREEN_V1.md) — exact 0.9 mechanical activation, setup diversity, development trade-offs, and linked long-run evidence

@@ -80,6 +80,14 @@ jobs:
       - name: Validate Racing experiment tools
         run: python -m unittest discover -s experiments/racing_response/tests -v
 
+      - name: Validate local physics baseline tools and archived evidence
+        run: |
+          python -m unittest discover -s experiments/physics_foundation/tests -v
+          python -m unittest discover -s experiments/power_telemetry/tests -v
+          python -m unittest discover -s experiments/longitudinal_energy/tests -v
+          python -m unittest discover -s experiments/energy_cost/tests -v
+          python -m unittest discover -s experiments/thermal_tire_gameplay/tests -v
+
       - name: Validate Racing driver-control holdout evidence
         run: |
           python -m unittest discover -s experiments/racing_v3_driver_control/tests -v

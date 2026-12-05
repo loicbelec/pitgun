@@ -1,0 +1,193 @@
+{
+  "schema": "pitgun.mechanical-work-audit-review/v1",
+  "status": "OBSERVATION_VALIDATED",
+  "attempts": 5,
+  "completed_gp": 0,
+  "accepted_laps": 270,
+  "exact_retained_data_bridges": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "exact_repeats": [
+    true
+  ],
+  "failures": [],
+  "rows": [
+    {
+      "case_id": "energy-screen-v1/3/MONZA/direct_injection_advanced/100kg",
+      "circuit": "MONZA",
+      "revision": "direct_injection_advanced",
+      "accepted_laps": 48,
+      "planned_laps": 53,
+      "outcome": {
+        "accepted_laps": 48,
+        "error": "V3 fuel depleted on lap 49: required 2.066980 kg, available 0.030568 kg",
+        "last_accepted_state": {
+          "engine_temp": 88.49189690153202,
+          "fuel_mass": 0.03056779318620828,
+          "tire_temp": 118.34450890145139,
+          "tire_wear": 0.2954874007204015
+        },
+        "ok": false
+      },
+      "accepted_distance_km": 277.728,
+      "accepted_drive_time_s": 4935.428525668596,
+      "accepted_fuel_burn_kg": 99.96943220681379,
+      "work_mj": {
+        "engine_shaft_work": 1707.7506276838033,
+        "wheel_propulsion_work": 1622.336894684078,
+        "drag_work": 767.8342562055695,
+        "rolling_work": 140.3361134678372,
+        "friction_brake_work": 711.9760691326347,
+        "driveline_loss": 85.38615235179361,
+        "clutch_slip_loss": 0.027580647934098795,
+        "potential_change": 0.0,
+        "kinetic_change": 2.190455878037107
+      },
+      "mean_shaft_kw": 346.01871322864645,
+      "shares_of_shaft": {
+        "drag_work": 0.44961731751606593,
+        "rolling_work": 0.08217599876287147,
+        "friction_brake_work": 0.41690868537303793,
+        "driveline_loss": 0.04999919248608421,
+        "clutch_slip_loss": 1.6150278317570297e-05
+      },
+      "ideal_friction_braking_upper_bound_mj": 711.9760691326347,
+      "ideal_braking_equivalent_fuel_kg": 42.99761869327746,
+      "scope": "Accepted prefix only. Ideal lossless wheel-energy reuse upper bound, no hybrid feasibility or full-GP qualification."
+    },
+    {
+      "case_id": "energy-screen-v1/3/MONZA/hybrid_ice_candidate/100kg",
+      "circuit": "MONZA",
+      "revision": "hybrid_ice_candidate",
+      "accepted_laps": 50,
+      "planned_laps": 53,
+      "outcome": {
+        "accepted_laps": 50,
+        "error": "V3 fuel depleted on lap 51: required 1.984852 kg, available 0.033414 kg",
+        "last_accepted_state": {
+          "engine_temp": 88.04669755181568,
+          "fuel_mass": 0.03341366247053168,
+          "tire_temp": 118.34414295342502,
+          "tire_wear": 0.3405763072781672
+        },
+        "ok": false
+      },
+      "accepted_distance_km": 289.3,
+      "accepted_drive_time_s": 5139.880025759549,
+      "accepted_fuel_burn_kg": 99.96658633752946,
+      "work_mj": {
+        "engine_shaft_work": 1778.7164337256897,
+        "wheel_propulsion_work": 1689.7543665524393,
+        "drag_work": 799.9422591697733,
+        "rolling_work": 146.17284101959896,
+        "friction_brake_work": 741.4494366748203,
+        "driveline_loss": 88.93444034486525,
+        "clutch_slip_loss": 0.02762682838954441,
+        "potential_change": 0.0,
+        "kinetic_change": 2.1898296882467996
+      },
+      "mean_shaft_kw": 346.0618584113427,
+      "shares_of_shaft": {
+        "drag_work": 0.44973006601969634,
+        "rolling_work": 0.0821788331451046,
+        "friction_brake_work": 0.4168452163686285,
+        "driveline_loss": 0.0499992234054889,
+        "clutch_slip_loss": 1.5531890224726496e-05
+      },
+      "ideal_friction_braking_upper_bound_mj": 741.4494366748203,
+      "ideal_braking_equivalent_fuel_kg": 42.9539400790673,
+      "scope": "Accepted prefix only. Ideal lossless wheel-energy reuse upper bound, no hybrid feasibility or full-GP qualification."
+    },
+    {
+      "case_id": "energy-screen-v1/3/MONTREAL/direct_injection_advanced/100kg",
+      "circuit": "MONTREAL",
+      "revision": "direct_injection_advanced",
+      "accepted_laps": 56,
+      "planned_laps": 70,
+      "outcome": {
+        "accepted_laps": 56,
+        "error": "V3 fuel depleted on lap 57: required 1.759020 kg, available 0.998501 kg",
+        "last_accepted_state": {
+          "engine_temp": 90.68544041124264,
+          "fuel_mass": 0.9985013040796853,
+          "tire_temp": 115.36298362758477,
+          "tire_wear": 0.17379782427627025
+        },
+        "ok": false
+      },
+      "accepted_distance_km": 244.44,
+      "accepted_drive_time_s": 4764.812219608388,
+      "accepted_fuel_burn_kg": 99.00149869592032,
+      "work_mj": {
+        "engine_shaft_work": 1692.0690834747813,
+        "wheel_propulsion_work": 1607.4350049616644,
+        "drag_work": 920.9160782812106,
+        "rolling_work": 125.53505698952306,
+        "friction_brake_work": 555.8960787556714,
+        "driveline_loss": 84.60184236640332,
+        "clutch_slip_loss": 0.032236146715038244,
+        "potential_change": 0.0,
+        "kinetic_change": 5.087790935259587
+      },
+      "mean_shaft_kw": 355.1176847036062,
+      "shares_of_shaft": {
+        "drag_work": 0.5442544203869298,
+        "rolling_work": 0.07419026694331422,
+        "friction_brake_work": 0.3285303680474441,
+        "driveline_loss": 0.049999047434084405,
+        "clutch_slip_loss": 1.9051318311920856e-05
+      },
+      "ideal_friction_braking_upper_bound_mj": 555.8960787556714,
+      "ideal_braking_equivalent_fuel_kg": 33.57164469943965,
+      "scope": "Accepted prefix only. Ideal lossless wheel-energy reuse upper bound, no hybrid feasibility or full-GP qualification."
+    },
+    {
+      "case_id": "energy-screen-v1/3/MONTREAL/hybrid_ice_candidate/100kg",
+      "circuit": "MONTREAL",
+      "revision": "hybrid_ice_candidate",
+      "accepted_laps": 58,
+      "planned_laps": 70,
+      "outcome": {
+        "accepted_laps": 58,
+        "error": "V3 fuel depleted on lap 59: required 1.679112 kg, available 1.533653 kg",
+        "last_accepted_state": {
+          "engine_temp": 89.8987839148603,
+          "fuel_mass": 1.533653228203309,
+          "tire_temp": 115.45657567096666,
+          "tire_wear": 0.20834339481518213
+        },
+        "ok": false
+      },
+      "accepted_distance_km": 253.17,
+      "accepted_drive_time_s": 4933.564833313132,
+      "accepted_fuel_burn_kg": 98.4663467717967,
+      "work_mj": {
+        "engine_shaft_work": 1752.9565796350255,
+        "wheel_propulsion_work": 1665.2780683208766,
+        "drag_work": 954.1763417662349,
+        "rolling_work": 130.05910022709782,
+        "friction_brake_work": 575.9524419093184,
+        "driveline_loss": 87.64621412215132,
+        "clutch_slip_loss": 0.03229719199958011,
+        "potential_change": 0.0,
+        "kinetic_change": 5.090184418226022
+      },
+      "mean_shaft_kw": 355.3123631412438,
+      "shares_of_shaft": {
+        "drag_work": 0.5443240025744958,
+        "rolling_work": 0.07419413677330033,
+        "friction_brake_work": 0.32856058649737613,
+        "driveline_loss": 0.049999078779463954,
+        "clutch_slip_loss": 1.8424410721174022e-05
+      },
+      "ideal_friction_braking_upper_bound_mj": 575.9524419093184,
+      "ideal_braking_equivalent_fuel_kg": 33.36630315495863,
+      "scope": "Accepted prefix only. Ideal lossless wheel-energy reuse upper bound, no hybrid feasibility or full-GP qualification."
+    }
+  ],
+  "runtime_admitted": false,
+  "physical_equations_changed": false
+}

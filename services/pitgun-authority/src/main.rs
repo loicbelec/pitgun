@@ -66,6 +66,7 @@ struct AppState {
     service_catalog: Option<RacingCatalogSnapshot>,
     service_runtime: Option<Digest>,
     service_admitted_runtimes: Vec<Digest>,
+    service_power_runtime: Option<Digest>,
 }
 
 #[derive(Clone)]
@@ -304,7 +305,7 @@ fn build_signed_racing_service_authorization(
     ContractError,
 > {
     use pitgun_racing_simulator::service_control::{
-        RacingServiceAuthorizationResponseV1, resolve_service_authorization,
+        RacingServiceAuthorizationResponseV1, resolve_service_authorization_with_power_telemetry,
     };
     let key = state
         .signing_key
@@ -323,7 +324,12 @@ fn build_signed_racing_service_authorization(
             "service-control runtime is not admitted".into(),
         ));
     }
-    let model = pitgun_racing_simulator::racing_model_v3_component_candidate_identity();
+    let model = if catalog.qualified_career_profile_bytes().is_some() {
+        pitgun_racing_simulator::qualified_career::service_model_identity_for(catalog)
+            .map_err(ContractError::BadRequest)?
+    } else {
+        pitgun_racing_simulator::racing_model_v3_component_candidate_identity()
+    };
     let prepared = prepare_racing_run_with(
         RacingPreparationContext {
             state,
@@ -336,11 +342,12 @@ fn build_signed_racing_service_authorization(
         None,
         pitgun_racing_contract::SERVICE_CONTROL_SCENARIO,
     )?;
-    let envelope = resolve_service_authorization(
+    let envelope = resolve_service_authorization_with_power_telemetry(
         &prepared.contract,
         &prepared.canonical_input,
         catalog,
         runtime,
+        state.service_power_runtime == Some(runtime),
     )
     .map_err(ContractError::BadRequest)?;
     // Validate resolved physical setup without advancing a lap before issuing.
@@ -510,6 +517,28 @@ fn prepare_racing_run_with(
         &state.tuning_policy,
     )
     .map_err(|error| ContractError::BadRequest(error.to_string()))?;
+    if context.model == &pitgun_racing_simulator::qualified_career::early_energy_model_identity()
+        || context.model == &pitgun_racing_simulator::qualified_career::five_era_model_identity()
+    {
+        // Generic slider quantization can turn a catalog value such as0.35 into
+        // 0.35000000000000003. Resolve the trusted field after normalizing the
+        // player's input, before hashing/signing; never quantize its frozen
+        // rival preparations a second time. Retained models keep their path.
+        let catalog = context.catalog.ok_or_else(|| {
+            ContractError::Unavailable("early-energy catalog is not configured".into())
+        })?;
+        canonical_input = pitgun_racing_simulator::qualified_career::prepare_request(
+            pitgun_racing_simulator::RunRaceRequest {
+                seed: seed.get(),
+                era: Some(canonical_input.era),
+                hz: Some(canonical_input.hz),
+                input: canonical_input,
+            },
+            catalog,
+        )
+        .map_err(ContractError::BadRequest)?
+        .input;
+    }
     validate_governed_component_selections(context.catalog, &canonical_input)?;
     let input_digest = canonical_json_digest(&canonical_input)
         .map_err(|error| ContractError::BadRequest(format!("invalid canonical input: {error}")))?;
@@ -1078,10 +1107,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let service_catalog = match std::env::var_os("PITGUN_RACING_SERVICE_CATALOG_RELEASE_DIR") {
         Some(path) => {
             let catalog = RacingCatalogSnapshot::from_release_dir(PathBuf::from(path))?;
-            catalog.manifest().compatibility.validate_for(
-                &pitgun_racing_simulator::racing_model_v3_component_candidate_identity(),
-                ContractVersion::V1,
-            )?;
+            let service_model = if catalog.qualified_career_profile_bytes().is_some() {
+                pitgun_racing_simulator::qualified_career::service_model_identity_for(&catalog)?
+            } else {
+                pitgun_racing_simulator::racing_model_v3_component_candidate_identity()
+            };
+            catalog
+                .manifest()
+                .compatibility
+                .validate_for(&service_model, ContractVersion::V1)?;
             Some(catalog)
         }
         None => None,
@@ -1097,6 +1131,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             .as_deref(),
         service_runtime,
     )?;
+    let service_power_runtime = std::env::var("PITGUN_RACING_POWER_TELEMETRY_WASM_DIGEST")
+        .ok()
+        .map(|s| s.parse::<Digest>())
+        .transpose()?;
+    if let Some(digest) = service_power_runtime
+        && (service_catalog.is_none()
+            || (Some(digest) != service_runtime && !service_admitted_runtimes.contains(&digest)))
+    {
+        return Err(
+            "power telemetry runtime must be explicitly admitted with a service catalog".into(),
+        );
+    }
     let app_state = AppState {
         signing_key,
         tuning_policy,
@@ -1109,6 +1155,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         service_catalog,
         service_runtime,
         service_admitted_runtimes,
+        service_power_runtime,
     };
 
     let app = Router::new()
@@ -1195,6 +1242,7 @@ mod tests {
             service_catalog: None,
             service_runtime: None,
             service_admitted_runtimes: Vec::new(),
+            service_power_runtime: None,
             config: ServiceConfig {
                 simulation_contract_ttl_secs: 300,
                 late_submission_grace_secs: 900,
@@ -1221,6 +1269,7 @@ mod tests {
                 .expect("subject"),
             seed: Seed::new(42),
             input: RunRaceInput {
+                hybrid_deployment_mode_v1: None,
                 race: RaceInput {
                     track_id: "LASVEGAS".to_string(),
                     laps: 50,

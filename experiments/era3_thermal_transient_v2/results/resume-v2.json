@@ -1,0 +1,8 @@
+{
+  "schema": "pitgun.thermal-transient-followup-resume/v2",
+  "sourceCommit": "bf3406a",
+  "nativeCalls": 0,
+  "checkedFiles": 44,
+  "identicalBytesAndMtimes": true,
+  "archiveSha256": "6a3e0317d916a81161ca1ea57ef3e17b45b594e4d2a38d9d31e61ae62b4466ff"
+}

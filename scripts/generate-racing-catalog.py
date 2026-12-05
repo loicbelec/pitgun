@@ -28,9 +28,23 @@ MODEL_V3_TIMELINE_EMBEDDED_RUST = (
 MODEL_V3_FUEL_CONTRACT_EMBEDDED_RUST = (
     ROOT / "generated" / "racing_catalog_model_v3_fuel_contract.rs"
 )
+QUALIFIED_CAREER_EMBEDDED_RUST = ROOT / "generated" / "racing_catalog_qualified_career.rs"
+THREE_COMPOUND_EMBEDDED_RUST = ROOT / "generated" / "racing_catalog_three_compound.rs"
+
+VALIDATED_CAREER_EMBEDDED_RUST = ROOT / "generated" / "racing_catalog_validated_career.rs"
+
+EARLY_ENERGY_EMBEDDED_RUST = ROOT / "generated" / "racing_catalog_early_energy.rs"
+
+FOUR_ERA_EMBEDDED_RUST = ROOT / "generated" / "racing_catalog_four_era.rs"
+
+HYBRID_ERA_EMBEDDED_RUST = ROOT / "generated" / "racing_catalog_hybrid_era.rs"
 
 DIGEST_PREFIX = "sha256:"
 MODEL_COMPATIBILITY_BY_RELEASE = {
+    "1.10.7": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.7"]),
+    "1.10.6": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.6"]),
+    "1.10.5": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.5"]),
+    "1.10.4": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.4"]),
     "1.0.0": ("pitgun.racing", ["1.0.0"]),
     "1.1.0": ("pitgun.racing", ["1.0.0"]),
     "1.2.0": ("pitgun.racing", ["2.0.0"]),
@@ -42,6 +56,10 @@ MODEL_COMPATIBILITY_BY_RELEASE = {
     "1.8.0": ("pitgun.racing-v3-candidate", ["0.14.0"]),
     "1.8.1": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0"]),
     "1.9.0": ("pitgun.racing-v3-candidate", ["0.15.0"]),
+    "1.10.0": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.0"]),
+    "1.10.1": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.1"]),
+    "1.10.3": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.3"]),
+    "1.10.2": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.2"]),
 }
 
 CANONICAL_RESOURCE_IDS = {
@@ -343,6 +361,21 @@ def generated_artifacts() -> dict[Path, bytes]:
     artifacts[MODEL_V3_FUEL_CONTRACT_EMBEDDED_RUST] = generated_embedded_artifact(
         CATALOG_ROOT / "v1.9.0", "MODEL_V3_FUEL_CONTRACT_EMBEDDED_FILES"
     )
+    artifacts[QUALIFIED_CAREER_EMBEDDED_RUST] = generated_embedded_artifact(
+        CATALOG_ROOT / "v1.10.1", "QUALIFIED_CAREER_EMBEDDED_FILES"
+    )
+    artifacts[THREE_COMPOUND_EMBEDDED_RUST] = generated_embedded_artifact(
+        CATALOG_ROOT / "v1.10.2", "THREE_COMPOUND_EMBEDDED_FILES"
+    )
+    artifacts[VALIDATED_CAREER_EMBEDDED_RUST] = generated_embedded_artifact(
+        CATALOG_ROOT / "v1.10.3", "VALIDATED_CAREER_EMBEDDED_FILES"
+    )
+    artifacts[EARLY_ENERGY_EMBEDDED_RUST] = generated_embedded_artifact(
+        CATALOG_ROOT / "v1.10.4", "EARLY_ENERGY_EMBEDDED_FILES"
+    )
+    artifacts[ROOT / "generated" / "racing_catalog_five_era.rs"] = generated_embedded_artifact(CATALOG_ROOT / "v1.10.7", "FIVE_ERA_EMBEDDED_FILES")
+    artifacts[HYBRID_ERA_EMBEDDED_RUST] = generated_embedded_artifact(CATALOG_ROOT / "v1.10.6", "HYBRID_ERA_EMBEDDED_FILES")
+    artifacts[FOUR_ERA_EMBEDDED_RUST] = generated_embedded_artifact(CATALOG_ROOT / "v1.10.5", "FOUR_ERA_EMBEDDED_FILES")
     return artifacts
 
 

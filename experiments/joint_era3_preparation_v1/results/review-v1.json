@@ -1,0 +1,3199 @@
+{
+  "schema": "pitgun.joint-era3-review/v1",
+  "status": "REFINE",
+  "numerical_pass": true,
+  "gates": {
+    "native_checks": true,
+    "finish_reserve": true,
+    "exact_bridges": true,
+    "exact_repeats": true,
+    "cap24_free_median_top5": true,
+    "cap24_shortcut_not_sweep": true,
+    "cap24_free_gains_2_contexts": true,
+    "cap43_free_median_top5": true,
+    "cap43_shortcut_not_sweep": true,
+    "cap43_free_gains_2_contexts": true,
+    "cap82_free_median_top5": true,
+    "cap82_shortcut_not_sweep": true,
+    "cap82_free_gains_2_contexts": true,
+    "actual_exit_median_top5": false,
+    "actual_exit_one_win": false,
+    "three_stop_not_universal": false
+  },
+  "attempts": 836,
+  "completed_gp": 836,
+  "accepted_laps": 54138,
+  "native_wall_seconds": 3715.192192100001,
+  "failures": [],
+  "low_reserve": [],
+  "bridges": [
+    true,
+    true
+  ],
+  "repeats": [
+    {
+      "id": "III/joint-v1/BARCELONA/24/franz_hermann/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/BARCELONA/24/charles_leclair/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/BARCELONA/24/luis_amilton/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/BARCELONA/24/smooth_operator/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/BARCELONA/24/isa_kadjar/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/BARCELONA/24/pedro_gaseoso/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/BARCELONA/24/battery_voltas/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/BARCELONA/24/daniel_enchantier/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/BARCELONA/24/goat_tifi/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/SPIELBERG/82/franz_hermann/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/SPIELBERG/82/charles_leclair/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/SPIELBERG/82/luis_amilton/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/SPIELBERG/82/smooth_operator/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/SPIELBERG/82/isa_kadjar/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/SPIELBERG/82/pedro_gaseoso/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/SPIELBERG/82/battery_voltas/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/SPIELBERG/82/daniel_enchantier/common-developed-balanced",
+      "exact": true
+    },
+    {
+      "id": "III/joint-v1/SPIELBERG/82/goat_tifi/common-developed-balanced",
+      "exact": true
+    }
+  ],
+  "comparisons": [
+    {
+      "circuit": "BARCELONA",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/BARCELONA/24/balanced_reference/common-developed-power",
+        "time_s": 7215.85230239763,
+        "rank": 5,
+        "gap_to_best_ai_s": 4.293167307147996
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/BARCELONA/24/balanced_reference/common-developed-shortcut",
+        "time_s": 7326.1249964163235,
+        "rank": 10,
+        "gap_to_best_ai_s": 114.56586132584107
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/BARCELONA/24/franz_hermann/common-developed-power",
+          "time_s": 7213.782149020346,
+          "rank": 3,
+          "gap_to_best_ai_s": 2.223013929863555
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/BARCELONA/24/charles_leclair/common-developed-power",
+          "time_s": 7217.592151458181,
+          "rank": 5,
+          "gap_to_best_ai_s": 6.03301636769902
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/BARCELONA/24/luis_amilton/common-developed-power",
+          "time_s": 7213.218567103074,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.6594320125914237
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/BARCELONA/24/smooth_operator/common-developed-power",
+          "time_s": 7214.245231593351,
+          "rank": 4,
+          "gap_to_best_ai_s": 2.6860965028681676
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/BARCELONA/24/isa_kadjar/common-developed-power",
+          "time_s": 7221.098198303146,
+          "rank": 9,
+          "gap_to_best_ai_s": 9.539063212663677
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/BARCELONA/24/pedro_gaseoso/common-developed-power",
+          "time_s": 7217.813098298814,
+          "rank": 6,
+          "gap_to_best_ai_s": 6.253963208331697
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/BARCELONA/24/battery_voltas/common-developed-power",
+          "time_s": 7211.559135090482,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.6594320125914237
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/BARCELONA/24/daniel_enchantier/common-developed-power",
+          "time_s": 7219.534883560243,
+          "rank": 7,
+          "gap_to_best_ai_s": 7.9757484697602195
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/BARCELONA/24/goat_tifi/common-developed-power",
+          "time_s": 7219.908659218275,
+          "rank": 8,
+          "gap_to_best_ai_s": 8.349524127792392
+        }
+      }
+    },
+    {
+      "circuit": "BARCELONA",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/BARCELONA/43/balanced_reference/common-developed-power",
+        "time_s": 7213.209508020651,
+        "rank": 4,
+        "gap_to_best_ai_s": 2.547539604845042
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/BARCELONA/43/balanced_reference/common-developed-shortcut",
+        "time_s": 7300.759196122166,
+        "rank": 10,
+        "gap_to_best_ai_s": 90.09722770636017
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/BARCELONA/43/franz_hermann/common-developed-power",
+          "time_s": 7210.661968415806,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.450046554866276
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/BARCELONA/43/charles_leclair/common-developed-power",
+          "time_s": 7213.875604223911,
+          "rank": 5,
+          "gap_to_best_ai_s": 3.2136358081052094
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/BARCELONA/43/luis_amilton/common-developed-power",
+          "time_s": 7212.43318241066,
+          "rank": 3,
+          "gap_to_best_ai_s": 1.7712139948544063
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/BARCELONA/43/smooth_operator/common-developed-power",
+          "time_s": 7213.577163501379,
+          "rank": 4,
+          "gap_to_best_ai_s": 2.915195085573032
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/BARCELONA/43/isa_kadjar/common-developed-power",
+          "time_s": 7221.4131377969925,
+          "rank": 8,
+          "gap_to_best_ai_s": 10.751169381186628
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/BARCELONA/43/pedro_gaseoso/common-developed-power",
+          "time_s": 7218.277874267464,
+          "rank": 6,
+          "gap_to_best_ai_s": 7.615905851657772
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/BARCELONA/43/battery_voltas/common-developed-power",
+          "time_s": 7212.112014970672,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.450046554866276
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/BARCELONA/43/daniel_enchantier/common-developed-power",
+          "time_s": 7220.1617691451065,
+          "rank": 7,
+          "gap_to_best_ai_s": 9.49980072930066
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/BARCELONA/43/goat_tifi/common-developed-power",
+          "time_s": 7222.923828064807,
+          "rank": 9,
+          "gap_to_best_ai_s": 12.261859649001053
+        }
+      }
+    },
+    {
+      "circuit": "BARCELONA",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/BARCELONA/82/balanced_reference/common-developed-power",
+        "time_s": 7197.764430174093,
+        "rank": 3,
+        "gap_to_best_ai_s": 3.4731138222878144
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/BARCELONA/82/balanced_reference/common-developed-shortcut",
+        "time_s": 7296.021326635722,
+        "rank": 10,
+        "gap_to_best_ai_s": 101.73001028391718
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/BARCELONA/82/franz_hermann/common-developed-power",
+          "time_s": 7194.291316351805,
+          "rank": 1,
+          "gap_to_best_ai_s": -2.198916495924095
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/BARCELONA/82/charles_leclair/common-developed-power",
+          "time_s": 7196.490232847729,
+          "rank": 2,
+          "gap_to_best_ai_s": 2.198916495924095
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/BARCELONA/82/luis_amilton/common-developed-power",
+          "time_s": 7200.965527194244,
+          "rank": 3,
+          "gap_to_best_ai_s": 6.674210842438697
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/BARCELONA/82/smooth_operator/common-developed-power",
+          "time_s": 7201.672855123805,
+          "rank": 4,
+          "gap_to_best_ai_s": 7.381538771999658
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/BARCELONA/82/isa_kadjar/common-developed-power",
+          "time_s": 7211.823642580932,
+          "rank": 7,
+          "gap_to_best_ai_s": 17.53232622912674
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/BARCELONA/82/pedro_gaseoso/common-developed-power",
+          "time_s": 7208.672431679336,
+          "rank": 6,
+          "gap_to_best_ai_s": 14.381115327531006
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/BARCELONA/82/battery_voltas/common-developed-power",
+          "time_s": 7205.723833469566,
+          "rank": 5,
+          "gap_to_best_ai_s": 11.432517117760653
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/BARCELONA/82/daniel_enchantier/common-developed-power",
+          "time_s": 7212.298748191576,
+          "rank": 8,
+          "gap_to_best_ai_s": 18.007431839771016
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/BARCELONA/82/goat_tifi/common-developed-power",
+          "time_s": 7225.673154562586,
+          "rank": 9,
+          "gap_to_best_ai_s": 31.381838210781098
+        }
+      }
+    },
+    {
+      "circuit": "BUDAPEST",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/BUDAPEST/24/balanced_reference/common-developed-power",
+        "time_s": 7533.378215223313,
+        "rank": 5,
+        "gap_to_best_ai_s": 2.1403492204890426
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/BUDAPEST/24/balanced_reference/common-developed-shortcut",
+        "time_s": 7615.6117294892865,
+        "rank": 10,
+        "gap_to_best_ai_s": 84.37386348646214
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/BUDAPEST/24/franz_hermann/common-developed-power",
+          "time_s": 7531.237866002824,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.5872839080702761
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/BUDAPEST/24/charles_leclair/common-developed-power",
+          "time_s": 7534.815624613817,
+          "rank": 5,
+          "gap_to_best_ai_s": 3.5777586109925323
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/BUDAPEST/24/luis_amilton/common-developed-power",
+          "time_s": 7532.757897007605,
+          "rank": 4,
+          "gap_to_best_ai_s": 1.5200310047803214
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/BUDAPEST/24/smooth_operator/common-developed-power",
+          "time_s": 7532.083578545666,
+          "rank": 3,
+          "gap_to_best_ai_s": 0.8457125428412837
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/BUDAPEST/24/isa_kadjar/common-developed-power",
+          "time_s": 7540.839098897082,
+          "rank": 8,
+          "gap_to_best_ai_s": 9.601232894257919
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/BUDAPEST/24/pedro_gaseoso/common-developed-power",
+          "time_s": 7536.554079228149,
+          "rank": 6,
+          "gap_to_best_ai_s": 5.3162132253246455
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/BUDAPEST/24/battery_voltas/common-developed-power",
+          "time_s": 7531.825149910895,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.5872839080702761
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/BUDAPEST/24/daniel_enchantier/common-developed-power",
+          "time_s": 7539.904402844273,
+          "rank": 7,
+          "gap_to_best_ai_s": 8.66653684144876
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/BUDAPEST/24/goat_tifi/common-developed-power",
+          "time_s": 7546.526515666683,
+          "rank": 9,
+          "gap_to_best_ai_s": 15.28864966385845
+        }
+      }
+    },
+    {
+      "circuit": "BUDAPEST",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/BUDAPEST/43/balanced_reference/common-developed-power",
+        "time_s": 7543.083043418896,
+        "rank": 5,
+        "gap_to_best_ai_s": 5.692683784669498
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/BUDAPEST/43/balanced_reference/common-developed-shortcut",
+        "time_s": 7581.332705933002,
+        "rank": 10,
+        "gap_to_best_ai_s": 43.9423462987761
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/BUDAPEST/43/franz_hermann/common-developed-power",
+          "time_s": 7540.753559179603,
+          "rank": 4,
+          "gap_to_best_ai_s": 3.3631995453770287
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/BUDAPEST/43/charles_leclair/common-developed-power",
+          "time_s": 7545.55372888663,
+          "rank": 6,
+          "gap_to_best_ai_s": 8.163369252403754
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/BUDAPEST/43/luis_amilton/common-developed-power",
+          "time_s": 7539.442537781144,
+          "rank": 2,
+          "gap_to_best_ai_s": 2.0521781469178677
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/BUDAPEST/43/smooth_operator/common-developed-power",
+          "time_s": 7539.8789920544905,
+          "rank": 3,
+          "gap_to_best_ai_s": 2.4886324202643664
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/BUDAPEST/43/isa_kadjar/common-developed-power",
+          "time_s": 7549.654241975041,
+          "rank": 8,
+          "gap_to_best_ai_s": 12.263882340815144
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/BUDAPEST/43/pedro_gaseoso/common-developed-power",
+          "time_s": 7544.442985719813,
+          "rank": 5,
+          "gap_to_best_ai_s": 7.05262608558678
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/BUDAPEST/43/battery_voltas/common-developed-power",
+          "time_s": 7537.390359634226,
+          "rank": 1,
+          "gap_to_best_ai_s": -2.0521781469178677
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/BUDAPEST/43/daniel_enchantier/common-developed-power",
+          "time_s": 7546.813243481215,
+          "rank": 7,
+          "gap_to_best_ai_s": 9.422883846988952
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/BUDAPEST/43/goat_tifi/common-developed-power",
+          "time_s": 7551.702549020926,
+          "rank": 9,
+          "gap_to_best_ai_s": 14.312189386700084
+        }
+      }
+    },
+    {
+      "circuit": "BUDAPEST",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/BUDAPEST/82/balanced_reference/common-developed-power",
+        "time_s": 7545.597624559516,
+        "rank": 5,
+        "gap_to_best_ai_s": 7.922517850544864
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/BUDAPEST/82/balanced_reference/common-developed-shortcut",
+        "time_s": 7574.944726494603,
+        "rank": 10,
+        "gap_to_best_ai_s": 37.26961978563213
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/BUDAPEST/82/franz_hermann/common-developed-power",
+          "time_s": 7543.369686731912,
+          "rank": 4,
+          "gap_to_best_ai_s": 5.694580022941409
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/BUDAPEST/82/charles_leclair/common-developed-power",
+          "time_s": 7548.135855271974,
+          "rank": 7,
+          "gap_to_best_ai_s": 10.460748563003108
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/BUDAPEST/82/luis_amilton/common-developed-power",
+          "time_s": 7540.68161068875,
+          "rank": 2,
+          "gap_to_best_ai_s": 3.006503979779154
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/BUDAPEST/82/smooth_operator/common-developed-power",
+          "time_s": 7541.455792250628,
+          "rank": 3,
+          "gap_to_best_ai_s": 3.7806855416574763
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/BUDAPEST/82/isa_kadjar/common-developed-power",
+          "time_s": 7551.150537058985,
+          "rank": 9,
+          "gap_to_best_ai_s": 13.475430350013994
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/BUDAPEST/82/pedro_gaseoso/common-developed-power",
+          "time_s": 7545.661398228177,
+          "rank": 5,
+          "gap_to_best_ai_s": 7.986291519206134
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/BUDAPEST/82/battery_voltas/common-developed-power",
+          "time_s": 7537.675106708971,
+          "rank": 1,
+          "gap_to_best_ai_s": -3.006503979779154
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/BUDAPEST/82/daniel_enchantier/common-developed-power",
+          "time_s": 7547.069938456424,
+          "rank": 6,
+          "gap_to_best_ai_s": 9.394831747453281
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/BUDAPEST/82/goat_tifi/common-developed-power",
+          "time_s": 7549.151787780363,
+          "rank": 8,
+          "gap_to_best_ai_s": 11.476681071391795
+        }
+      }
+    },
+    {
+      "circuit": "MELBOURNE",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/MELBOURNE/24/balanced_reference/common-developed-power",
+        "time_s": 6919.513208865706,
+        "rank": 3,
+        "gap_to_best_ai_s": 3.3503182942804415
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MELBOURNE/24/balanced_reference/common-developed-shortcut",
+        "time_s": 7147.165365851428,
+        "rank": 10,
+        "gap_to_best_ai_s": 231.00247528000273
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MELBOURNE/24/franz_hermann/common-developed-power",
+          "time_s": 6916.162890571425,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.0359306876462142
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MELBOURNE/24/charles_leclair/common-developed-power",
+          "time_s": 6917.198821259071,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.0359306876462142
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MELBOURNE/24/luis_amilton/common-developed-power",
+          "time_s": 6926.335541986446,
+          "rank": 4,
+          "gap_to_best_ai_s": 10.172651415020482
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MELBOURNE/24/smooth_operator/common-developed-power",
+          "time_s": 6926.256210330693,
+          "rank": 3,
+          "gap_to_best_ai_s": 10.093319759267615
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MELBOURNE/24/isa_kadjar/common-developed-power",
+          "time_s": 6936.934894230019,
+          "rank": 8,
+          "gap_to_best_ai_s": 20.772003658594258
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MELBOURNE/24/pedro_gaseoso/common-developed-power",
+          "time_s": 6933.607920363943,
+          "rank": 6,
+          "gap_to_best_ai_s": 17.445029792517744
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MELBOURNE/24/battery_voltas/common-developed-power",
+          "time_s": 6933.4363539489195,
+          "rank": 5,
+          "gap_to_best_ai_s": 17.27346337749441
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MELBOURNE/24/daniel_enchantier/common-developed-power",
+          "time_s": 6936.094065121801,
+          "rank": 7,
+          "gap_to_best_ai_s": 19.931174550375545
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MELBOURNE/24/goat_tifi/common-developed-power",
+          "time_s": 6958.135720388062,
+          "rank": 9,
+          "gap_to_best_ai_s": 41.97282981663648
+        }
+      }
+    },
+    {
+      "circuit": "MELBOURNE",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/MELBOURNE/43/balanced_reference/common-developed-power",
+        "time_s": 6911.9828354554065,
+        "rank": 3,
+        "gap_to_best_ai_s": 4.245694115103106
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MELBOURNE/43/balanced_reference/common-developed-shortcut",
+        "time_s": 7107.1426972428035,
+        "rank": 10,
+        "gap_to_best_ai_s": 199.40555590250005
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MELBOURNE/43/franz_hermann/common-developed-power",
+          "time_s": 6908.167722585562,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.4305812452585087
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MELBOURNE/43/charles_leclair/common-developed-power",
+          "time_s": 6907.737141340303,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.4305812452585087
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MELBOURNE/43/luis_amilton/common-developed-power",
+          "time_s": 6920.19339548246,
+          "rank": 4,
+          "gap_to_best_ai_s": 12.456254142156467
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MELBOURNE/43/smooth_operator/common-developed-power",
+          "time_s": 6920.041156676203,
+          "rank": 3,
+          "gap_to_best_ai_s": 12.304015335899749
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MELBOURNE/43/isa_kadjar/common-developed-power",
+          "time_s": 6930.924984741797,
+          "rank": 7,
+          "gap_to_best_ai_s": 23.18784340149341
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MELBOURNE/43/pedro_gaseoso/common-developed-power",
+          "time_s": 6928.57440311492,
+          "rank": 6,
+          "gap_to_best_ai_s": 20.83726177461631
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MELBOURNE/43/battery_voltas/common-developed-power",
+          "time_s": 6928.229315602681,
+          "rank": 5,
+          "gap_to_best_ai_s": 20.492174262377375
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MELBOURNE/43/daniel_enchantier/common-developed-power",
+          "time_s": 6932.565635665491,
+          "rank": 8,
+          "gap_to_best_ai_s": 24.82849432518742
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MELBOURNE/43/goat_tifi/common-developed-power",
+          "time_s": 6960.613745363125,
+          "rank": 9,
+          "gap_to_best_ai_s": 52.876604022821994
+        }
+      }
+    },
+    {
+      "circuit": "MELBOURNE",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/MELBOURNE/82/balanced_reference/common-developed-power",
+        "time_s": 6865.512262281974,
+        "rank": 3,
+        "gap_to_best_ai_s": 4.407542598979489
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MELBOURNE/82/balanced_reference/common-developed-shortcut",
+        "time_s": 7098.721628447943,
+        "rank": 10,
+        "gap_to_best_ai_s": 237.61690876494868
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MELBOURNE/82/franz_hermann/common-developed-power",
+          "time_s": 6861.366657520255,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.2619378372610299
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MELBOURNE/82/charles_leclair/common-developed-power",
+          "time_s": 6861.104719682994,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.2619378372610299
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MELBOURNE/82/luis_amilton/common-developed-power",
+          "time_s": 6877.405734592291,
+          "rank": 4,
+          "gap_to_best_ai_s": 16.30101490929701
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MELBOURNE/82/smooth_operator/common-developed-power",
+          "time_s": 6875.503220514493,
+          "rank": 3,
+          "gap_to_best_ai_s": 14.398500831498495
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MELBOURNE/82/isa_kadjar/common-developed-power",
+          "time_s": 6886.594850836503,
+          "rank": 6,
+          "gap_to_best_ai_s": 25.490131153508628
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MELBOURNE/82/pedro_gaseoso/common-developed-power",
+          "time_s": 6885.567074155139,
+          "rank": 5,
+          "gap_to_best_ai_s": 24.462354472145307
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MELBOURNE/82/battery_voltas/common-developed-power",
+          "time_s": 6887.041514122445,
+          "rank": 7,
+          "gap_to_best_ai_s": 25.93679443945075
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MELBOURNE/82/daniel_enchantier/common-developed-power",
+          "time_s": 6890.527034800003,
+          "rank": 8,
+          "gap_to_best_ai_s": 29.42231511700902
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MELBOURNE/82/goat_tifi/common-developed-power",
+          "time_s": 6922.896667736537,
+          "rank": 9,
+          "gap_to_best_ai_s": 61.79194805354291
+        }
+      }
+    },
+    {
+      "circuit": "MONTREAL",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/MONTREAL/24/balanced_reference/common-developed-power",
+        "time_s": 6844.816249959251,
+        "rank": 3,
+        "gap_to_best_ai_s": 2.510326544270356
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MONTREAL/24/balanced_reference/common-developed-shortcut",
+        "time_s": 6974.628565434884,
+        "rank": 10,
+        "gap_to_best_ai_s": 132.32264201990347
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MONTREAL/24/franz_hermann/common-developed-power",
+          "time_s": 6842.450619032343,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.14469561736223113
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MONTREAL/24/charles_leclair/common-developed-power",
+          "time_s": 6842.3059234149805,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.14469561736223113
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MONTREAL/24/luis_amilton/common-developed-power",
+          "time_s": 6849.405494078287,
+          "rank": 4,
+          "gap_to_best_ai_s": 7.099570663306622
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MONTREAL/24/smooth_operator/common-developed-power",
+          "time_s": 6848.819602452107,
+          "rank": 3,
+          "gap_to_best_ai_s": 6.513679037126167
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MONTREAL/24/isa_kadjar/common-developed-power",
+          "time_s": 6855.483663361191,
+          "rank": 7,
+          "gap_to_best_ai_s": 13.17773994621075
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MONTREAL/24/pedro_gaseoso/common-developed-power",
+          "time_s": 6854.164375423792,
+          "rank": 6,
+          "gap_to_best_ai_s": 11.858452008811582
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MONTREAL/24/battery_voltas/common-developed-power",
+          "time_s": 6852.113135806357,
+          "rank": 5,
+          "gap_to_best_ai_s": 9.807212391376197
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MONTREAL/24/daniel_enchantier/common-developed-power",
+          "time_s": 6858.089284764538,
+          "rank": 8,
+          "gap_to_best_ai_s": 15.783361349557708
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MONTREAL/24/goat_tifi/common-developed-power",
+          "time_s": 6872.10417991697,
+          "rank": 9,
+          "gap_to_best_ai_s": 29.798256501989272
+        }
+      }
+    },
+    {
+      "circuit": "MONTREAL",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/MONTREAL/43/balanced_reference/common-developed-power",
+        "time_s": 6846.045970614851,
+        "rank": 3,
+        "gap_to_best_ai_s": 2.6271206624578554
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MONTREAL/43/balanced_reference/common-developed-shortcut",
+        "time_s": 6953.043871832201,
+        "rank": 10,
+        "gap_to_best_ai_s": 109.62502187980772
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MONTREAL/43/franz_hermann/common-developed-power",
+          "time_s": 6843.551937808037,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.1330878556436801
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MONTREAL/43/charles_leclair/common-developed-power",
+          "time_s": 6843.418849952393,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.1330878556436801
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MONTREAL/43/luis_amilton/common-developed-power",
+          "time_s": 6850.584716615502,
+          "rank": 3,
+          "gap_to_best_ai_s": 7.165866663108318
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MONTREAL/43/smooth_operator/common-developed-power",
+          "time_s": 6850.835343043419,
+          "rank": 4,
+          "gap_to_best_ai_s": 7.416493091025586
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MONTREAL/43/isa_kadjar/common-developed-power",
+          "time_s": 6857.669878724593,
+          "rank": 7,
+          "gap_to_best_ai_s": 14.251028772199788
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MONTREAL/43/pedro_gaseoso/common-developed-power",
+          "time_s": 6857.124424056038,
+          "rank": 6,
+          "gap_to_best_ai_s": 13.705574103644722
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MONTREAL/43/battery_voltas/common-developed-power",
+          "time_s": 6855.0887375509365,
+          "rank": 5,
+          "gap_to_best_ai_s": 11.669887598543028
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MONTREAL/43/daniel_enchantier/common-developed-power",
+          "time_s": 6860.8747187148765,
+          "rank": 8,
+          "gap_to_best_ai_s": 17.455868762483078
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MONTREAL/43/goat_tifi/common-developed-power",
+          "time_s": 6876.9538126382095,
+          "rank": 9,
+          "gap_to_best_ai_s": 33.534962685816026
+        }
+      }
+    },
+    {
+      "circuit": "MONTREAL",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/MONTREAL/82/balanced_reference/common-developed-power",
+        "time_s": 6829.290403907997,
+        "rank": 3,
+        "gap_to_best_ai_s": 3.332693337270939
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MONTREAL/82/balanced_reference/common-developed-shortcut",
+        "time_s": 6949.1750285136795,
+        "rank": 10,
+        "gap_to_best_ai_s": 123.21731794295374
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MONTREAL/82/franz_hermann/common-developed-power",
+          "time_s": 6826.562314610817,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.6046040400915444
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MONTREAL/82/charles_leclair/common-developed-power",
+          "time_s": 6825.957710570726,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.6046040400915444
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MONTREAL/82/luis_amilton/common-developed-power",
+          "time_s": 6834.440601885774,
+          "rank": 3,
+          "gap_to_best_ai_s": 8.482891315048619
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MONTREAL/82/smooth_operator/common-developed-power",
+          "time_s": 6834.577386253914,
+          "rank": 4,
+          "gap_to_best_ai_s": 8.61967568318778
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MONTREAL/82/isa_kadjar/common-developed-power",
+          "time_s": 6841.425919707291,
+          "rank": 7,
+          "gap_to_best_ai_s": 15.468209136564838
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MONTREAL/82/pedro_gaseoso/common-developed-power",
+          "time_s": 6841.065940311737,
+          "rank": 6,
+          "gap_to_best_ai_s": 15.1082297410112
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MONTREAL/82/battery_voltas/common-developed-power",
+          "time_s": 6839.798442685162,
+          "rank": 5,
+          "gap_to_best_ai_s": 13.840732114435923
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MONTREAL/82/daniel_enchantier/common-developed-power",
+          "time_s": 6844.86123638346,
+          "rank": 8,
+          "gap_to_best_ai_s": 18.903525812734188
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MONTREAL/82/goat_tifi/common-developed-power",
+          "time_s": 6864.84550358923,
+          "rank": 9,
+          "gap_to_best_ai_s": 38.88779301850445
+        }
+      }
+    },
+    {
+      "circuit": "SILVERSTONE",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/SILVERSTONE/24/balanced_reference/common-developed-power",
+        "time_s": 6728.849283991152,
+        "rank": 3,
+        "gap_to_best_ai_s": 2.367110916520687
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SILVERSTONE/24/balanced_reference/common-developed-shortcut",
+        "time_s": 6940.357348213245,
+        "rank": 10,
+        "gap_to_best_ai_s": 213.87517513861349
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SILVERSTONE/24/franz_hermann/common-developed-power",
+          "time_s": 6726.482173074632,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.895496010331044
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SILVERSTONE/24/charles_leclair/common-developed-power",
+          "time_s": 6728.377669084963,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.895496010331044
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SILVERSTONE/24/luis_amilton/common-developed-power",
+          "time_s": 6735.677448818489,
+          "rank": 4,
+          "gap_to_best_ai_s": 9.195275743857565
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SILVERSTONE/24/smooth_operator/common-developed-power",
+          "time_s": 6735.195476210748,
+          "rank": 3,
+          "gap_to_best_ai_s": 8.713303136116338
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SILVERSTONE/24/isa_kadjar/common-developed-power",
+          "time_s": 6744.272715028947,
+          "rank": 7,
+          "gap_to_best_ai_s": 17.790541954314904
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SILVERSTONE/24/pedro_gaseoso/common-developed-power",
+          "time_s": 6742.192843305365,
+          "rank": 5,
+          "gap_to_best_ai_s": 15.71067023073374
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SILVERSTONE/24/battery_voltas/common-developed-power",
+          "time_s": 6743.225531648014,
+          "rank": 6,
+          "gap_to_best_ai_s": 16.743358573382466
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SILVERSTONE/24/daniel_enchantier/common-developed-power",
+          "time_s": 6747.117214672804,
+          "rank": 8,
+          "gap_to_best_ai_s": 20.635041598172393
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SILVERSTONE/24/goat_tifi/common-developed-power",
+          "time_s": 6764.2872676695115,
+          "rank": 9,
+          "gap_to_best_ai_s": 37.80509459487985
+        }
+      }
+    },
+    {
+      "circuit": "SILVERSTONE",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/SILVERSTONE/43/balanced_reference/common-developed-power",
+        "time_s": 6719.401553042578,
+        "rank": 3,
+        "gap_to_best_ai_s": 2.7762571211460454
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SILVERSTONE/43/balanced_reference/common-developed-shortcut",
+        "time_s": 6899.915794249292,
+        "rank": 10,
+        "gap_to_best_ai_s": 183.2904983278604
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SILVERSTONE/43/franz_hermann/common-developed-power",
+          "time_s": 6716.625295921432,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.2483354949399654
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SILVERSTONE/43/charles_leclair/common-developed-power",
+          "time_s": 6717.873631416372,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.2483354949399654
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SILVERSTONE/43/luis_amilton/common-developed-power",
+          "time_s": 6728.485651972227,
+          "rank": 4,
+          "gap_to_best_ai_s": 11.860356050795417
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SILVERSTONE/43/smooth_operator/common-developed-power",
+          "time_s": 6727.888811484307,
+          "rank": 3,
+          "gap_to_best_ai_s": 11.263515562875
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SILVERSTONE/43/isa_kadjar/common-developed-power",
+          "time_s": 6737.417675116387,
+          "rank": 6,
+          "gap_to_best_ai_s": 20.792379194955174
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SILVERSTONE/43/pedro_gaseoso/common-developed-power",
+          "time_s": 6736.528888265751,
+          "rank": 5,
+          "gap_to_best_ai_s": 19.903592344319804
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SILVERSTONE/43/battery_voltas/common-developed-power",
+          "time_s": 6737.666856142466,
+          "rank": 7,
+          "gap_to_best_ai_s": 21.04156022103416
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SILVERSTONE/43/daniel_enchantier/common-developed-power",
+          "time_s": 6742.027484871083,
+          "rank": 8,
+          "gap_to_best_ai_s": 25.402188949651645
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SILVERSTONE/43/goat_tifi/common-developed-power",
+          "time_s": 6762.66903578063,
+          "rank": 9,
+          "gap_to_best_ai_s": 46.04373985919847
+        }
+      }
+    },
+    {
+      "circuit": "SILVERSTONE",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/SILVERSTONE/82/balanced_reference/common-developed-power",
+        "time_s": 6680.702834384504,
+        "rank": 3,
+        "gap_to_best_ai_s": 2.9167640621317332
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SILVERSTONE/82/balanced_reference/common-developed-shortcut",
+        "time_s": 6890.8263980583115,
+        "rank": 10,
+        "gap_to_best_ai_s": 213.04032773593917
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SILVERSTONE/82/franz_hermann/common-developed-power",
+          "time_s": 6677.786070322372,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.7317765001762382
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SILVERSTONE/82/charles_leclair/common-developed-power",
+          "time_s": 6678.517846822549,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.7317765001762382
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SILVERSTONE/82/luis_amilton/common-developed-power",
+          "time_s": 6692.595340494773,
+          "rank": 4,
+          "gap_to_best_ai_s": 14.80927017240083
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SILVERSTONE/82/smooth_operator/common-developed-power",
+          "time_s": 6690.843353703726,
+          "rank": 3,
+          "gap_to_best_ai_s": 13.057283381353955
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SILVERSTONE/82/isa_kadjar/common-developed-power",
+          "time_s": 6700.721672164726,
+          "rank": 6,
+          "gap_to_best_ai_s": 22.935601842354117
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SILVERSTONE/82/pedro_gaseoso/common-developed-power",
+          "time_s": 6700.630518269401,
+          "rank": 5,
+          "gap_to_best_ai_s": 22.84444794702904
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SILVERSTONE/82/battery_voltas/common-developed-power",
+          "time_s": 6703.795197415184,
+          "rank": 7,
+          "gap_to_best_ai_s": 26.009127092811468
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SILVERSTONE/82/daniel_enchantier/common-developed-power",
+          "time_s": 6707.2567869207705,
+          "rank": 8,
+          "gap_to_best_ai_s": 29.470716598398212
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SILVERSTONE/82/goat_tifi/common-developed-power",
+          "time_s": 6733.543383750967,
+          "rank": 9,
+          "gap_to_best_ai_s": 55.7573134285949
+        }
+      }
+    },
+    {
+      "circuit": "MONZA",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/MONZA/24/balanced_reference/common-developed-power",
+        "time_s": 6311.117061788552,
+        "rank": 3,
+        "gap_to_best_ai_s": 4.936058824851898
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MONZA/24/balanced_reference/common-developed-shortcut",
+        "time_s": 6488.541383903555,
+        "rank": 10,
+        "gap_to_best_ai_s": 182.36038093985462
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MONZA/24/franz_hermann/common-developed-power",
+          "time_s": 6306.9242043457725,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.7432013820725842
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MONZA/24/charles_leclair/common-developed-power",
+          "time_s": 6306.1810029637,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.7432013820725842
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MONZA/24/luis_amilton/common-developed-power",
+          "time_s": 6319.634781258534,
+          "rank": 4,
+          "gap_to_best_ai_s": 13.453778294833683
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MONZA/24/smooth_operator/common-developed-power",
+          "time_s": 6318.551111052558,
+          "rank": 3,
+          "gap_to_best_ai_s": 12.370108088857705
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MONZA/24/isa_kadjar/common-developed-power",
+          "time_s": 6329.686397858787,
+          "rank": 6,
+          "gap_to_best_ai_s": 23.505394895087193
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MONZA/24/pedro_gaseoso/common-developed-power",
+          "time_s": 6326.599577351019,
+          "rank": 5,
+          "gap_to_best_ai_s": 20.418574387319495
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MONZA/24/battery_voltas/common-developed-power",
+          "time_s": 6330.419155009322,
+          "rank": 7,
+          "gap_to_best_ai_s": 24.238152045621973
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MONZA/24/daniel_enchantier/common-developed-power",
+          "time_s": 6332.335650682953,
+          "rank": 8,
+          "gap_to_best_ai_s": 26.154647719253262
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MONZA/24/goat_tifi/common-developed-power",
+          "time_s": 6355.571674864714,
+          "rank": 9,
+          "gap_to_best_ai_s": 49.390671901013775
+        }
+      }
+    },
+    {
+      "circuit": "MONZA",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/MONZA/43/balanced_reference/common-developed-power",
+        "time_s": 6287.970698128927,
+        "rank": 3,
+        "gap_to_best_ai_s": 5.369213766563007
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MONZA/43/balanced_reference/common-developed-shortcut",
+        "time_s": 6439.706265596982,
+        "rank": 10,
+        "gap_to_best_ai_s": 157.1047812346178
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MONZA/43/franz_hermann/common-developed-power",
+          "time_s": 6283.584862899821,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.9833785374567015
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MONZA/43/charles_leclair/common-developed-power",
+          "time_s": 6282.601484362364,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.9833785374567015
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MONZA/43/luis_amilton/common-developed-power",
+          "time_s": 6298.442724895384,
+          "rank": 4,
+          "gap_to_best_ai_s": 15.841240533020027
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MONZA/43/smooth_operator/common-developed-power",
+          "time_s": 6296.5373032275165,
+          "rank": 3,
+          "gap_to_best_ai_s": 13.935818865152214
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MONZA/43/isa_kadjar/common-developed-power",
+          "time_s": 6307.632111546791,
+          "rank": 6,
+          "gap_to_best_ai_s": 25.03062718442652
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MONZA/43/pedro_gaseoso/common-developed-power",
+          "time_s": 6305.18717134309,
+          "rank": 5,
+          "gap_to_best_ai_s": 22.585686980725768
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MONZA/43/battery_voltas/common-developed-power",
+          "time_s": 6309.288519931551,
+          "rank": 7,
+          "gap_to_best_ai_s": 26.687035569186264
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MONZA/43/daniel_enchantier/common-developed-power",
+          "time_s": 6310.974862125456,
+          "rank": 8,
+          "gap_to_best_ai_s": 28.373377763091412
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MONZA/43/goat_tifi/common-developed-power",
+          "time_s": 6337.0730058912595,
+          "rank": 9,
+          "gap_to_best_ai_s": 54.47152152889521
+        }
+      }
+    },
+    {
+      "circuit": "MONZA",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/MONZA/82/balanced_reference/common-developed-power",
+        "time_s": 6250.010726950444,
+        "rank": 3,
+        "gap_to_best_ai_s": 5.357340221343293
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MONZA/82/balanced_reference/common-developed-shortcut",
+        "time_s": 6429.926016996624,
+        "rank": 10,
+        "gap_to_best_ai_s": 185.2726302675228
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MONZA/82/franz_hermann/common-developed-power",
+          "time_s": 6245.718392596313,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.0650058672117666
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MONZA/82/charles_leclair/common-developed-power",
+          "time_s": 6244.653386729101,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.0650058672117666
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MONZA/82/luis_amilton/common-developed-power",
+          "time_s": 6261.159996376328,
+          "rank": 4,
+          "gap_to_best_ai_s": 16.50660964722738
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MONZA/82/smooth_operator/common-developed-power",
+          "time_s": 6258.874200734417,
+          "rank": 3,
+          "gap_to_best_ai_s": 14.220814005316242
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MONZA/82/isa_kadjar/common-developed-power",
+          "time_s": 6269.815691409133,
+          "rank": 6,
+          "gap_to_best_ai_s": 25.16230468003232
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MONZA/82/pedro_gaseoso/common-developed-power",
+          "time_s": 6267.574482489902,
+          "rank": 5,
+          "gap_to_best_ai_s": 22.92109576080111
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MONZA/82/battery_voltas/common-developed-power",
+          "time_s": 6272.554017341923,
+          "rank": 7,
+          "gap_to_best_ai_s": 27.90063061282217
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MONZA/82/daniel_enchantier/common-developed-power",
+          "time_s": 6273.485640009455,
+          "rank": 8,
+          "gap_to_best_ai_s": 28.832253280354053
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MONZA/82/goat_tifi/common-developed-power",
+          "time_s": 6300.494533871965,
+          "rank": 9,
+          "gap_to_best_ai_s": 55.84114714286443
+        }
+      }
+    },
+    {
+      "circuit": "ZANDVOORT",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/ZANDVOORT/24/balanced_reference/common-developed-power",
+        "time_s": 7376.642848676694,
+        "rank": 7,
+        "gap_to_best_ai_s": 5.819947844607668
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/ZANDVOORT/24/balanced_reference/common-developed-shortcut",
+        "time_s": 7468.755125927583,
+        "rank": 10,
+        "gap_to_best_ai_s": 97.93222509549742
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/ZANDVOORT/24/franz_hermann/common-developed-power",
+          "time_s": 7375.947050542743,
+          "rank": 6,
+          "gap_to_best_ai_s": 5.124149710657548
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/ZANDVOORT/24/charles_leclair/common-developed-power",
+          "time_s": 7380.12239085293,
+          "rank": 8,
+          "gap_to_best_ai_s": 9.299490020844132
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/ZANDVOORT/24/luis_amilton/common-developed-power",
+          "time_s": 7372.135317334298,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.3124165022118177
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/ZANDVOORT/24/smooth_operator/common-developed-power",
+          "time_s": 7373.764064897766,
+          "rank": 3,
+          "gap_to_best_ai_s": 2.9411640656799136
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/ZANDVOORT/24/isa_kadjar/common-developed-power",
+          "time_s": 7382.242742940063,
+          "rank": 9,
+          "gap_to_best_ai_s": 11.419842107977274
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/ZANDVOORT/24/pedro_gaseoso/common-developed-power",
+          "time_s": 7375.9328092302,
+          "rank": 5,
+          "gap_to_best_ai_s": 5.109908398114385
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/ZANDVOORT/24/battery_voltas/common-developed-power",
+          "time_s": 7370.822900832086,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.3124165022118177
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/ZANDVOORT/24/daniel_enchantier/common-developed-power",
+          "time_s": 7376.854111571791,
+          "rank": 7,
+          "gap_to_best_ai_s": 6.031210739704875
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/ZANDVOORT/24/goat_tifi/common-developed-power",
+          "time_s": 7375.712101771466,
+          "rank": 4,
+          "gap_to_best_ai_s": 4.889200939380316
+        }
+      }
+    },
+    {
+      "circuit": "ZANDVOORT",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/ZANDVOORT/43/balanced_reference/common-developed-power",
+        "time_s": 7381.06752764213,
+        "rank": 5,
+        "gap_to_best_ai_s": 4.302749948739802
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/ZANDVOORT/43/balanced_reference/common-developed-shortcut",
+        "time_s": 7438.941233920912,
+        "rank": 10,
+        "gap_to_best_ai_s": 62.17645622752207
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/ZANDVOORT/43/franz_hermann/common-developed-power",
+          "time_s": 7379.950750417797,
+          "rank": 4,
+          "gap_to_best_ai_s": 3.185972724407293
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/ZANDVOORT/43/charles_leclair/common-developed-power",
+          "time_s": 7384.245403578158,
+          "rank": 8,
+          "gap_to_best_ai_s": 7.480625884768415
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/ZANDVOORT/43/luis_amilton/common-developed-power",
+          "time_s": 7377.9665907944045,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.2018131010145225
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/ZANDVOORT/43/smooth_operator/common-developed-power",
+          "time_s": 7378.614907869191,
+          "rank": 3,
+          "gap_to_best_ai_s": 1.8501301758005866
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/ZANDVOORT/43/isa_kadjar/common-developed-power",
+          "time_s": 7387.882819346451,
+          "rank": 9,
+          "gap_to_best_ai_s": 11.118041653060573
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/ZANDVOORT/43/pedro_gaseoso/common-developed-power",
+          "time_s": 7382.28216803954,
+          "rank": 5,
+          "gap_to_best_ai_s": 5.517390346150023
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/ZANDVOORT/43/battery_voltas/common-developed-power",
+          "time_s": 7376.76477769339,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.2018131010145225
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/ZANDVOORT/43/daniel_enchantier/common-developed-power",
+          "time_s": 7382.679955935132,
+          "rank": 6,
+          "gap_to_best_ai_s": 5.915178241742069
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/ZANDVOORT/43/goat_tifi/common-developed-power",
+          "time_s": 7382.870158778184,
+          "rank": 7,
+          "gap_to_best_ai_s": 6.105381084794317
+        }
+      }
+    },
+    {
+      "circuit": "ZANDVOORT",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/ZANDVOORT/82/balanced_reference/common-developed-power",
+        "time_s": 7381.568408593475,
+        "rank": 2,
+        "gap_to_best_ai_s": 2.7336360772142143
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/ZANDVOORT/82/balanced_reference/common-developed-shortcut",
+        "time_s": 7433.469733397818,
+        "rank": 10,
+        "gap_to_best_ai_s": 54.63496088155716
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/ZANDVOORT/82/franz_hermann/common-developed-power",
+          "time_s": 7378.834772516261,
+          "rank": 1,
+          "gap_to_best_ai_s": -2.9143430492804328
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/ZANDVOORT/82/charles_leclair/common-developed-power",
+          "time_s": 7381.749115565542,
+          "rank": 2,
+          "gap_to_best_ai_s": 2.9143430492804328
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/ZANDVOORT/82/luis_amilton/common-developed-power",
+          "time_s": 7382.630154839929,
+          "rank": 3,
+          "gap_to_best_ai_s": 3.7953823236675817
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/ZANDVOORT/82/smooth_operator/common-developed-power",
+          "time_s": 7383.57912123561,
+          "rank": 4,
+          "gap_to_best_ai_s": 4.744348719348636
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/ZANDVOORT/82/isa_kadjar/common-developed-power",
+          "time_s": 7393.245336548777,
+          "rank": 8,
+          "gap_to_best_ai_s": 14.41056403251605
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/ZANDVOORT/82/pedro_gaseoso/common-developed-power",
+          "time_s": 7388.283996468158,
+          "rank": 6,
+          "gap_to_best_ai_s": 9.449223951896784
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/ZANDVOORT/82/battery_voltas/common-developed-power",
+          "time_s": 7384.106082908519,
+          "rank": 5,
+          "gap_to_best_ai_s": 5.271310392257874
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/ZANDVOORT/82/daniel_enchantier/common-developed-power",
+          "time_s": 7389.729505138479,
+          "rank": 7,
+          "gap_to_best_ai_s": 10.894732622217816
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/ZANDVOORT/82/goat_tifi/common-developed-power",
+          "time_s": 7394.213158902327,
+          "rank": 9,
+          "gap_to_best_ai_s": 15.378386386066268
+        }
+      }
+    },
+    {
+      "circuit": "SPIELBERG",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/SPIELBERG/24/balanced_reference/common-developed-power",
+        "time_s": 6554.959359955809,
+        "rank": 3,
+        "gap_to_best_ai_s": 3.0215185965407727
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SPIELBERG/24/balanced_reference/common-developed-shortcut",
+        "time_s": 6742.040894509845,
+        "rank": 10,
+        "gap_to_best_ai_s": 190.10305315057667
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SPIELBERG/24/franz_hermann/common-developed-power",
+          "time_s": 6552.050324284844,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.11248292557502282
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SPIELBERG/24/charles_leclair/common-developed-power",
+          "time_s": 6551.9378413592685,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.11248292557502282
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SPIELBERG/24/luis_amilton/common-developed-power",
+          "time_s": 6561.172277884027,
+          "rank": 4,
+          "gap_to_best_ai_s": 9.234436524758166
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SPIELBERG/24/smooth_operator/common-developed-power",
+          "time_s": 6560.799747235869,
+          "rank": 3,
+          "gap_to_best_ai_s": 8.861905876600758
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SPIELBERG/24/isa_kadjar/common-developed-power",
+          "time_s": 6571.475922297173,
+          "rank": 7,
+          "gap_to_best_ai_s": 19.53808093790485
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SPIELBERG/24/pedro_gaseoso/common-developed-power",
+          "time_s": 6567.348852654155,
+          "rank": 5,
+          "gap_to_best_ai_s": 15.41101129488652
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SPIELBERG/24/battery_voltas/common-developed-power",
+          "time_s": 6567.685168525171,
+          "rank": 6,
+          "gap_to_best_ai_s": 15.747327165902789
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SPIELBERG/24/daniel_enchantier/common-developed-power",
+          "time_s": 6571.753713321606,
+          "rank": 8,
+          "gap_to_best_ai_s": 19.81587196233704
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SPIELBERG/24/goat_tifi/common-developed-power",
+          "time_s": 6589.6749418713,
+          "rank": 9,
+          "gap_to_best_ai_s": 37.73710051203125
+        }
+      }
+    },
+    {
+      "circuit": "SPIELBERG",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/SPIELBERG/43/balanced_reference/common-developed-power",
+        "time_s": 6547.116621252239,
+        "rank": 3,
+        "gap_to_best_ai_s": 4.068765120561693
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SPIELBERG/43/balanced_reference/common-developed-shortcut",
+        "time_s": 6693.998476606017,
+        "rank": 10,
+        "gap_to_best_ai_s": 150.9506204743393
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SPIELBERG/43/franz_hermann/common-developed-power",
+          "time_s": 6543.799370525261,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.7515143935834203
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SPIELBERG/43/charles_leclair/common-developed-power",
+          "time_s": 6543.047856131678,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.7515143935834203
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SPIELBERG/43/luis_amilton/common-developed-power",
+          "time_s": 6555.347266849896,
+          "rank": 4,
+          "gap_to_best_ai_s": 12.299410718218496
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SPIELBERG/43/smooth_operator/common-developed-power",
+          "time_s": 6554.555489297004,
+          "rank": 3,
+          "gap_to_best_ai_s": 11.507633165326297
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SPIELBERG/43/isa_kadjar/common-developed-power",
+          "time_s": 6565.715319043091,
+          "rank": 7,
+          "gap_to_best_ai_s": 22.667462911413168
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SPIELBERG/43/pedro_gaseoso/common-developed-power",
+          "time_s": 6562.384127386821,
+          "rank": 5,
+          "gap_to_best_ai_s": 19.3362712551434
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SPIELBERG/43/battery_voltas/common-developed-power",
+          "time_s": 6563.122809715781,
+          "rank": 6,
+          "gap_to_best_ai_s": 20.07495358410324
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SPIELBERG/43/daniel_enchantier/common-developed-power",
+          "time_s": 6567.0932032825485,
+          "rank": 8,
+          "gap_to_best_ai_s": 24.04534715087084
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SPIELBERG/43/goat_tifi/common-developed-power",
+          "time_s": 6588.819207979608,
+          "rank": 9,
+          "gap_to_best_ai_s": 45.77135184793042
+        }
+      }
+    },
+    {
+      "circuit": "SPIELBERG",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/SPIELBERG/82/balanced_reference/common-developed-power",
+        "time_s": 6512.932768724596,
+        "rank": 3,
+        "gap_to_best_ai_s": 4.5773295514445635
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SPIELBERG/82/balanced_reference/common-developed-shortcut",
+        "time_s": 6684.535881091486,
+        "rank": 10,
+        "gap_to_best_ai_s": 176.1804419183345
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SPIELBERG/82/franz_hermann/common-developed-power",
+          "time_s": 6509.534249347446,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.1788101742949948
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SPIELBERG/82/charles_leclair/common-developed-power",
+          "time_s": 6508.355439173151,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.1788101742949948
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SPIELBERG/82/luis_amilton/common-developed-power",
+          "time_s": 6522.841499981787,
+          "rank": 4,
+          "gap_to_best_ai_s": 14.486060808635557
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SPIELBERG/82/smooth_operator/common-developed-power",
+          "time_s": 6521.574505432475,
+          "rank": 3,
+          "gap_to_best_ai_s": 13.219066259323881
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SPIELBERG/82/isa_kadjar/common-developed-power",
+          "time_s": 6532.454096573693,
+          "rank": 7,
+          "gap_to_best_ai_s": 24.098657400541924
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SPIELBERG/82/pedro_gaseoso/common-developed-power",
+          "time_s": 6529.667591402674,
+          "rank": 5,
+          "gap_to_best_ai_s": 21.312152229522326
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SPIELBERG/82/battery_voltas/common-developed-power",
+          "time_s": 6531.532934201146,
+          "rank": 6,
+          "gap_to_best_ai_s": 23.177495027995064
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SPIELBERG/82/daniel_enchantier/common-developed-power",
+          "time_s": 6534.721305452516,
+          "rank": 8,
+          "gap_to_best_ai_s": 26.365866279365036
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SPIELBERG/82/goat_tifi/common-developed-power",
+          "time_s": 6559.766009809189,
+          "rank": 9,
+          "gap_to_best_ai_s": 51.410570636037846
+        }
+      }
+    },
+    {
+      "circuit": "MEXICO",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/MEXICO/24/balanced_reference/common-developed-power",
+        "time_s": 7565.994428476816,
+        "rank": 2,
+        "gap_to_best_ai_s": 2.1322317234162256
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MEXICO/24/balanced_reference/common-developed-shortcut",
+        "time_s": 7634.152473568558,
+        "rank": 10,
+        "gap_to_best_ai_s": 70.290276815158
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MEXICO/24/franz_hermann/common-developed-power",
+          "time_s": 7563.8621967534,
+          "rank": 1,
+          "gap_to_best_ai_s": -3.3266485586964336
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MEXICO/24/charles_leclair/common-developed-power",
+          "time_s": 7567.188845312096,
+          "rank": 2,
+          "gap_to_best_ai_s": 3.3266485586964336
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MEXICO/24/luis_amilton/common-developed-power",
+          "time_s": 7567.698781921262,
+          "rank": 3,
+          "gap_to_best_ai_s": 3.836585167861813
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MEXICO/24/smooth_operator/common-developed-power",
+          "time_s": 7567.804933523581,
+          "rank": 4,
+          "gap_to_best_ai_s": 3.942736770181
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MEXICO/24/isa_kadjar/common-developed-power",
+          "time_s": 7575.881942189289,
+          "rank": 7,
+          "gap_to_best_ai_s": 12.01974543588858
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MEXICO/24/pedro_gaseoso/common-developed-power",
+          "time_s": 7572.803996020782,
+          "rank": 6,
+          "gap_to_best_ai_s": 8.941799267381612
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MEXICO/24/battery_voltas/common-developed-power",
+          "time_s": 7569.839997815562,
+          "rank": 5,
+          "gap_to_best_ai_s": 5.977801062162143
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MEXICO/24/daniel_enchantier/common-developed-power",
+          "time_s": 7576.324429521229,
+          "rank": 8,
+          "gap_to_best_ai_s": 12.462232767828937
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MEXICO/24/goat_tifi/common-developed-power",
+          "time_s": 7587.844365320193,
+          "rank": 9,
+          "gap_to_best_ai_s": 23.982168566793007
+        }
+      }
+    },
+    {
+      "circuit": "MEXICO",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/MEXICO/43/balanced_reference/common-developed-power",
+        "time_s": 7575.590374352092,
+        "rank": 4,
+        "gap_to_best_ai_s": 2.027624388926597
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MEXICO/43/balanced_reference/common-developed-shortcut",
+        "time_s": 7601.494406105503,
+        "rank": 10,
+        "gap_to_best_ai_s": 27.931656142337488
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MEXICO/43/franz_hermann/common-developed-power",
+          "time_s": 7573.5627499631655,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.5146776610527013
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MEXICO/43/charles_leclair/common-developed-power",
+          "time_s": 7577.541902985195,
+          "rank": 5,
+          "gap_to_best_ai_s": 3.979153022029095
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MEXICO/43/luis_amilton/common-developed-power",
+          "time_s": 7575.0822773917425,
+          "rank": 3,
+          "gap_to_best_ai_s": 1.519527428577021
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MEXICO/43/smooth_operator/common-developed-power",
+          "time_s": 7575.777904117565,
+          "rank": 4,
+          "gap_to_best_ai_s": 2.2151541543998974
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MEXICO/43/isa_kadjar/common-developed-power",
+          "time_s": 7584.009639784793,
+          "rank": 8,
+          "gap_to_best_ai_s": 10.446889821627337
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MEXICO/43/pedro_gaseoso/common-developed-power",
+          "time_s": 7580.422439083287,
+          "rank": 6,
+          "gap_to_best_ai_s": 6.859689120121402
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MEXICO/43/battery_voltas/common-developed-power",
+          "time_s": 7575.077427624218,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.5146776610527013
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MEXICO/43/daniel_enchantier/common-developed-power",
+          "time_s": 7582.940050747538,
+          "rank": 7,
+          "gap_to_best_ai_s": 9.377300784372892
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MEXICO/43/goat_tifi/common-developed-power",
+          "time_s": 7591.693012476725,
+          "rank": 9,
+          "gap_to_best_ai_s": 18.1302625135595
+        }
+      }
+    },
+    {
+      "circuit": "MEXICO",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/MEXICO/82/balanced_reference/common-developed-power",
+        "time_s": 7585.026377701639,
+        "rank": 5,
+        "gap_to_best_ai_s": 2.9203985242675117
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MEXICO/82/balanced_reference/common-developed-shortcut",
+        "time_s": 7595.377864352314,
+        "rank": 9,
+        "gap_to_best_ai_s": 13.271885174942327
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MEXICO/82/franz_hermann/common-developed-power",
+          "time_s": 7583.186690492053,
+          "rank": 3,
+          "gap_to_best_ai_s": 1.080711314681139
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MEXICO/82/charles_leclair/common-developed-power",
+          "time_s": 7587.354114885789,
+          "rank": 5,
+          "gap_to_best_ai_s": 5.248135708417976
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MEXICO/82/luis_amilton/common-developed-power",
+          "time_s": 7583.153216099186,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.0472369218141466
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MEXICO/82/smooth_operator/common-developed-power",
+          "time_s": 7584.249176417458,
+          "rank": 4,
+          "gap_to_best_ai_s": 2.14319724008692
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MEXICO/82/isa_kadjar/common-developed-power",
+          "time_s": 7592.088736538235,
+          "rank": 8,
+          "gap_to_best_ai_s": 9.982757360863616
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MEXICO/82/pedro_gaseoso/common-developed-power",
+          "time_s": 7588.381890541462,
+          "rank": 6,
+          "gap_to_best_ai_s": 6.275911364090462
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MEXICO/82/battery_voltas/common-developed-power",
+          "time_s": 7582.105979177371,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.0472369218141466
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MEXICO/82/daniel_enchantier/common-developed-power",
+          "time_s": 7590.176130052579,
+          "rank": 7,
+          "gap_to_best_ai_s": 8.070150875207219
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MEXICO/82/goat_tifi/common-developed-power",
+          "time_s": 7596.656925969338,
+          "rank": 9,
+          "gap_to_best_ai_s": 14.550946791966453
+        }
+      }
+    },
+    {
+      "circuit": "MONACO",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/MONACO/24/balanced_reference/common-developed-power",
+        "time_s": 6652.187555682205,
+        "rank": 2,
+        "gap_to_best_ai_s": 2.94554503614836
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MONACO/24/balanced_reference/common-developed-shortcut",
+        "time_s": 6685.361322059662,
+        "rank": 10,
+        "gap_to_best_ai_s": 36.11931141360492
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MONACO/24/franz_hermann/common-developed-power",
+          "time_s": 6649.242010646057,
+          "rank": 1,
+          "gap_to_best_ai_s": -3.108469382689691
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MONACO/24/charles_leclair/common-developed-power",
+          "time_s": 6652.3504800287465,
+          "rank": 2,
+          "gap_to_best_ai_s": 3.108469382689691
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MONACO/24/luis_amilton/common-developed-power",
+          "time_s": 6657.321751723878,
+          "rank": 4,
+          "gap_to_best_ai_s": 8.079741077821382
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MONACO/24/smooth_operator/common-developed-power",
+          "time_s": 6656.360616543826,
+          "rank": 3,
+          "gap_to_best_ai_s": 7.118605897769157
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MONACO/24/isa_kadjar/common-developed-power",
+          "time_s": 6663.981031528582,
+          "rank": 6,
+          "gap_to_best_ai_s": 14.739020882525438
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MONACO/24/pedro_gaseoso/common-developed-power",
+          "time_s": 6662.86234357183,
+          "rank": 5,
+          "gap_to_best_ai_s": 13.620332925773255
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MONACO/24/battery_voltas/common-developed-power",
+          "time_s": 6669.446301952257,
+          "rank": 8,
+          "gap_to_best_ai_s": 20.204291306200503
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MONACO/24/daniel_enchantier/common-developed-power",
+          "time_s": 6667.154200656455,
+          "rank": 7,
+          "gap_to_best_ai_s": 17.912190010398263
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MONACO/24/goat_tifi/common-developed-power",
+          "time_s": 6683.102020178655,
+          "rank": 9,
+          "gap_to_best_ai_s": 33.86000953259827
+        }
+      }
+    },
+    {
+      "circuit": "MONACO",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/MONACO/43/balanced_reference/common-developed-power",
+        "time_s": 6646.52948699966,
+        "rank": 2,
+        "gap_to_best_ai_s": 2.304371240261389
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MONACO/43/balanced_reference/common-developed-shortcut",
+        "time_s": 6646.835908840229,
+        "rank": 2,
+        "gap_to_best_ai_s": 2.610793080831172
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MONACO/43/franz_hermann/common-developed-power",
+          "time_s": 6644.225115759398,
+          "rank": 1,
+          "gap_to_best_ai_s": -3.1673828292441613
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MONACO/43/charles_leclair/common-developed-power",
+          "time_s": 6647.392498588642,
+          "rank": 2,
+          "gap_to_best_ai_s": 3.1673828292441613
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MONACO/43/luis_amilton/common-developed-power",
+          "time_s": 6650.136594852534,
+          "rank": 4,
+          "gap_to_best_ai_s": 5.911479093135313
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MONACO/43/smooth_operator/common-developed-power",
+          "time_s": 6649.765831715604,
+          "rank": 3,
+          "gap_to_best_ai_s": 5.540715956205531
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MONACO/43/isa_kadjar/common-developed-power",
+          "time_s": 6657.497798877642,
+          "rank": 6,
+          "gap_to_best_ai_s": 13.272683118243549
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MONACO/43/pedro_gaseoso/common-developed-power",
+          "time_s": 6656.053000630619,
+          "rank": 5,
+          "gap_to_best_ai_s": 11.827884871220704
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MONACO/43/battery_voltas/common-developed-power",
+          "time_s": 6661.341811959329,
+          "rank": 8,
+          "gap_to_best_ai_s": 17.11669619993063
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MONACO/43/daniel_enchantier/common-developed-power",
+          "time_s": 6659.15500970057,
+          "rank": 7,
+          "gap_to_best_ai_s": 14.92989394117194
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MONACO/43/goat_tifi/common-developed-power",
+          "time_s": 6674.318548106134,
+          "rank": 9,
+          "gap_to_best_ai_s": 30.093432346735426
+        }
+      }
+    },
+    {
+      "circuit": "MONACO",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/MONACO/82/balanced_reference/common-developed-power",
+        "time_s": 6629.768560343868,
+        "rank": 2,
+        "gap_to_best_ai_s": 2.2286534655422656
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/MONACO/82/balanced_reference/common-developed-shortcut",
+        "time_s": 6639.304971535387,
+        "rank": 6,
+        "gap_to_best_ai_s": 11.765064657061885
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/MONACO/82/franz_hermann/common-developed-power",
+          "time_s": 6627.539906878325,
+          "rank": 1,
+          "gap_to_best_ai_s": -3.291697056554767
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/MONACO/82/charles_leclair/common-developed-power",
+          "time_s": 6630.83160393488,
+          "rank": 2,
+          "gap_to_best_ai_s": 3.291697056554767
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/MONACO/82/luis_amilton/common-developed-power",
+          "time_s": 6632.199871720012,
+          "rank": 3,
+          "gap_to_best_ai_s": 4.659964841686815
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/MONACO/82/smooth_operator/common-developed-power",
+          "time_s": 6632.20986543185,
+          "rank": 4,
+          "gap_to_best_ai_s": 4.669958553524339
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/MONACO/82/isa_kadjar/common-developed-power",
+          "time_s": 6639.669245858183,
+          "rank": 6,
+          "gap_to_best_ai_s": 12.129338979857494
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/MONACO/82/pedro_gaseoso/common-developed-power",
+          "time_s": 6637.672225641456,
+          "rank": 5,
+          "gap_to_best_ai_s": 10.13231876313057
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/MONACO/82/battery_voltas/common-developed-power",
+          "time_s": 6642.873600126473,
+          "rank": 8,
+          "gap_to_best_ai_s": 15.333693248147938
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/MONACO/82/daniel_enchantier/common-developed-power",
+          "time_s": 6640.560014287174,
+          "rank": 7,
+          "gap_to_best_ai_s": 13.020107408849071
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/MONACO/82/goat_tifi/common-developed-power",
+          "time_s": 6653.479709311056,
+          "rank": 9,
+          "gap_to_best_ai_s": 25.939802432730175
+        }
+      }
+    },
+    {
+      "circuit": "SPA",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/SPA/24/balanced_reference/common-developed-power",
+        "time_s": 6662.572517196303,
+        "rank": 3,
+        "gap_to_best_ai_s": 5.4534444158571205
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SPA/24/balanced_reference/common-developed-shortcut",
+        "time_s": 6869.367737517123,
+        "rank": 10,
+        "gap_to_best_ai_s": 212.2486647366768
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SPA/24/franz_hermann/common-developed-power",
+          "time_s": 6657.119072780446,
+          "rank": 1,
+          "gap_to_best_ai_s": -1.2383176276471204
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SPA/24/charles_leclair/common-developed-power",
+          "time_s": 6658.357390408093,
+          "rank": 2,
+          "gap_to_best_ai_s": 1.2383176276471204
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SPA/24/luis_amilton/common-developed-power",
+          "time_s": 6667.274205408362,
+          "rank": 4,
+          "gap_to_best_ai_s": 10.155132627915918
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SPA/24/smooth_operator/common-developed-power",
+          "time_s": 6666.975518978304,
+          "rank": 3,
+          "gap_to_best_ai_s": 9.856446197857622
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SPA/24/isa_kadjar/common-developed-power",
+          "time_s": 6676.951877367947,
+          "rank": 7,
+          "gap_to_best_ai_s": 19.832804587501414
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SPA/24/pedro_gaseoso/common-developed-power",
+          "time_s": 6674.604797228635,
+          "rank": 6,
+          "gap_to_best_ai_s": 17.485724448189103
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SPA/24/battery_voltas/common-developed-power",
+          "time_s": 6674.237144087134,
+          "rank": 5,
+          "gap_to_best_ai_s": 17.118071306687852
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SPA/24/daniel_enchantier/common-developed-power",
+          "time_s": 6678.654974048994,
+          "rank": 8,
+          "gap_to_best_ai_s": 21.535901268547605
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SPA/24/goat_tifi/common-developed-power",
+          "time_s": 6697.854855188705,
+          "rank": 9,
+          "gap_to_best_ai_s": 40.73578240825918
+        }
+      }
+    },
+    {
+      "circuit": "SPA",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/SPA/43/balanced_reference/common-developed-power",
+        "time_s": 6648.041153545473,
+        "rank": 3,
+        "gap_to_best_ai_s": 5.108926219866589
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SPA/43/balanced_reference/common-developed-shortcut",
+        "time_s": 6823.416325375366,
+        "rank": 10,
+        "gap_to_best_ai_s": 180.48409804975927
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SPA/43/franz_hermann/common-developed-power",
+          "time_s": 6642.981631483972,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.049404158365177864
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SPA/43/charles_leclair/common-developed-power",
+          "time_s": 6642.932227325607,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.049404158365177864
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SPA/43/luis_amilton/common-developed-power",
+          "time_s": 6655.453174478465,
+          "rank": 4,
+          "gap_to_best_ai_s": 12.520947152858753
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SPA/43/smooth_operator/common-developed-power",
+          "time_s": 6654.59468604244,
+          "rank": 3,
+          "gap_to_best_ai_s": 11.662458716833498
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SPA/43/isa_kadjar/common-developed-power",
+          "time_s": 6664.908591681364,
+          "rank": 7,
+          "gap_to_best_ai_s": 21.97636435575714
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SPA/43/pedro_gaseoso/common-developed-power",
+          "time_s": 6663.121487029614,
+          "rank": 6,
+          "gap_to_best_ai_s": 20.18925970400778
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SPA/43/battery_voltas/common-developed-power",
+          "time_s": 6662.5426807720505,
+          "rank": 5,
+          "gap_to_best_ai_s": 19.6104534464439
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SPA/43/daniel_enchantier/common-developed-power",
+          "time_s": 6668.267900373549,
+          "rank": 8,
+          "gap_to_best_ai_s": 25.33567304794269
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SPA/43/goat_tifi/common-developed-power",
+          "time_s": 6691.325712239409,
+          "rank": 9,
+          "gap_to_best_ai_s": 48.39348491380224
+        }
+      }
+    },
+    {
+      "circuit": "SPA",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/SPA/82/balanced_reference/common-developed-power",
+        "time_s": 6613.6029263535265,
+        "rank": 3,
+        "gap_to_best_ai_s": 5.9886357475379555
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SPA/82/balanced_reference/common-developed-shortcut",
+        "time_s": 6813.806199472054,
+        "rank": 10,
+        "gap_to_best_ai_s": 206.1919088660652
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SPA/82/franz_hermann/common-developed-power",
+          "time_s": 6607.614290605989,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.005581814694778586
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SPA/82/charles_leclair/common-developed-power",
+          "time_s": 6607.619872420683,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.005581814694778586
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SPA/82/luis_amilton/common-developed-power",
+          "time_s": 6621.24303139335,
+          "rank": 4,
+          "gap_to_best_ai_s": 13.628740787361494
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SPA/82/smooth_operator/common-developed-power",
+          "time_s": 6620.517503616951,
+          "rank": 3,
+          "gap_to_best_ai_s": 12.903213010962645
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SPA/82/isa_kadjar/common-developed-power",
+          "time_s": 6630.980325308148,
+          "rank": 7,
+          "gap_to_best_ai_s": 23.366034702159595
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SPA/82/pedro_gaseoso/common-developed-power",
+          "time_s": 6629.733980413795,
+          "rank": 5,
+          "gap_to_best_ai_s": 22.119689807806026
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SPA/82/battery_voltas/common-developed-power",
+          "time_s": 6630.795884279222,
+          "rank": 6,
+          "gap_to_best_ai_s": 23.181593673233692
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SPA/82/daniel_enchantier/common-developed-power",
+          "time_s": 6634.726376675506,
+          "rank": 8,
+          "gap_to_best_ai_s": 27.112086069517318
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SPA/82/goat_tifi/common-developed-power",
+          "time_s": 6661.219548898613,
+          "rank": 9,
+          "gap_to_best_ai_s": 53.60525829262406
+        }
+      }
+    },
+    {
+      "circuit": "SAOPAULO",
+      "budget": 24,
+      "free": {
+        "case_id": "III/joint-v1/SAOPAULO/24/balanced_reference/common-developed-power",
+        "time_s": 7013.324886479921,
+        "rank": 7,
+        "gap_to_best_ai_s": 7.11592367229423
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SAOPAULO/24/balanced_reference/common-developed-shortcut",
+        "time_s": 7093.830241419186,
+        "rank": 10,
+        "gap_to_best_ai_s": 87.62127861155932
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SAOPAULO/24/franz_hermann/common-developed-power",
+          "time_s": 7011.282530926319,
+          "rank": 4,
+          "gap_to_best_ai_s": 5.073568118692492
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SAOPAULO/24/charles_leclair/common-developed-power",
+          "time_s": 7013.783215256401,
+          "rank": 7,
+          "gap_to_best_ai_s": 7.574252448774132
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SAOPAULO/24/luis_amilton/common-developed-power",
+          "time_s": 7009.290525278767,
+          "rank": 2,
+          "gap_to_best_ai_s": 3.081562471140387
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SAOPAULO/24/smooth_operator/common-developed-power",
+          "time_s": 7010.443120092551,
+          "rank": 3,
+          "gap_to_best_ai_s": 4.2341572849245495
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SAOPAULO/24/isa_kadjar/common-developed-power",
+          "time_s": 7017.69427764796,
+          "rank": 9,
+          "gap_to_best_ai_s": 11.485314840333558
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SAOPAULO/24/pedro_gaseoso/common-developed-power",
+          "time_s": 7012.818775686401,
+          "rank": 5,
+          "gap_to_best_ai_s": 6.609812878774392
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SAOPAULO/24/battery_voltas/common-developed-power",
+          "time_s": 7006.208962807626,
+          "rank": 1,
+          "gap_to_best_ai_s": -3.081562471140387
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SAOPAULO/24/daniel_enchantier/common-developed-power",
+          "time_s": 7013.220697528636,
+          "rank": 6,
+          "gap_to_best_ai_s": 7.011734721009816
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SAOPAULO/24/goat_tifi/common-developed-power",
+          "time_s": 7014.158049167528,
+          "rank": 8,
+          "gap_to_best_ai_s": 7.94908635990123
+        }
+      }
+    },
+    {
+      "circuit": "SAOPAULO",
+      "budget": 43,
+      "free": {
+        "case_id": "III/joint-v1/SAOPAULO/43/balanced_reference/common-developed-power",
+        "time_s": 7011.282349031517,
+        "rank": 6,
+        "gap_to_best_ai_s": 5.94068291824442
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SAOPAULO/43/balanced_reference/common-developed-shortcut",
+        "time_s": 7069.963858855902,
+        "rank": 10,
+        "gap_to_best_ai_s": 64.62219274262952
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SAOPAULO/43/franz_hermann/common-developed-power",
+          "time_s": 7009.106157764732,
+          "rank": 4,
+          "gap_to_best_ai_s": 3.764491651460048
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SAOPAULO/43/charles_leclair/common-developed-power",
+          "time_s": 7011.116116686837,
+          "rank": 5,
+          "gap_to_best_ai_s": 5.774450573564536
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SAOPAULO/43/luis_amilton/common-developed-power",
+          "time_s": 7007.3996950092,
+          "rank": 2,
+          "gap_to_best_ai_s": 2.0580288959272366
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SAOPAULO/43/smooth_operator/common-developed-power",
+          "time_s": 7008.891287581713,
+          "rank": 3,
+          "gap_to_best_ai_s": 3.5496214684408187
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SAOPAULO/43/isa_kadjar/common-developed-power",
+          "time_s": 7016.538547943917,
+          "rank": 9,
+          "gap_to_best_ai_s": 11.196881830644998
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SAOPAULO/43/pedro_gaseoso/common-developed-power",
+          "time_s": 7012.066000024338,
+          "rank": 6,
+          "gap_to_best_ai_s": 6.724333911065514
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SAOPAULO/43/battery_voltas/common-developed-power",
+          "time_s": 7005.341666113272,
+          "rank": 1,
+          "gap_to_best_ai_s": -2.0580288959272366
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SAOPAULO/43/daniel_enchantier/common-developed-power",
+          "time_s": 7012.522273393602,
+          "rank": 7,
+          "gap_to_best_ai_s": 7.180607280329241
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SAOPAULO/43/goat_tifi/common-developed-power",
+          "time_s": 7013.195127714239,
+          "rank": 8,
+          "gap_to_best_ai_s": 7.8534616009665115
+        }
+      }
+    },
+    {
+      "circuit": "SAOPAULO",
+      "budget": 82,
+      "free": {
+        "case_id": "III/joint-v1/SAOPAULO/82/balanced_reference/common-developed-power",
+        "time_s": 7009.030088769966,
+        "rank": 3,
+        "gap_to_best_ai_s": 2.921435221889624
+      },
+      "shortcut": {
+        "case_id": "III/joint-v1/SAOPAULO/82/balanced_reference/common-developed-shortcut",
+        "time_s": 7065.725987165803,
+        "rank": 10,
+        "gap_to_best_ai_s": 59.61733361772713
+      },
+      "field": {
+        "franz_hermann": {
+          "case_id": "III/joint-v1/SAOPAULO/82/franz_hermann/common-developed-power",
+          "time_s": 7006.108653548076,
+          "rank": 1,
+          "gap_to_best_ai_s": -0.26846904777812597
+        },
+        "charles_leclair": {
+          "case_id": "III/joint-v1/SAOPAULO/82/charles_leclair/common-developed-power",
+          "time_s": 7006.377122595854,
+          "rank": 2,
+          "gap_to_best_ai_s": 0.26846904777812597
+        },
+        "luis_amilton": {
+          "case_id": "III/joint-v1/SAOPAULO/82/luis_amilton/common-developed-power",
+          "time_s": 7011.369990021945,
+          "rank": 3,
+          "gap_to_best_ai_s": 5.261336473869051
+        },
+        "smooth_operator": {
+          "case_id": "III/joint-v1/SAOPAULO/82/smooth_operator/common-developed-power",
+          "time_s": 7012.024501853593,
+          "rank": 4,
+          "gap_to_best_ai_s": 5.915848305517102
+        },
+        "isa_kadjar": {
+          "case_id": "III/joint-v1/SAOPAULO/82/isa_kadjar/common-developed-power",
+          "time_s": 7022.187306424866,
+          "rank": 8,
+          "gap_to_best_ai_s": 16.07865287678942
+        },
+        "pedro_gaseoso": {
+          "case_id": "III/joint-v1/SAOPAULO/82/pedro_gaseoso/common-developed-power",
+          "time_s": 7017.494605234858,
+          "rank": 6,
+          "gap_to_best_ai_s": 11.385951686781482
+        },
+        "battery_voltas": {
+          "case_id": "III/joint-v1/SAOPAULO/82/battery_voltas/common-developed-power",
+          "time_s": 7013.009560608684,
+          "rank": 5,
+          "gap_to_best_ai_s": 6.900907060608006
+        },
+        "daniel_enchantier": {
+          "case_id": "III/joint-v1/SAOPAULO/82/daniel_enchantier/common-developed-power",
+          "time_s": 7019.216899471799,
+          "rank": 7,
+          "gap_to_best_ai_s": 13.10824592372228
+        },
+        "goat_tifi": {
+          "case_id": "III/joint-v1/SAOPAULO/82/goat_tifi/common-developed-power",
+          "time_s": 7025.314998517832,
+          "rank": 9,
+          "gap_to_best_ai_s": 19.206344969755264
+        }
+      }
+    }
+  ],
+  "actual_career": [
+    {
+      "circuit": "BARCELONA",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/BARCELONA/24/balanced_reference/career-entry-balanced",
+      "time_s": 7095.323248636401,
+      "rank": 1,
+      "gap_to_best_ai_s": -116.23588645408108
+    },
+    {
+      "circuit": "BARCELONA",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/BARCELONA/24/balanced_reference/career-entry-shortcut",
+      "time_s": 7073.911301459917,
+      "rank": 1,
+      "gap_to_best_ai_s": -137.6478336305654
+    },
+    {
+      "circuit": "BARCELONA",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/BARCELONA/43/balanced_reference/career-exit-balanced",
+      "time_s": 7408.397637199318,
+      "rank": 10,
+      "gap_to_best_ai_s": 197.73566878351176
+    },
+    {
+      "circuit": "BARCELONA",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/BARCELONA/43/balanced_reference/career-exit-shortcut",
+      "time_s": 7342.57261004108,
+      "rank": 10,
+      "gap_to_best_ai_s": 131.91064162527437
+    },
+    {
+      "circuit": "BUDAPEST",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/BUDAPEST/24/balanced_reference/career-entry-balanced",
+      "time_s": 7611.374399077934,
+      "rank": 10,
+      "gap_to_best_ai_s": 80.13653307510958
+    },
+    {
+      "circuit": "BUDAPEST",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/BUDAPEST/24/balanced_reference/career-entry-shortcut",
+      "time_s": 7599.978863388156,
+      "rank": 10,
+      "gap_to_best_ai_s": 68.74099738533187
+    },
+    {
+      "circuit": "BUDAPEST",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/BUDAPEST/43/balanced_reference/career-exit-balanced",
+      "time_s": 7673.291022744368,
+      "rank": 10,
+      "gap_to_best_ai_s": 135.90066311014198
+    },
+    {
+      "circuit": "BUDAPEST",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/BUDAPEST/43/balanced_reference/career-exit-shortcut",
+      "time_s": 7591.762392605062,
+      "rank": 10,
+      "gap_to_best_ai_s": 54.37203297083579
+    },
+    {
+      "circuit": "MELBOURNE",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/MELBOURNE/24/balanced_reference/career-entry-balanced",
+      "time_s": 6842.7341801996145,
+      "rank": 1,
+      "gap_to_best_ai_s": -73.42871037181067
+    },
+    {
+      "circuit": "MELBOURNE",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/MELBOURNE/24/balanced_reference/career-entry-shortcut",
+      "time_s": 6811.872395446137,
+      "rank": 1,
+      "gap_to_best_ai_s": -104.29049512528854
+    },
+    {
+      "circuit": "MELBOURNE",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/MELBOURNE/43/balanced_reference/career-exit-balanced",
+      "time_s": 7181.175243243944,
+      "rank": 10,
+      "gap_to_best_ai_s": 273.4381019036409
+    },
+    {
+      "circuit": "MELBOURNE",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/MELBOURNE/43/balanced_reference/career-exit-shortcut",
+      "time_s": 7097.910548410134,
+      "rank": 10,
+      "gap_to_best_ai_s": 190.17340706983032
+    },
+    {
+      "circuit": "MONTREAL",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/MONTREAL/24/balanced_reference/career-entry-balanced",
+      "time_s": 6989.086308832833,
+      "rank": 10,
+      "gap_to_best_ai_s": 146.7803854178528
+    },
+    {
+      "circuit": "MONTREAL",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/MONTREAL/24/balanced_reference/career-entry-shortcut",
+      "time_s": 6995.389808632671,
+      "rank": 10,
+      "gap_to_best_ai_s": 153.0838852176903
+    },
+    {
+      "circuit": "MONTREAL",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/MONTREAL/43/balanced_reference/career-exit-balanced",
+      "time_s": 7110.662222099714,
+      "rank": 10,
+      "gap_to_best_ai_s": 267.24337214732077
+    },
+    {
+      "circuit": "MONTREAL",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/MONTREAL/43/balanced_reference/career-exit-shortcut",
+      "time_s": 7010.786029707048,
+      "rank": 10,
+      "gap_to_best_ai_s": 167.3671797546549
+    },
+    {
+      "circuit": "SILVERSTONE",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/SILVERSTONE/24/balanced_reference/career-entry-balanced",
+      "time_s": 6766.5876608361095,
+      "rank": 10,
+      "gap_to_best_ai_s": 40.10548776147789
+    },
+    {
+      "circuit": "SILVERSTONE",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/SILVERSTONE/24/balanced_reference/career-entry-shortcut",
+      "time_s": 6749.38071913722,
+      "rank": 9,
+      "gap_to_best_ai_s": 22.89854606258814
+    },
+    {
+      "circuit": "SILVERSTONE",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/SILVERSTONE/43/balanced_reference/career-exit-balanced",
+      "time_s": 6972.770484193464,
+      "rank": 10,
+      "gap_to_best_ai_s": 256.1451882720321
+    },
+    {
+      "circuit": "SILVERSTONE",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/SILVERSTONE/43/balanced_reference/career-exit-shortcut",
+      "time_s": 6894.824744098856,
+      "rank": 10,
+      "gap_to_best_ai_s": 178.19944817742453
+    },
+    {
+      "circuit": "MONZA",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/MONZA/24/balanced_reference/career-entry-balanced",
+      "time_s": 6501.318747410484,
+      "rank": 10,
+      "gap_to_best_ai_s": 195.13774444678438
+    },
+    {
+      "circuit": "MONZA",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/MONZA/24/balanced_reference/career-entry-shortcut",
+      "time_s": 6480.960891957349,
+      "rank": 10,
+      "gap_to_best_ai_s": 174.77988899364937
+    },
+    {
+      "circuit": "MONZA",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/MONZA/43/balanced_reference/career-exit-balanced",
+      "time_s": 6499.696321085384,
+      "rank": 10,
+      "gap_to_best_ai_s": 217.0948367230194
+    },
+    {
+      "circuit": "MONZA",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/MONZA/43/balanced_reference/career-exit-shortcut",
+      "time_s": 6437.706639726652,
+      "rank": 10,
+      "gap_to_best_ai_s": 155.10515536428738
+    },
+    {
+      "circuit": "ZANDVOORT",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/ZANDVOORT/24/balanced_reference/career-entry-balanced",
+      "time_s": 7253.189488664728,
+      "rank": 1,
+      "gap_to_best_ai_s": -117.63341216735807
+    },
+    {
+      "circuit": "ZANDVOORT",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/ZANDVOORT/24/balanced_reference/career-entry-shortcut",
+      "time_s": 7230.6721788582145,
+      "rank": 1,
+      "gap_to_best_ai_s": -140.15072197387144
+    },
+    {
+      "circuit": "ZANDVOORT",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/ZANDVOORT/43/balanced_reference/career-exit-balanced",
+      "time_s": 7523.967262341448,
+      "rank": 10,
+      "gap_to_best_ai_s": 147.2024846480581
+    },
+    {
+      "circuit": "ZANDVOORT",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/ZANDVOORT/43/balanced_reference/career-exit-shortcut",
+      "time_s": 7457.978493260843,
+      "rank": 10,
+      "gap_to_best_ai_s": 81.21371556745271
+    },
+    {
+      "circuit": "SPIELBERG",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/SPIELBERG/24/balanced_reference/career-entry-balanced",
+      "time_s": 6738.634059651449,
+      "rank": 10,
+      "gap_to_best_ai_s": 186.69621829218067
+    },
+    {
+      "circuit": "SPIELBERG",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/SPIELBERG/24/balanced_reference/career-entry-shortcut",
+      "time_s": 6742.7597228291,
+      "rank": 10,
+      "gap_to_best_ai_s": 190.82188146983117
+    },
+    {
+      "circuit": "SPIELBERG",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/SPIELBERG/43/balanced_reference/career-exit-balanced",
+      "time_s": 6774.523330853266,
+      "rank": 10,
+      "gap_to_best_ai_s": 231.4754747215884
+    },
+    {
+      "circuit": "SPIELBERG",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/SPIELBERG/43/balanced_reference/career-exit-shortcut",
+      "time_s": 6695.622997806681,
+      "rank": 10,
+      "gap_to_best_ai_s": 152.57514167500358
+    },
+    {
+      "circuit": "MEXICO",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/MEXICO/24/balanced_reference/career-entry-balanced",
+      "time_s": 7616.405644568538,
+      "rank": 10,
+      "gap_to_best_ai_s": 52.54344781513828
+    },
+    {
+      "circuit": "MEXICO",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/MEXICO/24/balanced_reference/career-entry-shortcut",
+      "time_s": 7607.044051654458,
+      "rank": 10,
+      "gap_to_best_ai_s": 43.181854901057704
+    },
+    {
+      "circuit": "MEXICO",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/MEXICO/43/balanced_reference/career-exit-balanced",
+      "time_s": 7685.491118048156,
+      "rank": 10,
+      "gap_to_best_ai_s": 111.92836808499032
+    },
+    {
+      "circuit": "MEXICO",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/MEXICO/43/balanced_reference/career-exit-shortcut",
+      "time_s": 7607.303205810416,
+      "rank": 10,
+      "gap_to_best_ai_s": 33.740455847250814
+    },
+    {
+      "circuit": "MONACO",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/MONACO/24/balanced_reference/career-entry-balanced",
+      "time_s": 6892.3357222833265,
+      "rank": 10,
+      "gap_to_best_ai_s": 243.09371163726973
+    },
+    {
+      "circuit": "MONACO",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/MONACO/24/balanced_reference/career-entry-shortcut",
+      "time_s": 6900.068282002849,
+      "rank": 10,
+      "gap_to_best_ai_s": 250.82627135679195
+    },
+    {
+      "circuit": "MONACO",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/MONACO/43/balanced_reference/career-exit-balanced",
+      "time_s": 6732.443952031275,
+      "rank": 10,
+      "gap_to_best_ai_s": 88.21883627187708
+    },
+    {
+      "circuit": "MONACO",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/MONACO/43/balanced_reference/career-exit-shortcut",
+      "time_s": 6656.848430910567,
+      "rank": 6,
+      "gap_to_best_ai_s": 12.623315151168754
+    },
+    {
+      "circuit": "SPA",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/SPA/24/balanced_reference/career-entry-balanced",
+      "time_s": 6704.008443824819,
+      "rank": 10,
+      "gap_to_best_ai_s": 46.88937104437264
+    },
+    {
+      "circuit": "SPA",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/SPA/24/balanced_reference/career-entry-shortcut",
+      "time_s": 6679.062569950419,
+      "rank": 9,
+      "gap_to_best_ai_s": 21.943497169972943
+    },
+    {
+      "circuit": "SPA",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/SPA/43/balanced_reference/career-exit-balanced",
+      "time_s": 6883.017718581177,
+      "rank": 10,
+      "gap_to_best_ai_s": 240.08549125557056
+    },
+    {
+      "circuit": "SPA",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/SPA/43/balanced_reference/career-exit-shortcut",
+      "time_s": 6808.937437535997,
+      "rank": 10,
+      "gap_to_best_ai_s": 166.00521021039003
+    },
+    {
+      "circuit": "SAOPAULO",
+      "stage": "entry",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/SAOPAULO/24/balanced_reference/career-entry-balanced",
+      "time_s": 6936.795768858621,
+      "rank": 1,
+      "gap_to_best_ai_s": -69.41319394900529
+    },
+    {
+      "circuit": "SAOPAULO",
+      "stage": "entry",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/SAOPAULO/24/balanced_reference/career-entry-shortcut",
+      "time_s": 6924.518462482627,
+      "rank": 1,
+      "gap_to_best_ai_s": -81.69050032499945
+    },
+    {
+      "circuit": "SAOPAULO",
+      "stage": "exit",
+      "proposal": "balanced",
+      "case_id": "III/joint-v1/SAOPAULO/43/balanced_reference/career-exit-balanced",
+      "time_s": 7233.536490563503,
+      "rank": 10,
+      "gap_to_best_ai_s": 228.19482445023095
+    },
+    {
+      "circuit": "SAOPAULO",
+      "stage": "exit",
+      "proposal": "shortcut",
+      "case_id": "III/joint-v1/SAOPAULO/43/balanced_reference/career-exit-shortcut",
+      "time_s": 7162.162125256338,
+      "rank": 10,
+      "gap_to_best_ai_s": 156.82045914306582
+    }
+  ],
+  "three_stop_witnesses": [
+    {
+      "circuit": "BARCELONA",
+      "three_stop_time_s": 6801.196152619848,
+      "one_stop_time_s": 7408.397637199318
+    },
+    {
+      "circuit": "BUDAPEST",
+      "three_stop_time_s": 7171.336944931696,
+      "one_stop_time_s": 7673.291022744368
+    },
+    {
+      "circuit": "MELBOURNE",
+      "three_stop_time_s": 6526.4538235076425,
+      "one_stop_time_s": 7181.175243243944
+    },
+    {
+      "circuit": "MONTREAL",
+      "three_stop_time_s": 6539.041567857622,
+      "one_stop_time_s": 7110.662222099714
+    },
+    {
+      "circuit": "SILVERSTONE",
+      "three_stop_time_s": 6369.4116281498955,
+      "one_stop_time_s": 6972.770484193464
+    },
+    {
+      "circuit": "MONZA",
+      "three_stop_time_s": 6030.72065441868,
+      "one_stop_time_s": 6499.696321085384
+    },
+    {
+      "circuit": "ZANDVOORT",
+      "three_stop_time_s": 6935.427864783579,
+      "one_stop_time_s": 7523.967262341448
+    },
+    {
+      "circuit": "SPIELBERG",
+      "three_stop_time_s": 6235.981350787023,
+      "one_stop_time_s": 6774.523330853266
+    },
+    {
+      "circuit": "MEXICO",
+      "three_stop_time_s": 7247.954383950013,
+      "one_stop_time_s": 7685.491118048156
+    },
+    {
+      "circuit": "MONACO",
+      "three_stop_time_s": 6413.493563471218,
+      "one_stop_time_s": 6732.443952031275
+    },
+    {
+      "circuit": "SPA",
+      "three_stop_time_s": 6323.539591135389,
+      "one_stop_time_s": 6883.017718581177
+    },
+    {
+      "circuit": "SAOPAULO",
+      "three_stop_time_s": 6646.584234631282,
+      "one_stop_time_s": 7233.536490563503
+    }
+  ],
+  "runtime_admitted": false,
+  "scope": "Finite opened-seed joint native preparation at anchors24/43/82; actual entry24 and exit43 references; no global-optimum, fresh-reserve, continuous-budget, WASM, signed-service or runtime-admission claim."
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "pitgun.completed-grip-ablation-resume/v1",
+  "sourceCommit": "284f78a",
+  "nativeCalls": 0,
+  "checkedFiles": 81,
+  "identicalBytesAndMtimes": true,
+  "archiveSha256": "8216b6b6917a038410d280a61dd9ac76b927e341919c7cef82f8ef8dc4fa837e",
+  "wallSeconds": 1.782241625
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "pitgun.racing-physics-bibliography/v1",
+  "scope": "Native hybrid and chemical-flow research; no conformity or identified battery claim",
+  "references": [
+    {
+      "id": "fia-2025-tr-issue3-energy",
+      "title": "2025 Formula 1 Technical Regulations, issue 3",
+      "publisher": "FIA",
+      "published": "2025-04-07",
+      "accessed": "2026-11-28",
+      "url": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf",
+      "locator": "Power-unit energy-flow diagram, page 53",
+      "use": "Mechanical power and stored-energy order-of-magnitude reference",
+      "limits": "Kinetic-only Pitgun model does not include the architecture's MGU-H; stored counters are not regulatory DC measurements"
+    },
+    {
+      "id": "fia-2026-c-issue21-energy",
+      "title": "2026 Formula 1 Regulations, Section C, issue 21",
+      "publisher": "FIA",
+      "published": "2026-10-19",
+      "accessed": "2026-11-28",
+      "url": "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_21_-_2026-10-19.pdf",
+      "locator": "C5.2.3-C5.2.11, C5.2.21",
+      "use": "Chemical-flow ceiling, electrical power/storage and torque orders of magnitude",
+      "limits": "Only a constant chemical ceiling is transferred; RPM, partial-load, per-cylinder, speed and event-dependent limits are not implemented; ECU conversion convention is not measured efficiency"
+    }
+  ],
+  "authored_unidentified_properties": [
+    "charge/discharge efficiencies and lumped environmental losses",
+    "eligible wheel-braking share and reverse-driveline efficiency",
+    "additional electrical hardware mass",
+    "fixed economy-oriented recovery/deployment policy",
+    "constant rather than RPM/load-dependent ICE efficiency"
+  ]
+}

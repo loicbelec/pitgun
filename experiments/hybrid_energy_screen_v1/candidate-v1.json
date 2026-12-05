@@ -1,0 +1,71 @@
+{
+  "schema_version": "pitgun.racing-hybrid-hardware/v1",
+  "hardware": {
+    "kinetic_120": {
+      "compatible_installed_engine_ids": [
+        "v6t",
+        "v6t_hybrid"
+      ],
+      "compatible_energy_revisions": [
+        "direct_injection_advanced",
+        "hybrid_ice_candidate"
+      ],
+      "additional_vehicle_mass_kg": 50.0,
+      "energy": {
+        "schema_version": "pitgun.racing-hybrid-energy/v1",
+        "parameters": {
+          "usable_energy_j": 4000000.0,
+          "reserve_energy_j": 200000.0,
+          "max_regen_shaft_power_w": 120000.0,
+          "max_deploy_shaft_power_w": 120000.0,
+          "maximum_shaft_torque_nm": 500.0,
+          "charge_efficiency": 0.9,
+          "discharge_efficiency": 0.9,
+          "recoverable_brake_fraction": 0.6,
+          "reverse_driveline_efficiency": 0.95,
+          "max_charge_store_energy_per_lap_j": 2000000.0,
+          "max_discharge_store_energy_per_lap_j": 4000000.0,
+          "auxiliary_power_w": 0.0
+        },
+        "initial_state": {
+          "stored_energy_j": 2000000.0,
+          "charged_store_energy_this_lap_j": 0.0,
+          "discharged_store_energy_this_lap_j": 0.0
+        }
+      }
+    },
+    "kinetic_300": {
+      "compatible_installed_engine_ids": [
+        "v6t",
+        "v6t_hybrid"
+      ],
+      "compatible_energy_revisions": [
+        "direct_injection_advanced",
+        "hybrid_ice_candidate"
+      ],
+      "additional_vehicle_mass_kg": 50.0,
+      "energy": {
+        "schema_version": "pitgun.racing-hybrid-energy/v1",
+        "parameters": {
+          "usable_energy_j": 4000000.0,
+          "reserve_energy_j": 200000.0,
+          "max_regen_shaft_power_w": 300000.0,
+          "max_deploy_shaft_power_w": 300000.0,
+          "maximum_shaft_torque_nm": 500.0,
+          "charge_efficiency": 0.9,
+          "discharge_efficiency": 0.9,
+          "recoverable_brake_fraction": 0.6,
+          "reverse_driveline_efficiency": 0.95,
+          "max_charge_store_energy_per_lap_j": 7000000.0,
+          "max_discharge_store_energy_per_lap_j": 8500000.0,
+          "auxiliary_power_w": 0.0
+        },
+        "initial_state": {
+          "stored_energy_j": 2000000.0,
+          "charged_store_energy_this_lap_j": 0.0,
+          "discharged_store_energy_this_lap_j": 0.0
+        }
+      }
+    }
+  }
+}

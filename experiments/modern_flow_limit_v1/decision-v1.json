@@ -1,0 +1,19 @@
+{
+  "schema": "pitgun.modern-flow-decision/v1",
+  "source_commit": "676f6504e686106d2d0bf13fc72dbb3c542857cb",
+  "status": "FLOW_CHAIN_PASS_100KG_BOUNDED_PASS",
+  "attempts": 28,
+  "completed_gp": 26,
+  "accepted_laps": 1747,
+  "modern100kg_bounded_gate": true,
+  "exact_historical_bridges": 6,
+  "exact_repeats": 2,
+  "runtime_admitted": false,
+  "artifacts": {
+    "era1-v1.json.gz": "3aa334e2c9d00e203fc138d2c4d93aec8e94bb39452abff32958091effce315d",
+    "era2-v1.json.gz": "a2514b9fd1b3e2b8b333002d3fc4b9558b7ca6fe3ed6e46d2578d0cdfe0ec7f8",
+    "era3-v1.json.gz": "d43efc1f93cc8e0699d91570c41eec2a41b18e45a19c50f99f3f57756e283dfe",
+    "resume-v1.json": "6c0c0627848224fc564899db2ec5599f4fe7974a9b012d7b99f64505e73461e7",
+    "review-v1.json": "8a1ec8b569a8cd8b5393fa3c55d2b7d7f4a33fffc5f076f2d63ff5e720546fca"
+  }
+}

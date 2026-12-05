@@ -1,0 +1,11 @@
+{
+  "schema": "pitgun.completed-joint-resume-proof/v1",
+  "complete": true,
+  "sourceCommit": "49e7355",
+  "nativeCalls": 0,
+  "checkedFiles": 1661,
+  "identicalBytesAndMtimes": true,
+  "archiveSha256": "90000040d9a4da2238a2dc9e461b293e3a4aac478f71fcb88bf7ba93f7015f9d",
+  "reviewStatus": "REFINE",
+  "wallSeconds": 31.108687084
+}

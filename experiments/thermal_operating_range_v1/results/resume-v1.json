@@ -1,0 +1,8 @@
+{
+  "schema": "pitgun.thermal-operating-range-resume/v1",
+  "sourceCommit": "0fa21be",
+  "nativeCalls": 0,
+  "checkedFiles": 43,
+  "identicalBytesAndMtimes": true,
+  "reviewSha256": "8f54d202edafc32563d959b1fafc4e01f37810d7c92f5bb2076565b611d5d99f"
+}

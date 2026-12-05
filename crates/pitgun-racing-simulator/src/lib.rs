@@ -1,16 +1,32 @@
 mod catalog;
 pub mod control_prototype;
 mod controlled_stream;
+pub mod cooling_hardware;
+pub mod energy_supply;
 pub mod evidence;
 mod fuel_contract;
+pub mod fuel_preparation;
+pub mod hybrid_hardware;
 mod local_stream;
+pub mod physical_events;
+mod power_stream;
+pub mod qualification_diagnostics;
+pub mod qualified_career;
+pub mod thermal_career;
+pub mod thermal_driver;
+pub mod tire_events;
+pub mod tire_operating;
+pub mod tire_performance;
+pub mod tire_preparation;
+pub use power_stream::{POWER_CHANNELS, power_telemetry_policy_identity};
 pub mod service_control;
 mod thermal_profile;
 pub mod workload;
 
 pub use local_stream::{
     complete_local_racing_session_json, pull_local_racing_session_json,
-    release_local_racing_session_json,
+    release_local_racing_session_json, start_local_qualified_career_session_json,
+    start_local_racing_session_with_catalog_and_v3_power_unit_thermal_and_power_v1_json,
     start_local_racing_session_with_catalog_and_v3_power_unit_thermal_profile_json,
 };
 
@@ -57,7 +73,35 @@ pub use workload::{
 };
 
 use std::cell::{Cell, RefCell};
+include!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../generated/racing_catalog_qualified_career.rs"
+));
+include!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../generated/racing_catalog_three_compound.rs"
+));
 use std::collections::hash_map::DefaultHasher;
+include!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../generated/racing_catalog_validated_career.rs"
+));
+include!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../generated/racing_catalog_early_energy.rs"
+));
+include!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../generated/racing_catalog_four_era.rs"
+));
+include!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../generated/racing_catalog_hybrid_era.rs"
+));
+include!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../generated/racing_catalog_five_era.rs"
+));
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::hash::{Hash, Hasher};
 
@@ -107,6 +151,10 @@ pub use pitgun_racing_solver::{
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunRaceInput {
+    /// Explicit local V controller setting; absent legacy requests stay byte-identical.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hybrid_deployment_mode_v1:
+        Option<pitgun_racing_solver::hybrid_energy::HybridDeploymentModeV1>,
     #[serde(flatten)]
     pub race: RaceInput,
     #[serde(default)]
@@ -184,6 +232,12 @@ pub struct TelemetryEnvelope {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RaceOutput {
+    /// Bounded final electrical accounting, omitted from all non-hybrid outputs.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub competitor_hybrid_energy_v1: std::collections::BTreeMap<
+        String,
+        pitgun_racing_solver::hybrid_energy::HybridEnergyAccountingV1,
+    >,
     pub standings: Vec<StandingEntry>,
     pub total_time_ms: u64,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -281,6 +335,12 @@ pub enum RacingSessionProgressV1 {
     rename_all = "snake_case"
 )]
 pub enum RacingSessionEventV1 {
+    /// Opt-in native physical-fact policy; absent from historical/default streams.
+    Physical {
+        event: physical_events::RacingPhysicsEventV1,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        timing: Option<RacingEventTimingV1>,
+    },
     LapCompleted {
         competitor_id: String,
         lap: u16,
@@ -321,12 +381,31 @@ pub enum RacingEventTimingVersion {
 }
 
 impl RacingSessionEventV1 {
+    /// Native experimental release primitive. Does not grant observation rights.
+    /// The host must persist the ordered queue and apply its visibility policy.
+    pub fn release_at_horizon(
+        self,
+        occurred_at_us: u64,
+        released_at_us: u64,
+    ) -> Result<Self, String> {
+        let timing = match &self {
+            Self::LapCompleted { timing, .. }
+            | Self::PitStopCompleted { timing, .. }
+            | Self::DriverInstructionApplied { timing, .. }
+            | Self::Physical { timing, .. } => timing,
+        };
+        if timing.is_some() || occurred_at_us > released_at_us {
+            return Err("event is already released or beyond the observation horizon".into());
+        }
+        self.with_timing(occurred_at_us, released_at_us)
+    }
     fn with_timing(mut self, occurred_at_us: u64, released_at_us: u64) -> Result<Self, String> {
         let event_id = canonical_json_digest(&self).map_err(|e| e.to_string())?;
         let timing = match &mut self {
             Self::LapCompleted { timing, .. }
             | Self::PitStopCompleted { timing, .. }
-            | Self::DriverInstructionApplied { timing, .. } => timing,
+            | Self::DriverInstructionApplied { timing, .. }
+            | Self::Physical { timing, .. } => timing,
         };
         *timing = Some(RacingEventTimingV1 {
             schema_version: RacingEventTimingVersion::V1,
@@ -2298,6 +2377,26 @@ fn start_fuel_contract_control_mode(
     Ok(session)
 }
 
+/// Native-only resolution boundary for local physics comparisons. No governed
+/// runtime changes, signed permission, or inference are performed here.
+pub fn resolve_career_physics_inputs_for_audit(
+    request: RunRaceRequest,
+    snapshot: &RacingCatalogSnapshot,
+) -> Result<BTreeMap<String, ResolvedSimulationRequestV3>, String> {
+    let profile = V3CandidateExperimentProfile {
+        schema_version: V3CandidateExperimentProfileVersion::V9,
+        engine_thermal_resolution: None,
+        ..Default::default()
+    };
+    let thermal = snapshot
+        .power_unit_thermal_profile()
+        .ok_or("missing career thermal profile")?;
+    start_incremental_race_with_catalog_and_v3_component_profile(
+        request, snapshot, &profile, thermal, None, false,
+    )?
+    .physical_inputs_for_audit()
+}
+
 fn start_incremental_race_with_catalog_and_v3_component_profile(
     request: RunRaceRequest,
     snapshot: &RacingCatalogSnapshot,
@@ -2496,6 +2595,14 @@ struct IncrementalV3Competitor {
     request: SimulationRequest,
     physical_vehicle: VehicleParams,
     engine_thermal: Option<EngineThermalParamsV3>,
+    // Read-only context for the opt-in power projection. No new solver input.
+    power_projection_mechanical: MechanicalParamsV3,
+    power_projection_fuel: Option<FuelMassParamsV3>,
+    physics_audit_context: Option<(
+        TireContactParamsV3,
+        Option<TireDegradationParamsV3>,
+        DriverControlParamsV3,
+    )>,
     has_transmission_resolution: bool,
     stint_plan: ResolvedStintPlan,
     driver_control_resolution: Option<ResolvedV3DriverControlV1>,
@@ -2507,10 +2614,109 @@ struct IncrementalV3Competitor {
     prefetched_laps: VecDeque<ResolvedSimulationLapV3>,
     playback_tail: Vec<[f64; 2]>,
     pending_events: VecDeque<(u64, RacingSessionEventV1)>,
+    physical_event_detector: Option<physical_events::NativeDeratingEventDetector>,
+    tire_event_detector: Option<tire_events::NativeTireWindowEventDetector>,
+    physical_tire_context_resolved: bool,
     result: Option<SimulationResult>,
 }
 
+fn resample_competitor_state(
+    track: &Track,
+    solution: &pitgun_racing_solver::SimulationSolution,
+    vehicle: &VehicleParams,
+    hz: f64,
+    engine_thermal: Option<EngineThermalParamsV3>,
+    mechanical: MechanicalParamsV3,
+    pit_plan: &PitPlan,
+) -> Result<pitgun_racing_solver::ResampledTelemetry, String> {
+    if solution.longitudinal_model.is_none() {
+        return resample_telemetry_with_engine_thermal(
+            track,
+            solution,
+            vehicle,
+            hz,
+            engine_thermal,
+        );
+    }
+    let mut telemetry = pitgun_racing_solver::resample_energy_telemetry_v1(
+        track,
+        solution,
+        vehicle,
+        hz,
+        mechanical.driveline_efficiency,
+    )?;
+    if let (Some(laps), Some(temperature), Some(wear)) = (
+        &telemetry.n_lap,
+        &telemetry.tire_temp_c,
+        &telemetry.tire_wear_pct,
+    ) {
+        telemetry.tire_mu = Some(
+            laps.iter()
+                .zip(temperature)
+                .zip(wear)
+                .map(|((lap, temp), wear)| {
+                    let tire = pit_plan
+                        .stops
+                        .iter()
+                        .filter(|s| s.lap < *lap)
+                        .max_by_key(|s| s.lap)
+                        .map(|s| &s.tire)
+                        .unwrap_or(&vehicle.tire);
+                    pitgun_racing_solver::effective_mu(
+                        vehicle.chassis.mu0,
+                        *wear / 100.0,
+                        *temp,
+                        tire,
+                    )
+                })
+                .collect(),
+        );
+    }
+    Ok(telemetry)
+}
 impl IncrementalV3Competitor {
+    fn tire_context_after(&self, lap: u16) -> Result<tire_events::TireEventContextV1, String> {
+        let tire = self
+            .request
+            .pit_plan
+            .stops
+            .iter()
+            .filter(|s| s.lap <= lap)
+            .max_by_key(|s| s.lap)
+            .map(|s| &s.tire)
+            .unwrap_or(&self.physical_vehicle.tire);
+        let tire_id = self
+            .stint_plan
+            .tire_by_lap
+            .get(usize::from(lap))
+            .or_else(|| self.stint_plan.tire_by_lap.last())
+            .ok_or("missing tire context")?;
+        Ok(tire_events::TireEventContextV1 {
+            tire_id: tire_id.clone(),
+            tire: tire.clone(),
+        })
+    }
+    fn record_tire_boundary(&mut self, lap: &ResolvedSimulationLapV3) -> Result<(), String> {
+        if self.tire_event_detector.is_some() {
+            let context = self.tire_context_after(lap.lap_index)?;
+            let facts = self
+                .tire_event_detector
+                .as_mut()
+                .unwrap()
+                .observe_lap_boundary(lap, &context)?;
+            self.pending_events
+                .extend(facts.into_iter().map(|f| f.into_unreleased()));
+            self.sort_physical_queue();
+        }
+        Ok(())
+    }
+    fn sort_physical_queue(&mut self) {
+        self.pending_events.make_contiguous().sort_by(|a, b| {
+            a.0.cmp(&b.0)
+                .then_with(|| tire_events::event_order(&a.1).cmp(&tire_events::event_order(&b.1)))
+        });
+    }
+
     fn advance_solver(&mut self, playback: bool) -> Result<ResolvedSimulationStepV3, String> {
         let mut step = self.solver.advance().map_err(|error| {
             format!(
@@ -2519,14 +2725,18 @@ impl IncrementalV3Competitor {
             )
         })?;
         if playback && let ResolvedSimulationStepV3::Lap(lap) = &mut step {
-            self.record_solved_lap(lap)?;
+            self.record_solved_lap(lap, true)?;
             if !self.is_player {
                 lap.solution = Default::default();
             }
         }
         Ok(step)
     }
-    fn record_solved_lap(&mut self, lap: &ResolvedSimulationLapV3) -> Result<(), String> {
+    fn record_solved_lap(
+        &mut self,
+        lap: &ResolvedSimulationLapV3,
+        commit_boundary: bool,
+    ) -> Result<(), String> {
         let previous = self.prefetched_laps.back().or(self.latest_lap.as_ref());
         let (time, distance) = previous
             .map(|p| (p.cumulative_time_s, p.cumulative_distance_m))
@@ -2551,6 +2761,25 @@ impl IncrementalV3Competitor {
                     timing: None,
                 },
             ));
+        }
+        if let Some(detector) = &mut self.physical_event_detector {
+            let facts = detector.observe_driving_lap(
+                lap,
+                &self.physical_vehicle.engine,
+                self.engine_thermal.unwrap_or_default(),
+            )?;
+            self.pending_events
+                .extend(facts.into_iter().map(|f| f.into_unreleased()));
+        }
+        let tire_context = self
+            .tire_event_detector
+            .as_ref()
+            .map(|_| self.tire_context_after(lap.lap_index - 1))
+            .transpose()?;
+        if let (Some(detector), Some(context)) = (&mut self.tire_event_detector, tire_context) {
+            let facts = detector.observe_driving_lap(lap, &context)?;
+            self.pending_events
+                .extend(facts.into_iter().map(|f| f.into_unreleased()));
         }
         // Lap crossing precedes optional service in the current Racing model.
         let crossing = time
@@ -2577,6 +2806,21 @@ impl IncrementalV3Competitor {
                     timing: None,
                 },
             ));
+        }
+        if commit_boundary && let Some(detector) = &mut self.physical_event_detector {
+            let facts = detector.observe_lap_boundary(
+                lap,
+                &self.physical_vehicle.engine,
+                self.engine_thermal.unwrap_or_default(),
+            )?;
+            self.pending_events
+                .extend(facts.into_iter().map(|f| f.into_unreleased()));
+        }
+        if commit_boundary {
+            self.record_tire_boundary(lap)?;
+        }
+        if self.tire_event_detector.is_some() {
+            self.sort_physical_queue();
         }
         self.playback_tail.extend(
             lap.solution
@@ -2625,6 +2869,11 @@ fn take_playback_prefix(points: &mut Vec<[f64; 2]>, horizon: f64) -> Vec<[f64; 2
 /// deterministic lap boundary. Rendering cadence, networking and wall-clock
 /// time remain outside this type.
 pub struct IncrementalRacingSession {
+    physical_event_failure: Option<String>,
+    power_telemetry_v1: bool,
+    readable_power_telemetry: bool,
+    hybrid_telemetry_v1: bool,
+    power_caches: Vec<power_stream::PowerLapCache>,
     track_id: String,
     track: Track,
     vehicle_id: String,
@@ -2649,6 +2898,158 @@ pub struct IncrementalRacingSession {
 }
 
 impl IncrementalRacingSession {
+    /// Explicit native-only physical-event policy. Also selects the existing
+    /// player-aligned release mode so rival prefetch never publishes future facts.
+    /// Internal field events are not a provider-visible observation projection.
+    /// No browser facade, normal workload or Authority admission selects this.
+    pub fn enable_player_aligned_physical_events_v1(
+        &mut self,
+        policy: physical_events::DeratingEventPolicyV1,
+    ) -> Result<(), String> {
+        if self.next_sequence != 0
+            || self.completed
+            || self
+                .competitors
+                .iter()
+                .any(|c| c.physical_event_detector.is_some())
+        {
+            return Err("physical event policy must be pinned once before advance".into());
+        }
+        policy.validate()?;
+        let detectors = self
+            .competitors
+            .iter()
+            .map(|c| {
+                physical_events::NativeDeratingEventDetector::new(
+                    c.competitor_id.clone(),
+                    policy.clone(),
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        for (car, detector) in self.competitors.iter_mut().zip(detectors) {
+            car.physical_event_detector = Some(detector);
+        }
+        self.align_player_horizon = true;
+        Ok(())
+    }
+    /// Native opt-in only; shares the ordered journal and player release horizon.
+    /// Independent from derating selection to preserve its frozen V1 policy.
+    pub fn enable_player_aligned_tire_events_v1(
+        &mut self,
+        policy: tire_events::TireWindowPolicyV1,
+    ) -> Result<(), String> {
+        if self.next_sequence != 0
+            || self.completed
+            || self
+                .competitors
+                .iter()
+                .any(|c| c.tire_event_detector.is_some())
+        {
+            return Err("tire event policy must be pinned once before advance".into());
+        }
+        if self
+            .competitors
+            .iter()
+            .any(|c| !c.physical_tire_context_resolved)
+        {
+            return Err("tire event policy requires resolved first-stint physics".into());
+        }
+        let detectors = self
+            .competitors
+            .iter()
+            .map(|c| {
+                tire_events::NativeTireWindowEventDetector::new(
+                    c.competitor_id.clone(),
+                    policy.clone(),
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        for (car, detector) in self.competitors.iter_mut().zip(detectors) {
+            car.tire_event_detector = Some(detector);
+        }
+        self.align_player_horizon = true;
+        Ok(())
+    }
+    /// Freeze the separate power-channel policy before the first physical step.
+    /// Physical equations and the legacy default remain unchanged.
+    pub fn enable_power_telemetry_v1(&mut self) -> Result<(), String> {
+        if self.next_sequence != 0 || self.completed {
+            return Err("power telemetry policy must be pinned before advance".into());
+        }
+        self.power_telemetry_v1 = true;
+        Ok(())
+    }
+    /// Opt-in local diagnostic of the latest native player lap. No stream,
+    /// journal, channel or canonical result is changed. Empty committed-service
+    /// records return None; callers audit the driving prefix before service.
+    pub fn latest_player_power_telemetry_v1(
+        &self,
+    ) -> Result<Option<(u16, pitgun_racing_solver::power_telemetry::PowerTelemetryV1)>, String>
+    {
+        let Some(player) = self.competitors.iter().find(|c| c.is_player) else {
+            return Ok(None);
+        };
+        let Some(lap) = player
+            .latest_lap
+            .as_ref()
+            .filter(|l| !l.solution.t.is_empty())
+        else {
+            return Ok(None);
+        };
+        let projection = pitgun_racing_solver::power_telemetry::project_lap_power_v1(
+            &lap.solution,
+            &player.physical_vehicle,
+            player.power_projection_mechanical,
+            player.power_projection_fuel,
+        )?;
+        Ok(Some((lap.lap_index, projection)))
+    }
+
+    /// Explicit native audit boundary before execution. It resolves catalogue
+    /// choices once; experiments can compare Solver versions on these identical
+    /// physical inputs without recreating point/slider formulas in a runner.
+    /// Not an Authority delegation and never an observation for a controller.
+    fn physical_inputs_for_audit(
+        &self,
+    ) -> Result<BTreeMap<String, ResolvedSimulationRequestV3>, String> {
+        if self.next_sequence != 0 || self.completed {
+            return Err("physics audit requires an unstarted session".into());
+        }
+        self.competitors
+            .iter()
+            .map(|car| {
+                let (contact, degradation, driver_control) = car
+                    .physics_audit_context
+                    .ok_or("physics audit currently requires the career V9 profile")?;
+                let r = &car.request;
+                Ok((
+                    car.competitor_id.clone(),
+                    ResolvedSimulationRequestV3 {
+                        track: r.track.clone(),
+                        vehicle: car.physical_vehicle.clone(),
+                        state: r.state.clone(),
+                        config: r.config.clone(),
+                        lap_count: r.lap_count,
+                        pit_plan: r.pit_plan.clone(),
+                        driver: r.driver.clone(),
+                        tire_contact: contact,
+                        mechanical: car.power_projection_mechanical,
+                        driver_control,
+                        driver_correction_workload_multiplier: None,
+                        driver_control_schedule: Vec::new(),
+                        driver_correction_capacity_model: None,
+                        fuel_mass: car.power_projection_fuel,
+                        tire_degradation: degradation,
+                        engine_thermal: car.engine_thermal,
+                        longitudinal_energy: None,
+                        thermal_physics_v2: None,
+                        driver_lapses_v1: None,
+                    },
+                ))
+            })
+            .collect()
+    }
+
     fn new_v3(
         catalog: &EmbeddedCatalog,
         race: &RaceInput,
@@ -2904,6 +3305,9 @@ impl IncrementalRacingSession {
                 fuel_mass: effective_profile.fuel_mass,
                 tire_degradation: effective_profile.tire_degradation,
                 engine_thermal,
+                longitudinal_energy: None,
+                thermal_physics_v2: None,
+                driver_lapses_v1: None,
             };
             let solver =
                 if service_control && (competitor.is_player || competitor.id == "player") {
@@ -2924,6 +3328,15 @@ impl IncrementalRacingSession {
                 request,
                 physical_vehicle,
                 engine_thermal,
+                power_projection_mechanical: mechanical,
+                power_projection_fuel: effective_profile.fuel_mass,
+                physics_audit_context: (effective_profile.schema_version
+                    == V3CandidateExperimentProfileVersion::V9)
+                    .then_some((
+                        effective_profile.tire_contact,
+                        effective_profile.tire_degradation,
+                        driver_control,
+                    )),
                 has_transmission_resolution: effective_profile.transmission_resolution.is_some(),
                 stint_plan,
                 driver_control_resolution,
@@ -2933,12 +3346,20 @@ impl IncrementalRacingSession {
                 prefetched_laps: VecDeque::new(),
                 playback_tail: Vec::new(),
                 pending_events: VecDeque::new(),
+                physical_event_detector: None,
+                tire_event_detector: None,
+                physical_tire_context_resolved: effective_profile.applies_first_stint_tire(),
                 result: None,
             });
         }
 
         Ok(Self {
+            physical_event_failure: None,
             track_id,
+            power_telemetry_v1: false,
+            readable_power_telemetry: false,
+            hybrid_telemetry_v1: false,
+            power_caches: Vec::new(),
             track: track_record.track,
             vehicle_id: vehicle_id.to_string(),
             laps: laps.max(1),
@@ -2998,6 +3419,23 @@ impl IncrementalRacingSession {
 
     /// Computes one further lap for the complete field, or emits completion.
     pub fn advance(&mut self) -> Result<RacingSessionStreamBatchV1, String> {
+        if let Some(error) = &self.physical_event_failure {
+            return Err(error.clone());
+        }
+        let physical_events = self
+            .competitors
+            .iter()
+            .any(|c| c.physical_event_detector.is_some() || c.tire_event_detector.is_some());
+        let result = self.advance_inner();
+        // Once the physical future advanced but its event journal could not be
+        // committed, a retry must never silently skip facts and publish completion.
+        if physical_events && let Err(error) = &result {
+            self.physical_event_failure = Some(error.clone());
+        }
+        result
+    }
+
+    fn advance_inner(&mut self) -> Result<RacingSessionStreamBatchV1, String> {
         if self.completed {
             return Err("incremental Racing session already completed".to_string());
         }
@@ -3035,7 +3473,7 @@ impl IncrementalRacingSession {
             } else if self.service_player && competitor.is_player {
                 match competitor.solver.advance_service()? {
                     pitgun_racing_solver::ResolvedServiceStepV3::BeforeService(lap) => {
-                        competitor.record_solved_lap(&lap)?;
+                        competitor.record_solved_lap(&lap, false)?;
                         self.service_pending = true;
                         ResolvedSimulationStepV3::Lap(lap)
                     }
@@ -3154,14 +3592,30 @@ impl IncrementalRacingSession {
                 .as_ref()
                 .ok_or_else(|| "incremental player has no completed lap".to_string())?;
             let telemetry_hz = 5.0;
-            let mut resampled = resample_telemetry_with_engine_thermal(
+            let mut resampled = resample_competitor_state(
                 &self.track,
                 &player_lap.solution,
                 &player.physical_vehicle,
                 telemetry_hz,
                 player.engine_thermal,
+                player.power_projection_mechanical,
+                &player.request.pit_plan,
             )
             .map_err(|error| format!("incremental telemetry resampling failed: {error}"))?;
+            let power_cache = if self.power_telemetry_v1 {
+                Some(power_stream::PowerLapCache::from_lap(
+                    player_lap,
+                    &player.physical_vehicle,
+                    player.power_projection_mechanical,
+                    player.power_projection_fuel,
+                    &resampled.time_s,
+                    player_time_offset,
+                    self.readable_power_telemetry,
+                    self.hybrid_telemetry_v1,
+                )?)
+            } else {
+                None
+            };
             for time in &mut resampled.time_s {
                 *time += player_time_offset;
             }
@@ -3181,6 +3635,10 @@ impl IncrementalRacingSession {
                     telemetry_hz,
                 ),
             );
+            if let Some(cache) = power_cache {
+                power_stream::apply_power_frames(&mut frames, std::slice::from_ref(&cache));
+                self.power_caches.push(cache);
+            }
             for (index, frame) in frames.iter_mut().enumerate() {
                 frame.sequence = self.next_player_frame_sequence + index as u64;
             }
@@ -3270,6 +3728,17 @@ impl IncrementalRacingSession {
                 },
             ));
         }
+        if let Some(detector) = &mut player.physical_event_detector {
+            let facts = detector.observe_lap_boundary(
+                &lap,
+                &player.physical_vehicle.engine,
+                player.engine_thermal.unwrap_or_default(),
+            )?;
+            player
+                .pending_events
+                .extend(facts.into_iter().map(|f| f.into_unreleased()));
+        }
+        player.record_tire_boundary(&lap)?;
         player.latest_lap = Some(*lap);
         self.service_pending = false;
         let grid = self.aligned_grid()?;
@@ -3377,15 +3846,23 @@ impl IncrementalRacingSession {
             RacingSessionEventV1::LapCompleted { .. } => 0,
             RacingSessionEventV1::PitStopCompleted { .. } => 1,
             RacingSessionEventV1::DriverInstructionApplied { .. } => 2,
+            RacingSessionEventV1::Physical { .. } => 3,
         };
         observed.sort_by(|a, b| {
             a.0.cmp(&b.0)
                 .then_with(|| phase(&a.1).cmp(&phase(&b.1)))
                 .then_with(|| {
+                    if let (Some(a), Some(b)) = (
+                        tire_events::event_order(&a.1),
+                        tire_events::event_order(&b.1),
+                    ) {
+                        return a.cmp(&b);
+                    }
                     let id = |event: &RacingSessionEventV1| match event {
                         RacingSessionEventV1::LapCompleted { timing, .. }
                         | RacingSessionEventV1::PitStopCompleted { timing, .. }
-                        | RacingSessionEventV1::DriverInstructionApplied { timing, .. } => {
+                        | RacingSessionEventV1::DriverInstructionApplied { timing, .. }
+                        | RacingSessionEventV1::Physical { timing, .. } => {
                             timing.as_ref().unwrap().event_id.to_string()
                         }
                     };
@@ -3422,6 +3899,7 @@ impl IncrementalRacingSession {
         let mut player_mechanical_diagnostics_v3 = None;
         let mut player_fuel_mass_diagnostics_v3 = None;
         let mut player_tire_degradation_diagnostics_v3 = None;
+        let mut competitor_hybrid_energy_v1 = std::collections::BTreeMap::new();
         let mut competitor_driver_control_resolutions_v3 = std::collections::BTreeMap::new();
         let mut competitor_driver_control_diagnostics_v3 = std::collections::BTreeMap::new();
         let mut competitor_driver_instruction_schedules_v3 = std::collections::BTreeMap::new();
@@ -3433,6 +3911,13 @@ impl IncrementalRacingSession {
                     competitor.competitor_id
                 )
             })?;
+            if let Some(accounting) = result
+                .longitudinal_energy_v1
+                .as_ref()
+                .and_then(|l| l.hybrid_energy_v1)
+            {
+                competitor_hybrid_energy_v1.insert(competitor.competitor_id.clone(), accounting);
+            }
             if let Some(resolution) = competitor.driver_control_resolution.as_ref() {
                 competitor_driver_control_resolutions_v3
                     .insert(competitor.competitor_id.clone(), resolution.clone());
@@ -3456,12 +3941,14 @@ impl IncrementalRacingSession {
 
             if competitor.is_player {
                 let telemetry_hz = 5.0;
-                let resampled = resample_telemetry_with_engine_thermal(
+                let resampled = resample_competitor_state(
                     &competitor.request.track,
                     &result.solution,
                     &result.applied_vehicle,
                     telemetry_hz,
                     competitor.engine_thermal,
+                    competitor.power_projection_mechanical,
+                    &competitor.request.pit_plan,
                 )
                 .map_err(|error| format!("telemetry resampling failed: {error}"))?;
                 player_frames = gateway_frames_from_resampled(
@@ -3477,6 +3964,9 @@ impl IncrementalRacingSession {
                         telemetry_hz,
                     ),
                 );
+                if self.power_telemetry_v1 {
+                    power_stream::apply_power_frames(&mut player_frames, &self.power_caches);
+                }
                 player_lap_times_ms = lap_times_ms.clone();
                 player_resolved_pit_laps = competitor.stint_plan.pit_laps.clone();
                 player_diagnostics = Some(result.diagnostics);
@@ -3512,6 +4002,7 @@ impl IncrementalRacingSession {
             .collect();
 
         let output = RaceOutput {
+            competitor_hybrid_energy_v1,
             standings,
             total_time_ms: leader,
             player_pit_laps: if player_resolved_pit_laps.is_empty() {
@@ -3852,6 +4343,9 @@ fn run_single_session(
                             minimum_power_fraction: thermal.minimum_power_fraction,
                         }
                     }),
+                    longitudinal_energy: None,
+                    thermal_physics_v2: None,
+                    driver_lapses_v1: None,
                 })
             }
             _ => unreachable!("session model and resolved V3 profile must agree"),
@@ -3943,6 +4437,7 @@ fn run_single_session(
         .collect::<Vec<_>>();
 
     Ok(RaceOutput {
+        competitor_hybrid_energy_v1: Default::default(),
         standings,
         total_time_ms: leader,
         player_pit_laps: player_resolved_pit_laps,
@@ -4049,6 +4544,35 @@ pub fn run_race_with_catalog_and_v3_power_unit_thermal_profile_json(
 
     match run_race_with_catalog_and_v3_power_unit_thermal_profile(request, &catalog, &candidate) {
         Ok(output) => serialize_json(&output),
+        Err(error) => json_error(&error),
+    }
+}
+
+/// Separate telemetry-policy entry point for unranked local practice execution.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn run_race_with_catalog_and_v3_power_unit_thermal_and_power_v1_json(
+    input_json: String,
+    catalog_bundle_json: String,
+    candidate_json: String,
+) -> String {
+    let run = || -> Result<RaceOutput, String> {
+        let request = parse_run_race_request(&input_json)?;
+        let catalog = RacingCatalogSnapshot::from_bundle_json(&catalog_bundle_json)
+            .map_err(|e| e.to_string())?;
+        let candidate = V3PowerUnitThermalProfileCandidateV2::from_exact_json(&candidate_json)?;
+        let profile = V3CandidateExperimentProfile {
+            schema_version: V3CandidateExperimentProfileVersion::V9,
+            engine_thermal_resolution: None,
+            ..V3CandidateExperimentProfile::default()
+        };
+        let mut session = start_incremental_race_with_catalog_and_v3_component_profile(
+            request, &catalog, &profile, &candidate, None, false,
+        )?;
+        session.enable_power_telemetry_v1()?;
+        session.collect()
+    };
+    match run() {
+        Ok(out) => serialize_json(&out),
         Err(error) => json_error(&error),
     }
 }
@@ -4489,7 +5013,11 @@ pub fn start_authorized_dynamic_racing_session(
     let initial_contract = &signed.authorization.initial_contract;
     let timeline_model = racing_model_v3_timeline_candidate_identity();
     let fuel_contract_model = racing_model_v3_fuel_contract_candidate_identity();
-    if initial_contract.model != timeline_model && initial_contract.model != fuel_contract_model {
+    let qualified = qualified_career::is_service_model(&initial_contract.model);
+    if initial_contract.model != timeline_model
+        && initial_contract.model != fuel_contract_model
+        && !qualified
+    {
         return Err(format!(
             "dynamic Racing execution requires model {} or {}, got {}@{} {}",
             timeline_model.version,
@@ -4551,7 +5079,12 @@ pub fn start_authorized_dynamic_racing_session(
         .driver_instructions
         .applied_timeline
         .clone();
-    let mut session = if initial_contract.model == fuel_contract_model {
+    let mut session = if qualified {
+        if !timeline.events.is_empty() {
+            return Err("qualified I/II practice does not accept driver instructions".into());
+        }
+        qualified_career::start(run_request, catalog, false)
+    } else if initial_contract.model == fuel_contract_model {
         start_incremental_race_with_catalog_and_v3_fuel_contract_candidate(
             run_request,
             catalog,
@@ -5208,6 +5741,16 @@ impl EmbeddedCatalog {
                 // Parsed and identity-validated by `RacingCatalogSnapshot`.
                 // Published-shaped V3 workloads consume the resolved contract.
             }
+            "qualified-career" => {
+                if stem != "profile-v1"
+                    || value.get("schema_version").and_then(Value::as_str)
+                        != Some("pitgun.racing-qualified-career/v1")
+                {
+                    return Err("unsupported qualified career resource".into());
+                }
+                // Exact compiled profile bytes are checked by the snapshot and
+                // selected only by the explicit qualified-career workload.
+            }
             _ => {
                 return Err(format!(
                     "unsupported Racing simulation resource category '{category}'"
@@ -5681,8 +6224,14 @@ fn gateway_frames_from_resampled(
                 gateway_sample(PARAM_SPEED_KPH, telemetry.speed_kph[idx]),
                 gateway_sample(PARAM_RPM, telemetry.rpm[idx]),
                 gateway_sample(PARAM_GEAR, telemetry.gear[idx] as f64),
-                gateway_sample(PARAM_THROTTLE_PCT, telemetry.throttle_pct[idx]),
-                gateway_sample(PARAM_BRAKE_PCT, telemetry.brake_pct[idx]),
+                gateway_sample(
+                    PARAM_THROTTLE_PCT,
+                    telemetry.throttle_pct.get(idx).copied().unwrap_or(0.0),
+                ),
+                gateway_sample(
+                    PARAM_BRAKE_PCT,
+                    telemetry.brake_pct.get(idx).copied().unwrap_or(0.0),
+                ),
                 gateway_sample(PARAM_G_LAT, telemetry.g_lat[idx]),
                 gateway_sample(PARAM_G_LONG, telemetry.g_long[idx]),
                 gateway_sample(PARAM_G_VERT, telemetry.g_vert[idx]),
@@ -5697,6 +6246,12 @@ fn gateway_frames_from_resampled(
             progress_m: Some(telemetry.s_m[idx] as f32),
             metadata: metadata.clone(),
         });
+        if telemetry.throttle_pct.is_empty() || telemetry.brake_pct.is_empty() {
+            frames.last_mut().unwrap().samples.retain(|s| {
+                !((s.parameter_id == PARAM_THROTTLE_PCT && telemetry.throttle_pct.is_empty())
+                    || (s.parameter_id == PARAM_BRAKE_PCT && telemetry.brake_pct.is_empty()))
+            });
+        }
     }
     frames
 }
@@ -5842,11 +6397,27 @@ fn parse_chassis(value: &Value) -> Result<ChassisParams, String> {
 
 fn parse_tire(value: &Value) -> Result<TireParams, String> {
     Ok(TireParams {
+        math_semantics: value
+            .get("math_semantics")
+            .filter(|v| !v.is_null())
+            .map(|v| {
+                serde_json::from_value(v.clone())
+                    .map_err(|e| format!("invalid tire math semantics: {e}"))
+            })
+            .transpose()?,
         mu_scale: read_required_f64(value, &["mu_scale"])?,
         wear_per_s: read_required_f64(value, &["wear_per_s"])?,
         wear_load_k: read_required_f64(value, &["wear_load_k"])?,
         wear_grip_k: read_required_f64(value, &["wear_grip_k"])?,
         wear_min: read_required_f64(value, &["wear_min"])?,
+        wear_grip_curve: value
+            .get("wear_grip_curve")
+            .filter(|v| !v.is_null())
+            .map(|v| {
+                serde_json::from_value(v.clone())
+                    .map_err(|e| format!("invalid wear grip curve: {e}"))
+            })
+            .transpose()?,
         temp_opt: read_required_f64(value, &["temp_opt", "temp_opt_c"])?,
         temp_sigma: read_required_f64(value, &["temp_sigma", "temp_sigma_c"])?,
         temp_min_k: read_required_f64(value, &["temp_min_k"])?,
@@ -5897,7 +6468,26 @@ fn parse_engine(value: &Value) -> Result<EngineParams, String> {
     let g1_total = read_required_f64(gearbox, &["g1_total"])?;
     let g_last_total = read_required_f64(gearbox, &["g_last_total"])?;
     let gear_count = read_required_u64(gearbox, &["gear_count"])? as usize;
-    let gear_ratios = build_gear_ratios(g1_total, g_last_total, gear_count.max(2));
+    // New catalogues may retain exact native spacing instead of deriving it
+    // with target-dependent transcendental pow(). Historical resources retain
+    // their original path and bytes.
+    let gear_ratios = if let Some(values) = gearbox.get("ratios") {
+        let ratios: Vec<f64> = serde_json::from_value(values.clone())
+            .map_err(|e| format!("invalid explicit gearbox ratios: {e}"))?;
+        if ratios.len() != gear_count
+            || ratios.iter().any(|r| !r.is_finite() || *r <= 0.)
+            || ratios.windows(2).any(|p| p[0] <= p[1])
+            || ratios.first() != Some(&g1_total)
+            || ratios.last() != Some(&g_last_total)
+        {
+            return Err(
+                "explicit gearbox ratios disagree with declared count/endpoints/ordering".into(),
+            );
+        }
+        ratios
+    } else {
+        build_gear_ratios(g1_total, g_last_total, gear_count.max(2))
+    };
     let thermal = value
         .get("thermal")
         .ok_or_else(|| "engine is missing thermal".to_string())?;
@@ -6476,6 +7066,7 @@ mod tests {
     fn one_lap_request() -> RunRaceRequest {
         RunRaceRequest {
             input: RunRaceInput {
+                hybrid_deployment_mode_v1: None,
                 race: RaceInput {
                     track_id: "it-1922".to_string(),
                     laps: 1,
@@ -6607,6 +7198,248 @@ mod tests {
         );
     }
 
+    #[test]
+    fn physical_audit_resolver_matches_the_career_before_a_model_is_selected() {
+        let catalog = RacingCatalogSnapshot::embedded_model_v3_timeline().unwrap();
+        let request = one_lap_request();
+        let inputs = resolve_career_physics_inputs_for_audit(request.clone(), &catalog).unwrap();
+        let input = inputs.values().next().unwrap();
+        assert!(input.longitudinal_energy.is_none());
+        let direct = solve_resolved_v3(input).unwrap();
+        let profile = V3CandidateExperimentProfile {
+            schema_version: V3CandidateExperimentProfileVersion::V9,
+            engine_thermal_resolution: None,
+            ..Default::default()
+        };
+        let original = start_incremental_race_with_catalog_and_v3_component_profile(
+            request,
+            &catalog,
+            &profile,
+            catalog.power_unit_thermal_profile().unwrap(),
+            None,
+            false,
+        )
+        .unwrap()
+        .collect()
+        .unwrap();
+        assert_eq!(
+            original.player_lap_times_ms,
+            direct
+                .lap_times_s
+                .iter()
+                .map(|s| (s * 1000.).round() as u64)
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(
+            original.player_fuel_mass_diagnostics_v3,
+            direct.fuel_mass_diagnostics_v3
+        );
+    }
+
+    #[test]
+    fn power_channel_policy_preserves_physics_and_keeps_legacy_commands_absent() {
+        let catalog = RacingCatalogSnapshot::embedded_model_v3_timeline().unwrap();
+        let mut request = one_lap_request();
+        request.input.race.laps = 3;
+        request.input.pit_strategy = Some(PitStrategyConfig {
+            player_pit_laps: vec![1],
+            pit_loss_ms: Some(22_000),
+        });
+        let profile = V3CandidateExperimentProfile {
+            schema_version: V3CandidateExperimentProfileVersion::V9,
+            engine_thermal_resolution: None,
+            ..V3CandidateExperimentProfile::default()
+        };
+        let thermal = catalog.power_unit_thermal_profile().unwrap();
+        let old = start_incremental_race_with_catalog_and_v3_component_profile(
+            request.clone(),
+            &catalog,
+            &profile,
+            thermal,
+            None,
+            false,
+        )
+        .unwrap()
+        .collect()
+        .unwrap();
+        let mut new = start_incremental_race_with_catalog_and_v3_component_profile(
+            request, &catalog, &profile, thermal, None, false,
+        )
+        .unwrap();
+        new.enable_power_telemetry_v1().unwrap();
+        new.advance().unwrap();
+        assert!(new.enable_power_telemetry_v1().is_err());
+        let output = new.collect().unwrap();
+        assert_eq!(old.standings, output.standings);
+        assert_eq!(old.player_lap_times_ms, output.player_lap_times_ms);
+        assert_eq!(
+            old.player_fuel_mass_diagnostics_v3,
+            output.player_fuel_mass_diagnostics_v3
+        );
+        assert_eq!(
+            old.player_tire_degradation_diagnostics_v3,
+            output.player_tire_degradation_diagnostics_v3
+        );
+        let mut loads = 0;
+        for frame in output.player_batches.iter().flat_map(|b| &b.frames) {
+            assert!(
+                frame
+                    .samples
+                    .iter()
+                    .all(|s| ![5008, 5009, 5014].contains(&s.parameter_id))
+            );
+            assert_eq!(
+                frame.metadata.get("power_telemetry_policy"),
+                Some(&power_telemetry_policy_identity().digest.to_string())
+            );
+            for sample in frame.samples.iter().filter(|s| s.parameter_id == 5100) {
+                loads += 1;
+                assert!((0.0..=100.0).contains(&sample.value.as_f64().unwrap()));
+            }
+        }
+        assert!(loads > 100);
+        assert!(
+            old.player_batches[0].frames[0]
+                .samples
+                .iter()
+                .any(|s| s.parameter_id == 5008)
+        );
+    }
+
+    #[test]
+    fn physical_event_policy_is_explicit_horizon_safe_and_observation_only() {
+        // Manufactured warm-guard field, not a new calibrated/catalog profile.
+        let snapshot = RacingCatalogSnapshot::embedded_model_v3_timeline().unwrap();
+        let catalog = EmbeddedCatalog::from_snapshot(&snapshot).unwrap();
+        let request = ten_competitor_incremental_request();
+        let profile = V3CandidateExperimentProfile {
+            schema_version: V3CandidateExperimentProfileVersion::V9,
+            engine_thermal_resolution: Some(V3EngineThermalResolutionParams {
+                soft_limit_offset_c: -40.0,
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let make = || {
+            IncrementalRacingSession::new_v3(
+                &catalog,
+                &request.input.race,
+                "f1_2026",
+                &HashMap::new(),
+                SessionExecution {
+                    pit_strategy: None,
+                    track_profile: None,
+                    laps: 2,
+                    seed: request.seed,
+                    initial_fuel_mass_kg: 100.0,
+                    model: SessionPhysicalModel::V3Candidate {
+                        profile: &profile,
+                        power_unit_thermal_profile: None,
+                        driver_experiment: None,
+                    },
+                },
+            )
+            .unwrap()
+        };
+        let mut old = make();
+        old.align_player_horizon = true;
+        let (old_batches, old_output) = collect_incremental_stream(old);
+        let mut new = make();
+        new.enable_player_aligned_physical_events_v1(Default::default())
+            .unwrap();
+        assert!(
+            new.enable_player_aligned_physical_events_v1(Default::default())
+                .is_err()
+        );
+        new.enable_player_aligned_tire_events_v1(Default::default())
+            .unwrap();
+        assert!(
+            new.enable_player_aligned_tire_events_v1(Default::default())
+                .is_err()
+        );
+        let (new_batches, new_output) = collect_incremental_stream(new);
+        assert_eq!(
+            serde_json::to_value(old_output).unwrap(),
+            serde_json::to_value(new_output).unwrap()
+        );
+        let flatten = |batches: &[RacingSessionStreamBatchV1]| {
+            batches
+                .iter()
+                .flat_map(|b| b.records())
+                .filter_map(|r| {
+                    if matches!(
+                        r.event(),
+                        IncrementalExecutionStreamEventV1::Progress(
+                            RacingSessionProgressV1::Event(RacingSessionEventV1::Physical { .. })
+                        )
+                    ) {
+                        None
+                    } else {
+                        Some((r.logical_tick(), serde_json::to_value(r.event()).unwrap()))
+                    }
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(flatten(&old_batches), flatten(&new_batches));
+        let mut physical = 0;
+        let mut tires = 0;
+        let mut ids = BTreeSet::new();
+        for event in new_batches
+            .iter()
+            .flat_map(|b| b.records())
+            .filter_map(|r| match r.event() {
+                IncrementalExecutionStreamEventV1::Progress(RacingSessionProgressV1::Event(e)) => {
+                    Some(e)
+                }
+                _ => None,
+            })
+        {
+            if let RacingSessionEventV1::Physical {
+                timing: Some(timing),
+                ..
+            } = event
+            {
+                if matches!(
+                    event,
+                    RacingSessionEventV1::Physical {
+                        event: physical_events::RacingPhysicsEventV1::TireWindow(_),
+                        ..
+                    }
+                ) {
+                    tires += 1;
+                } else {
+                    physical += 1;
+                }
+                assert!(timing.occurred_at_us <= timing.released_at_us);
+                assert!(ids.insert(timing.event_id.to_string()));
+            }
+        }
+        assert!(physical >= 10);
+        assert!(tires >= 10);
+        let mut late = make();
+        late.advance().unwrap();
+        assert!(
+            late.enable_player_aligned_physical_events_v1(Default::default())
+                .is_err()
+        );
+        assert!(
+            late.enable_player_aligned_tire_events_v1(Default::default())
+                .is_err()
+        );
+        let mut invalid = make();
+        invalid
+            .enable_player_aligned_physical_events_v1(Default::default())
+            .unwrap();
+        // Mismatched detector context must fail, then remain failed even though
+        // its Solver future has already yielded a lap. No lost-event completion.
+        invalid.competitors[0].physical_vehicle.engine.t_soft += 5.0;
+        let first_error = invalid.advance().unwrap_err();
+        assert!(first_error.contains("native derating disagrees"));
+        for _ in 0..4 {
+            assert_eq!(invalid.advance().unwrap_err(), first_error);
+        }
+    }
+
     fn ten_competitor_incremental_request() -> RunRaceRequest {
         let mut request = one_lap_request();
         request.input.race.laps = 2;
@@ -6675,6 +7508,9 @@ mod tests {
             IncrementalExecutionStreamEventV1::Progress(RacingSessionProgressV1::Event(
                 RacingSessionEventV1::DriverInstructionApplied { .. },
             )) => "driver_instruction_applied",
+            IncrementalExecutionStreamEventV1::Progress(RacingSessionProgressV1::Event(
+                RacingSessionEventV1::Physical { .. },
+            )) => "physical",
             IncrementalExecutionStreamEventV1::Complete(_) => "completion",
         }
     }

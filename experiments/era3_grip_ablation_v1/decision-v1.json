@@ -1,0 +1,22 @@
+{
+  "schema": "pitgun.reviewed-era3-grip-ablation/v1",
+  "sourceCommit": "284f78a",
+  "status": "THERMAL_RESPONSE_REVIEW",
+  "numericPass": true,
+  "newNativeGP": 39,
+  "laps": 2561,
+  "controlFullDataBridges": 9,
+  "exactRepeats": 3,
+  "neutralFactorsExact": true,
+  "minimumFinishReserveKg": 6.708903408829297,
+  "finding": "In all three sampled hard-only contexts, neutralizing direct temperature grip makes3stops slower than2; neutralizing direct wear grip alone preserves the3stop advantage. With neither direct loss1stop is sampled best. This identifies direct thermal performance coupling as decisive within the re-solved model, not a global real-world causal attribution.",
+  "next": "Use a bounded source-informed thermal-transient study: validate warm-up and long-stint equilibrium together, inspect heat source partition/capacities/exchanges and direct thermal grip shape. Preserve real cold/hot penalties and wear accumulation; do not blindly increase wear loss or pit cost. Qualify changes across I/II before shared-profile replacement, then III AI plan coverage and reserve/admission.",
+  "gamePhysicsChanged": false,
+  "runtimeAdmitted": false,
+  "artifacts": {
+    "experiments/era3_grip_ablation_v1/results/ablation-v1.json.gz": "8216b6b6917a038410d280a61dd9ac76b927e341919c7cef82f8ef8dc4fa837e",
+    "experiments/era3_grip_ablation_v1/results/resume-v1.json": "0da3329fee4b7cf7dda6d4d355e91ba0cc94e2949e42cfa4a443b493d15b1483",
+    "experiments/era3_grip_ablation_v1/results/review-v1.json": "291776a1d1a5e72692a5374e981c232695ec1c1da8d936f85e51f31fe81f2651",
+    "experiments/era3_grip_ablation_v1/results/warmup-v1.json": "b0c7beab18c559491be7ff9d2e535f3b0901b4c2c446148f3d99361af4dbb2b1"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "pitgun.early-playable-qualification/v1",
+  "status": "TECHNICAL_PASS_BALANCE_REFINE",
+  "scope": {
+    "eras": [
+      1,
+      2
+    ],
+    "catalog": "1.10.4",
+    "model": "0.16.4",
+    "profile": "1.3.0",
+    "fuel_kg": {
+      "1": 100,
+      "2": 105
+    },
+    "hybrid": false,
+    "public_admission": false
+  },
+  "runtime_digest": "sha256:2cb1df7dba91b0a02d2ce1820c5d744e9f5658c5bdf6e3fc95b1934d01891812",
+  "runtime_producing_commit": "70c98d1f2b9d90156a98c49830c76d413e4a6ed0",
+  "calibration": {
+    "first_search": 48,
+    "optional_joint_followup": 18,
+    "reserved_attempts": 0,
+    "ceiling": 96,
+    "reserved_seed_opened": false,
+    "completed_gp": 66,
+    "accepted_laps": 3474,
+    "physical_failures": [],
+    "exact_historical_bridges": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "minimum_remaining_fuel_kg": 40.93005215735758,
+    "peak_engine_c": 127.24009384457791,
+    "best_player_rank": 2,
+    "best_player_gap_s": 3.566055658760888,
+    "best_player_case": {
+      "id": "early-playable-joint-v1/MONZA/14/power-020",
+      "policy_id": "rolling-heat-065",
+      "circuit": "MONZA",
+      "seed": 85331,
+      "fixture_id": "craft_engineering:era1-exit",
+      "actor": "balanced_reference",
+      "kind": "field_envelope_v1",
+      "effective_budget": 14,
+      "effective_allocation": [
+        0,
+        6,
+        6,
+        2
+      ],
+      "downforce": 0.5,
+      "gear": 0.2,
+      "mode": "balanced",
+      "strategy": {
+        "stints": [
+          {
+            "tire_id": "soft",
+            "laps": 26
+          },
+          {
+            "tire_id": "medium",
+            "laps": 27
+          }
+        ],
+        "pit_laps": [
+          26
+        ]
+      },
+      "energy_supply_revision": "classic_v8_initial",
+      "cooling_hardware_revision": "classic_initial_design",
+      "initial_fuel_kg": 100.0
+    }
+  },
+  "technical": {
+    "game_tests_passed": 791,
+    "lint_passed": true,
+    "build_passed": true,
+    "native_wasm_initial_fingerprints": 400,
+    "native_wasm_joint_fingerprints": 90,
+    "full_gp_comparisons": 2,
+    "full_gp_cars": 20,
+    "maximum_final_time_delta_ms": 0,
+    "chrome_weekend_and_recovery": true,
+    "http_keep_pit_timeout_verified": true,
+    "http_hostile_histories_rejected": 6,
+    "http_history_permutation": "not_applicable_single_window",
+    "runtime_admitted": false,
+    "retained_fingerprint_regression_rerun_passed": true,
+    "no_win_reserved_selection_guard_passed": true
+  },
+  "evidence": {
+    "search_archive_sha256": "d0c09522262e208d7afe2ef770459e966968f7bac208f2140cab57e09e0570e7",
+    "search_review_sha256": "1bf526314095c08baacf36c1dd14f8a288b0ccc3d8d4549392f2a9a0a23c4721",
+    "joint_archive_sha256": "7ea618fd9b17f792e821bcc1c8f3ea887ec2e6fa745cc5121bf398c19f370054",
+    "joint_review_sha256": "06f5b2d5a8a9c106f527fd0d5fba81a2ea692b6f7e502569cbd57eadf8fccf6f",
+    "game_technical_proof_sha256": "0d68985b452f98a5ceb8b0aed546fa73eeefff83da7894cb4d8850fb31af7332",
+    "game_joint_input_proof_sha256": "c1ffc9d8f5c6a20735770659f79c38a294b58bb47ff35f2347324575ba5baf6e"
+  },
+  "decision": "Stop the bounded search without opening reserved seed. No eligible development P1. This does not prove winning is impossible. Owner playtest and a separately defined preparation-balance follow-up remain; no physical rewrite or public admission is justified by this search alone.",
+  "recorded_at": "2026-11-29T14:17:48.090679+00:00"
+}

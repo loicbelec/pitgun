@@ -114,7 +114,7 @@ impl RacingVerifier {
         ) -> Result<RacingRunEvidenceV1, wasm_service_replay::ServiceReplayError>,
     {
         use pitgun_racing_simulator::service_control::{
-            RacingServiceAuthorizationResponseV1, service_control_policy_identity,
+            RacingServiceAuthorizationResponseV1, service_control_policy_for_envelope,
         };
         let evidence = SubmittedEvidenceV1 {
             receipt_digest: canonical_json_digest(&s.receipt)?,
@@ -141,8 +141,9 @@ impl RacingVerifier {
             return reject(VerificationReasonCode::InvalidAuthorization);
         }
         if initial.model != self.expected_model
-            || initial.model
+            || (initial.model
                 != pitgun_racing_simulator::racing_model_v3_component_candidate_identity()
+                && !pitgun_racing_simulator::qualified_career::is_service_model(&initial.model))
         {
             return reject(VerificationReasonCode::UnknownModel);
         }
@@ -181,11 +182,15 @@ impl RacingVerifier {
             return reject(VerificationReasonCode::EvidenceMalformed);
         }
         let history = canonical_json_digest(&s.applied_history)?;
+        let service_policy = match service_control_policy_for_envelope(&s.decision_envelope) {
+            Ok(p) => p,
+            Err(_) => return reject(VerificationReasonCode::InvalidAuthorization),
+        };
         let final_contract = match s.decision_envelope.final_contract(
             attempt,
             &s.completed_input,
             history,
-            &service_control_policy_identity(),
+            &service_policy,
         ) {
             Ok(c) => c,
             Err(_) => return reject(VerificationReasonCode::InvalidAuthorization),
@@ -615,23 +620,30 @@ impl RacingVerifier {
             .driver_instructions
             .applied_timeline
             .clone();
-        let replay =
-            match if initial_contract.model == racing_model_v3_fuel_contract_candidate_identity() {
-                run_race_with_catalog_and_v3_fuel_contract_candidate(run_request, catalog, timeline)
+        let replay = match if pitgun_racing_simulator::qualified_career::is_service_model(
+            &initial_contract.model,
+        ) {
+            if timeline.events.is_empty() {
+                pitgun_racing_simulator::qualified_career::run(run_request, catalog)
             } else {
-                run_race_with_catalog_and_v3_timeline_candidate(run_request, catalog, timeline)
-            } {
-                Ok(output) => output,
-                Err(_) => {
-                    return self.rejected_attempt(
-                        final_run_id,
-                        attempt.execution_id,
-                        submitted_evidence,
-                        VerificationReasonCode::ReplayMismatch,
-                        now_ms,
-                    );
-                }
-            };
+                Err("qualified practice does not accept driver instructions".into())
+            }
+        } else if initial_contract.model == racing_model_v3_fuel_contract_candidate_identity() {
+            run_race_with_catalog_and_v3_fuel_contract_candidate(run_request, catalog, timeline)
+        } else {
+            run_race_with_catalog_and_v3_timeline_candidate(run_request, catalog, timeline)
+        } {
+            Ok(output) => output,
+            Err(_) => {
+                return self.rejected_attempt(
+                    final_run_id,
+                    attempt.execution_id,
+                    submitted_evidence,
+                    VerificationReasonCode::ReplayMismatch,
+                    now_ms,
+                );
+            }
+        };
         let replay_evidence = match RacingRunEvidenceV1::from_race_output(&replay) {
             Ok(evidence) => evidence,
             Err(_) => {
@@ -1139,11 +1151,24 @@ mod tests {
     }
 
     fn dynamic_fixture_for(catalog_version: &str, model: ArtifactIdentity) -> DynamicFixture {
-        let mut input = serde_json::from_str::<RunRaceRequest>(include_str!(
-            "../../../crates/pitgun-racing-simulator/tests/golden/racing_run_v2.input.json"
-        ))
-        .expect("dynamic Racing input fixture")
-        .input;
+        let mut input =
+            if model == pitgun_racing_simulator::qualified_career::early_energy_model_identity() {
+                // The legacy component fixture has100points; the early career
+                // field deliberately supports only its recorded budget envelope.
+                let reference: serde_json::Value = serde_json::from_str(include_str!(
+                    "../../../experiments/qualified_career_v1/native-reference-v1.json"
+                ))
+                .unwrap();
+                serde_json::from_value::<RunRaceRequest>(reference["vectors"][0]["request"].clone())
+                    .unwrap()
+                    .input
+            } else {
+                serde_json::from_str::<RunRaceRequest>(include_str!(
+                    "../../../crates/pitgun-racing-simulator/tests/golden/racing_run_v2.input.json"
+                ))
+                .expect("dynamic Racing input fixture")
+                .input
+            };
         input.race.laps = 3;
         input.race.competitors[0].driver_id = Some("balanced_reference".to_string());
         let catalog_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -1151,6 +1176,30 @@ mod tests {
             .join(catalog_version);
         let catalog =
             RacingCatalogSnapshot::from_release_dir(catalog_path).expect("dynamic catalog");
+        let qualified = pitgun_racing_simulator::qualified_career::is_service_model(&model);
+        if qualified {
+            input.era = 1;
+            input.hz = 5.;
+            input.vehicle_id = Some("classic_v8_1960".into());
+            input.race.track_id = "MONZA".into();
+            input.race.competitors[0].stint_strategy = Some(
+                serde_json::from_value(serde_json::json!({
+                    "stints":[{"tire_id":"medium","laps":3}],"pit_laps":[]
+                }))
+                .unwrap(),
+            );
+            input = pitgun_racing_simulator::qualified_career::prepare_request(
+                RunRaceRequest {
+                    input,
+                    seed: 376,
+                    era: Some(1),
+                    hz: Some(5.),
+                },
+                &catalog,
+            )
+            .unwrap()
+            .input;
+        }
         let policy = ArtifactIdentity {
             id: "pitgun.racing.tuning".parse().expect("policy id"),
             version: "1.0.0".parse().expect("policy version"),
@@ -1170,7 +1219,8 @@ mod tests {
                 algorithm: RandomAlgorithm::PitgunSplitMix64V1,
                 stream_derivation: StreamDerivation::Sha256LabelV1,
             },
-            clock: LogicalClockV1::new(0, 50_000, 1).expect("clock"),
+            clock: LogicalClockV1::new(0, if qualified { 200_000 } else { 50_000 }, 1)
+                .expect("clock"),
             event_ordering: EventOrderingV1::v1(),
             input: InputIdentity {
                 media_type: InputMediaType::ApplicationJson,
@@ -1230,7 +1280,7 @@ mod tests {
         };
         let signing_key = SigningKey::from_secret(SECRET).expect("signing key");
         let signature = signing_key.sign(&authorization.signing_bytes().expect("signing bytes"));
-        let completed_input = RacingCompletedRunInputV1 {
+        let mut completed_input = RacingCompletedRunInputV1 {
             schema_version: RacingCompletedRunInputVersion::V1,
             authorized_input: authorization.initial_contract.input.clone(),
             driver_instructions: RacingCompletedDriverInstructionHistoryV1 {
@@ -1262,6 +1312,13 @@ mod tests {
                 },
             },
         };
+        if qualified {
+            completed_input
+                .driver_instructions
+                .applied_timeline
+                .events
+                .clear();
+        }
         let submission = execute_authorized_dynamic_race(
             RacingDynamicExecutionRequestV1 {
                 schema_version: RacingDynamicExecutionRequestVersion::V1,
@@ -1355,6 +1412,42 @@ mod tests {
         let mut keyring = VerificationKeyring::new();
         keyring.insert(KEY_ID.parse::<Identifier>().expect("key id"), key.clone());
         keyring
+    }
+
+    #[test]
+    fn early_energy_practice_replays_its_exact_catalog_and_rejects_tampering() {
+        let fixture = dynamic_fixture_for(
+            "v1.10.4",
+            pitgun_racing_simulator::qualified_career::early_energy_model_identity(),
+        );
+        assert_eq!(
+            dynamic_reason(&fixture.verifier, &fixture.submission),
+            (VerificationStatus::Verified, None)
+        );
+        let mut forged = fixture.submission.clone();
+        forged.output.player_lap_times_ms[0] += 1;
+        assert_eq!(
+            dynamic_reason(&fixture.verifier, &forged).0,
+            VerificationStatus::Rejected
+        );
+    }
+
+    #[test]
+    fn qualified_practice_replays_its_own_model_and_rejects_tampering() {
+        let fixture = dynamic_fixture_for(
+            "v1.10.1",
+            pitgun_racing_simulator::qualified_career::model_identity(),
+        );
+        assert_eq!(
+            dynamic_reason(&fixture.verifier, &fixture.submission),
+            (VerificationStatus::Verified, None)
+        );
+        let mut changed = fixture.submission.clone();
+        changed.output.player_lap_times_ms[0] += 1;
+        assert_eq!(
+            dynamic_reason(&fixture.verifier, &changed).0,
+            VerificationStatus::Rejected
+        );
     }
 
     #[test]

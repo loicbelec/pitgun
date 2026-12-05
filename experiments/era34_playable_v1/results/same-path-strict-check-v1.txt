@@ -1,0 +1,17 @@
+node:internal/modules/run_main:104
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(deltaMs.every(d=>Math.abs(d)<=1))
+
+    at <anonymous> (/Users/loic/Code/pitgun/work/era34-game/scripts/control/early-energy-native-wasm-qa.mjs:47:10) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '=='
+}
+
+Node.js v23.11.0

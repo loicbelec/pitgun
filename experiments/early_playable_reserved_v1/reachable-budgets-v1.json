@@ -1,0 +1,80 @@
+{
+  "schema": "pitgun.early-playable-reachable-budget/v1",
+  "scope": "Real starter/doctrine/purchase commands; no fabricated credits, calendar results or new simulation.",
+  "snapshots": [
+    {
+      "rules": "season-economy/playtest-8",
+      "era": 1,
+      "doctrine": "craft_engineering",
+      "upgrades": [
+        "e1_desk",
+        "e1_toolbox"
+      ],
+      "points": 8,
+      "offsets": {
+        "aero": 0,
+        "chassis": 0,
+        "engine": 0,
+        "cooling": 0
+      },
+      "budget": {
+        "credits": 1200,
+        "knowledge": 12
+      }
+    },
+    {
+      "rules": "season-economy/playtest-8",
+      "era": 1,
+      "doctrine": "craft_engineering",
+      "upgrades": [
+        "e1_desk",
+        "e1_toolbox",
+        "e1_workbench",
+        "e1_drafting"
+      ],
+      "points": 12,
+      "offsets": {
+        "aero": 0,
+        "chassis": 0,
+        "engine": 0,
+        "cooling": 0
+      },
+      "budget": {
+        "credits": 700,
+        "knowledge": 8
+      }
+    },
+    {
+      "rules": "season-economy/playtest-8",
+      "era": 1,
+      "doctrine": "craft_engineering",
+      "upgrades": [
+        "e1_desk",
+        "e1_toolbox",
+        "e1_workbench",
+        "e1_drafting",
+        "e1_blueprints",
+        "e1_used_tires"
+      ],
+      "points": 14,
+      "offsets": {
+        "aero": 0,
+        "chassis": 0,
+        "engine": 0,
+        "cooling": 0
+      },
+      "budget": {
+        "credits": 250,
+        "knowledge": 3
+      }
+    }
+  ],
+  "gameSourceCommit": "44b848f",
+  "sources": {
+    "src/economy/seasonCareer.ts": "53d95c9aee23a8118bda3b3c542ece2d73f250a1b64c6f6a49089a03991510ed",
+    "src/economy/seasonContent.ts": "0b654634106002317632f930b0072927a0fb78edb1d4b751b47e308fd57b3120",
+    "src/economy/seasonBlueprint.ts": "e9197f5d5915d755e7070eb6c4f0b5bc51b6e2ba6d0fc43c2fe42a38bd458228",
+    "src/engine/carSetup.ts": "99e8e089cf01e01806335cd26107932fc353caf4bf5fdbc133b23314c806d07e",
+    "src/data/Upgrades.ts": "e83b961630e889013d5c5a4c390630d3f99797406872b64e3588683ec8863b08"
+  }
+}

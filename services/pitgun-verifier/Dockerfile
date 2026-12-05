@@ -34,6 +34,7 @@ COPY --from=builder /app/catalogs/racing/v1.6.0 /opt/pitgun/catalogs/racing/v1.6
 COPY --from=builder /app/catalogs/racing/v1.7.0 /opt/pitgun/catalogs/racing/v1.7.0
 COPY --from=builder /app/catalogs/racing/v1.8.0 /opt/pitgun/catalogs/racing/v1.8.0
 COPY --from=builder /app/catalogs/racing/v1.8.1 /opt/pitgun/catalogs/racing/v1.8.1
+COPY --from=builder /app/catalogs/racing/v1.10.7 /opt/pitgun/catalogs/racing/v1.10.7
 
 ENV PITGUN_VERIFIER_BIND=0.0.0.0:8080 \
     PITGUN_TUNING_POLICY_PATH=/opt/pitgun/policies/gametuning.v1.yaml \

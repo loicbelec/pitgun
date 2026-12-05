@@ -853,6 +853,9 @@ fn physical_events_release_only_observed_rival_facts_and_separate_crossing_from_
                             RacingSessionProgressV1::Event(event),
                         ) => {
                             let (id, lap, kind, timing) = match event {
+                                RacingSessionEventV1::Physical { .. } => panic!(
+                                    "default control fixture did not opt into physical events"
+                                ),
                                 RacingSessionEventV1::LapCompleted {
                                     competitor_id,
                                     lap,
@@ -967,6 +970,65 @@ fn live_start() -> LocalControlledRacingSession {
         cfg,
     )
     .unwrap()
+}
+
+#[test]
+fn tire_facts_follow_the_actual_dynamic_service_without_changing_control_results() {
+    let mut session = live_start();
+    session
+        .session
+        .enable_player_aligned_tire_events_v1(Default::default())
+        .unwrap();
+    let observation = observe(&mut session);
+    let mut proposal = reference_proposal(&observation, 1, "hard").unwrap();
+    proposal.decision_at_us = Some(observation.window.as_ref().unwrap().opened_at_us + 1_000_000);
+    session.propose(proposal).unwrap();
+    let mut replacements = Vec::new();
+    let actual = loop {
+        match session.advance().unwrap() {
+            ControlStep::AwaitingDecision(o) => {
+                session
+                    .propose(reference_proposal(&o, 0, "hard").unwrap())
+                    .unwrap();
+            }
+            ControlStep::Batch(batch) => {
+                let mut output = None;
+                for record in batch.records() {
+                    match record.event() {
+                        IncrementalExecutionStreamEventV1::Complete(result) => {
+                            output = Some(result.clone())
+                        }
+                        IncrementalExecutionStreamEventV1::Progress(
+                            crate::RacingSessionProgressV1::Event(
+                                crate::RacingSessionEventV1::Physical {
+                                    event:
+                                        crate::physical_events::RacingPhysicsEventV1::TireWindow(e),
+                                    timing: Some(t),
+                                },
+                            ),
+                        ) if e.competitor_id == "player" && e.tire_replaced => {
+                            assert!(t.occurred_at_us <= t.released_at_us);
+                            replacements.push(e.clone());
+                        }
+                        _ => {}
+                    }
+                }
+                if let Some(output) = output {
+                    break output;
+                }
+            }
+        }
+    };
+    assert_eq!(replacements.len(), 1);
+    assert_eq!(replacements[0].lap, 2);
+    assert_eq!(replacements[0].tire_id, "hard");
+    assert_eq!(replacements[0].stint, 1);
+    assert_eq!(replacements[0].previous_band, None);
+    let mut reference = start();
+    assert_eq!(
+        canonical_json_bytes(&actual).unwrap(),
+        canonical_json_bytes(&finish(&mut reference, true)).unwrap()
+    );
 }
 
 #[test]
@@ -1297,5 +1359,52 @@ fn planned_reviews_do_not_invent_a_stop_or_an_unactionable_opening_lap() {
         let result = finish(&mut session, false);
         assert!(applied(&session).is_empty());
         assert_eq!(result.player_pit_laps, stop.into_iter().collect::<Vec<_>>());
+    }
+}
+
+#[test]
+fn five_era_live_pit_compounds_match_initial_thermal_resolution_and_replay() {
+    let snapshot = RacingCatalogSnapshot::embedded_five_era_candidate().unwrap();
+    let matrix: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../experiments/five_era_release_v1/portable-matrix-v1.json"
+    ))
+    .unwrap();
+    // Both an early car and a works hybrid exercise era-specific preparation.
+    for id in ["1/retained-player", "5/MONZA/short-balanced"] {
+        let raw = matrix
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == id)
+            .unwrap()["request"]
+            .clone();
+        let mut req = crate::qualified_career::prepare_request(
+            serde_json::from_value(raw).unwrap(),
+            &snapshot,
+        )
+        .unwrap();
+        req.input.race.laps = 3;
+        req.input.pit_strategy = None;
+        req.input.race.competitors.retain(|c| c.is_player);
+        req.input.race.competitors[0].stint_strategy = Some(
+            serde_json::from_value(
+                serde_json::json!({"stints":[{"tire_id":"soft","laps":3}],"pit_laps":[]}),
+            )
+            .unwrap(),
+        );
+        let req = crate::qualified_career::prepare_request(req, &snapshot).unwrap();
+        let mut cfg = config();
+        cfg.physics = Some(CareerControlPhysics::QualifiedCareerV1);
+        cfg.decision_laps = vec![1];
+        let mut run =
+            LocalControlledRacingSession::start(req.clone(), &snapshot, timeline(), cfg.clone())
+                .unwrap();
+        let actual = finish(&mut run, true);
+        assert_eq!(actual.player_pit_laps, vec![2]);
+        let replayed = replay(req, &snapshot, timeline(), cfg, &applied(&run)).unwrap();
+        assert_eq!(
+            canonical_json_bytes(&actual).unwrap(),
+            canonical_json_bytes(&replayed).unwrap()
+        );
     }
 }

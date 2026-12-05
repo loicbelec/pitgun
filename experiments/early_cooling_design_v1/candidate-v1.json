@@ -1,0 +1,21 @@
+{
+  "schema_version": "pitgun.racing-cooling-hardware/v1",
+  "size_without_development": 0.75,
+  "size_gain_at_cap": 2.5,
+  "radiators": {
+    "classic_initial_design": {
+      "compatible_installed_engine_ids": [
+        "v8_1960"
+      ],
+      "idle_conductance_w_per_k": 70.0,
+      "speed_conductance_w_per_k_mps": 34.533846153846156
+    },
+    "classic_developed_design": {
+      "compatible_installed_engine_ids": [
+        "v8_1970"
+      ],
+      "idle_conductance_w_per_k": 70.0,
+      "speed_conductance_w_per_k_mps": 59.16862068965518
+    }
+  }
+}

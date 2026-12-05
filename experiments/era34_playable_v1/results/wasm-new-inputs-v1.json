@@ -1,0 +1,271 @@
+{
+  "passed": true,
+  "mode": "inputs",
+  "runtime": {
+    "artifactDigest": "sha256:88d39e137f83ae494cc37340bb566e23322d2886fa1f96678d91b411fe847ea8",
+    "sourceCommit": "a6ef95b7cb9cc0a62e43508d81c506d8fa08d3d8",
+    "wasmUrl": "/wasm/runtimes/88d39e137f83ae494cc37340bb566e23322d2886fa1f96678d91b411fe847ea8/pitgun_racing_simulator_bg.wasm",
+    "bindings": "qualified-control",
+    "bindingsDigest": "sha256:c38ae52b5d80a540fb09123a0a06779ef53180e236ff694e8858d6ec39f57c3a",
+    "powerTelemetry": true,
+    "qualifiedCareer": true,
+    "plannedStopReviews": true,
+    "strategyObservation": true,
+    "signedServiceEvidence": false
+  },
+  "metadata": {
+    "control_policy": {
+      "digest": "sha256:46c5a9583ad361b10206079db2bf19c94cc88477a6d7047b02b753348b056326",
+      "id": "pitgun.racing-service-control-policy",
+      "version": "3.4.0"
+    },
+    "model": {
+      "digest": "sha256:29abc1b65bfd75c7c99df071b1f1294a995c47265dd5772954f4b6e6ec7426a3",
+      "id": "pitgun.racing-v3-candidate",
+      "version": "0.16.5"
+    },
+    "physics": "pitgun.local-qualified-career/v1",
+    "profile": {
+      "digest": "sha256:89b28713be8b76c2589f0002ff38ddd217ceedafd4c628b2b7d4108e63fd78f9",
+      "id": "pitgun.racing.qualified-career.profile-v1",
+      "version": "1.4.0"
+    },
+    "scope": "I-IV local preview; III/IV projected fixed field, no battery or public admission",
+    "signed_service_admitted": false
+  },
+  "comparedInputs": 580,
+  "checks": [
+    {
+      "id": "3/BARCELONA/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/BARCELONA/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/BUDAPEST/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/BUDAPEST/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MELBOURNE/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MELBOURNE/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MONTREAL/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MONTREAL/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/SILVERSTONE/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/SILVERSTONE/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MONZA/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MONZA/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/ZANDVOORT/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/ZANDVOORT/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/SPIELBERG/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/SPIELBERG/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MEXICO/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MEXICO/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/SAOPAULO/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/SAOPAULO/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MONACO/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MONACO/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/SPA/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/SPA/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MONZA/retained-v8",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "3/MONTREAL/retained-v8",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SAKHIR/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SAKHIR/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SHANGHAI/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SHANGHAI/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SINGAPORE/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SINGAPORE/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/BARCELONA/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/BARCELONA/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SILVERSTONE/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SILVERSTONE/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/MONZA/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/MONZA/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/ZANDVOORT/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/ZANDVOORT/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/MONTREAL/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/MONTREAL/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SPIELBERG/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SPIELBERG/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/MEXICO/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/MEXICO/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SAOPAULO/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SAOPAULO/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/BUDAPEST/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/BUDAPEST/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/MELBOURNE/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/MELBOURNE/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/MONACO/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/MONACO/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SPA/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SPA/ceiling",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SUZUKA/nominal",
+      "physicalInputsMatch": true
+    },
+    {
+      "id": "4/SUZUKA/ceiling",
+      "physicalInputsMatch": true
+    }
+  ]
+}

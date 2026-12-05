@@ -222,6 +222,7 @@ fn incremental_dynamic_input() -> RunRaceInput {
         })
         .collect();
     RunRaceInput {
+        hybrid_deployment_mode_v1: None,
         race: RaceInput {
             track_id: "it-1922".to_string(),
             laps: 2,
@@ -493,6 +494,7 @@ fn stream_record_projection(
         }) => ("player_telemetry", frames.len()),
         IncrementalExecutionStreamEventV1::Progress(RacingSessionProgressV1::Event(event)) => {
             let kind = match event {
+                pitgun_racing_simulator::RacingSessionEventV1::Physical { .. } => "physical",
                 pitgun_racing_simulator::RacingSessionEventV1::LapCompleted { .. } => {
                     "lap_completed"
                 }
