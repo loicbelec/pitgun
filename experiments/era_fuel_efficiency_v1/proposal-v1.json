@@ -1,0 +1,175 @@
+{
+  "schema": "pitgun.era-engine-fuel-research/v1",
+  "status": "PROPOSAL_ONLY",
+  "research_date": "2026-11-28",
+  "fuels": [
+    {
+      "id": "classic_petrol",
+      "lower_heating_value_j_per_kg": 43000000.0,
+      "research_range_mj_per_kg": [
+        42,
+        44
+      ],
+      "purpose": "historical gasoline surrogate"
+    },
+    {
+      "id": "classic_racing_petrol",
+      "lower_heating_value_j_per_kg": 43500000.0,
+      "research_range_mj_per_kg": [
+        42,
+        44
+      ],
+      "purpose": "conventional racing gasoline research surrogate; the half-MJ difference is a modeling choice, not a measured chronological trend"
+    },
+    {
+      "id": "turbo_aromatic_surrogate",
+      "lower_heating_value_j_per_kg": 41500000.0,
+      "research_range_mj_per_kg": [
+        40.5,
+        43
+      ],
+      "purpose": "aromatic-rich research surrogate, not a copied proprietary Honda formulation"
+    },
+    {
+      "id": "optimized_racing_petrol",
+      "lower_heating_value_j_per_kg": 42800000.0,
+      "research_range_mj_per_kg": [
+        42,
+        44
+      ],
+      "purpose": "optimized hydrocarbon racing blend"
+    },
+    {
+      "id": "oxygenated_e10_surrogate",
+      "lower_heating_value_j_per_kg": 41500000.0,
+      "research_range_mj_per_kg": [
+        41,
+        42.5
+      ],
+      "purpose": "oxygenated/E10-like surrogate, not a certified F1 blend"
+    },
+    {
+      "id": "advanced_sustainable_petrol",
+      "lower_heating_value_j_per_kg": 39500000.0,
+      "research_range_mj_per_kg": [
+        38,
+        41
+      ],
+      "purpose": "2026-style sustainable petrol envelope, not a regulatory Pitgun rule"
+    }
+  ],
+  "progression_proposals": [
+    {
+      "progression_era": 1,
+      "proposed_power_unit_revision": "classic_v8_initial",
+      "brake_thermal_efficiency": 0.26,
+      "development_efficiency_range": [
+        0.24,
+        0.28
+      ],
+      "fuel_id": "classic_petrol",
+      "derived_bsfc_kg_per_kwh": 0.3220035778175313,
+      "source_status": "engineering_hypothesis_for_calibration_not_measured_historical_value"
+    },
+    {
+      "progression_era": 2,
+      "proposed_power_unit_revision": "classic_v8_developed",
+      "brake_thermal_efficiency": 0.29,
+      "development_efficiency_range": [
+        0.27,
+        0.31
+      ],
+      "fuel_id": "classic_racing_petrol",
+      "derived_bsfc_kg_per_kwh": 0.2853745541022592,
+      "source_status": "engineering_hypothesis_for_calibration_not_measured_historical_value"
+    },
+    {
+      "progression_era": 3,
+      "proposed_power_unit_revision": "turbo_initial",
+      "brake_thermal_efficiency": 0.32,
+      "development_efficiency_range": [
+        0.3,
+        0.34
+      ],
+      "fuel_id": "turbo_aromatic_surrogate",
+      "derived_bsfc_kg_per_kwh": 0.2710843373493976,
+      "source_status": "engineering_hypothesis_for_calibration_not_measured_historical_value"
+    },
+    {
+      "progression_era": 4,
+      "proposed_power_unit_revision": "turbo_optimized",
+      "brake_thermal_efficiency": 0.34,
+      "development_efficiency_range": [
+        0.32,
+        0.36
+      ],
+      "fuel_id": "optimized_racing_petrol",
+      "derived_bsfc_kg_per_kwh": 0.24738867509620668,
+      "source_status": "engineering_hypothesis_for_calibration_not_measured_historical_value"
+    },
+    {
+      "progression_era": 5,
+      "proposed_power_unit_revision": "direct_injection_advanced",
+      "brake_thermal_efficiency": 0.42,
+      "development_efficiency_range": [
+        0.4,
+        0.45
+      ],
+      "fuel_id": "oxygenated_e10_surrogate",
+      "derived_bsfc_kg_per_kwh": 0.20654044750430292,
+      "source_status": "engineering_hypothesis_for_calibration_not_measured_historical_value"
+    },
+    {
+      "progression_era": 6,
+      "proposed_power_unit_revision": "hybrid_ice_candidate",
+      "brake_thermal_efficiency": 0.46,
+      "development_efficiency_range": [
+        0.44,
+        0.49
+      ],
+      "fuel_id": "advanced_sustainable_petrol",
+      "derived_bsfc_kg_per_kwh": 0.19812878370941112,
+      "source_status": "engineering_hypothesis_for_calibration_not_measured_historical_value"
+    }
+  ],
+  "selection": "Era unlocks authored technology; installed power-unit revision and compatible fuel determine physical inputs. No era switch in the generic framework. No automatic efficiency gift on era entry.",
+  "efficiency_scope": "ICE brake/shaft efficiency, excluding separate idle flow, driveline and battery roundtrip. Hybrid recovery/deployment is separate and not implemented here. Published complete-PU figures are not direct ICE calibration.",
+  "single_source_of_truth": "BSFC is derived from efficiency and fuel LHV, never independently tuned alongside them.",
+  "new_native_gp": 0,
+  "runtime_admitted": false,
+  "default_coefficients_changed": false,
+  "game_changed": false,
+  "era7": "Not assigned a combustion efficiency or fuel; speculative/lunar propulsion requires its own energy model.",
+  "references": [
+    {
+      "id": "sae-honda-1989",
+      "url": "https://saemobilus.sae.org/papers/honda-formula-one-turbo-charged-v-6-15l-engine-890877",
+      "scope": "Indexed publisher abstract: minimum BSFC 272 g/kWh, not full-race average; full paper not accessed."
+    },
+    {
+      "id": "honda-ra168e",
+      "url": "https://global.honda/en/POWEREDbyHONDA/1988_ra168e/",
+      "scope": "84% toluene/16% n-heptane reported for anti-knock; percentage basis and exact blend LHV not identified here."
+    },
+    {
+      "id": "mercedes-v8-modern",
+      "url": "https://www.mercedesamgf1.com/news/the-trickle-down-effect-of-f1-technology",
+      "scope": "Around 30% former V8 versus above 50% complete modern power unit; not a measured ICE-only efficiency map."
+    },
+    {
+      "id": "honda-modern-combustion",
+      "url": "https://global.honda/en/tech/motorsports/Formula-1/Powertrain_Combustion_Efficiency/",
+      "scope": "Combustion/fuel/injection co-development and explicit hybrid contribution."
+    },
+    {
+      "id": "iea-amf-gasoline",
+      "url": "https://iea-amf.org/content/fuel_information/diesel_gasoline/fuel_properties",
+      "scope": "Gasoline example LHV 42.6 MJ/kg and gross value 45.4 MJ/kg; do not confuse PCI and PCS."
+    },
+    {
+      "id": "fia-2026-issue21",
+      "url": "https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_21_-_2026-10-19.pdf",
+      "scope": "C16.2, published 2026-10-19, LHV 38\u201341 MJ/kg and density 720\u2013785 kg/m3; illustrative physical envelope, no Pitgun compliance claim."
+    }
+  ]
+}

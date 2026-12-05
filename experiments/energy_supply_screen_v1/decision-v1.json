@@ -1,0 +1,23 @@
+{
+  "schema": "pitgun.energy-supply-screen-decision/v1",
+  "source_commit": "5fa4322",
+  "status": "REFINE",
+  "attempts": 25,
+  "completed_gp": 15,
+  "fuel_shortfalls": 10,
+  "accepted_laps": 1342,
+  "exact_historical_bridges": 4,
+  "exact_repeats": 3,
+  "accepted_prefix_checks_pass": true,
+  "modern_100kg_gate": false,
+  "approved_energy_pairs_implemented": true,
+  "runtime_admitted": false,
+  "next": "Keep approved efficiencies/fuels and modern100kg goal; decompose shaft work/losses, qualify real modern hardware and explicit hybrid recovery, revisit engine-family heat rejection. Do not retune this cohort.",
+  "artifacts": {
+    "era1-v1.json.gz": "03eecd1879b74b5afe3bbc15a3d0e709920cfabd6da40e301623b97290dcc37f",
+    "era2-v1.json.gz": "89bb8677516e52593ce99bbfd4bc1c602a6f54abe7d1376097174c376fa2f69c",
+    "era3-v1.json.gz": "2cdb392b03bbc0ce21f5c5b49e0417f43834fdadfbc2d5574fe5085696ae838e",
+    "resume-v1.json": "e52281498f4eb7bf2c95809b7a5b71facc461e267d27352b9784553eb4e8a528",
+    "review-v1.json": "93d1b0809bb890263021000e2713c4d33dc72faace2efd12de50384b6387936a"
+  }
+}

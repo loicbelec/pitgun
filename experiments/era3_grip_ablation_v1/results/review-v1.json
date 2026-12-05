@@ -1,0 +1,1453 @@
+{
+  "schema": "pitgun.era3-direct-grip-ablation-review/v1",
+  "complete": true,
+  "numerical_pass": true,
+  "attempts": 39,
+  "completed_gp": 39,
+  "laps": 2561,
+  "minimum_finish_reserve_kg": 6.708903408829297,
+  "full_control_bridges": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "exact_repeats": [
+    true,
+    true,
+    true
+  ],
+  "neutral_factors_exact": true,
+  "failures": [],
+  "contexts": [
+    {
+      "circuit": "BARCELONA",
+      "modes": {
+        "control": {
+          "stops": {
+            "1": {
+              "case_id": "III/stop-diagnostic-v1/BARCELONA/hard1",
+              "ok": true,
+              "time_s": 7240.329257537118,
+              "drive_s": 7218.329257537118,
+              "service_s": 22.0,
+              "finish_fuel_kg": 26.01721443775352,
+              "minimum_wear_grip": 0.8,
+              "mean_wear_grip": 0.9369006089115318,
+              "mean_temperature_grip": 0.7551775698300934,
+              "mean_surface_c": 139.4647251256678,
+              "hot_fraction": 0.8219864289019881,
+              "cold_fraction": 0.06643172128344661,
+              "near_full_wear_laps": 11,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                },
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/stop-diagnostic-v1/BARCELONA/hard2",
+              "ok": true,
+              "time_s": 6879.648060837071,
+              "drive_s": 6835.648060837071,
+              "service_s": 44.0,
+              "finish_fuel_kg": 20.037543345569958,
+              "minimum_wear_grip": 0.9352525665470736,
+              "mean_wear_grip": 0.9853588018677719,
+              "mean_temperature_grip": 0.7940625736387016,
+              "mean_surface_c": 133.02474075447654,
+              "hot_fraction": 0.7177867482504571,
+              "cold_fraction": 0.10514119777694149,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.7267494547277017,
+                  "end_wear_grip": 0.9352525665470736
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.7029744011419309,
+                  "end_wear_grip": 0.9419832587291552
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.6788636981089298,
+                  "end_wear_grip": 0.9481928537167672
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/stop-diagnostic-v1/BARCELONA/hard3",
+              "ok": true,
+              "time_s": 6665.888460079663,
+              "drive_s": 6599.888460079663,
+              "service_s": 66.0,
+              "finish_fuel_kg": 16.415609957995848,
+              "minimum_wear_grip": 0.9775804159457094,
+              "mean_wear_grip": 0.9935753716193958,
+              "mean_temperature_grip": 0.8408549648085303,
+              "mean_surface_c": 125.83239012487152,
+              "hot_fraction": 0.6082770902984789,
+              "cold_fraction": 0.1463215365490197,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.48437531295255654,
+                  "end_wear_grip": 0.9804041627275035
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.5103652085284897,
+                  "end_wear_grip": 0.9775804159457094
+                },
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.4615067727716006,
+                  "end_wear_grip": 0.9826043262400065
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.4869056081555749,
+                  "end_wear_grip": 0.9801448910483566
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -213.7596007574084,
+          "best_sampled_stops": "3"
+        },
+        "no_temperature_grip": {
+          "stops": {
+            "1": {
+              "case_id": "III/grip-ablation-v1/BARCELONA/hard1/no_temperature_grip",
+              "ok": true,
+              "time_s": 6194.418904467995,
+              "drive_s": 6172.418904467995,
+              "service_s": 22.0,
+              "finish_fuel_kg": 10.689688419339289,
+              "minimum_wear_grip": 0.8,
+              "mean_wear_grip": 0.9456402329910114,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 145.41683179760352,
+              "hot_fraction": 0.8027094007282167,
+              "cold_fraction": 0.07054057774057447,
+              "near_full_wear_laps": 9,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                },
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/grip-ablation-v1/BARCELONA/hard2/no_temperature_grip",
+              "ok": true,
+              "time_s": 6077.132486362135,
+              "drive_s": 6033.132486362135,
+              "service_s": 44.0,
+              "finish_fuel_kg": 8.532687088268348,
+              "minimum_wear_grip": 0.9481982317976204,
+              "mean_wear_grip": 0.9884411890541178,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 134.90085181544785,
+              "hot_fraction": 0.6959424209282018,
+              "cold_fraction": 0.10826039245947042,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.6788417688757787,
+                  "end_wear_grip": 0.9481982317976204
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.6601839568662928,
+                  "end_wear_grip": 0.9526037015981681
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.6400979785952422,
+                  "end_wear_grip": 0.9569805545403879
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/grip-ablation-v1/BARCELONA/hard3/no_temperature_grip",
+              "ok": true,
+              "time_s": 6084.161966557295,
+              "drive_s": 6018.161966557295,
+              "service_s": 66.0,
+              "finish_fuel_kg": 8.181021432635783,
+              "minimum_wear_grip": 0.9813512813118409,
+              "mean_wear_grip": 0.9944749129890624,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 126.286967102684,
+              "hot_fraction": 0.5918257149387528,
+              "cold_fraction": 0.14437216265974204,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.44894636651121145,
+                  "end_wear_grip": 0.9837088341533414
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.4748509522686822,
+                  "end_wear_grip": 0.9813512813118409
+                },
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.4311816661522199,
+                  "end_wear_grip": 0.9851546010027058
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.45607736998277754,
+                  "end_wear_grip": 0.9830904408248896
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 7.029480195160431,
+          "best_sampled_stops": "2"
+        },
+        "no_wear_grip": {
+          "stops": {
+            "1": {
+              "case_id": "III/grip-ablation-v1/BARCELONA/hard1/no_wear_grip",
+              "ok": true,
+              "time_s": 7043.180205643285,
+              "drive_s": 7021.180205643285,
+              "service_s": 22.0,
+              "finish_fuel_kg": 22.903312879974024,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 0.7441539997149416,
+              "mean_surface_c": 140.3308556918024,
+              "hot_fraction": 0.8171830721594152,
+              "cold_fraction": 0.06827021599766132,
+              "near_full_wear_laps": 11,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/grip-ablation-v1/BARCELONA/hard2/no_wear_grip",
+              "ok": true,
+              "time_s": 6833.849662593711,
+              "drive_s": 6789.849662593711,
+              "service_s": 44.0,
+              "finish_fuel_kg": 19.342343177324132,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 0.7928105420207345,
+              "mean_surface_c": 133.0849555618275,
+              "hot_fraction": 0.7162078948971744,
+              "cold_fraction": 0.10584514222881186,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.7252912645555598,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.7018044684820933,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.6778663169303469,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/grip-ablation-v1/BARCELONA/hard3/no_wear_grip",
+              "ok": true,
+              "time_s": 6645.963502573917,
+              "drive_s": 6579.963502573917,
+              "service_s": 66.0,
+              "finish_fuel_kg": 16.136703248191058,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 0.8405090650623651,
+              "mean_surface_c": 125.83138686927929,
+              "hot_fraction": 0.6075652274393218,
+              "cold_fraction": 0.14670983426098114,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.48304223171991867,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.5094955731557422,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.4604915623352463,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.4861333512898948,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -187.88616001979426,
+          "best_sampled_stops": "3"
+        },
+        "no_direct_grip_loss": {
+          "stops": {
+            "1": {
+              "case_id": "III/grip-ablation-v1/BARCELONA/hard1/no_direct_grip_loss",
+              "ok": true,
+              "time_s": 6017.180988477618,
+              "drive_s": 5995.180988477618,
+              "service_s": 22.0,
+              "finish_fuel_kg": 8.109697695780554,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 145.6547325089693,
+              "hot_fraction": 0.7970997945802228,
+              "cold_fraction": 0.0726030210034147,
+              "near_full_wear_laps": 9,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 33,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/grip-ablation-v1/BARCELONA/hard2/no_direct_grip_loss",
+              "ok": true,
+              "time_s": 6042.774998482081,
+              "drive_s": 5998.774998482081,
+              "service_s": 44.0,
+              "finish_fuel_kg": 8.029798978521681,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 134.9066779754053,
+              "hot_fraction": 0.6945145986314994,
+              "cold_fraction": 0.1088592401521314,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.6763512887023779,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.6578742610737899,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 22,
+                  "end_wear": 0.638138001001603,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/grip-ablation-v1/BARCELONA/hard3/no_direct_grip_loss",
+              "ok": true,
+              "time_s": 6068.359623151409,
+              "drive_s": 6002.359623151409,
+              "service_s": 66.0,
+              "finish_fuel_kg": 7.95049810792363,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 126.28708358029806,
+              "hot_fraction": 0.5911937084143055,
+              "cold_fraction": 0.14472457281031958,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.4482061107930629,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.4739855900507827,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 16,
+                  "end_wear": 0.43047036004919403,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.45535051865539183,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 25.58462466932815,
+          "best_sampled_stops": "1"
+        }
+      },
+      "factorial_interaction_s": -7.3182962634464275
+    },
+    {
+      "circuit": "MONZA",
+      "modes": {
+        "control": {
+          "stops": {
+            "1": {
+              "case_id": "III/stop-diagnostic-v1/MONZA/hard1",
+              "ok": true,
+              "time_s": 6384.257152489267,
+              "drive_s": 6362.257152489267,
+              "service_s": 22.0,
+              "finish_fuel_kg": 18.508312085932804,
+              "minimum_wear_grip": 0.8,
+              "mean_wear_grip": 0.9416555012678539,
+              "mean_temperature_grip": 0.7276311901751871,
+              "mean_surface_c": 147.03493598891328,
+              "hot_fraction": 0.8169766717305116,
+              "cold_fraction": 0.07280403591462657,
+              "near_full_wear_laps": 8,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                },
+                {
+                  "compound": "hard",
+                  "laps": 27,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 0.8
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/stop-diagnostic-v1/MONZA/hard2",
+              "ok": true,
+              "time_s": 6103.58762013348,
+              "drive_s": 6059.58762013348,
+              "service_s": 44.0,
+              "finish_fuel_kg": 13.935593842594308,
+              "minimum_wear_grip": 0.9485661460758832,
+              "mean_wear_grip": 0.9889430320331155,
+              "mean_temperature_grip": 0.7726066079180275,
+              "mean_surface_c": 136.49809831467616,
+              "hot_fraction": 0.7110969497205339,
+              "cold_fraction": 0.11505574557982873,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.6485060962149761,
+                  "end_wear_grip": 0.9551931258836878
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.6773369352912402,
+                  "end_wear_grip": 0.9485661460758832
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.6434572344684982,
+                  "end_wear_grip": 0.9562740288969793
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/stop-diagnostic-v1/MONZA/hard3",
+              "ok": true,
+              "time_s": 5962.9835778349925,
+              "drive_s": 5896.9835778349925,
+              "service_s": 66.0,
+              "finish_fuel_kg": 11.628107260196014,
+              "minimum_wear_grip": 0.9842221680324827,
+              "mean_wear_grip": 0.9951577431421633,
+              "mean_temperature_grip": 0.8187697828372674,
+              "mean_surface_c": 127.26323721467443,
+              "hot_fraction": 0.6010292674665035,
+              "cold_fraction": 0.1572472514066899,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.43700027074296494,
+                  "end_wear_grip": 0.9846955297041522
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.423653774810106,
+                  "end_wear_grip": 0.9857284089475453
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.4105308185693446,
+                  "end_wear_grip": 0.9866766217564006
+                },
+                {
+                  "compound": "hard",
+                  "laps": 14,
+                  "end_wear": 0.44282280788785766,
+                  "end_wear_grip": 0.9842221680324827
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -140.6040422984879,
+          "best_sampled_stops": "3"
+        },
+        "no_temperature_grip": {
+          "stops": {
+            "1": {
+              "case_id": "III/grip-ablation-v1/MONZA/hard1/no_temperature_grip",
+              "ok": true,
+              "time_s": 5485.099217025072,
+              "drive_s": 5463.099217025072,
+              "service_s": 22.0,
+              "finish_fuel_kg": 7.436237436816229,
+              "minimum_wear_grip": 0.8572539404665677,
+              "mean_wear_grip": 0.9727947533332012,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 146.9066790606254,
+              "hot_fraction": 0.7906710391892224,
+              "cold_fraction": 0.08078056382244878,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.9119689202288565,
+                  "end_wear_grip": 0.8572539404665677
+                },
+                {
+                  "compound": "hard",
+                  "laps": 27,
+                  "end_wear": 0.9091932784866105,
+                  "end_wear_grip": 0.8588183267279078
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/grip-ablation-v1/MONZA/hard2/no_temperature_grip",
+              "ok": true,
+              "time_s": 5465.407688750437,
+              "drive_s": 5421.407688750437,
+              "service_s": 44.0,
+              "finish_fuel_kg": 6.945743110274398,
+              "minimum_wear_grip": 0.9747973831402357,
+              "mean_wear_grip": 0.9932378088610094,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 134.78817847570485,
+              "hot_fraction": 0.6827582084996823,
+              "cold_fraction": 0.12194990887073466,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.5072669961613665,
+                  "end_wear_grip": 0.9779362332720782
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.5331196050661908,
+                  "end_wear_grip": 0.9747973831402357
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.5144683392672904,
+                  "end_wear_grip": 0.9771008645943602
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/grip-ablation-v1/MONZA/hard3/no_temperature_grip",
+              "ok": true,
+              "time_s": 5483.468487515549,
+              "drive_s": 5417.468487515549,
+              "service_s": 66.0,
+              "finish_fuel_kg": 6.808631659739902,
+              "minimum_wear_grip": 0.9894270047068068,
+              "mean_wear_grip": 0.9962139226863933,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 125.37312991844935,
+              "hot_fraction": 0.5739321083691904,
+              "cold_fraction": 0.16255808725807888,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3552100523726282,
+                  "end_wear_grip": 0.9900302126274386
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3480196552678593,
+                  "end_wear_grip": 0.9903990982413565
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.33978477624088477,
+                  "end_wear_grip": 0.9908049844858373
+                },
+                {
+                  "compound": "hard",
+                  "laps": 14,
+                  "end_wear": 0.36641613738365775,
+                  "end_wear_grip": 0.9894270047068068
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 18.06079876511194,
+          "best_sampled_stops": "2"
+        },
+        "no_wear_grip": {
+          "stops": {
+            "1": {
+              "case_id": "III/grip-ablation-v1/MONZA/hard1/no_wear_grip",
+              "ok": true,
+              "time_s": 6192.912992922067,
+              "drive_s": 6170.912992922067,
+              "service_s": 22.0,
+              "finish_fuel_kg": 15.515172595406664,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 0.7300759788756466,
+              "mean_surface_c": 146.9051396064777,
+              "hot_fraction": 0.8108223410976462,
+              "cold_fraction": 0.07505110953354084,
+              "near_full_wear_laps": 8,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 27,
+                  "end_wear": 1.0,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/grip-ablation-v1/MONZA/hard2/no_wear_grip",
+              "ok": true,
+              "time_s": 6072.043890594341,
+              "drive_s": 6028.043890594341,
+              "service_s": 44.0,
+              "finish_fuel_kg": 13.44894177679745,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 0.7731580913198948,
+              "mean_surface_c": 136.3996819939134,
+              "hot_fraction": 0.7093355866529835,
+              "cold_fraction": 0.11564258365109348,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.6419469603323753,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.670779818819305,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.6382273972414757,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/grip-ablation-v1/MONZA/hard3/no_wear_grip",
+              "ok": true,
+              "time_s": 5949.739215133564,
+              "drive_s": 5883.739215133564,
+              "service_s": 66.0,
+              "finish_fuel_kg": 11.46589997463256,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 0.8192030491274068,
+              "mean_surface_c": 127.1867926267451,
+              "hot_fraction": 0.5999171967276696,
+              "cold_fraction": 0.1576053093235108,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.43484354484871246,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.4217738631500107,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.4082708357856721,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 14,
+                  "end_wear": 0.4404404207745601,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -122.3046754607767,
+          "best_sampled_stops": "3"
+        },
+        "no_direct_grip_loss": {
+          "stops": {
+            "1": {
+              "case_id": "III/grip-ablation-v1/MONZA/hard1/no_direct_grip_loss",
+              "ok": true,
+              "time_s": 5428.045047235974,
+              "drive_s": 5406.045047235974,
+              "service_s": 22.0,
+              "finish_fuel_kg": 6.912049710337719,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 146.72713704991813,
+              "hot_fraction": 0.7885179330422821,
+              "cold_fraction": 0.08162088030724439,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.8867807992237903,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 27,
+                  "end_wear": 0.8881792577149433,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/grip-ablation-v1/MONZA/hard2/no_direct_grip_loss",
+              "ok": true,
+              "time_s": 5451.844521385803,
+              "drive_s": 5407.844521385803,
+              "service_s": 44.0,
+              "finish_fuel_kg": 6.811119510881384,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 134.73086353536218,
+              "hot_fraction": 0.6817701434539176,
+              "cold_fraction": 0.12223553488496425,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 17,
+                  "end_wear": 0.5048087624667144,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.5280030451234107,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 18,
+                  "end_wear": 0.512418392481636,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/grip-ablation-v1/MONZA/hard3/no_direct_grip_loss",
+              "ok": true,
+              "time_s": 5475.6522765080945,
+              "drive_s": 5409.6522765080945,
+              "service_s": 66.0,
+              "finish_fuel_kg": 6.708903408829297,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 125.34594957709285,
+              "hot_fraction": 0.5734766734937561,
+              "cold_fraction": 0.16277600576586126,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.35413854949858975,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3459971152959552,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 13,
+                  "end_wear": 0.3388395683227785,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 14,
+                  "end_wear": 0.3655823744721814,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 23.807755122291383,
+          "best_sampled_stops": "1"
+        }
+      },
+      "factorial_interaction_s": -12.552410480531762
+    },
+    {
+      "circuit": "MONACO",
+      "modes": {
+        "control": {
+          "stops": {
+            "1": {
+              "case_id": "III/stop-diagnostic-v1/MONACO/hard1",
+              "ok": true,
+              "time_s": 6578.1678601728345,
+              "drive_s": 6556.1678601728345,
+              "service_s": 22.0,
+              "finish_fuel_kg": 34.69415510761907,
+              "minimum_wear_grip": 0.9079267547215301,
+              "mean_wear_grip": 0.9798442655444407,
+              "mean_temperature_grip": 0.8715861372193786,
+              "mean_surface_c": 126.03419807384108,
+              "hot_fraction": 0.6719050508768767,
+              "cold_fraction": 0.10456567700276166,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.8059707726329235,
+                  "end_wear_grip": 0.9079267547215301
+                },
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.7609831891317961,
+                  "end_wear_grip": 0.924417066455078
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/stop-diagnostic-v1/MONACO/hard2",
+              "ok": true,
+              "time_s": 6432.588585572773,
+              "drive_s": 6388.588585572773,
+              "service_s": 44.0,
+              "finish_fuel_kg": 32.610916045127354,
+              "minimum_wear_grip": 0.9785303089583808,
+              "mean_wear_grip": 0.9934176825165676,
+              "mean_temperature_grip": 0.9068562686624773,
+              "mean_surface_c": 117.94496687448589,
+              "hot_fraction": 0.4890074166895409,
+              "cold_fraction": 0.16469599045170083,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.5019874700235121,
+                  "end_wear_grip": 0.9785303089583808
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.48271618869938165,
+                  "end_wear_grip": 0.980572404794283
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4667932811847675,
+                  "end_wear_grip": 0.9821179769098491
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/stop-diagnostic-v1/MONACO/hard3",
+              "ok": true,
+              "time_s": 6376.710467651078,
+              "drive_s": 6310.710467651078,
+              "service_s": 66.0,
+              "finish_fuel_kg": 31.770373064917848,
+              "minimum_wear_grip": 0.9897845481017938,
+              "mean_wear_grip": 0.9959920410642419,
+              "mean_temperature_grip": 0.92875382282263,
+              "mean_surface_c": 111.19953486341319,
+              "hot_fraction": 0.30750158963728036,
+              "cold_fraction": 0.22147537621432348,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.34932365705684865,
+                  "end_wear_grip": 0.9903332201241632
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.3598533388437533,
+                  "end_wear_grip": 0.9897845481017938
+                },
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3332968721438666,
+                  "end_wear_grip": 0.9911128124737676
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.34458935458050954,
+                  "end_wear_grip": 0.9905702812006987
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -55.878117921694866,
+          "best_sampled_stops": "3"
+        },
+        "no_temperature_grip": {
+          "stops": {
+            "1": {
+              "case_id": "III/grip-ablation-v1/MONACO/hard1/no_temperature_grip",
+              "ok": true,
+              "time_s": 6131.955519921894,
+              "drive_s": 6109.955519921894,
+              "service_s": 22.0,
+              "finish_fuel_kg": 30.80218362890603,
+              "minimum_wear_grip": 0.9369470430473952,
+              "mean_wear_grip": 0.9850625649061281,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 125.9411723845366,
+              "hot_fraction": 0.6557197225077385,
+              "cold_fraction": 0.10849281809660223,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.7209679728892515,
+                  "end_wear_grip": 0.9369470430473952
+                },
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.6874568166604305,
+                  "end_wear_grip": 0.9460482585786725
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/grip-ablation-v1/MONACO/hard2/no_temperature_grip",
+              "ok": true,
+              "time_s": 6129.9371655044615,
+              "drive_s": 6085.93716550446,
+              "service_s": 44.0,
+              "finish_fuel_kg": 30.5271628452402,
+              "minimum_wear_grip": 0.9829720615283568,
+              "mean_wear_grip": 0.9942768186287261,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 117.56754184355833,
+              "hot_fraction": 0.4764387289537006,
+              "cold_fraction": 0.1663012850367208,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4574134036330866,
+                  "end_wear_grip": 0.9829720615283568
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.44392926905911323,
+                  "end_wear_grip": 0.9841306025992737
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.43320465582061973,
+                  "end_wear_grip": 0.9849965534239657
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/grip-ablation-v1/MONACO/hard3/no_temperature_grip",
+              "ok": true,
+              "time_s": 6148.289815856846,
+              "drive_s": 6082.289815856846,
+              "service_s": 66.0,
+              "finish_fuel_kg": 30.420733505575154,
+              "minimum_wear_grip": 0.9909687371440355,
+              "mean_wear_grip": 0.9963134560426951,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 111.05395271343079,
+              "hot_fraction": 0.2994615719995085,
+              "cold_fraction": 0.21931172476032765,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3249955030906974,
+                  "end_wear_grip": 0.9914920057701138
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.3363604972147613,
+                  "end_wear_grip": 0.9909687371440355
+                },
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3138855565333968,
+                  "end_wear_grip": 0.9919750276678104
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.32541330852010747,
+                  "end_wear_grip": 0.9914733035771213
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 18.352650352384444,
+          "best_sampled_stops": "2"
+        },
+        "no_wear_grip": {
+          "stops": {
+            "1": {
+              "case_id": "III/grip-ablation-v1/MONACO/hard1/no_wear_grip",
+              "ok": true,
+              "time_s": 6515.527855491177,
+              "drive_s": 6493.527855491177,
+              "service_s": 22.0,
+              "finish_fuel_kg": 33.85142634939803,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 0.8709393380629019,
+              "mean_surface_c": 125.99947496261974,
+              "hot_fraction": 0.6686678437803687,
+              "cold_fraction": 0.1055469314444873,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.796132617788702,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.7531300003460835,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/grip-ablation-v1/MONACO/hard2/no_wear_grip",
+              "ok": true,
+              "time_s": 6412.0115879123905,
+              "drive_s": 6368.0115879123905,
+              "service_s": 44.0,
+              "finish_fuel_kg": 32.39923972546952,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 0.907010227349886,
+              "mean_surface_c": 117.88058930694639,
+              "hot_fraction": 0.4873913216643786,
+              "cold_fraction": 0.16526155305407422,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4991344250748632,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4802014479845466,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.46452410200551697,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/grip-ablation-v1/MONACO/hard3/no_wear_grip",
+              "ok": true,
+              "time_s": 6364.380915179605,
+              "drive_s": 6298.380915179606,
+              "service_s": 66.0,
+              "finish_fuel_kg": 31.705062103280845,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 0.9289134299912866,
+              "mean_surface_c": 111.14030974316208,
+              "hot_fraction": 0.30606083841237103,
+              "cold_fraction": 0.22184987797145445,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3476954010165404,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.35848682255923664,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3321349164244881,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.34301874488201844,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": -47.63067273278557,
+          "best_sampled_stops": "3"
+        },
+        "no_direct_grip_loss": {
+          "stops": {
+            "1": {
+              "case_id": "III/grip-ablation-v1/MONACO/hard1/no_direct_grip_loss",
+              "ok": true,
+              "time_s": 6089.950755665638,
+              "drive_s": 6067.950755665638,
+              "service_s": 22.0,
+              "finish_fuel_kg": 30.400871241237958,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 125.87928967190494,
+              "hot_fraction": 0.6537215487115625,
+              "cold_fraction": 0.10931972897655809,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.7105992200409232,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 39,
+                  "end_wear": 0.6815316050253256,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "2": {
+              "case_id": "III/grip-ablation-v1/MONACO/hard2/no_direct_grip_loss",
+              "ok": true,
+              "time_s": 6113.866208487365,
+              "drive_s": 6069.866208487365,
+              "service_s": 44.0,
+              "finish_fuel_kg": 30.341299576465445,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 117.543333832547,
+              "hot_fraction": 0.4756237087273,
+              "cold_fraction": 0.16681921118744003,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.45501865757909016,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.4423471515194285,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 26,
+                  "end_wear": 0.43179506491199127,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            },
+            "3": {
+              "case_id": "III/grip-ablation-v1/MONACO/hard3/no_direct_grip_loss",
+              "ok": true,
+              "time_s": 6137.76591888496,
+              "drive_s": 6071.76591888496,
+              "service_s": 66.0,
+              "finish_fuel_kg": 30.281718065395303,
+              "minimum_wear_grip": 1.0,
+              "mean_wear_grip": 1.0,
+              "mean_temperature_grip": 1.0,
+              "mean_surface_c": 111.03484785053291,
+              "hot_fraction": 0.2989958916635476,
+              "cold_fraction": 0.21975586559517202,
+              "near_full_wear_laps": 0,
+              "derated_s": 0.0,
+              "minimum_engine_power": 1.0,
+              "stints": [
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3241460969896168,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.3354532431864862,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 19,
+                  "end_wear": 0.3132260352101548,
+                  "end_wear_grip": 1.0
+                },
+                {
+                  "compound": "hard",
+                  "laps": 20,
+                  "end_wear": 0.3246920556358598,
+                  "end_wear_grip": 1.0
+                }
+              ]
+            }
+          },
+          "three_minus_two_s": 23.8997103975953,
+          "best_sampled_stops": "1"
+        }
+      },
+      "factorial_interaction_s": -2.7003851436984405
+    }
+  ],
+  "runtime_admitted": false,
+  "scope": "Three circuits, hard-only diagnostic plans, opened seed and fixed exit preparation. Direct performance interventions only; thermal work/wear integration remains active and trajectories are re-solved. No corrected parameter or production policy."
+}

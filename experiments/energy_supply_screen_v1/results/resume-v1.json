@@ -1,0 +1,8 @@
+{
+  "schema": "pitgun.energy-supply-screen-resume/v1",
+  "sourceCommit": "5fa432285ed5e82b068cec2adb1ed0b6f5e210ab",
+  "nativeCalls": 0,
+  "checkedFiles": 63,
+  "identicalBytesAndMtimes": true,
+  "reviewSha256": "93d1b0809bb890263021000e2713c4d33dc72faace2efd12de50384b6387936a"
+}

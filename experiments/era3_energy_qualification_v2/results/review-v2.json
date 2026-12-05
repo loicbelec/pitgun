@@ -1,0 +1,79 @@
+{
+  "schema": "pitgun.era3-energy-pilot-review/v2",
+  "status": "BOUNDED_TURBO_FUEL_PASS",
+  "attempts": 6,
+  "historical_replays": 2,
+  "new_distinct_gp": 2,
+  "fresh_repeats": 2,
+  "completed_gp": 4,
+  "accepted_laps": 357,
+  "exact_historical_bridges": [
+    true,
+    true
+  ],
+  "exact_repeats": [
+    true,
+    true
+  ],
+  "numerical_failures": [],
+  "pilot_initial_fuel_kg": 180.0,
+  "rows": [
+    {
+      "case_id": "era3-energy-v2/MONZA/turbo32/180kg",
+      "revision": "turbo_initial",
+      "circuit": "MONZA",
+      "initial_fuel_kg": 180.0,
+      "allocation": [
+        11,
+        7,
+        14,
+        11
+      ],
+      "declared_budget": 43,
+      "outcome": "finished",
+      "accepted_laps": 53,
+      "planned_laps": 53,
+      "remaining_fuel_kg": 34.643950958412056,
+      "time_s": 5587.976748633981,
+      "accepted_drive_time_s": 5543.976748633981,
+      "maximum_engine_temperature_c": 97.26096349695838,
+      "minimum_power_fraction": 1.0,
+      "derated_time_s": 0.0,
+      "shaft_work_mj": 1900.6449987835442,
+      "coolant_heat_mj": 1859.2339663990633,
+      "native_checks": [],
+      "prefix_checks": [],
+      "error": null
+    },
+    {
+      "case_id": "era3-energy-v2/MONTREAL/turbo32/180kg",
+      "revision": "turbo_initial",
+      "circuit": "MONTREAL",
+      "initial_fuel_kg": 180.0,
+      "allocation": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "declared_budget": 82,
+      "outcome": "finished",
+      "accepted_laps": 70,
+      "planned_laps": 70,
+      "remaining_fuel_kg": 17.10713440573645,
+      "time_s": 6068.609338861525,
+      "accepted_drive_time_s": 6024.609338861525,
+      "maximum_engine_temperature_c": 95.33312878951335,
+      "minimum_power_fraction": 1.0,
+      "derated_time_s": 0.0,
+      "shaft_work_mj": 2130.980802283788,
+      "coolant_heat_mj": 2083.082903945171,
+      "native_checks": [],
+      "prefix_checks": [],
+      "error": null
+    }
+  ],
+  "common_era_charge_selected": false,
+  "runtime_admitted": false,
+  "scope": "Two retained turbo cases with the prior experimental fast015 tire profile. Fuel feasibility only, not shared tire qualification, actual V8 entry, full-era coverage, IA balance or game admission."
+}

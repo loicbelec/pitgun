@@ -1,0 +1,22 @@
+{
+  "schema": "pitgun.early-cooling-selected-preparation/v1",
+  "status": "BOUNDED_NATIVE_DEVELOPMENT_ONLY",
+  "energy_policy": "experiments/era_fuel_efficiency_v1/candidate-v1.json",
+  "cooling_policy": "experiments/early_cooling_design_v1/candidate-v1.json",
+  "initial_fuel_kg": {
+    "1": 100.0,
+    "2": 105.0
+  },
+  "field_budget_samples": {
+    "1": [
+      8,
+      12
+    ],
+    "2": [
+      12,
+      24
+    ]
+  },
+  "runtime_admitted": false,
+  "broader_budget_and_shared_tire_qualification_pending": true
+}

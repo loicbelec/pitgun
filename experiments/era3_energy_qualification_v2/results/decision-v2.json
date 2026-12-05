@@ -1,0 +1,20 @@
+{
+  "schema": "pitgun.era3-energy-pilot-decision/v2",
+  "status": "BOUNDED_TURBO_FUEL_PASS",
+  "frozen_source_commit": "064ed3e",
+  "common_era_charge_selected": false,
+  "runtime_admitted": false,
+  "field_fit_started": false,
+  "physics_changed": false,
+  "new_binary_builds": 0,
+  "evidence": {
+    "career-equivalence-v1.json": "5f4cae1167484818bc27e0cf5c6c2dea2974f92585afca03c8cc15d69c1f8980",
+    "review-v2.json": "8f0d29570d64153f23d873a8a74fe2e933fb959b694d8dd46b581a11e9d9cde5",
+    "export-repeat-v2.json": "c437ce2c205b95de23a714e5a3ce015766474d0a975ed06e7808d285410f3544",
+    "resume-v2.json": "3c04c8b3558da34e887822d79c39573ed47d1ed6def4ed0969c2afe53621bb8b",
+    "current-game-fixtures-v2.json.gz": "551fc6b27f3779427b3e774731cf459024e3e0021df8dc4bfd2f7f99801b1cf3",
+    "observations-v2.json": "102d48e077aa16f614f0ad984bab83c47c45e8289e0b6fa75fba833b45987320",
+    "pilot-v2.json.gz": "30e02658cfedd08defc0d8c3834094678d8a238a19fc6a2a426df1560f442a9e"
+  },
+  "next": "Qualify the shared tire/actual retained-V8-entry and turbo hardware boundaries and a complete-context common charge before new field fitting. Keep I/II and their existing win gate unchanged."
+}

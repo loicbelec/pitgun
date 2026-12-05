@@ -1553,6 +1553,7 @@ name = "pitgun-racing-solver"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.2.16",
+ "libm",
  "md-5",
  "rand",
  "serde",

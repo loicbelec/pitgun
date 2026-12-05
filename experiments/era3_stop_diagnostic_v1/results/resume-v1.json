@@ -1,0 +1,9 @@
+{
+  "schema": "pitgun.completed-stop-diagnostic-resume/v1",
+  "sourceCommit": "0893b39",
+  "nativeCalls": 0,
+  "checkedFiles": 178,
+  "identicalBytesAndMtimes": true,
+  "archiveSha256": "532f8ea5c47e85b1ac83640e3c8bd264dea289e3b25fa057848db15ec89ec8c8",
+  "wallSeconds": 4.60033375
+}

@@ -1,0 +1,439 @@
+{
+  "schema": "pitgun.four-era-exact-wasm-repetition/v1",
+  "runtime": {
+    "artifactDigest": "sha256:88d39e137f83ae494cc37340bb566e23322d2886fa1f96678d91b411fe847ea8",
+    "sourceCommit": "a6ef95b7cb9cc0a62e43508d81c506d8fa08d3d8",
+    "wasmUrl": "/wasm/runtimes/88d39e137f83ae494cc37340bb566e23322d2886fa1f96678d91b411fe847ea8/pitgun_racing_simulator_bg.wasm",
+    "bindings": "qualified-control",
+    "bindingsDigest": "sha256:c38ae52b5d80a540fb09123a0a06779ef53180e236ff694e8858d6ec39f57c3a",
+    "powerTelemetry": true,
+    "qualifiedCareer": true,
+    "plannedStopReviews": true,
+    "strategyObservation": true,
+    "signedServiceEvidence": false
+  },
+  "reference": "4/SAKHIR/nominal",
+  "byteExact": false,
+  "canonicalExact": true,
+  "canonicalAlgorithm": "JSON sorted object keys, full numeric/array payload unchanged",
+  "runs": [
+    {
+      "pass": 0,
+      "rawOutputDigest": "sha256:aac8fbdd22ce5cb4e2af4f42d73809ce70aaf472ae0c0ddc73efb73a785f1d67",
+      "canonicalOutputDigest": "sha256:1fdac295311c27a05520e001a9a7bcf451254e3d1b7d167040e4a0626cc90253",
+      "canonicalFieldDigests": {
+        "standings": "sha256:b49a01b63644a11f4f3fa83f4b11f034ca43c5c88a5badba07a2c34ef8ab6ba6",
+        "total_time_ms": "sha256:091b807c3d9255bfc9465f69f0b92bda31d70c77cc97dd128d63609273d84035",
+        "player_pit_laps": "sha256:573c289a34ee89fab49527aa730b77c33f7e8953d4416f95b36d752c754aa37c",
+        "player_lap_times_ms": "sha256:bdbf0b8b4ac58eec72abcf32116fd4da4445e8618975a17db9379fdbe1306d38",
+        "player_batches": "sha256:28c347f6b38ac49354fad15a8ea2488e830af5cd576615c6d2537e1287d97ce4",
+        "player_diagnostics": "sha256:0fce4b71f8ceb01af78a2b641b19d45ad17ea7a41868f52ccadd7e9be3892781",
+        "player_tire_diagnostics_v3": "sha256:ae2baf3592f916564b59016e71cf576ae4a599f53c9a570ec7c58bcfcff9a2d3",
+        "player_mechanical_diagnostics_v3": "sha256:49f526217083d12e8e4e22a4ba1ac3eb3229747b9c93dfd614bd6936b562c361",
+        "player_fuel_mass_diagnostics_v3": "sha256:4e8cbe654f4b2cf55621c3ee51b1b409764ad4562635148649a26b19125d9baf",
+        "player_tire_degradation_diagnostics_v3": "sha256:3d51248000856e0fc150fbe745e814d528cc5bd5581a51afec8be234985aff55",
+        "competitor_vehicle_capabilities_v3": "sha256:5b147831c837fe91b3938a402678d4a0fdaa6033a9fd49c22272171ba4813abf",
+        "competitor_driver_control_diagnostics_v3": "sha256:d6a2eacc862c95a6e7453d1971cb44dce8551c30b39c28d25486d597f1247c1b"
+      },
+      "wireKeyOrder": [
+        "power_telemetry_version",
+        "track_id",
+        "power_telemetry_policy",
+        "sampling_hz",
+        "role",
+        "driver_id",
+        "competitor_id",
+        "vehicle_id",
+        "tire_id"
+      ],
+      "standings": [
+        {
+          "competitor_id": "luis_amilton",
+          "position": 1,
+          "total_time_ms": 6668837,
+          "best_lap_ms": 113976,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 0,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "player",
+          "position": 2,
+          "total_time_ms": 6672293,
+          "best_lap_ms": 114046,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 3456,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "franz_hermann",
+          "position": 3,
+          "total_time_ms": 6678575,
+          "best_lap_ms": 114177,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 9738,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "pedro_gaseoso",
+          "position": 4,
+          "total_time_ms": 6679434,
+          "best_lap_ms": 114053,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 10597,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "battery_voltas",
+          "position": 5,
+          "total_time_ms": 6698565,
+          "best_lap_ms": 114561,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 29728,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "smooth_operator",
+          "position": 6,
+          "total_time_ms": 6706879,
+          "best_lap_ms": 114633,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 38042,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "charles_leclair",
+          "position": 7,
+          "total_time_ms": 6744209,
+          "best_lap_ms": 114425,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 75372,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "goat_tifi",
+          "position": 8,
+          "total_time_ms": 6751957,
+          "best_lap_ms": 115364,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 83120,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "isa_kadjar",
+          "position": 9,
+          "total_time_ms": 6778132,
+          "best_lap_ms": 115038,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 109295,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "daniel_enchantier",
+          "position": 10,
+          "total_time_ms": 6790244,
+          "best_lap_ms": 115361,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 121407,
+          "status": {
+            "type": "finished"
+          }
+        }
+      ],
+      "playerLapTimesMs": [
+        128204,
+        116920,
+        116782,
+        116802,
+        116783,
+        116752,
+        116716,
+        116697,
+        116680,
+        117850,
+        116618,
+        116653,
+        116673,
+        116689,
+        116731,
+        116783,
+        116868,
+        116961,
+        139208,
+        122711,
+        115342,
+        115694,
+        115762,
+        115750,
+        115730,
+        115723,
+        115732,
+        115751,
+        115797,
+        115867,
+        115977,
+        116118,
+        116319,
+        116573,
+        116904,
+        117306,
+        117790,
+        140512,
+        126522,
+        114643,
+        114302,
+        114282,
+        114254,
+        114210,
+        114166,
+        114140,
+        114106,
+        114079,
+        114060,
+        114051,
+        114046,
+        114062,
+        114087,
+        114105,
+        114166,
+        114238,
+        114046
+      ],
+      "wallSeconds": 85.161551209,
+      "memory": {
+        "rss": 1063600128,
+        "heapTotal": 290291712,
+        "heapUsed": 268155248,
+        "external": 707125625,
+        "arrayBuffers": 24849422
+      }
+    },
+    {
+      "pass": 1,
+      "rawOutputDigest": "sha256:c729e153d1851c119979eff7bf96dbd82a4e7ea747dcc86e97606e071b57ae06",
+      "canonicalOutputDigest": "sha256:1fdac295311c27a05520e001a9a7bcf451254e3d1b7d167040e4a0626cc90253",
+      "canonicalFieldDigests": {
+        "standings": "sha256:b49a01b63644a11f4f3fa83f4b11f034ca43c5c88a5badba07a2c34ef8ab6ba6",
+        "total_time_ms": "sha256:091b807c3d9255bfc9465f69f0b92bda31d70c77cc97dd128d63609273d84035",
+        "player_pit_laps": "sha256:573c289a34ee89fab49527aa730b77c33f7e8953d4416f95b36d752c754aa37c",
+        "player_lap_times_ms": "sha256:bdbf0b8b4ac58eec72abcf32116fd4da4445e8618975a17db9379fdbe1306d38",
+        "player_batches": "sha256:28c347f6b38ac49354fad15a8ea2488e830af5cd576615c6d2537e1287d97ce4",
+        "player_diagnostics": "sha256:0fce4b71f8ceb01af78a2b641b19d45ad17ea7a41868f52ccadd7e9be3892781",
+        "player_tire_diagnostics_v3": "sha256:ae2baf3592f916564b59016e71cf576ae4a599f53c9a570ec7c58bcfcff9a2d3",
+        "player_mechanical_diagnostics_v3": "sha256:49f526217083d12e8e4e22a4ba1ac3eb3229747b9c93dfd614bd6936b562c361",
+        "player_fuel_mass_diagnostics_v3": "sha256:4e8cbe654f4b2cf55621c3ee51b1b409764ad4562635148649a26b19125d9baf",
+        "player_tire_degradation_diagnostics_v3": "sha256:3d51248000856e0fc150fbe745e814d528cc5bd5581a51afec8be234985aff55",
+        "competitor_vehicle_capabilities_v3": "sha256:5b147831c837fe91b3938a402678d4a0fdaa6033a9fd49c22272171ba4813abf",
+        "competitor_driver_control_diagnostics_v3": "sha256:d6a2eacc862c95a6e7453d1971cb44dce8551c30b39c28d25486d597f1247c1b"
+      },
+      "wireKeyOrder": [
+        "tire_id",
+        "driver_id",
+        "track_id",
+        "power_telemetry_policy",
+        "sampling_hz",
+        "competitor_id",
+        "role",
+        "vehicle_id",
+        "power_telemetry_version"
+      ],
+      "standings": [
+        {
+          "competitor_id": "luis_amilton",
+          "position": 1,
+          "total_time_ms": 6668837,
+          "best_lap_ms": 113976,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 0,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "player",
+          "position": 2,
+          "total_time_ms": 6672293,
+          "best_lap_ms": 114046,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 3456,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "franz_hermann",
+          "position": 3,
+          "total_time_ms": 6678575,
+          "best_lap_ms": 114177,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 9738,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "pedro_gaseoso",
+          "position": 4,
+          "total_time_ms": 6679434,
+          "best_lap_ms": 114053,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 10597,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "battery_voltas",
+          "position": 5,
+          "total_time_ms": 6698565,
+          "best_lap_ms": 114561,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 29728,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "smooth_operator",
+          "position": 6,
+          "total_time_ms": 6706879,
+          "best_lap_ms": 114633,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 38042,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "charles_leclair",
+          "position": 7,
+          "total_time_ms": 6744209,
+          "best_lap_ms": 114425,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 75372,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "goat_tifi",
+          "position": 8,
+          "total_time_ms": 6751957,
+          "best_lap_ms": 115364,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 83120,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "isa_kadjar",
+          "position": 9,
+          "total_time_ms": 6778132,
+          "best_lap_ms": 115038,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 109295,
+          "status": {
+            "type": "finished"
+          }
+        },
+        {
+          "competitor_id": "daniel_enchantier",
+          "position": 10,
+          "total_time_ms": 6790244,
+          "best_lap_ms": 115361,
+          "laps_completed": 57,
+          "gap_to_leader_ms": 121407,
+          "status": {
+            "type": "finished"
+          }
+        }
+      ],
+      "playerLapTimesMs": [
+        128204,
+        116920,
+        116782,
+        116802,
+        116783,
+        116752,
+        116716,
+        116697,
+        116680,
+        117850,
+        116618,
+        116653,
+        116673,
+        116689,
+        116731,
+        116783,
+        116868,
+        116961,
+        139208,
+        122711,
+        115342,
+        115694,
+        115762,
+        115750,
+        115730,
+        115723,
+        115732,
+        115751,
+        115797,
+        115867,
+        115977,
+        116118,
+        116319,
+        116573,
+        116904,
+        117306,
+        117790,
+        140512,
+        126522,
+        114643,
+        114302,
+        114282,
+        114254,
+        114210,
+        114166,
+        114140,
+        114106,
+        114079,
+        114060,
+        114051,
+        114046,
+        114062,
+        114087,
+        114105,
+        114166,
+        114238,
+        114046
+      ],
+      "wallSeconds": 85.76456029199998,
+      "memory": {
+        "rss": 898383872,
+        "heapTotal": 302612480,
+        "heapUsed": 268754024,
+        "external": 707125665,
+        "arrayBuffers": 24849422
+      }
+    }
+  ]
+}

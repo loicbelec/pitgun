@@ -1,0 +1,70 @@
+{
+  "schema_version": "pitgun.racing-energy-supply/v1",
+  "idle_fuel_flow_kg_per_s": 0.0004,
+  "fuels": {
+    "classic_petrol": {
+      "lower_heating_value_j_per_kg": 43000000.0
+    },
+    "classic_racing_petrol": {
+      "lower_heating_value_j_per_kg": 43500000.0
+    },
+    "turbo_aromatic_surrogate": {
+      "lower_heating_value_j_per_kg": 41500000.0
+    },
+    "optimized_racing_petrol": {
+      "lower_heating_value_j_per_kg": 42800000.0
+    },
+    "oxygenated_e10_surrogate": {
+      "lower_heating_value_j_per_kg": 41500000.0
+    },
+    "advanced_sustainable_petrol": {
+      "lower_heating_value_j_per_kg": 39500000.0
+    }
+  },
+  "engine_revisions": {
+    "classic_v8_initial": {
+      "compatible_installed_engine_ids": [
+        "v8_1960"
+      ],
+      "fuel_id": "classic_petrol",
+      "brake_thermal_efficiency": 0.26
+    },
+    "classic_v8_developed": {
+      "compatible_installed_engine_ids": [
+        "v8_1970"
+      ],
+      "fuel_id": "classic_racing_petrol",
+      "brake_thermal_efficiency": 0.29
+    },
+    "turbo_initial": {
+      "compatible_installed_engine_ids": [
+        "v6t"
+      ],
+      "fuel_id": "turbo_aromatic_surrogate",
+      "brake_thermal_efficiency": 0.32
+    },
+    "turbo_optimized": {
+      "compatible_installed_engine_ids": [
+        "v6t"
+      ],
+      "fuel_id": "optimized_racing_petrol",
+      "brake_thermal_efficiency": 0.34
+    },
+    "direct_injection_advanced": {
+      "compatible_installed_engine_ids": [
+        "v6t",
+        "v6t_hybrid"
+      ],
+      "fuel_id": "oxygenated_e10_surrogate",
+      "brake_thermal_efficiency": 0.42
+    },
+    "hybrid_ice_candidate": {
+      "compatible_installed_engine_ids": [
+        "v6t",
+        "v6t_hybrid"
+      ],
+      "fuel_id": "advanced_sustainable_petrol",
+      "brake_thermal_efficiency": 0.46
+    }
+  }
+}

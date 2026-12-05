@@ -229,11 +229,13 @@ fn map_engine(value: &crate::models::EngineConfig) -> SolverEngineParams {
 
 fn map_tire(value: &crate::models::TireConfig) -> SolverTireParams {
     SolverTireParams {
+        math_semantics: None,
         mu_scale: value.mu_scale,
         wear_per_s: value.wear_per_s,
         wear_load_k: value.wear_load_k,
         wear_grip_k: value.wear_grip_k,
         wear_min: value.wear_min,
+        wear_grip_curve: None,
         temp_opt: value.temp_opt_c,
         temp_sigma: value.temp_sigma_c,
         temp_min_k: value.temp_min_k,

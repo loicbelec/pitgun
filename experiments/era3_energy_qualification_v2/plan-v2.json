@@ -1,0 +1,19 @@
+{
+  "schema": "pitgun.era3-energy-pilot-plan/v2",
+  "attempts": 6,
+  "historical_replays": 2,
+  "new_distinct_gp": 2,
+  "fresh_repeats": 2,
+  "pilot_fuel_kg": 180.0,
+  "native_binary_sha256": "ad5da6cd15f643c8f3c44ad2d010200d20f42f38d73cc76cfdfb90ba8e8b20fa",
+  "energy_revision": "turbo_initial",
+  "brake_thermal_efficiency": 0.32,
+  "lower_heating_value_j_per_kg": 41500000.0,
+  "workers": 1,
+  "cpu_requested_core_fraction": 0.2,
+  "nice": 15,
+  "minimum_finish_reserve_kg": 5.0,
+  "automatic_mass_search": false,
+  "field_fitting": false,
+  "runtime_admitted": false
+}

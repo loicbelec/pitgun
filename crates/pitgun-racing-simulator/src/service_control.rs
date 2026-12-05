@@ -75,11 +75,124 @@ pub fn service_control_policy_identity() -> ArtifactIdentity {
         digest: canonical_json_digest(&policy_template()).expect("finite static policy"),
     }
 }
+
+pub fn power_service_control_policy_identity() -> ArtifactIdentity {
+    let mut control = policy_template();
+    control["physics"] = serde_json::json!("pitgun.local-career-power-unit-thermal/v2");
+    let manifest =
+        serde_json::json!({"control":control,"telemetry":crate::power_telemetry_policy_identity()});
+    ArtifactIdentity {
+        id: "pitgun.racing-service-control-policy".parse().unwrap(),
+        version: "2.0.0".parse().unwrap(),
+        digest: canonical_json_digest(&manifest).expect("finite power control policy"),
+    }
+}
+
+pub fn qualified_service_control_policy_identity() -> ArtifactIdentity {
+    let mut control = policy_template();
+    control["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
+    let manifest = serde_json::json!({"control":control,"profile":crate::qualified_career::profile_identity(),
+        "telemetry":crate::power_stream::energy_power_telemetry_policy_identity()});
+    ArtifactIdentity {
+        id: "pitgun.racing-service-control-policy".parse().unwrap(),
+        version: "3.0.0".parse().unwrap(),
+        digest: canonical_json_digest(&manifest).unwrap(),
+    }
+}
+
+/// Identity for local previews only. Not accepted by signed-service dispatch.
+pub fn three_compound_local_control_policy_identity() -> ArtifactIdentity {
+    let mut control = policy_template();
+    control["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
+    let manifest = serde_json::json!({"control":control,"profile":crate::qualified_career::three_compound_profile_identity(),"telemetry":crate::power_stream::readable_power_telemetry_policy_identity()});
+    ArtifactIdentity {
+        id: "pitgun.racing-service-control-policy".parse().unwrap(),
+        version: "3.1.0".parse().unwrap(),
+        digest: canonical_json_digest(&manifest).unwrap(),
+    }
+}
+
+/// Local-only successor; signed-service dispatch below deliberately rejects it.
+pub fn validated_local_control_policy_identity() -> ArtifactIdentity {
+    let mut control = policy_template();
+    control["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
+    let manifest = serde_json::json!({"control":control,"profile":crate::qualified_career::validated_profile_identity(),"telemetry":crate::power_stream::readable_power_telemetry_policy_identity()});
+    ArtifactIdentity {
+        id: "pitgun.racing-service-control-policy".parse().unwrap(),
+        version: "3.2.0".parse().unwrap(),
+        digest: canonical_json_digest(&manifest).unwrap(),
+    }
+}
+
+/// Early-energy candidate remains local until signed admission is separately qualified.
+pub fn early_energy_local_control_policy_identity() -> ArtifactIdentity {
+    let mut control = policy_template();
+    control["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
+    let manifest = serde_json::json!({"control":control,"profile":crate::qualified_career::early_energy_profile_identity(),"telemetry":crate::power_stream::readable_power_telemetry_policy_identity()});
+    ArtifactIdentity {
+        id: "pitgun.racing-service-control-policy".parse().unwrap(),
+        version: "3.3.0".parse().unwrap(),
+        digest: canonical_json_digest(&manifest).unwrap(),
+    }
+}
+
+/// Four-era preview identity only. Deliberately absent from signed-service dispatch.
+pub fn four_era_local_control_policy_identity() -> ArtifactIdentity {
+    let mut control = policy_template();
+    control["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
+    let manifest = serde_json::json!({"control":control,"profile":crate::qualified_career::four_era_profile_identity(),"telemetry":crate::power_stream::readable_power_telemetry_policy_identity()});
+    ArtifactIdentity {
+        id: "pitgun.racing-service-control-policy".parse().unwrap(),
+        version: "3.4.0".parse().unwrap(),
+        digest: canonical_json_digest(&manifest).unwrap(),
+    }
+}
+
+/// Hybrid-era preview identity only. Deliberately absent from signed-service dispatch.
+pub fn hybrid_era_local_control_policy_identity() -> ArtifactIdentity {
+    let mut control = policy_template();
+    control["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
+    let manifest = serde_json::json!({"control":control,"profile":crate::qualified_career::hybrid_era_profile_identity(),"telemetry":crate::power_stream::readable_power_telemetry_policy_identity()});
+    ArtifactIdentity {
+        id: "pitgun.racing-service-control-policy".parse().unwrap(),
+        version: "3.5.0".parse().unwrap(),
+        digest: canonical_json_digest(&manifest).unwrap(),
+    }
+}
+
+pub fn service_control_policy_for_envelope(
+    envelope: &RacingServiceAuthorizationV1,
+) -> Result<ArtifactIdentity, String> {
+    if envelope.control_policy == service_control_policy_identity() {
+        Ok(service_control_policy_identity())
+    } else if envelope.control_policy == power_service_control_policy_identity() {
+        Ok(power_service_control_policy_identity())
+    } else if envelope.control_policy == five_era_control_policy_identity() {
+        Ok(five_era_control_policy_identity())
+    } else if envelope.control_policy == early_energy_local_control_policy_identity() {
+        Ok(early_energy_local_control_policy_identity())
+    } else if envelope.control_policy == qualified_service_control_policy_identity() {
+        Ok(qualified_service_control_policy_identity())
+    } else {
+        Err("unknown Racing service control policy".into())
+    }
+}
+
 pub fn service_control_config(
     envelope: &RacingServiceAuthorizationV1,
     execution: pitgun_contract::ExecutionId,
 ) -> Result<LocalControlConfig, String> {
     let mut value = policy_template();
+    if service_control_policy_for_envelope(envelope)? == power_service_control_policy_identity() {
+        value["physics"] = serde_json::json!("pitgun.local-career-power-unit-thermal/v2");
+    } else if service_control_policy_for_envelope(envelope)?
+        == qualified_service_control_policy_identity()
+        || service_control_policy_for_envelope(envelope)?
+            == early_energy_local_control_policy_identity()
+        || service_control_policy_for_envelope(envelope)? == five_era_control_policy_identity()
+    {
+        value["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
+    }
     value["execution_id"] = serde_json::json!(execution.to_string());
     value["runtime_digest"] = serde_json::json!(envelope.runtime_digest);
     value["allowed_tire_ids"] = serde_json::json!(envelope.allowed_tire_ids);
@@ -109,7 +222,25 @@ pub fn resolve_service_authorization(
     catalog: &RacingCatalogSnapshot,
     runtime_digest: Digest,
 ) -> Result<RacingServiceAuthorizationV1, String> {
-    if initial.model != racing_model_v3_component_candidate_identity() {
+    resolve_service_authorization_with_power_telemetry(
+        initial,
+        input,
+        catalog,
+        runtime_digest,
+        false,
+    )
+}
+
+/// The Authority operator selects this capability for an exact admitted runtime.
+pub fn resolve_service_authorization_with_power_telemetry(
+    initial: &DeterministicRunContractV1,
+    input: &RunRaceInput,
+    catalog: &RacingCatalogSnapshot,
+    runtime_digest: Digest,
+    power: bool,
+) -> Result<RacingServiceAuthorizationV1, String> {
+    let qualified = crate::qualified_career::is_service_model(&initial.model);
+    if initial.model != racing_model_v3_component_candidate_identity() && !qualified {
         return Err("service control requires the exact component/V9 thermal model".into());
     }
     catalog
@@ -145,14 +276,24 @@ pub fn resolve_service_authorization(
     let envelope = RacingServiceAuthorizationV1 {
         schema_version: RacingServiceAuthorizationVersion::V1,
         authorized_input: initial.input.clone(),
-        control_policy: service_control_policy_identity(),
+        control_policy: if initial.model == crate::qualified_career::five_era_model_identity() {
+            five_era_control_policy_identity()
+        } else if initial.model == crate::qualified_career::early_energy_model_identity() {
+            early_energy_local_control_policy_identity()
+        } else if qualified {
+            qualified_service_control_policy_identity()
+        } else if power {
+            power_service_control_policy_identity()
+        } else {
+            service_control_policy_identity()
+        },
         runtime_digest,
         player_id: players[0].id.clone(),
         allowed_tire_ids: tires,
         lap_count: input.race.laps,
         max_decisions: 35,
     };
-    envelope.validate(initial, &service_control_policy_identity())?;
+    envelope.validate(initial, &service_control_policy_for_envelope(&envelope)?)?;
     Ok(envelope)
 }
 pub fn validate_service_start(
@@ -161,17 +302,19 @@ pub fn validate_service_start(
 ) -> Result<LocalControlConfig, String> {
     let attempt = &response.signed.authorization;
     crate::validate_attempt_signature_shape(response.signed.algorithm, &response.signed.signature)?;
-    response
-        .decision_envelope
-        .validate_attempt(attempt, &service_control_policy_identity())?;
+    response.decision_envelope.validate_attempt(
+        attempt,
+        &service_control_policy_for_envelope(&response.decision_envelope)?,
+    )?;
     if response.catalog_release != *catalog.release_identity() {
         return Err("service catalog release mismatch".into());
     }
-    let expected = resolve_service_authorization(
+    let expected = resolve_service_authorization_with_power_telemetry(
         &attempt.initial_contract,
         &response.canonical_input,
         catalog,
         response.decision_envelope.runtime_digest,
+        response.decision_envelope.control_policy == power_service_control_policy_identity(),
     )?;
     if expected != response.decision_envelope {
         return Err("service envelope differs from resolved permissions".into());
@@ -257,7 +400,7 @@ pub fn service_control_evidence(
         &response.signed.authorization,
         &completed,
         history_digest,
-        &service_control_policy_identity(),
+        &service_control_policy_for_envelope(&response.decision_envelope)?,
     )?;
     let evidence = RacingRunEvidenceV1::from_race_output(output).map_err(|e| e.to_string())?;
     let runtime = service_runtime_identity(response.decision_envelope.runtime_digest);
@@ -291,4 +434,17 @@ pub fn service_control_evidence(
         telemetry_summary: evidence.telemetry_summary,
         execution_resolution: resolution,
     })
+}
+
+/// Exact new profile/channel contract, not automatic service/runtime admission.
+pub fn five_era_control_policy_identity() -> ArtifactIdentity {
+    let mut control = policy_template();
+    control["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
+    let manifest = serde_json::json!({"control":control,"profile":crate::qualified_career::five_era_profile_identity(),
+        "telemetry":crate::power_stream::readable_power_telemetry_policy_identity(),"hybrid_channels":crate::power_stream::HYBRID_CHANNELS});
+    ArtifactIdentity {
+        id: "pitgun.racing-service-control-policy".parse().unwrap(),
+        version: "3.6.0".parse().unwrap(),
+        digest: canonical_json_digest(&manifest).unwrap(),
+    }
 }

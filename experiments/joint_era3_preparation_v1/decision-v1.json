@@ -1,0 +1,28 @@
+{
+  "schema": "pitgun.reviewed-joint-era3-decision/v1",
+  "status": "REFINE",
+  "numericChecksPass": true,
+  "fieldQualified": false,
+  "runtimeAdmitted": false,
+  "sourceCommit": "49e7355",
+  "completeGP": 836,
+  "acceptedLaps": 54138,
+  "minimumFinishReserve": {
+    "caseId": "III/common140/SPIELBERG/field-max79",
+    "kg": 6.5067499536004485
+  },
+  "failedGates": [
+    "actual_exit_median_top5",
+    "actual_exit_one_win",
+    "three_stop_not_universal"
+  ],
+  "artifacts": {
+    "experiments/joint_era3_preparation_v1/results/campaign-v1.json.gz": "90000040d9a4da2238a2dc9e461b293e3a4aac478f71fcb88bf7ba93f7015f9d",
+    "experiments/joint_era3_preparation_v1/results/candidate-v1.json": "ea4f509cdb96aa9e6e8af2e89e63ca74b208dddda4d656e290994dd880aefeb5",
+    "experiments/joint_era3_preparation_v1/results/foundation-budget-v1.json": "68e7fbbbd35067d14ef383cd1204c405aafce80e46292cfbabdf50b96229b0be",
+    "experiments/joint_era3_preparation_v1/results/resume-v1.json": "8513c1ec4d3977904d9b7de0eb28ed5d6334d70ce0c29ca086f4cdcbce321243",
+    "experiments/joint_era3_preparation_v1/results/review-v1.json": "103b78c0553ae9707b192800c28efaf63b44656411b38ea0bf58cc25e3e03584"
+  },
+  "interpretation": "Common sampled free reference has medianP3 and beats the shortcut on all12contexts at each anchor. The single actual-exit one-stop reference is P10 everywhere; three-stop witness beats this one-stop baseline everywhere. This is not proof that three stops beat the best legal two-stop plan or that every actual-career preparation is uncompetitive.",
+  "next": "Freeze a bounded matched exit preparation/stint-plan comparison including two stops before any additional field fit or physics change. Preserve all failed gates and current artifacts."
+}

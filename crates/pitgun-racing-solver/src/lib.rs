@@ -8,13 +8,32 @@
 use md5::{Digest, Md5};
 use rand::rngs::StdRng;
 use rand::{RngCore, SeedableRng};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::future::Future;
 use std::pin::Pin;
 use std::rc::Rc;
 use std::task::{Context, Poll, Waker};
 
 use serde::{Deserialize, Serialize};
+
+pub mod driver_lapses;
+pub mod fuel_outcome;
+pub mod hybrid_energy;
+use fuel_outcome::{FuelShortfallPhaseV1, FuelShortfallV1, NativeFailureV3};
+pub mod lap_boundary;
+pub mod longitudinal_energy;
+use lap_boundary::{
+    BoundaryDiagnosticRequestV1, BoundaryForecastV1, BoundaryLapWorkV1, BoundaryWorkV1,
+};
+pub mod power_telemetry;
+pub mod thermal_physics;
+mod tire_reachability;
+pub mod wear_grip;
+use longitudinal_energy::{EnergyLedgerV1, LongitudinalEnergyModelV1, SegmentContext};
+use thermal_physics::{
+    ThermalLapV2, ThermalLedgerV2, ThermalModelV2, ThermalPhysicsV2, ThermalResultV2,
+};
+pub use wear_grip::{TireWearGripCurveV1, tire_wear_grip_factor};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct AeroParams {
@@ -54,13 +73,24 @@ pub struct EngineParams {
     pub fuel_burn_kg_per_s: f64,
 }
 
+/// Opt-in arithmetic implementation; omitted fields preserve historical primitives.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+pub enum PortableMathV1 {
+    #[serde(rename = "pitgun.racing-portable-math/v1")]
+    SoftwareLibm,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TireParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub math_semantics: Option<PortableMathV1>,
     pub mu_scale: f64,
     pub wear_per_s: f64,
     pub wear_load_k: f64,
     pub wear_grip_k: f64,
     pub wear_min: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wear_grip_curve: Option<TireWearGripCurveV1>,
     pub temp_opt: f64,
     pub temp_sigma: f64,
     pub temp_min_k: f64,
@@ -333,6 +363,9 @@ pub struct SimulationRequest {
 /// physical vehicle parameters before invoking the Solver.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ResolvedSimulationRequestV3 {
+    /// Explicit new native driver profile; absent from all historic inputs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub driver_lapses_v1: Option<driver_lapses::DriverLapseParamsV1>,
     pub track: Track,
     pub vehicle: VehicleParams,
     pub state: VehicleState,
@@ -383,6 +416,12 @@ pub struct ResolvedSimulationRequestV3 {
     /// `None` preserves the immutable 0.9 minimum-power behavior.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub engine_thermal: Option<EngineThermalParamsV3>,
+    /// Experimental work/energy integration; absent preserves every historical model.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub longitudinal_energy: Option<LongitudinalEnergyModelV1>,
+    /// Opt-in new heat laws; requires the work/energy core and explicit compounds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thermal_physics_v2: Option<ThermalPhysicsV2>,
 }
 
 /// Calibrable guard for the reduced-order engine thermal law.
@@ -604,6 +643,9 @@ pub enum DriverCorrectionCapacityModelV3 {
     /// Treat correction workload as an orthogonal demand on the same aggregate
     /// tire-force envelope used for braking, cornering and traction.
     FrictionBudgetV1,
+    /// Thermal V2: correction forces reserve capacity and deformation losses
+    /// are paid by the actual mechanical/thermal/wear balance.
+    EnergyAccountedV1,
 }
 
 impl Default for DriverControlParamsV3 {
@@ -626,6 +668,8 @@ impl Default for DriverControlParamsV3 {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct TireContactParamsV3 {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub math_semantics: Option<PortableMathV1>,
     pub reference_normal_load_n: f64,
     pub load_sensitivity_exponent: f64,
     pub thermal_capacity_j_per_c: f64,
@@ -639,6 +683,7 @@ pub struct TireContactParamsV3 {
 impl Default for TireContactParamsV3 {
     fn default() -> Self {
         Self {
+            math_semantics: None,
             reference_normal_load_n: 8_500.0,
             load_sensitivity_exponent: 0.08,
             thermal_capacity_j_per_c: 180_000.0,
@@ -657,6 +702,23 @@ fn default_lap_count() -> u16 {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct SimulationSolution {
+    /// Accepted per-segment powers for a live lap only. Not serialized into the
+    /// historical solution/result identity and not accumulated into final history.
+    #[serde(skip)]
+    pub energy_power_points: Vec<longitudinal_energy::EnergyPowerPointV1>,
+    /// Read-only accepted segment values, excluded from historical result identity.
+    #[serde(skip)]
+    pub hybrid_telemetry_v1: Vec<hybrid_energy::HybridTelemetryPointV1>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub driver_lapse_profile_v1: Option<driver_lapses::DriverLapseParamsV1>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub driver_lapses_v1: Vec<driver_lapses::DriverLapseOccurrenceV1>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub longitudinal_model: Option<LongitudinalEnergyModelV1>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thermal_model: Option<ThermalModelV2>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tire_carcass_temp: Vec<f64>,
     pub s: Vec<f64>,
     pub t: Vec<f64>,
     pub v: Vec<f64>,
@@ -864,6 +926,10 @@ pub struct SetupResponseDiagnosticsV1 {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct SimulationResult {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thermal_v2: Option<ThermalResultV2>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub longitudinal_energy_v1: Option<EnergyLedgerV1>,
     pub solution: SimulationSolution,
     pub final_state: VehicleState,
     pub lap_times_s: Vec<f64>,
@@ -894,6 +960,10 @@ pub struct SimulationResult {
 /// driver instructions across deterministic lap boundaries.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ResolvedSimulationLapV3 {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thermal_v2: Option<ThermalLapV2>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub longitudinal_energy_v1: Option<EnergyLedgerV1>,
     pub lap_index: u16,
     pub lap_time_s: f64,
     pub cumulative_time_s: f64,
@@ -934,7 +1004,7 @@ type ResolvedLapSlotV3 = Rc<RefCell<Option<ResolvedSimulationLapV3>>>;
 /// Each call to [`advance`](Self::advance) computes exactly one additional lap
 /// until the terminal canonical [`SimulationResult`] becomes available.
 pub struct ResolvedSimulationSessionV3 {
-    future: Pin<Box<dyn Future<Output = Result<SimulationResult, String>>>>,
+    future: Pin<Box<dyn Future<Output = Result<SimulationResult, NativeFailureV3>>>>,
     lap_slot: ResolvedLapSlotV3,
     pre_service_slot: Option<ResolvedLapSlotV3>,
     open_service_lap: Option<u16>,
@@ -942,6 +1012,8 @@ pub struct ResolvedSimulationSessionV3 {
     completed_laps: u16,
     lap_count: u16,
     complete: bool,
+    thermal_compounds: Option<Vec<TireParams>>,
+    boundary_work: Option<Rc<RefCell<BoundaryWorkV1>>>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
@@ -1030,13 +1102,58 @@ fn validate_resolved_simulation_request_v3(
     validate_resolved_state_v3(&input.state)?;
     validate_resolved_config_v3(&input.config)?;
     validate_tire_contact_v3(&input.tire_contact)?;
-    validate_mechanical_v3(&input.mechanical, &input.vehicle)?;
+    validate_mechanical_v3(
+        &input.mechanical,
+        &input.vehicle,
+        input.longitudinal_energy.is_some(),
+    )?;
     validate_driver_control_v3(&input.driver_control)?;
     validate_driver_correction_workload_v3(
         input.driver_correction_workload_multiplier,
         input.driver_correction_capacity_model,
     )?;
     validate_driver_control_schedule_v3(input)?;
+    if input.longitudinal_energy.is_some() && !input.driver_control_schedule.is_empty() {
+        return Err("energy V1 candidate requires a fixed driver envelope; physical-control transitions need separate qualification".into());
+    }
+    if let Some(thermal) = &input.thermal_physics_v2 {
+        if input
+            .driver_correction_workload_multiplier
+            .is_some_and(|v| v != 1.0)
+            && input.driver_correction_capacity_model
+                != Some(DriverCorrectionCapacityModelV3::EnergyAccountedV1)
+        {
+            return Err("thermal V2 does not admit the historical correction heat proxy".into());
+        }
+        if input.longitudinal_energy.is_none() || input.tire_degradation.is_none() {
+            return Err("thermal V2 requires energy V1 and compound degradation".into());
+        }
+        thermal.validate(
+            input
+                .fuel_mass
+                .as_ref()
+                .ok_or("thermal V2 requires power-based fuel")?,
+        )?;
+        thermal.tire(&input.vehicle.tire)?;
+        for stop in &input.pit_plan.stops {
+            thermal.tire(&stop.tire)?;
+        }
+    }
+    if input.driver_correction_capacity_model
+        == Some(DriverCorrectionCapacityModelV3::EnergyAccountedV1)
+        && input.thermal_physics_v2.is_none()
+    {
+        return Err("energy-accounted driver corrections require thermal V2".into());
+    }
+    if let Some(risk) = &input.driver_lapses_v1 {
+        risk.validate()?;
+        if input.thermal_physics_v2.is_none()
+            || input.driver_correction_capacity_model
+                != Some(DriverCorrectionCapacityModelV3::EnergyAccountedV1)
+        {
+            return Err("driver lapse profile requires the energy-accounted thermal driver".into());
+        }
+    }
     if let Some(fuel_mass) = &input.fuel_mass {
         fuel_mass.validate()?;
         if input.state.fuel_mass <= 0.0 {
@@ -1061,20 +1178,98 @@ fn validate_resolved_simulation_request_v3(
 impl ResolvedSimulationSessionV3 {
     /// Validates and pins all physical inputs before any lap is computed.
     pub fn new(input: ResolvedSimulationRequestV3) -> Result<Self, String> {
-        Self::new_inner(input, false)
+        Self::new_inner(input, false, None, None)
     }
 
     /// Local capability only: the host must resolve every pre-service boundary.
     /// No Authority delegation, public controller contract or implicit deadline.
     pub fn new_with_service_boundaries(input: ResolvedSimulationRequestV3) -> Result<Self, String> {
-        Self::new_inner(input, true)
+        Self::new_inner(input, true, None, None)
+    }
+
+    /// Explicit offline diagnostic, not a catalog/runtime/Authority selection.
+    /// Hash the whole request (including forecast/work mode), not only its input.
+    pub fn new_boundary_diagnostic(
+        request: BoundaryDiagnosticRequestV1,
+        service_boundaries: bool,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(request, service_boundaries, None)
+    }
+
+    /// Explicit native research capability. Hash base request and hybrid input together.
+    pub fn new_hybrid_boundary_diagnostic_v1(
+        request: BoundaryDiagnosticRequestV1,
+        service_boundaries: bool,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+    ) -> Result<Self, String> {
+        let controller = hybrid_energy::HybridEnergyControllerV1::new(hybrid.parameters)?
+            .with_mode(hybrid.deployment_mode_v1);
+        controller.validate_state(&hybrid.initial_state)?;
+        if hybrid.initial_state.charged_store_energy_this_lap_j != 0.
+            || hybrid.initial_state.discharged_store_energy_this_lap_j != 0.
+        {
+            return Err(
+                "hybrid kernel V1: a new session requires lap-start throughput counters".into(),
+            );
+        }
+        if hybrid.parameters.auxiliary_power_w != 0. {
+            return Err("hybrid kernel V1: service auxiliary policy is not yet qualified; require zero explicit auxiliary load".into());
+        }
+        Self::boundary_diagnostic_inner(request, service_boundaries, Some(hybrid))
+    }
+
+    fn boundary_diagnostic_inner(
+        request: BoundaryDiagnosticRequestV1,
+        service_boundaries: bool,
+        hybrid: Option<hybrid_energy::HybridEnergyInputV1>,
+    ) -> Result<Self, String> {
+        if request.input.thermal_physics_v2.is_none() || request.input.longitudinal_energy.is_none()
+        {
+            return Err("boundary diagnostic requires explicit energy/thermal V2".into());
+        }
+        if request.forecast == BoundaryForecastV1::ReachableWearV1 {
+            if request.recompute_invariant {
+                return Err(
+                    "reachable wear forecast does not use the legacy invariant-work switch".into(),
+                );
+            }
+            for tire in std::iter::once(&request.input.vehicle.tire)
+                .chain(request.input.pit_plan.stops.iter().map(|s| &s.tire))
+            {
+                if tire.temp_min_k < 1e-6
+                    || tire.wear_min < 1e-6
+                    || !(tire.temp_opt + 10.0 * tire.temp_sigma.max(1e-3)).is_finite()
+                {
+                    return Err(
+                        "reachable wear forecast requires positive thermal/wear grip floors>=1e-6"
+                            .into(),
+                    );
+                }
+            }
+        }
+        Self::new_inner(
+            request.input,
+            service_boundaries,
+            Some((request.forecast, request.recompute_invariant)),
+            hybrid,
+        )
+    }
+
+    pub fn boundary_work(&self) -> Option<BoundaryWorkV1> {
+        self.boundary_work.as_ref().map(|w| w.borrow().clone())
     }
 
     fn new_inner(
         input: ResolvedSimulationRequestV3,
         service_boundaries: bool,
+        boundary_diagnostic: Option<(BoundaryForecastV1, bool)>,
+        hybrid: Option<hybrid_energy::HybridEnergyInputV1>,
     ) -> Result<Self, String> {
         validate_resolved_simulation_request_v3(&input)?;
+        let thermal_compounds = input
+            .thermal_physics_v2
+            .as_ref()
+            .map(|p| p.compounds.iter().map(|c| c.tire.clone()).collect());
 
         let lap_slot = Rc::new(RefCell::new(None));
         let future_lap_slot = Rc::clone(&lap_slot);
@@ -1083,6 +1278,9 @@ impl ResolvedSimulationSessionV3 {
         let pending_pit = Rc::new(RefCell::new(None));
         let future_pending_pit = Rc::clone(&pending_pit);
         let lap_count = input.lap_count.max(1);
+        let boundary_work =
+            boundary_diagnostic.map(|_| Rc::new(RefCell::new(BoundaryWorkV1::default())));
+        let future_boundary_work = boundary_work.clone();
         let future = Box::pin(async move {
             let compatibility_request = SimulationRequest {
                 track: input.track.clone(),
@@ -1128,11 +1326,17 @@ impl ResolvedSimulationSessionV3 {
                     input.driver_correction_workload_multiplier,
                     input.driver_correction_capacity_model,
                     &input.driver_control_schedule,
+                    input.driver_lapses_v1.as_ref(),
                 ),
                 input.fuel_mass.as_ref(),
+                input.longitudinal_energy,
+                input.thermal_physics_v2.as_ref(),
+                hybrid.as_ref(),
                 Some(future_lap_slot),
                 future_pre_service_slot,
                 future_pending_pit,
+                boundary_diagnostic,
+                future_boundary_work,
             )
             .await
         });
@@ -1146,6 +1350,8 @@ impl ResolvedSimulationSessionV3 {
             completed_laps: 0,
             lap_count,
             complete: false,
+            thermal_compounds,
+            boundary_work,
         })
     }
 
@@ -1155,6 +1361,7 @@ impl ResolvedSimulationSessionV3 {
     /// Racing must resolve and authorize the tire before calling this method.
     pub fn request_next_lap_pit(&mut self, tire: TireParams) -> Result<u16, String> {
         validate_tire_params(&tire)?;
+        self.validate_thermal_compound(&tire)?;
         if self.pre_service_slot.is_some() {
             return Err("service-boundary sessions require resolve_service_boundary".into());
         }
@@ -1199,7 +1406,9 @@ impl ResolvedSimulationSessionV3 {
             }
             Poll::Ready(result) => {
                 self.complete = true;
-                result.map(|r| ResolvedServiceStepV3::Complete(Box::new(r)))
+                result
+                    .map(|r| ResolvedServiceStepV3::Complete(Box::new(r)))
+                    .map_err(|e| e.to_string())
             }
         }
     }
@@ -1210,6 +1419,7 @@ impl ResolvedSimulationSessionV3 {
         let lap = self.open_service_lap.ok_or("no open service boundary")?;
         if let Some(tire) = tire {
             validate_tire_params(&tire)?;
+            self.validate_thermal_compound(&tire)?;
             if lap >= self.lap_count {
                 return Err("pit requires a boundary before the final lap".into());
             }
@@ -1222,16 +1432,31 @@ impl ResolvedSimulationSessionV3 {
         Ok(lap)
     }
 
+    fn validate_thermal_compound(&self, tire: &TireParams) -> Result<(), String> {
+        if self
+            .thermal_compounds
+            .as_ref()
+            .is_some_and(|compounds| !compounds.contains(tire))
+        {
+            return Err("thermal V2: compound was not resolved before execution".into());
+        }
+        Ok(())
+    }
+
     /// Advances by one deterministic lap, then returns the canonical result.
     pub fn advance(&mut self) -> Result<ResolvedSimulationStepV3, String> {
+        self.advance_typed().map_err(|e| e.to_string())
+    }
+
+    fn advance_typed(&mut self) -> Result<ResolvedSimulationStepV3, NativeFailureV3> {
         if self.pre_service_slot.is_some() {
             return Err("service-boundary sessions require advance_service".into());
         }
         if self.complete {
-            return Err("resolved V3 simulation session already completed".to_string());
+            return Err("resolved V3 simulation session already completed".into());
         }
         if self.lap_slot.borrow().is_some() {
-            return Err("resolved V3 simulation session has an unconsumed lap".to_string());
+            return Err("resolved V3 simulation session has an unconsumed lap".into());
         }
 
         let waker = Waker::noop();
@@ -1575,6 +1800,13 @@ fn run_compatibility_simulation_kernel(
     }
 
     let solution = SimulationSolution {
+        energy_power_points: Vec::new(),
+        hybrid_telemetry_v1: Vec::new(),
+        driver_lapse_profile_v1: None,
+        driver_lapses_v1: Vec::new(),
+        longitudinal_model: None,
+        thermal_model: None,
+        tire_carcass_temp: Vec::new(),
         s: out_s,
         t: out_t,
         v: out_v,
@@ -1603,6 +1835,8 @@ fn run_compatibility_simulation_kernel(
     )?;
 
     Ok(SimulationResult {
+        longitudinal_energy_v1: None,
+        thermal_v2: None,
         solution,
         final_state: state_curr,
         lap_times_s,
@@ -1626,6 +1860,7 @@ type V3ResolvedControls<'a> = (
     Option<f64>,
     Option<DriverCorrectionCapacityModelV3>,
     &'a [ResolvedDriverControlLapV3],
+    Option<&'a driver_lapses::DriverLapseParamsV1>,
 );
 
 #[derive(Clone, Copy)]
@@ -1650,11 +1885,21 @@ fn resolve_driver_control_envelope_v3(
     )?;
     let correction_force_capacity_fraction =
         match (correction_capacity_model, correction_workload_multiplier) {
-            (Some(DriverCorrectionCapacityModelV3::FrictionBudgetV1), Some(multiplier)) => {
-                multiplier.sqrt().recip()
-            }
+            (
+                Some(
+                    DriverCorrectionCapacityModelV3::FrictionBudgetV1
+                    | DriverCorrectionCapacityModelV3::EnergyAccountedV1,
+                ),
+                Some(multiplier),
+            ) => multiplier.sqrt().recip(),
             (None, _) => 1.0,
-            (Some(DriverCorrectionCapacityModelV3::FrictionBudgetV1), None) => unreachable!(
+            (
+                Some(
+                    DriverCorrectionCapacityModelV3::FrictionBudgetV1
+                    | DriverCorrectionCapacityModelV3::EnergyAccountedV1,
+                ),
+                None,
+            ) => unreachable!(
                 "correction capacity and workload pair was validated before physical resolution"
             ),
         };
@@ -1680,10 +1925,15 @@ async fn run_resolved_simulation_kernel_incremental(
     tire_dynamics: TireDynamics<'_>,
     v3_controls: V3ResolvedControls<'_>,
     fuel_mass: Option<&FuelMassParamsV3>,
+    energy_model: Option<LongitudinalEnergyModelV1>,
+    thermal_model: Option<&ThermalPhysicsV2>,
+    hybrid_input: Option<&hybrid_energy::HybridEnergyInputV1>,
     lap_slot: Option<ResolvedLapSlotV3>,
     pre_service_slot: Option<ResolvedLapSlotV3>,
     pending_pit: Rc<RefCell<Option<PitStop>>>,
-) -> Result<SimulationResult, String> {
+    boundary_diagnostic: Option<(BoundaryForecastV1, bool)>,
+    boundary_work: Option<Rc<RefCell<BoundaryWorkV1>>>,
+) -> Result<SimulationResult, NativeFailureV3> {
     let (
         mechanical,
         driver_control,
@@ -1691,7 +1941,26 @@ async fn run_resolved_simulation_kernel_incremental(
         driver_correction_workload_multiplier,
         driver_correction_capacity_model,
         driver_control_schedule,
+        driver_lapses,
     ) = v3_controls;
+    let energy_mode = energy_model.is_some();
+    let energy_contact = match tire_dynamics {
+        TireDynamics::AggregateV1(contact, _) | TireDynamics::AggregateV2(contact, _, _) => {
+            Some(contact)
+        }
+        TireDynamics::Compatibility => None,
+    };
+    let mut energy_ledger = EnergyLedgerV1::default();
+    let mut thermal_ledger = ThermalLedgerV2::default();
+    let hybrid_controller = hybrid_input
+        .map(|h| {
+            hybrid_energy::HybridEnergyControllerV1::new(h.parameters)
+                .map(|c| c.with_mode(h.deployment_mode_v1))
+        })
+        .transpose()?;
+    let mut hybrid_state = hybrid_input.map(|h| h.initial_state);
+    let mut carcass_temperature = thermal_model.map(|p| p.initial_carcass_temperature_c);
+    let mut out_carcass_temperature = Vec::new();
     let baseline_driver_control = resolve_driver_control_envelope_v3(
         *driver_control,
         driver_correction_workload_multiplier,
@@ -1704,7 +1973,19 @@ async fn run_resolved_simulation_kernel_incremental(
 
     let lap_count = input.lap_count.max(1);
     let driver = input.driver.clone();
+    let driver_noise_id = driver_lapses
+        .map(|p| p.noise_stream_id.as_str())
+        .unwrap_or(&driver.id);
+    let mut out_driver_lapses = Vec::new();
     let mut vehicle = tuned_vehicle.clone();
+    let energy_torque_knots = energy_mode.then(|| {
+        vehicle
+            .engine
+            .n_rpm
+            .iter()
+            .map(|&r| interp_linear(r, &vehicle.engine.n_rpm, &vehicle.engine.trq) * 1000.)
+            .collect::<Vec<_>>()
+    });
 
     let s = &input.track.s;
     let n = s.len();
@@ -1780,6 +2061,10 @@ async fn run_resolved_simulation_kernel_incremental(
         }]
     };
 
+    let reachable_mode = boundary_diagnostic
+        .is_some_and(|(forecast, _)| forecast == BoundaryForecastV1::ReachableWearV1);
+    let mut previous_reachable: Option<tire_reachability::ReachableTireStates> = None;
+
     let mut pit_stops = input.pit_plan.stops.clone();
     pit_stops.sort_by_key(|stop| stop.lap);
 
@@ -1789,7 +2074,7 @@ async fn run_resolved_simulation_kernel_incremental(
         // this lap. A command replaces the remaining plan, not past service.
         if let Some(stop) = pending_pit.borrow_mut().take() {
             if stop.lap != lap_idx {
-                return Err("pit command does not match the next physical lap".to_string());
+                return Err("pit command does not match the next physical lap".into());
             }
             pit_stops.retain(|previous| previous.lap < lap_idx);
             pit_stops.push(stop);
@@ -1813,7 +2098,7 @@ async fn run_resolved_simulation_kernel_incremental(
             active_driver_control.requested_cornering_utilization,
             active_driver_control.driver_control.control_error,
             input.config.sim_seed,
-            &driver.id,
+            driver_noise_id,
             lap_idx,
             n,
             "cornering",
@@ -1822,7 +2107,7 @@ async fn run_resolved_simulation_kernel_incremental(
             active_driver_control.requested_braking_utilization,
             active_driver_control.driver_control.control_error,
             input.config.sim_seed,
-            &driver.id,
+            driver_noise_id,
             lap_idx,
             n,
             "braking",
@@ -1831,22 +2116,229 @@ async fn run_resolved_simulation_kernel_incremental(
             active_driver_control.requested_traction_utilization,
             active_driver_control.driver_control.control_error,
             input.config.sim_seed,
-            &driver.id,
+            driver_noise_id,
             lap_idx,
             n,
             "traction",
         );
+        let lapse_intervals = driver_lapses
+            .map(|p| {
+                p.intervals(
+                    input.config.sim_seed,
+                    s_offset,
+                    s_offset + *s.last().unwrap(),
+                )
+            })
+            .transpose()?
+            .unwrap_or_default();
+        let lapse_effort = driver_lapses.map(|profile| {
+            (0..n - 1)
+                .map(|i| {
+                    driver_lapses::segment_engine_request_fraction(
+                        &lapse_intervals,
+                        s_offset + s[i],
+                        s_offset + s[i + 1],
+                        profile.minimum_engine_request_fraction,
+                    )
+                })
+                .collect::<Vec<_>>()
+        });
+        let correction_energy_multiplier = if driver_correction_capacity_model
+            == Some(DriverCorrectionCapacityModelV3::EnergyAccountedV1)
+        {
+            active_driver_control
+                .correction_workload_multiplier
+                .unwrap_or(1.0)
+        } else {
+            1.0
+        };
+        // Reserve corrections in the combined circle, including lateral demand.
+        let energy_force_capacity_fraction = correction_energy_multiplier.sqrt().recip();
+        let tire_heat = thermal_model
+            .map(|p| p.tire(&tire_curr).copied())
+            .transpose()?
+            .map(|mut heat| {
+                heat.deformation_resistance_coefficient *= correction_energy_multiplier;
+                heat
+            });
+        let lap_time_offset = t_offset;
+        let lap_distance_offset = s_offset;
         let mut tire_temp_reference = vec![state_curr.tire_temp; n];
         let mut tire_wear_reference = vec![state_curr.tire_wear; n];
         let coupling_iterations = match tire_dynamics {
             TireDynamics::Compatibility => 1,
             TireDynamics::AggregateV1(_, _) | TireDynamics::AggregateV2(_, _, _) => {
-                V3_TIRE_COUPLING_ITERATIONS
+                if thermal_model.is_some() {
+                    24
+                } else {
+                    V3_TIRE_COUPLING_ITERATIONS
+                }
             }
         };
 
+        let next_driver_limits = (energy_mode && lap_idx < lap_count).then(|| {
+            (
+                resolved_driver_utilization_profile(
+                    active_driver_control.requested_cornering_utilization,
+                    active_driver_control.driver_control.control_error,
+                    input.config.sim_seed,
+                    driver_noise_id,
+                    lap_idx + 1,
+                    n,
+                    "cornering",
+                ),
+                resolved_driver_utilization_profile(
+                    active_driver_control.requested_braking_utilization,
+                    active_driver_control.driver_control.control_error,
+                    input.config.sim_seed,
+                    driver_noise_id,
+                    lap_idx + 1,
+                    n,
+                    "braking",
+                ),
+            )
+        });
+        let reachable_context = reachable_mode.then(|| tire_reachability::ReachabilityContext {
+            vehicle: &vehicle,
+            mechanical,
+            track: &input.track,
+            vertical_curvature: &slope_gradient,
+            tire: &tire_curr,
+            heat: tire_heat.unwrap(),
+            mass_upper_kg: mass,
+            air_c: input.config.tire_temp_amb,
+            road_c: thermal_model.unwrap().road_temperature_c,
+        });
+        // A terminal anchor valid for any following fixed-envelope control noise.
+        // Deformation resistance is intentionally NOT counted as brake assistance.
+        let forecast_calls = Cell::new(0u32);
+        let forecast_sweeps = Cell::new(0u32);
+        let forecast_reachable = |wear: &[f64],
+                                  corner: &[f64],
+                                  braking: &[f64],
+                                  terminal: Option<f64>|
+         -> Result<f64, String> {
+            forecast_calls.set(forecast_calls.get() + 1);
+            let rc = reachable_context.as_ref().unwrap();
+            let floor_temperature = tire_curr.temp_opt + 10.0 * tire_curr.temp_sigma.max(1e-3);
+            let temperatures = vec![floor_temperature; n];
+            let mut envelope = corner_speed_limit(
+                &input.track,
+                &vehicle,
+                &state_curr,
+                &input.config,
+                &tire_curr,
+                curvature_response,
+                TireEnvelopeState {
+                    dynamics: tire_dynamics,
+                    temperatures_c: &temperatures,
+                    wear,
+                    lateral_utilization: corner,
+                },
+            );
+            let speed_upper = rc.speed_upper_mps(input.config.max_speed);
+            for value in &mut envelope {
+                *value = value.min(speed_upper);
+            }
+            if let Some(cap) = terminal {
+                envelope[n - 1] = envelope[n - 1].min(cap);
+            }
+            for _ in 0..if terminal.is_some() { 1 } else { 16 } {
+                forecast_sweeps.set(forecast_sweeps.get() + 1);
+                if terminal.is_none() {
+                    envelope[n - 1] = envelope[n - 1].min(envelope[0]);
+                }
+                for i in (0..n - 1).rev() {
+                    let context = SegmentContext {
+                        vehicle: &vehicle,
+                        mechanical,
+                        contact: energy_contact.unwrap(),
+                        torque_knots_nm: None,
+                        thermal: None,
+                        tire_deformation_coefficient: 0.0,
+                        force_capacity_fraction: energy_force_capacity_fraction,
+                        mass_kg: mass,
+                        ds_m: segment_distance(spatial_integration, s, ds, i),
+                        dz_m: input.track.z[i + 1] - input.track.z[i],
+                        curvature_radpm: input.track.kappa[i],
+                        vertical_curvature_per_m: slope_gradient[i],
+                        mu: effective_mu(
+                            vehicle.chassis.mu0,
+                            wear[i],
+                            floor_temperature,
+                            &tire_curr,
+                        ),
+                        engine_effort_fraction: 1.0,
+                        traction_utilization: 0.0,
+                        braking_utilization: (braking[i] / energy_force_capacity_fraction)
+                            .clamp(0.0, 1.0),
+                    };
+                    envelope[i] = context.braking_start_limit(envelope[i + 1], envelope[i])?;
+                }
+                if terminal.is_some() || envelope[n - 1] <= envelope[0] + 1e-9 {
+                    return Ok(envelope[0]);
+                }
+            }
+            Err("reachable forecast: conservative anchor did not close".into())
+        };
+        let anchor = if reachable_mode && lap_idx < lap_count {
+            let min_corner = vec![
+                active_driver_control.requested_cornering_utilization
+                    * (1.0 - active_driver_control.driver_control.control_error);
+                n
+            ];
+            let min_braking = vec![
+                active_driver_control.requested_braking_utilization
+                    * (1.0 - active_driver_control.driver_control.control_error);
+                n
+            ];
+            Some(forecast_reachable(
+                &vec![1.0; n],
+                &min_corner,
+                &min_braking,
+                None,
+            )?)
+        } else {
+            None
+        };
+        let mut energy_terminal_cap = anchor.unwrap_or(f64::INFINITY);
+        let mut reachable_relaxed = false;
+        let mut reachable_updates = 0u32;
+        let mut reachable_fallback = false;
+        let held_state_diagnostic = boundary_diagnostic
+            .is_some_and(|(forecast, _)| forecast == BoundaryForecastV1::EndStateHeldDiagnostic);
+        let cache_invariant = thermal_model.is_some()
+            && !held_state_diagnostic
+            && !reachable_mode
+            && !boundary_diagnostic.is_some_and(|(_, recompute)| recompute);
+        let mut invariant_cap = None;
+        if let Some(work) = &boundary_work
+            && lap_idx < lap_count
+        {
+            work.borrow_mut().laps.push(BoundaryLapWorkV1 {
+                lap: lap_idx,
+                forecast_evaluations: forecast_calls.get(),
+                cache_hits: 0,
+                backward_sweeps: forecast_sweeps.get(),
+                last_forecast_cap_mps: 0.0,
+                last_assumed_temperature_c: 0.0,
+                last_assumed_wear: 0.0,
+                reachable: anchor.map(|cap| lap_boundary::ReachableBoundaryWorkV1 {
+                    anchor_cap_mps: cap,
+                    ..Default::default()
+                }),
+            });
+        }
+        let hybrid_lap_initial = hybrid_controller
+            .as_ref()
+            .zip(hybrid_state)
+            .map(|(c, s)| c.begin_lap(s))
+            .transpose()?;
         for coupling_iteration in 0..coupling_iterations {
-            let is_final_coupling_iteration = coupling_iteration + 1 == coupling_iterations;
+            let mut iteration_hybrid_state = hybrid_lap_initial;
+            let mut is_final_coupling_iteration = coupling_iteration + 1 == coupling_iterations;
+            let mut iteration_energy = EnergyLedgerV1::default();
+            let mut iteration_thermal = ThermalLedgerV2::default();
             let mut iteration_generated_heat_j = 0.0;
             let mut iteration_contact_workload_j = 0.0;
             let mut iteration_base_contact_workload_j = 0.0;
@@ -1882,72 +2374,241 @@ async fn run_resolved_simulation_kernel_incremental(
             );
 
             let mut v_bwd = v_corner.clone();
-            let mut brake_force = vec![0.0; n];
-            for i in (0..(n - 1)).rev() {
-                let segment_ds = segment_distance(spatial_integration, s, ds, i);
-                let v_target = v_bwd[i + 1];
-                let (drag, downforce) = aero_forces(
-                    v_target,
-                    input.track.kappa[i],
-                    &vehicle.aero,
-                    &vehicle.chassis,
-                    curvature_response,
-                    true,
-                );
-
-                let f_drag = drag;
-                let f_roll = vehicle.chassis.c_rr * (mass * vehicle.chassis.g + downforce);
-                let f_slope = mass * vehicle.chassis.g * input.track.slope[i];
-
-                let a_vert = vertical_acceleration(
-                    spatial_integration,
-                    v_target,
-                    slope_change[i],
-                    slope_gradient[i],
-                    ds,
-                );
-                let normal_load = mass * (vehicle.chassis.g + a_vert) + downforce;
-                let mu_eff = effective_mu(
-                    vehicle.chassis.mu0,
-                    tire_wear_reference[i],
-                    tire_temp_reference[i],
-                    &tire_curr,
-                );
-                let grip_avail = tire_force_capacity(mu_eff, normal_load, tire_dynamics);
-
-                let f_lat_req = mass * v_target * v_target * input.track.kappa[i].abs();
-                let tire_brake_capacity = if f_lat_req >= grip_avail {
-                    0.0
+            if energy_mode && lap_idx < lap_count {
+                // The default V2 minimum-grip forecast is invariant within this
+                // lap: state, mass, compound and pinned next controls are fixed.
+                // Cache that work only. V1/diagnostic held-end references evolve
+                // during coupling and must be recomputed. The diagnostic is not
+                // a lower bound on actual future grip. No path trims seam speed.
+                // Forecast coordinates never replace the physical tire state.
+                let next_cap = if reachable_mode {
+                    energy_terminal_cap
+                } else if let Some(cap) = invariant_cap {
+                    if let Some(work) = &boundary_work {
+                        work.borrow_mut().laps.last_mut().unwrap().cache_hits += 1;
+                    }
+                    cap
                 } else {
-                    (grip_avail * grip_avail - f_lat_req * f_lat_req).sqrt()
+                    let end_temperature = if thermal_model.is_some() && !held_state_diagnostic {
+                        tire_curr.temp_opt + 10.0 * tire_curr.temp_sigma
+                    } else {
+                        *tire_temp_reference.last().unwrap()
+                    };
+                    let end_wear = if thermal_model.is_some() && !held_state_diagnostic {
+                        1.0
+                    } else {
+                        *tire_wear_reference.last().unwrap()
+                    };
+                    let forecast_mu =
+                        effective_mu(vehicle.chassis.mu0, end_wear, end_temperature, &tire_curr);
+                    let temperatures = vec![end_temperature; n];
+                    let wears = vec![end_wear; n];
+                    let (next_corner, next_braking) = next_driver_limits.as_ref().unwrap();
+                    let mut next_envelope = corner_speed_limit(
+                        &input.track,
+                        &vehicle,
+                        &state_curr,
+                        &input.config,
+                        &tire_curr,
+                        curvature_response,
+                        TireEnvelopeState {
+                            dynamics: tire_dynamics,
+                            temperatures_c: &temperatures,
+                            wear: &wears,
+                            lateral_utilization: next_corner,
+                        },
+                    );
+                    if let Some(work) = &boundary_work {
+                        let mut work = work.borrow_mut();
+                        let lap = work.laps.last_mut().unwrap();
+                        lap.forecast_evaluations += 1;
+                        lap.last_assumed_temperature_c = end_temperature;
+                        lap.last_assumed_wear = end_wear;
+                    }
+                    for _ in 0..16 {
+                        if let Some(work) = &boundary_work {
+                            work.borrow_mut().laps.last_mut().unwrap().backward_sweeps += 1;
+                        }
+                        next_envelope[n - 1] = next_envelope[n - 1].min(next_envelope[0]);
+                        for i in (0..n - 1).rev() {
+                            let context = SegmentContext {
+                                vehicle: &vehicle,
+                                mechanical,
+                                contact: energy_contact.unwrap(),
+                                torque_knots_nm: energy_torque_knots.as_deref(),
+                                thermal: thermal_model.map(|p| (&p.engine, fuel_mass.unwrap())),
+                                tire_deformation_coefficient: tire_heat
+                                    .map(|p| p.deformation_resistance_coefficient)
+                                    .unwrap_or(0.0),
+                                force_capacity_fraction: energy_force_capacity_fraction,
+                                mass_kg: mass,
+                                ds_m: segment_distance(spatial_integration, s, ds, i),
+                                dz_m: input.track.z[i + 1] - input.track.z[i],
+                                curvature_radpm: input.track.kappa[i],
+                                vertical_curvature_per_m: slope_gradient[i],
+                                mu: forecast_mu,
+                                engine_effort_fraction: 1.0,
+                                traction_utilization: 0.0,
+                                braking_utilization: (next_braking[i]
+                                    / energy_force_capacity_fraction)
+                                    .clamp(0., 1.),
+                            };
+                            next_envelope[i] = context
+                                .braking_start_limit(next_envelope[i + 1], next_envelope[i])?;
+                        }
+                        if next_envelope[n - 1] <= next_envelope[0] + 1e-9 {
+                            break;
+                        }
+                    }
+                    if next_envelope[n - 1] > next_envelope[0] + 1e-9 {
+                        return Err("energy V1: next-lap braking forecast did not converge".into());
+                    }
+                    let cap = next_envelope[0];
+                    if let Some(work) = &boundary_work {
+                        work.borrow_mut()
+                            .laps
+                            .last_mut()
+                            .unwrap()
+                            .last_forecast_cap_mps = cap;
+                    }
+                    if cache_invariant {
+                        invariant_cap = Some(cap);
+                    }
+                    cap
                 };
-                let driver_limited_capacity =
-                    tire_brake_capacity * braking_utilization[i].clamp(0.0, 1.0);
-                let f_brake_max = driver_limited_capacity.min(mechanical.maximum_brake_force_n);
-                brake_force[i] = f_brake_max;
-                iteration_maximum_brake_force_n = iteration_maximum_brake_force_n.max(f_brake_max);
-                if driver_limited_capacity >= mechanical.maximum_brake_force_n
-                    && mechanical.maximum_brake_force_n > 0.0
-                {
-                    iteration_brake_limit_activation_count += 1;
+                energy_terminal_cap = energy_terminal_cap.min(next_cap);
+                v_bwd[n - 1] = v_bwd[n - 1].min(energy_terminal_cap);
+            }
+
+            let mut brake_force = vec![0.0; n];
+            // Close the racing line at the lap seam. The historical kernel
+            // could silently trim the next lap's initial speed instead.
+            for _boundary_sweep in 0..if energy_mode && !reachable_mode {
+                16
+            } else {
+                1
+            } {
+                if energy_mode && !reachable_mode {
+                    v_bwd[n - 1] = v_bwd[n - 1].min(v_bwd[0]);
+                }
+                for i in (0..(n - 1)).rev() {
+                    let segment_ds = segment_distance(spatial_integration, s, ds, i);
+                    let v_target = v_bwd[i + 1];
+                    if energy_mode {
+                        let context = SegmentContext {
+                            vehicle: &vehicle,
+                            mechanical,
+                            contact: energy_contact.expect("resolved V3 contact"),
+                            torque_knots_nm: energy_torque_knots.as_deref(),
+                            thermal: thermal_model.map(|p| (&p.engine, fuel_mass.unwrap())),
+                            tire_deformation_coefficient: tire_heat
+                                .map(|p| p.deformation_resistance_coefficient)
+                                .unwrap_or(0.0),
+                            force_capacity_fraction: energy_force_capacity_fraction,
+                            mass_kg: mass,
+                            ds_m: segment_ds,
+                            dz_m: input.track.z[i + 1] - input.track.z[i],
+                            curvature_radpm: input.track.kappa[i],
+                            vertical_curvature_per_m: slope_gradient[i],
+                            mu: effective_mu(
+                                vehicle.chassis.mu0,
+                                tire_wear_reference[i],
+                                tire_temp_reference[i],
+                                &tire_curr,
+                            ),
+                            engine_effort_fraction: 1.0,
+                            traction_utilization: (traction_utilization[i]
+                                / energy_force_capacity_fraction)
+                                .clamp(0.0, 1.0),
+                            braking_utilization: (braking_utilization[i]
+                                / energy_force_capacity_fraction)
+                                .clamp(0.0, 1.0),
+                        };
+                        v_bwd[i] = context.braking_start_limit(v_target, v_bwd[i])?;
+                        continue;
+                    }
+                    let (drag, downforce) = aero_forces(
+                        v_target,
+                        input.track.kappa[i],
+                        &vehicle.aero,
+                        &vehicle.chassis,
+                        curvature_response,
+                        true,
+                    );
+
+                    let f_drag = drag;
+                    let f_roll = vehicle.chassis.c_rr * (mass * vehicle.chassis.g + downforce);
+                    let f_slope = mass * vehicle.chassis.g * input.track.slope[i];
+
+                    let a_vert = vertical_acceleration(
+                        spatial_integration,
+                        v_target,
+                        slope_change[i],
+                        slope_gradient[i],
+                        ds,
+                    );
+                    let normal_load = mass * (vehicle.chassis.g + a_vert) + downforce;
+                    let mu_eff = effective_mu(
+                        vehicle.chassis.mu0,
+                        tire_wear_reference[i],
+                        tire_temp_reference[i],
+                        &tire_curr,
+                    );
+                    let grip_avail = tire_force_capacity(mu_eff, normal_load, tire_dynamics);
+
+                    let f_lat_req = mass * v_target * v_target * input.track.kappa[i].abs();
+                    let tire_brake_capacity = if f_lat_req >= grip_avail {
+                        0.0
+                    } else {
+                        (grip_avail * grip_avail - f_lat_req * f_lat_req).sqrt()
+                    };
+                    let driver_limited_capacity =
+                        tire_brake_capacity * braking_utilization[i].clamp(0.0, 1.0);
+                    let f_brake_max = driver_limited_capacity.min(mechanical.maximum_brake_force_n);
+                    brake_force[i] = f_brake_max;
+                    iteration_maximum_brake_force_n =
+                        iteration_maximum_brake_force_n.max(f_brake_max);
+                    if driver_limited_capacity >= mechanical.maximum_brake_force_n
+                        && mechanical.maximum_brake_force_n > 0.0
+                    {
+                        iteration_brake_limit_activation_count += 1;
+                    }
+
+                    let a_decel = (f_brake_max + f_drag + f_roll + f_slope) / mass.max(1e-9);
+
+                    let v_max_braking = (v_target * v_target + 2.0 * a_decel * segment_ds)
+                        .max(0.0)
+                        .sqrt();
+                    if v_bwd[i] > v_max_braking {
+                        v_bwd[i] = v_max_braking;
+                    }
                 }
 
-                let a_decel = (f_brake_max + f_drag + f_roll + f_slope) / mass.max(1e-9);
-
-                let v_max_braking = (v_target * v_target + 2.0 * a_decel * segment_ds)
-                    .max(0.0)
-                    .sqrt();
-                if v_bwd[i] > v_max_braking {
-                    v_bwd[i] = v_max_braking;
+                if !energy_mode || reachable_mode || v_bwd[n - 1] <= v_bwd[0] + 1e-9 {
+                    break;
                 }
+            }
+            if energy_mode && !reachable_mode && v_bwd[n - 1] > v_bwd[0] + 1e-9 {
+                return Err("energy V1: periodic braking envelope did not converge".into());
             }
 
             let mut v_fwd = vec![0.0; n];
             let mut temp = vec![0.0; n];
             let mut tire_temp = vec![0.0; n];
+            let mut carcass_temp = carcass_temperature.map(|t| vec![t; n]).unwrap_or_default();
             let mut tire_wear = vec![0.0; n];
             let mut gear = vec![1u8; n];
             let mut power = vec![0.0; n];
+            let mut energy_power_points = if energy_mode {
+                vec![longitudinal_energy::EnergyPowerPointV1::default(); n]
+            } else {
+                Vec::new()
+            };
+            let mut hybrid_telemetry_v1 = if hybrid_input.is_some() {
+                vec![hybrid_energy::HybridTelemetryPointV1::default(); n]
+            } else {
+                Vec::new()
+            };
             let mut tire_utilization = vec![0.0; n];
             let mut tire_normal_load = vec![0.0; n];
             let mut tire_available_force = vec![0.0; n];
@@ -1956,7 +2617,13 @@ async fn run_resolved_simulation_kernel_incremental(
             let mut shift_time_remaining_s = prev_shift_time_remaining_s;
 
             v_fwd[n - 1] = match prev_end_speed {
-                Some(speed) => speed.min(v_bwd[n - 1]),
+                Some(speed) => {
+                    if energy_mode {
+                        speed
+                    } else {
+                        speed.min(v_bwd[n - 1])
+                    }
+                }
                 None => 0.0,
             };
             temp[n - 1] = state_curr.engine_temp;
@@ -1972,12 +2639,21 @@ async fn run_resolved_simulation_kernel_incremental(
 
             for i in 0..(n - 1) {
                 let segment_ds = segment_distance(spatial_integration, s, ds, i);
-                let v = v_fwd[i].min(v_bwd[i]);
-                let v_safe = v.max(1.0);
-                let dt = segment_ds / v_safe;
+                let v = if energy_mode {
+                    v_fwd[i]
+                } else {
+                    v_fwd[i].min(v_bwd[i])
+                };
+                let v_safe = if energy_mode { v } else { v.max(1.0) };
+                let mut dt = segment_ds / v_safe.max(1.0);
 
                 let previous_gear = gear[i].clamp(1, vehicle.engine.gear_ratios.len() as u8);
-                let (selected_gear, shifted) = select_sequential_gear_v3(
+                let select_gear = if energy_mode {
+                    select_energy_sequential_gear_v1
+                } else {
+                    select_sequential_gear_v3
+                };
+                let (selected_gear, shifted) = select_gear(
                     v_safe,
                     previous_gear,
                     &vehicle.engine,
@@ -1994,32 +2670,110 @@ async fn run_resolved_simulation_kernel_incremental(
                 let delivered_shift_fraction =
                     1.0 - shift_fraction * (1.0 - mechanical.shift_power_fraction);
                 shift_power_fraction[i] = delivered_shift_fraction;
-                iteration_shift_interruption_time_s += shift_time_remaining_s.min(dt);
-                shift_time_remaining_s = (shift_time_remaining_s - dt).max(0.0);
+                if !energy_mode {
+                    iteration_shift_interruption_time_s += shift_time_remaining_s.min(dt);
+                    shift_time_remaining_s = (shift_time_remaining_s - dt).max(0.0);
+                }
 
-                let ratio = vehicle.engine.gear_ratios[selected_gear as usize - 1];
-                let rpm =
-                    rpm_from_speed_gear(v_safe, ratio, &vehicle.chassis).max(vehicle.engine.n_idle);
-                let engine_power_kw = power_kw_from_rpm(rpm, &vehicle.engine);
                 let derating = derating_factor_v3(
                     temp[i],
                     &vehicle.engine,
                     engine_thermal.copied().unwrap_or_default(),
                 );
                 engine_derating[i] = derating;
-                if derating < 1.0 {
+                if derating < 1.0 && !energy_mode {
                     iteration_engine_derated_time_s += dt;
                 }
-                let pwr = engine_power_kw
-                    * derating
-                    * mechanical.driveline_efficiency
-                    * delivered_shift_fraction;
                 let mut engine_load_power_kw = 0.0;
 
-                if v_fwd[i] >= v_bwd[i] {
+                let mut segment_energy = None;
+                let mut segment_contact = None;
+                if energy_mode {
+                    let context = SegmentContext {
+                        vehicle: &vehicle,
+                        mechanical,
+                        contact: energy_contact.expect("resolved V3 contact"),
+                        torque_knots_nm: energy_torque_knots.as_deref(),
+                        thermal: thermal_model.map(|p| (&p.engine, fuel_mass.unwrap())),
+                        tire_deformation_coefficient: tire_heat
+                            .map(|p| p.deformation_resistance_coefficient)
+                            .unwrap_or(0.0),
+                        force_capacity_fraction: energy_force_capacity_fraction,
+                        mass_kg: mass,
+                        ds_m: segment_ds,
+                        dz_m: input.track.z[i + 1] - input.track.z[i],
+                        curvature_radpm: input.track.kappa[i],
+                        vertical_curvature_per_m: slope_gradient[i],
+                        mu: effective_mu(
+                            vehicle.chassis.mu0,
+                            tire_wear_reference[i],
+                            tire_temp_reference[i],
+                            &tire_curr,
+                        ),
+                        engine_effort_fraction: lapse_effort.as_ref().map_or(1.0, |f| f[i]),
+                        traction_utilization: (traction_utilization[i]
+                            / energy_force_capacity_fraction)
+                            .clamp(0.0, 1.0),
+                        braking_utilization: (braking_utilization[i]
+                            / energy_force_capacity_fraction)
+                            .clamp(0.0, 1.0),
+                    };
+                    let step = if let Some(hybrid) = hybrid_controller.as_ref().zip(iteration_hybrid_state) {
+                        context.advance_with_hybrid(v,v_bwd[i+1],selected_gear,derating,shift_time_remaining_s,temp[i],Some(hybrid))
+                    } else {
+                        context.advance(v,v_bwd[i+1],selected_gear,derating,shift_time_remaining_s,temp[i])
+                    }.map_err(|e|format!("{e}; lap {lap_idx}, segment {i}, s={}, v={}, target={}, gear={selected_gear}",s[i],v,v_bwd[i+1]))?;
+                    if let Some(h) = &step.ledger.hybrid_energy_v1 {
+                        iteration_hybrid_state = Some(h.final_state);
+                        hybrid_telemetry_v1[i] = hybrid_energy::HybridTelemetryPointV1 {
+                            stored_energy_j: h.initial_state.stored_energy_j,
+                            state_of_charge_pct: 100.0 * h.initial_state.stored_energy_j
+                                / hybrid_input.unwrap().parameters.usable_energy_j,
+                            recovered_store_power_w: h.ledger.charged_store_energy_j
+                                / step.duration_s,
+                            deployed_shaft_power_w: h.ledger.deployed_shaft_j / step.duration_s,
+                        };
+                    }
+                    dt = step.duration_s;
+                    v_fwd[i + 1] = step.end_speed_mps;
+                    power[i] = step.engine_budget_kw;
+                    energy_power_points[i] = step.power_point;
+                    engine_load_power_kw = step.engine_shaft_power_w / 1000.0;
+                    temp[i + 1] = step.end_temperature_c;
+                    shift_power_fraction[i] = step.delivered_shift_fraction;
+                    iteration_shift_interruption_time_s += step.shift_time_s;
+                    shift_time_remaining_s = (shift_time_remaining_s - step.shift_time_s).max(0.0);
+                    if derating < 1.0 {
+                        iteration_engine_derated_time_s += dt;
+                    }
+                    brake_force[i] = step.brake_force_n;
+                    iteration_maximum_brake_force_n =
+                        iteration_maximum_brake_force_n.max(step.brake_force_n);
+                    if step.brake_force_n >= mechanical.maximum_brake_force_n - 1e-2 {
+                        iteration_brake_limit_activation_count += 1;
+                    }
+                    segment_contact = Some((
+                        step.normal_load_n,
+                        step.available_force_n,
+                        step.contact_longitudinal_force_n,
+                        0.5 * (v + step.end_speed_mps),
+                    ));
+                    if let Some(ledger) = step.thermal_ledger {
+                        iteration_thermal.accumulate(&ledger);
+                    }
+                    segment_energy = Some(step.ledger);
+                } else if v_fwd[i] >= v_bwd[i] {
                     power[i] = 0.0;
                     v_fwd[i + 1] = v_bwd[i];
                 } else {
+                    let ratio = vehicle.engine.gear_ratios[selected_gear as usize - 1];
+                    let rpm = rpm_from_speed_gear(v_safe, ratio, &vehicle.chassis)
+                        .max(vehicle.engine.n_idle);
+                    let engine_power_kw = power_kw_from_rpm(rpm, &vehicle.engine);
+                    let pwr = engine_power_kw
+                        * derating
+                        * mechanical.driveline_efficiency
+                        * delivered_shift_fraction;
                     let (drag, downforce) = aero_forces(
                         v_safe,
                         input.track.kappa[i],
@@ -2077,181 +2831,300 @@ async fn run_resolved_simulation_kernel_incremental(
                     v_fwd[i + 1] = (v_safe * v_safe + 2.0 * a * segment_ds).max(0.0).sqrt();
                 }
 
-                iteration_driveline_loss_j +=
-                    1_000.0 * engine_load_power_kw * (1.0 - mechanical.driveline_efficiency) * dt;
-                iteration_engine_output_work_j += 1_000.0 * engine_load_power_kw * dt;
-                let heat = 1000.0 * vehicle.engine.alpha_heat * engine_load_power_kw;
-                let cool = (vehicle.engine.p_cool0 + vehicle.engine.k_cool * v_safe)
-                    * (temp[i] - vehicle.engine.t_amb);
-                temp[i + 1] = temp[i] + (heat - cool) / vehicle.engine.c_th.max(1e-9) * dt;
-                iteration_generated_engine_heat_j += heat * dt;
-                iteration_removed_engine_heat_j += cool.max(0.0) * dt;
+                if let Some(ledger) = segment_energy {
+                    iteration_driveline_loss_j += ledger.driveline_loss_j;
+                    iteration_engine_output_work_j += ledger.engine_shaft_work_j;
+                    iteration_generated_engine_heat_j += ledger.generated_engine_heat_j;
+                    iteration_removed_engine_heat_j += ledger.rejected_engine_heat_signed_j;
+                    iteration_energy.accumulate(&ledger);
+                } else {
+                    iteration_driveline_loss_j += 1_000.0
+                        * engine_load_power_kw
+                        * (1.0 - mechanical.driveline_efficiency)
+                        * dt;
+                    iteration_engine_output_work_j += 1_000.0 * engine_load_power_kw * dt;
+                    let heat = 1000.0 * vehicle.engine.alpha_heat * engine_load_power_kw;
+                    let cool = (vehicle.engine.p_cool0 + vehicle.engine.k_cool * v_safe)
+                        * (temp[i] - vehicle.engine.t_amb);
+                    temp[i + 1] = temp[i] + (heat - cool) / vehicle.engine.c_th.max(1e-9) * dt;
+                    iteration_generated_engine_heat_j += heat * dt;
+                    iteration_removed_engine_heat_j += cool.max(0.0) * dt;
+                }
 
                 let a_long =
                     (v_fwd[i + 1] * v_fwd[i + 1] - v_safe * v_safe) / (2.0 * segment_ds).max(1e-3);
                 let a_lat = v_safe * v_safe * input.track.kappa[i];
-                match tire_dynamics {
-                    TireDynamics::Compatibility => {
-                        let load_metric = a_lat * a_lat + a_long * a_long;
-                        let tire_heat = tire_curr.heat_k * load_metric;
-                        let tire_cool =
-                            tire_curr.cool_k * v_safe * (tire_temp[i] - input.config.tire_temp_amb);
-                        tire_temp[i + 1] = (tire_temp[i] + (tire_heat - tire_cool) * dt).max(0.0);
-                        let wear_rate = tire_curr.wear_per_s + tire_curr.wear_load_k * load_metric;
-                        tire_wear[i + 1] = (tire_wear[i] + wear_rate * dt).min(1.0);
-                    }
-                    TireDynamics::AggregateV1(contact, _) => {
-                        let (drag, downforce) = aero_forces(
-                            v_safe,
-                            input.track.kappa[i],
-                            &vehicle.aero,
-                            &vehicle.chassis,
-                            curvature_response,
-                            input.track.kappa[i].abs() > CORNER_CURVATURE_THRESHOLD_RAD_PER_M,
-                        );
-                        let a_vert = vertical_acceleration(
-                            spatial_integration,
-                            v_safe,
-                            slope_change[i],
-                            slope_gradient[i],
-                            ds,
-                        );
-                        let normal_load =
-                            (mass * (vehicle.chassis.g + a_vert) + downforce).max(0.0);
-                        let mu_eff = effective_mu(
-                            vehicle.chassis.mu0,
-                            tire_wear_reference[i],
-                            tire_temp_reference[i],
-                            &tire_curr,
-                        );
-                        let available_force =
-                            tire_force_capacity(mu_eff, normal_load, tire_dynamics);
-                        let rolling = vehicle.chassis.c_rr * normal_load;
-                        let slope_force = mass * vehicle.chassis.g * input.track.slope[i];
-                        let longitudinal_force = mass * a_long + drag + rolling + slope_force;
-                        let lateral_force = mass * a_lat;
-                        let utilization = combined_force_utilization(
-                            longitudinal_force,
-                            lateral_force,
-                            available_force,
-                        );
-                        let base_workload_w = available_force * v_safe * utilization * utilization;
-                        let correction_workload_w = base_workload_w
-                            * (active_driver_control
-                                .correction_workload_multiplier
-                                .unwrap_or(1.0)
-                                - 1.0);
-                        let workload_w = base_workload_w + correction_workload_w;
-                        let heat_w = contact.heat_generation_fraction * workload_w;
-                        let correction_heat_w =
-                            contact.heat_generation_fraction * correction_workload_w;
-                        let cooling_w = (contact.cooling_w_per_c
-                            + contact.speed_cooling_w_per_mps_c * v_safe)
-                            * (tire_temp[i] - input.config.tire_temp_amb);
-                        tire_temp[i + 1] = (tire_temp[i]
-                            + (heat_w - cooling_w) / contact.thermal_capacity_j_per_c * dt)
-                            .clamp(0.0, 250.0);
-                        let wear_delta = contact.baseline_wear_per_s * dt
-                            + workload_w * dt / contact.workload_energy_to_full_wear_j;
-                        tire_wear[i + 1] = (tire_wear[i] + wear_delta).clamp(0.0, 1.0);
-                        tire_utilization[i] = utilization;
-                        tire_normal_load[i] = normal_load;
-                        tire_available_force[i] = available_force;
-                        iteration_generated_heat_j += heat_w * dt;
-                        iteration_contact_workload_j += workload_w * dt;
-                        iteration_base_contact_workload_j += base_workload_w * dt;
-                        iteration_correction_contact_workload_j += correction_workload_w * dt;
-                        iteration_correction_generated_heat_j += correction_heat_w * dt;
-                    }
-                    TireDynamics::AggregateV2(contact, _, degradation) => {
-                        let (drag, downforce) = aero_forces(
-                            v_safe,
-                            input.track.kappa[i],
-                            &vehicle.aero,
-                            &vehicle.chassis,
-                            curvature_response,
-                            input.track.kappa[i].abs() > CORNER_CURVATURE_THRESHOLD_RAD_PER_M,
-                        );
-                        let a_vert = vertical_acceleration(
-                            spatial_integration,
-                            v_safe,
-                            slope_change[i],
-                            slope_gradient[i],
-                            ds,
-                        );
-                        let normal_load =
-                            (mass * (vehicle.chassis.g + a_vert) + downforce).max(0.0);
-                        let mu_eff = effective_mu(
-                            vehicle.chassis.mu0,
-                            tire_wear_reference[i],
-                            tire_temp_reference[i],
-                            &tire_curr,
-                        );
-                        let available_force =
-                            tire_force_capacity(mu_eff, normal_load, tire_dynamics);
-                        let rolling = vehicle.chassis.c_rr * normal_load;
-                        let slope_force = mass * vehicle.chassis.g * input.track.slope[i];
-                        let longitudinal_force = mass * a_long + drag + rolling + slope_force;
-                        let lateral_force = mass * a_lat;
-                        let utilization = combined_force_utilization(
-                            longitudinal_force,
-                            lateral_force,
-                            available_force,
-                        );
-                        let base_workload_w = available_force * v_safe * utilization * utilization;
-                        let correction_workload_w = base_workload_w
-                            * (active_driver_control
-                                .correction_workload_multiplier
-                                .unwrap_or(1.0)
-                                - 1.0);
-                        let workload_w = base_workload_w + correction_workload_w;
-                        let heat_w = contact.heat_generation_fraction * workload_w;
-                        let correction_heat_w =
-                            contact.heat_generation_fraction * correction_workload_w;
-                        let cooling_w = (contact.cooling_w_per_c
-                            + contact.speed_cooling_w_per_mps_c * v_safe)
-                            * (tire_temp[i] - input.config.tire_temp_amb);
-                        tire_temp[i + 1] = (tire_temp[i]
-                            + (heat_w - cooling_w) / contact.thermal_capacity_j_per_c * dt)
-                            .clamp(0.0, 250.0);
+                if let (Some(profile), Some(heat), Some(ledger)) =
+                    (thermal_model, tire_heat, segment_energy)
+                {
+                    let (normal, available, longitudinal, speed) = segment_contact.unwrap();
+                    let rolling_work = vehicle.chassis.c_rr * normal * segment_ds;
+                    let deformation_work = (ledger.rolling_work_j - rolling_work).max(0.0);
+                    let (surface, carcass, wear, balance) = heat.step(
+                        tire_temp[i],
+                        carcass_temp[i],
+                        input.config.tire_temp_amb,
+                        profile.road_temperature_c,
+                        speed,
+                        rolling_work,
+                        deformation_work,
+                        dt,
+                        &tire_curr,
+                    )?;
+                    tire_temp[i + 1] = surface;
+                    carcass_temp[i + 1] = carcass;
+                    tire_wear[i + 1] = (tire_wear[i] + wear).min(1.0);
+                    tire_utilization[i] = combined_force_utilization_with_math(
+                        longitudinal,
+                        mass * speed * speed * input.track.kappa[i],
+                        available,
+                        tire_curr.math_semantics,
+                    );
+                    tire_normal_load[i] = normal;
+                    tire_available_force[i] = available;
+                    iteration_generated_heat_j += balance.tire_generated_heat_j;
+                    // V2 reports real dissipated work, not the V1 available-force proxy.
+                    iteration_contact_workload_j += rolling_work + deformation_work;
+                    let correction_work =
+                        deformation_work - deformation_work / correction_energy_multiplier;
+                    iteration_base_contact_workload_j +=
+                        rolling_work + deformation_work - correction_work;
+                    iteration_correction_contact_workload_j += correction_work;
+                    iteration_correction_generated_heat_j +=
+                        correction_work * heat.deformation_heat_fraction;
+                    let wear_energy = deformation_work + heat.rolling_wear_fraction * rolling_work;
+                    let correction_wear = if wear_energy > 0.0 {
+                        wear * correction_work / wear_energy
+                    } else {
+                        0.0
+                    };
+                    iteration_requested_workload_tire_wear += wear - correction_wear;
+                    iteration_requested_correction_tire_wear += correction_wear;
+                    let thermal_factor = 1.0
+                        + heat.thermal_wear_gain
+                            * ((0.5 * (tire_temp[i] + surface) - tire_curr.temp_opt)
+                                / tire_curr.temp_sigma)
+                                .powi(2);
+                    iteration_minimum_thermal_wear_multiplier =
+                        iteration_minimum_thermal_wear_multiplier.min(thermal_factor);
+                    iteration_maximum_thermal_wear_multiplier =
+                        iteration_maximum_thermal_wear_multiplier.max(thermal_factor);
+                    iteration_thermal.accumulate(&balance);
+                } else {
+                    match tire_dynamics {
+                        TireDynamics::Compatibility => {
+                            let load_metric = a_lat * a_lat + a_long * a_long;
+                            let tire_heat = tire_curr.heat_k * load_metric;
+                            let tire_cool = tire_curr.cool_k
+                                * v_safe
+                                * (tire_temp[i] - input.config.tire_temp_amb);
+                            tire_temp[i + 1] =
+                                (tire_temp[i] + (tire_heat - tire_cool) * dt).max(0.0);
+                            let wear_rate =
+                                tire_curr.wear_per_s + tire_curr.wear_load_k * load_metric;
+                            tire_wear[i + 1] = (tire_wear[i] + wear_rate * dt).min(1.0);
+                        }
+                        TireDynamics::AggregateV1(contact, _) => {
+                            let (normal_load, available_force, utilization, contact_speed) =
+                                if let Some((normal, available, longitudinal, speed)) =
+                                    segment_contact
+                                {
+                                    (
+                                        normal,
+                                        available,
+                                        combined_force_utilization_with_math(
+                                            longitudinal,
+                                            mass * speed * speed * input.track.kappa[i],
+                                            available,
+                                            tire_curr.math_semantics,
+                                        ),
+                                        speed,
+                                    )
+                                } else {
+                                    let (drag, downforce) = aero_forces(
+                                        v_safe,
+                                        input.track.kappa[i],
+                                        &vehicle.aero,
+                                        &vehicle.chassis,
+                                        curvature_response,
+                                        input.track.kappa[i].abs()
+                                            > CORNER_CURVATURE_THRESHOLD_RAD_PER_M,
+                                    );
+                                    let a_vert = vertical_acceleration(
+                                        spatial_integration,
+                                        v_safe,
+                                        slope_change[i],
+                                        slope_gradient[i],
+                                        ds,
+                                    );
+                                    let normal_load =
+                                        (mass * (vehicle.chassis.g + a_vert) + downforce).max(0.0);
+                                    let mu_eff = effective_mu(
+                                        vehicle.chassis.mu0,
+                                        tire_wear_reference[i],
+                                        tire_temp_reference[i],
+                                        &tire_curr,
+                                    );
+                                    let available_force =
+                                        tire_force_capacity(mu_eff, normal_load, tire_dynamics);
+                                    let rolling = vehicle.chassis.c_rr * normal_load;
+                                    let slope_force =
+                                        mass * vehicle.chassis.g * input.track.slope[i];
+                                    let longitudinal_force =
+                                        mass * a_long + drag + rolling + slope_force;
+                                    let lateral_force = mass * a_lat;
+                                    let utilization = combined_force_utilization_with_math(
+                                        longitudinal_force,
+                                        lateral_force,
+                                        available_force,
+                                        tire_curr.math_semantics,
+                                    );
+                                    (normal_load, available_force, utilization, v_safe)
+                                };
+                            let base_workload_w =
+                                available_force * contact_speed * utilization * utilization;
+                            let correction_workload_w = base_workload_w
+                                * (active_driver_control
+                                    .correction_workload_multiplier
+                                    .unwrap_or(1.0)
+                                    - 1.0);
+                            let workload_w = base_workload_w + correction_workload_w;
+                            let heat_w = contact.heat_generation_fraction * workload_w;
+                            let correction_heat_w =
+                                contact.heat_generation_fraction * correction_workload_w;
+                            let cooling_w = (contact.cooling_w_per_c
+                                + contact.speed_cooling_w_per_mps_c * contact_speed)
+                                * (tire_temp[i] - input.config.tire_temp_amb);
+                            tire_temp[i + 1] = (tire_temp[i]
+                                + (heat_w - cooling_w) / contact.thermal_capacity_j_per_c * dt)
+                                .clamp(0.0, 250.0);
+                            let wear_delta = contact.baseline_wear_per_s * dt
+                                + workload_w * dt / contact.workload_energy_to_full_wear_j;
+                            tire_wear[i + 1] = (tire_wear[i] + wear_delta).clamp(0.0, 1.0);
+                            tire_utilization[i] = utilization;
+                            tire_normal_load[i] = normal_load;
+                            tire_available_force[i] = available_force;
+                            iteration_generated_heat_j += heat_w * dt;
+                            iteration_contact_workload_j += workload_w * dt;
+                            iteration_base_contact_workload_j += base_workload_w * dt;
+                            iteration_correction_contact_workload_j += correction_workload_w * dt;
+                            iteration_correction_generated_heat_j += correction_heat_w * dt;
+                        }
+                        TireDynamics::AggregateV2(contact, _, degradation) => {
+                            let (normal_load, available_force, utilization, contact_speed) =
+                                if let Some((normal, available, longitudinal, speed)) =
+                                    segment_contact
+                                {
+                                    (
+                                        normal,
+                                        available,
+                                        combined_force_utilization_with_math(
+                                            longitudinal,
+                                            mass * speed * speed * input.track.kappa[i],
+                                            available,
+                                            tire_curr.math_semantics,
+                                        ),
+                                        speed,
+                                    )
+                                } else {
+                                    let (drag, downforce) = aero_forces(
+                                        v_safe,
+                                        input.track.kappa[i],
+                                        &vehicle.aero,
+                                        &vehicle.chassis,
+                                        curvature_response,
+                                        input.track.kappa[i].abs()
+                                            > CORNER_CURVATURE_THRESHOLD_RAD_PER_M,
+                                    );
+                                    let a_vert = vertical_acceleration(
+                                        spatial_integration,
+                                        v_safe,
+                                        slope_change[i],
+                                        slope_gradient[i],
+                                        ds,
+                                    );
+                                    let normal_load =
+                                        (mass * (vehicle.chassis.g + a_vert) + downforce).max(0.0);
+                                    let mu_eff = effective_mu(
+                                        vehicle.chassis.mu0,
+                                        tire_wear_reference[i],
+                                        tire_temp_reference[i],
+                                        &tire_curr,
+                                    );
+                                    let available_force =
+                                        tire_force_capacity(mu_eff, normal_load, tire_dynamics);
+                                    let rolling = vehicle.chassis.c_rr * normal_load;
+                                    let slope_force =
+                                        mass * vehicle.chassis.g * input.track.slope[i];
+                                    let longitudinal_force =
+                                        mass * a_long + drag + rolling + slope_force;
+                                    let lateral_force = mass * a_lat;
+                                    let utilization = combined_force_utilization_with_math(
+                                        longitudinal_force,
+                                        lateral_force,
+                                        available_force,
+                                        tire_curr.math_semantics,
+                                    );
+                                    (normal_load, available_force, utilization, v_safe)
+                                };
+                            let base_workload_w =
+                                available_force * contact_speed * utilization * utilization;
+                            let correction_workload_w = base_workload_w
+                                * (active_driver_control
+                                    .correction_workload_multiplier
+                                    .unwrap_or(1.0)
+                                    - 1.0);
+                            let workload_w = base_workload_w + correction_workload_w;
+                            let heat_w = contact.heat_generation_fraction * workload_w;
+                            let correction_heat_w =
+                                contact.heat_generation_fraction * correction_workload_w;
+                            let cooling_w = (contact.cooling_w_per_c
+                                + contact.speed_cooling_w_per_mps_c * contact_speed)
+                                * (tire_temp[i] - input.config.tire_temp_amb);
+                            tire_temp[i + 1] = (tire_temp[i]
+                                + (heat_w - cooling_w) / contact.thermal_capacity_j_per_c * dt)
+                                .clamp(0.0, 250.0);
 
-                        let normalized_thermal_deviation =
-                            (tire_temp[i] - tire_curr.temp_opt) / tire_curr.temp_sigma.max(1e-9);
-                        let thermal_wear_multiplier = (1.0
-                            + degradation.thermal_deviation_wear_gain
-                                * normalized_thermal_deviation
-                                * normalized_thermal_deviation)
-                            .min(degradation.maximum_thermal_wear_multiplier);
-                        let compound_workload_multiplier =
-                            tire_curr.wear_load_k / degradation.reference_load_wear_coefficient;
-                        let baseline_wear_delta = tire_curr.wear_per_s * dt;
-                        let workload_wear_delta = workload_w * dt
-                            / contact.workload_energy_to_full_wear_j
-                            * compound_workload_multiplier;
-                        let correction_workload_wear_delta = correction_workload_w * dt
-                            / contact.workload_energy_to_full_wear_j
-                            * compound_workload_multiplier;
-                        let wear_delta =
-                            (baseline_wear_delta + workload_wear_delta) * thermal_wear_multiplier;
-                        tire_wear[i + 1] = (tire_wear[i] + wear_delta).clamp(0.0, 1.0);
-                        tire_utilization[i] = utilization;
-                        tire_normal_load[i] = normal_load;
-                        tire_available_force[i] = available_force;
-                        iteration_generated_heat_j += heat_w * dt;
-                        iteration_contact_workload_j += workload_w * dt;
-                        iteration_base_contact_workload_j += base_workload_w * dt;
-                        iteration_correction_contact_workload_j += correction_workload_w * dt;
-                        iteration_correction_generated_heat_j += correction_heat_w * dt;
-                        iteration_requested_baseline_tire_wear +=
-                            baseline_wear_delta * thermal_wear_multiplier;
-                        iteration_requested_workload_tire_wear +=
-                            workload_wear_delta * thermal_wear_multiplier;
-                        iteration_requested_correction_tire_wear +=
-                            correction_workload_wear_delta * thermal_wear_multiplier;
-                        iteration_minimum_thermal_wear_multiplier =
-                            iteration_minimum_thermal_wear_multiplier.min(thermal_wear_multiplier);
-                        iteration_maximum_thermal_wear_multiplier =
-                            iteration_maximum_thermal_wear_multiplier.max(thermal_wear_multiplier);
+                            let normalized_thermal_deviation = (tire_temp[i] - tire_curr.temp_opt)
+                                / tire_curr.temp_sigma.max(1e-9);
+                            let thermal_wear_multiplier = (1.0
+                                + degradation.thermal_deviation_wear_gain
+                                    * normalized_thermal_deviation
+                                    * normalized_thermal_deviation)
+                                .min(degradation.maximum_thermal_wear_multiplier);
+                            let compound_workload_multiplier =
+                                tire_curr.wear_load_k / degradation.reference_load_wear_coefficient;
+                            let baseline_wear_delta = tire_curr.wear_per_s * dt;
+                            let workload_wear_delta = workload_w * dt
+                                / contact.workload_energy_to_full_wear_j
+                                * compound_workload_multiplier;
+                            let correction_workload_wear_delta = correction_workload_w * dt
+                                / contact.workload_energy_to_full_wear_j
+                                * compound_workload_multiplier;
+                            let wear_delta = (baseline_wear_delta + workload_wear_delta)
+                                * thermal_wear_multiplier;
+                            tire_wear[i + 1] = (tire_wear[i] + wear_delta).clamp(0.0, 1.0);
+                            tire_utilization[i] = utilization;
+                            tire_normal_load[i] = normal_load;
+                            tire_available_force[i] = available_force;
+                            iteration_generated_heat_j += heat_w * dt;
+                            iteration_contact_workload_j += workload_w * dt;
+                            iteration_base_contact_workload_j += base_workload_w * dt;
+                            iteration_correction_contact_workload_j += correction_workload_w * dt;
+                            iteration_correction_generated_heat_j += correction_heat_w * dt;
+                            iteration_requested_baseline_tire_wear +=
+                                baseline_wear_delta * thermal_wear_multiplier;
+                            iteration_requested_workload_tire_wear +=
+                                workload_wear_delta * thermal_wear_multiplier;
+                            iteration_requested_correction_tire_wear +=
+                                correction_workload_wear_delta * thermal_wear_multiplier;
+                            iteration_minimum_thermal_wear_multiplier =
+                                iteration_minimum_thermal_wear_multiplier
+                                    .min(thermal_wear_multiplier);
+                            iteration_maximum_thermal_wear_multiplier =
+                                iteration_maximum_thermal_wear_multiplier
+                                    .max(thermal_wear_multiplier);
+                        }
                     }
                 }
 
@@ -2268,16 +3141,160 @@ async fn run_resolved_simulation_kernel_incremental(
                 shift_power_fraction[n - 1] = shift_power_fraction[n - 2];
             }
 
-            let v_final: Vec<f64> = v_fwd
-                .iter()
-                .zip(v_bwd.iter())
-                .map(|(left, right)| left.min(*right))
-                .collect();
-
+            if thermal_model.is_some() {
+                let mut error = 0.0_f64;
+                let mut held_to_actual = 1.0_f64;
+                for i in 0..n {
+                    let held = effective_mu(
+                        vehicle.chassis.mu0,
+                        tire_wear_reference[i],
+                        tire_temp_reference[i],
+                        &tire_curr,
+                    );
+                    let actual =
+                        effective_mu(vehicle.chassis.mu0, tire_wear[i], tire_temp[i], &tire_curr);
+                    error = error.max((actual / held - 1.0).abs());
+                    held_to_actual = held_to_actual.max(held / actual);
+                }
+                let bound = iteration_energy.maximum_raw_contact_utilization
+                    * held_to_actual
+                    * correction_energy_multiplier.sqrt();
+                is_final_coupling_iteration = error <= 1e-3 && bound <= 1.0002;
+                if !is_final_coupling_iteration && coupling_iteration + 1 == coupling_iterations {
+                    return Err(format!(
+                        "thermal V2: tire/velocity coupling did not converge on lap {lap_idx}: relative grip error={error}, contact bound={bound}"
+                    ).into());
+                }
+                iteration_thermal.maximum_relative_grip_coupling_error = error;
+                iteration_thermal.maximum_contact_utilization_upper_bound = bound;
+                iteration_thermal.maximum_coupling_passes = coupling_iteration as u32 + 1;
+            }
             if !is_final_coupling_iteration {
-                tire_temp_reference = tire_temp;
-                tire_wear_reference = tire_wear;
+                if thermal_model.is_some() {
+                    // Under-relax the thermal/force fixed point. Gear changes
+                    // make the full-step map nonsmooth even on a straight.
+                    for i in 0..n {
+                        tire_temp_reference[i] = 0.5 * (tire_temp_reference[i] + tire_temp[i]);
+                        tire_wear_reference[i] = 0.5 * (tire_wear_reference[i] + tire_wear[i]);
+                    }
+                } else {
+                    tire_temp_reference = tire_temp;
+                    tire_wear_reference = tire_wear;
+                }
                 continue;
+            }
+
+            if reachable_mode {
+                if previous_reachable
+                    .as_ref()
+                    .is_some_and(|b| !b.contains(&tire_temp, &carcass_temp, &tire_wear))
+                {
+                    return Err(format!(
+                        "reachable forecast: accepted-state enclosure violated on lap {lap_idx}"
+                    )
+                    .into());
+                }
+                if let Some(anchor) = anchor {
+                    let service_reset = pit_stops.iter().any(|stop| stop.lap == lap_idx);
+                    if service_reset {
+                        previous_reachable = None;
+                        if let Some(work) = &boundary_work {
+                            work.borrow_mut()
+                                .laps
+                                .last_mut()
+                                .unwrap()
+                                .reachable
+                                .as_mut()
+                                .unwrap()
+                                .service_reset = true;
+                        }
+                    } else {
+                        let future = reachable_context.as_ref().unwrap().bound(
+                            *tire_temp.last().unwrap(),
+                            *carcass_temp.last().unwrap(),
+                            *tire_wear.last().unwrap(),
+                            input.config.max_speed,
+                        )?;
+                        let (corner, braking) = next_driver_limits.as_ref().unwrap();
+                        let cap =
+                            forecast_reachable(&future.wear_upper, corner, braking, Some(anchor))?;
+                        let end_speed = *v_fwd.last().unwrap();
+                        if let Some(work) = &boundary_work {
+                            let mut work = work.borrow_mut();
+                            let lap = work.laps.last_mut().unwrap();
+                            lap.forecast_evaluations = forecast_calls.get();
+                            lap.backward_sweeps = forecast_sweeps.get();
+                            let w = lap.reachable.as_mut().unwrap();
+                            w.certificate_checks += 1;
+                            w.certificate_cap_mps = cap;
+                            w.future_start_wear = *tire_wear.last().unwrap();
+                            w.future_end_wear_upper = *future.wear_upper.last().unwrap();
+                        }
+                        let relax = !reachable_relaxed && cap > energy_terminal_cap + 1e-9;
+                        reachable_relaxed = true;
+                        if relax || end_speed > cap + 1e-9 {
+                            if coupling_iteration + 1 == coupling_iterations {
+                                return Err(format!("reachable forecast: no uncommitted iteration left on lap {lap_idx}").into());
+                            }
+                            reachable_updates += 1;
+                            // One relaxation, then only tighten. A bounded conservative
+                            // recomputation is visible; no endpoint is trimmed or published.
+                            if reachable_updates > 4 {
+                                reachable_fallback = true;
+                            }
+                            energy_terminal_cap = if reachable_fallback {
+                                anchor
+                            } else {
+                                cap.min(if relax {
+                                    f64::INFINITY
+                                } else {
+                                    energy_terminal_cap
+                                })
+                            };
+                            if let Some(work) = &boundary_work {
+                                let mut work = work.borrow_mut();
+                                let w = work.laps.last_mut().unwrap().reachable.as_mut().unwrap();
+                                w.uncommitted_cap_updates = reachable_updates;
+                                w.conservative_recompute = reachable_fallback;
+                            }
+                            if reachable_updates > 5 {
+                                return Err(
+                                    "reachable forecast: conservative recomputation not certified"
+                                        .into(),
+                                );
+                            }
+                            tire_temp_reference = tire_temp;
+                            tire_wear_reference = tire_wear;
+                            continue;
+                        }
+                        if let Some(work) = &boundary_work {
+                            work.borrow_mut()
+                                .laps
+                                .last_mut()
+                                .unwrap()
+                                .reachable
+                                .as_mut()
+                                .unwrap()
+                                .committed_end_speed_mps = end_speed;
+                        }
+                        previous_reachable = Some(future);
+                    }
+                }
+            }
+
+            let v_final: Vec<f64> = if energy_mode {
+                v_fwd.clone()
+            } else {
+                v_fwd
+                    .iter()
+                    .zip(v_bwd.iter())
+                    .map(|(left, right)| left.min(*right))
+                    .collect()
+            };
+
+            if energy_mode {
+                energy_ledger.accumulate(&iteration_energy);
+                thermal_ledger.accumulate(&iteration_thermal);
             }
             generated_tire_heat_j += iteration_generated_heat_j;
             contact_workload_j += iteration_contact_workload_j;
@@ -2305,14 +3322,22 @@ async fn run_resolved_simulation_kernel_incremental(
             let v_safe: Vec<f64> = v_final.iter().map(|value| value.max(1.0)).collect();
             for i in 1..n {
                 let segment_ds = segment_distance(spatial_integration, s, ds, i - 1);
-                dt[i] = segment_ds / (0.5 * (v_safe[i] + v_safe[i - 1]));
+                dt[i] = if energy_mode {
+                    2.0 * segment_ds / (v_final[i] + v_final[i - 1])
+                } else {
+                    segment_ds / (0.5 * (v_safe[i] + v_safe[i - 1]))
+                };
             }
             let t = cumulative_sum(&dt);
 
             let lap_time = *t
                 .last()
                 .ok_or_else(|| "simulation produced an empty time grid".to_string())?;
-            let lap_time_adj = lap_time.max(0.1);
+            let lap_time_adj = if energy_mode {
+                lap_time
+            } else {
+                lap_time.max(0.1)
+            };
             lap_times_s.push(lap_time_adj);
 
             let start_idx = if lap_idx == 1 { 0 } else { 1 };
@@ -2327,6 +3352,9 @@ async fn run_resolved_simulation_kernel_incremental(
             out_temp.extend_from_slice(&temp[start_idx..]);
             out_gear.extend_from_slice(&gear[start_idx..]);
             out_tire_temp.extend_from_slice(&tire_temp[start_idx..]);
+            if thermal_model.is_some() {
+                out_carcass_temperature.extend_from_slice(&carcass_temp[start_idx..]);
+            }
             out_tire_wear.extend_from_slice(&tire_wear[start_idx..]);
             if matches!(
                 tire_dynamics,
@@ -2361,10 +3389,21 @@ async fn run_resolved_simulation_kernel_incremental(
                 None => vehicle.engine.fuel_burn_kg_per_s * lap_time_adj,
             };
             if fuel_mass.is_some() && requested_fuel_burn_kg > state_curr.fuel_mass + 1e-9 {
-                return Err(format!(
-                    "V3 fuel depleted on lap {lap_idx}: required {requested_fuel_burn_kg:.6} kg, available {:.6} kg",
-                    state_curr.fuel_mass
-                ));
+                return Err(NativeFailureV3::Fuel(FuelShortfallV1 {
+                    attempted_lap: lap_idx,
+                    phase: FuelShortfallPhaseV1::DrivingLap,
+                    required_kg: requested_fuel_burn_kg,
+                    available_kg: state_curr.fuel_mass,
+                }));
+            }
+            hybrid_state = iteration_hybrid_state;
+            if let Some(state) = hybrid_state {
+                hybrid_telemetry_v1[n - 1] = hybrid_energy::HybridTelemetryPointV1 {
+                    stored_energy_j: state.stored_energy_j,
+                    state_of_charge_pct: 100.0 * state.stored_energy_j
+                        / hybrid_input.unwrap().parameters.usable_energy_j,
+                    ..Default::default()
+                };
             }
             let mut fuel_left = (state_curr.fuel_mass - requested_fuel_burn_kg.max(0.0)).max(0.0);
             if !fuel_left.is_finite() {
@@ -2376,8 +3415,56 @@ async fn run_resolved_simulation_kernel_incremental(
                 wear_before_service_after_lap.push(wear_next);
             }
 
-            let end_engine_temp = *temp.last().unwrap_or(&state_curr.engine_temp);
+            if energy_mode {
+                let removed_mass = (state_curr.fuel_mass - fuel_left).max(0.0);
+                let carried = 0.5 * removed_mass * prev_end_speed.unwrap_or(0.0).powi(2);
+                iteration_energy.fuel_mass_carried_kinetic_j = carried;
+                energy_ledger.fuel_mass_carried_kinetic_j += carried;
+                iteration_energy.final_vehicle_kinetic_j = 0.5
+                    * (vehicle.chassis.mass_empty + fuel_left)
+                    * prev_end_speed.unwrap_or(0.0).powi(2);
+                energy_ledger.final_vehicle_kinetic_j = iteration_energy.final_vehicle_kinetic_j;
+            }
+
+            if thermal_model.is_some() {
+                carcass_temperature = carcass_temp.last().copied();
+            }
+            let mut end_engine_temp = *temp.last().unwrap_or(&state_curr.engine_temp);
+            // Commit facts only from the accepted trajectory, never a coupling pass.
+            let mut accepted_lapses = Vec::new();
+            if let Some(profile) = driver_lapses {
+                for event in &lapse_intervals {
+                    if event.start_distance_m < lap_distance_offset
+                        || event.start_distance_m >= s_offset
+                    {
+                        continue;
+                    }
+                    let point = input
+                        .track
+                        .s
+                        .partition_point(|d| lap_distance_offset + *d < event.start_distance_m)
+                        .min(n - 1);
+                    accepted_lapses.push(driver_lapses::DriverLapseOccurrenceV1 {
+                        schema_version: profile.schema_version,
+                        exposure_index: event.exposure_index,
+                        lap: lap_idx,
+                        start_distance_m: event.start_distance_m,
+                        end_distance_m: event.end_distance_m,
+                        observed_native_point: point as u32,
+                        observed_at_s: lap_time_offset + t[point],
+                        minimum_engine_request_fraction: profile.minimum_engine_request_fraction,
+                    });
+                }
+            }
+            out_driver_lapses.extend(accepted_lapses.iter().cloned());
             let mut lap_solution = Some(SimulationSolution {
+                energy_power_points,
+                hybrid_telemetry_v1,
+                driver_lapse_profile_v1: driver_lapses.cloned(),
+                driver_lapses_v1: accepted_lapses,
+                longitudinal_model: energy_model,
+                thermal_model: thermal_model.map(|p| p.schema_version),
+                tire_carcass_temp: carcass_temp,
                 s: input.track.s.clone(),
                 t: t.clone(),
                 v: v_final,
@@ -2399,6 +3486,11 @@ async fn run_resolved_simulation_kernel_incremental(
             });
             if let Some(slot) = pre_service_slot.as_ref() {
                 let prefix = ResolvedSimulationLapV3 {
+                    longitudinal_energy_v1: energy_mode.then_some(iteration_energy),
+                    thermal_v2: carcass_temperature.map(|t| ThermalLapV2 {
+                        carcass_temperature_c: t,
+                        ledger: iteration_thermal,
+                    }),
                     lap_index: lap_idx,
                     lap_time_s: lap_time_adj,
                     cumulative_time_s: t_offset,
@@ -2429,9 +3521,92 @@ async fn run_resolved_simulation_kernel_incremental(
             }
 
             if let Some(pit_stop) = pit_stops.iter().find(|stop| stop.lap == lap_idx) {
+                // A real service resets the next-set state and abstract motion,
+                // including a pit requested only at the pre-service frontier.
+                previous_reachable = None;
+                if reachable_mode
+                    && let Some(work) = &boundary_work
+                    && let Some(lap) = work
+                        .borrow_mut()
+                        .laps
+                        .last_mut()
+                        .filter(|l| l.lap == lap_idx)
+                {
+                    lap.reachable.as_mut().unwrap().service_reset = true;
+                }
+                if energy_mode {
+                    let reset = iteration_energy.final_vehicle_kinetic_j;
+                    iteration_energy.unresolved_service_velocity_reset_j = reset;
+                    energy_ledger.unresolved_service_velocity_reset_j += reset;
+                    iteration_energy.final_vehicle_kinetic_j = 0.0;
+                    energy_ledger.final_vehicle_kinetic_j = 0.0;
+                    let duration = input.config.pit_time_penalty_s.max(0.0);
+                    if duration > 0.0 {
+                        let rate = fuel_mass
+                            .map(|f| f.idle_fuel_flow_kg_per_s)
+                            .unwrap_or(vehicle.engine.fuel_burn_kg_per_s);
+                        let burn = rate * duration;
+                        if burn > fuel_left + 1e-9 {
+                            return Err(NativeFailureV3::Fuel(FuelShortfallV1 {
+                                attempted_lap: lap_idx,
+                                phase: FuelShortfallPhaseV1::Service,
+                                required_kg: burn,
+                                available_kg: fuel_left,
+                            }));
+                        }
+                        fuel_left = (fuel_left - burn).max(0.0);
+                        let (temperature, rejected, service_heat) =
+                            if let Some(profile) = thermal_model {
+                                let (temperature, ledger) = profile.engine.step(
+                                    end_engine_temp,
+                                    vehicle.engine.t_amb,
+                                    vehicle.engine.c_th,
+                                    fuel_mass.unwrap(),
+                                    0.0,
+                                    0.0,
+                                    duration,
+                                )?;
+                                iteration_thermal.accumulate(&ledger);
+                                thermal_ledger.accumulate(&ledger);
+                                (
+                                    temperature,
+                                    ledger.engine_ambient_exchange_signed_j,
+                                    ledger.engine_coolant_heat_j,
+                                )
+                            } else {
+                                let (temperature, rejected) = longitudinal_energy::thermal_step(
+                                    end_engine_temp,
+                                    vehicle.engine.t_amb,
+                                    vehicle.engine.c_th,
+                                    vehicle.engine.p_cool0,
+                                    0.0,
+                                    duration,
+                                )?;
+                                (temperature, rejected, 0.0)
+                            };
+                        let residual = vehicle.engine.c_th * (temperature - end_engine_temp)
+                            + rejected
+                            - service_heat;
+                        end_engine_temp = temperature;
+                        for ledger in [&mut iteration_energy, &mut energy_ledger] {
+                            ledger.generated_engine_heat_j += service_heat;
+                            ledger.service_time_s += duration;
+                            ledger.service_idle_fuel_kg += burn;
+                            ledger.rejected_engine_heat_signed_j += rejected;
+                            ledger.maximum_thermal_balance_residual_j = ledger
+                                .maximum_thermal_balance_residual_j
+                                .max(residual.abs());
+                        }
+                        generated_engine_heat_j += service_heat;
+                        removed_engine_heat_j += rejected;
+                    }
+                }
                 t_offset += input.config.pit_time_penalty_s.max(0.0);
                 wear_next = 0.0;
                 tire_temp_next = input.config.pit_tire_temp.unwrap_or(initial_tire_temp);
+                if let Some(p) = thermal_model {
+                    carcass_temperature = Some(p.pit_carcass_temperature_c);
+                }
                 vehicle.tire = pit_stop.tire.clone();
                 prev_end_speed = None;
                 prev_end_gear = None;
@@ -2454,6 +3629,11 @@ async fn run_resolved_simulation_kernel_incremental(
 
             if let Some(slot) = lap_slot.as_ref() {
                 let progress = ResolvedSimulationLapV3 {
+                    longitudinal_energy_v1: energy_mode.then_some(iteration_energy),
+                    thermal_v2: carcass_temperature.map(|t| ThermalLapV2 {
+                        carcass_temperature_c: t,
+                        ledger: iteration_thermal,
+                    }),
                     lap_index: lap_idx,
                     lap_time_s: lap_time_adj,
                     cumulative_time_s: t_offset,
@@ -2470,10 +3650,20 @@ async fn run_resolved_simulation_kernel_incremental(
                 };
                 YieldResolvedLapV3::new(Rc::clone(slot), progress).await;
             }
+            // Adaptive coupling may converge before the last allowed pass.
+            // Commit exactly one physical lap, then leave this numerical loop.
+            break;
         }
     }
 
     let solution = SimulationSolution {
+        energy_power_points: Vec::new(),
+        hybrid_telemetry_v1: Vec::new(),
+        driver_lapse_profile_v1: driver_lapses.cloned(),
+        driver_lapses_v1: out_driver_lapses,
+        longitudinal_model: energy_model,
+        thermal_model: thermal_model.map(|p| p.schema_version),
+        tire_carcass_temp: out_carcass_temperature,
         s: out_s,
         t: out_t,
         v: out_v,
@@ -2598,6 +3788,12 @@ async fn run_resolved_simulation_kernel_incremental(
     };
 
     Ok(SimulationResult {
+        thermal_v2: thermal_model.map(|p| ThermalResultV2 {
+            profile: p.clone(),
+            final_carcass_temperature_c: carcass_temperature.unwrap(),
+            ledger: thermal_ledger,
+        }),
+        longitudinal_energy_v1: energy_mode.then_some(energy_ledger),
         solution,
         final_state: state_curr,
         lap_times_s,
@@ -2630,6 +3826,43 @@ pub fn resample_telemetry_with_engine_thermal(
     hz: f64,
     engine_thermal: Option<EngineThermalParamsV3>,
 ) -> Result<ResampledTelemetry, String> {
+    resample_telemetry_inner(track, solution, vehicle, hz, engine_thermal, None)
+}
+
+/// Read-only projection of accepted energy-model state. No invented pedal or
+/// brake command; shaft power comes from the accepted segment work trace.
+pub fn resample_energy_telemetry_v1(
+    track: &Track,
+    solution: &SimulationSolution,
+    vehicle: &VehicleParams,
+    hz: f64,
+    efficiency: f64,
+) -> Result<ResampledTelemetry, String> {
+    if solution.longitudinal_model != Some(LongitudinalEnergyModelV1::V1)
+        || !efficiency.is_finite()
+        || !(0.0 < efficiency && efficiency <= 1.0)
+    {
+        return Err(
+            "energy telemetry requires the explicit model and physical driveline efficiency".into(),
+        );
+    }
+    resample_telemetry_inner(track, solution, vehicle, hz, None, Some(efficiency))
+}
+
+fn resample_telemetry_inner(
+    track: &Track,
+    solution: &SimulationSolution,
+    vehicle: &VehicleParams,
+    hz: f64,
+    engine_thermal: Option<EngineThermalParamsV3>,
+    energy_efficiency: Option<f64>,
+) -> Result<ResampledTelemetry, String> {
+    if energy_efficiency.is_none()
+        && (solution.longitudinal_model.is_some() || solution.thermal_model.is_some())
+    {
+        return Err("legacy telemetry exporter cannot reinterpret energy V1 physics".into());
+    }
+
     validate_track(track)?;
     if solution.t.is_empty() {
         return Ok(ResampledTelemetry::default());
@@ -2745,6 +3978,11 @@ pub fn resample_telemetry_with_engine_thermal(
             .unwrap_or(0.0);
         rpm[i] = rpm_from_speed_gear(v, ratio, &vehicle.chassis);
 
+        if let Some(efficiency) = energy_efficiency {
+            power_out[i] = power_t[i] / efficiency;
+            continue;
+        }
+
         let p_theo = power_kw_from_rpm(rpm[i], &vehicle.engine);
         let derating = engine_thermal.map_or_else(
             || derating_factor(temp_t[i], &vehicle.engine),
@@ -2798,8 +4036,16 @@ pub fn resample_telemetry_with_engine_thermal(
         speed_kph: v_t.iter().map(|value| value * 3.6).collect(),
         rpm,
         gear: gear_t,
-        throttle_pct: throttle.iter().map(|value| value * 100.0).collect(),
-        brake_pct: brake.iter().map(|value| value * 100.0).collect(),
+        throttle_pct: if energy_efficiency.is_some() {
+            Vec::new()
+        } else {
+            throttle.iter().map(|value| value * 100.0).collect()
+        },
+        brake_pct: if energy_efficiency.is_some() {
+            Vec::new()
+        } else {
+            brake.iter().map(|value| value * 100.0).collect()
+        },
         g_lat,
         g_long,
         g_vert,
@@ -2913,10 +4159,21 @@ pub fn apply_tuning_with_response(
 }
 
 pub fn effective_mu(mu0: f64, tire_wear: f64, tire_temp: f64, tire: &TireParams) -> f64 {
-    let wear_k = (1.0 - tire.wear_grip_k * tire_wear).max(tire.wear_min);
-    let temp_z = (tire_temp - tire.temp_opt) / tire.temp_sigma.max(1e-3);
-    let temp_k = (-temp_z * temp_z).exp().max(tire.temp_min_k);
+    let wear_k = tire_wear_grip_factor(tire_wear, tire);
+    let temp_k = tire_temperature_grip_factor(tire_temp, tire);
     mu0 * tire.mu_scale * wear_k * temp_k
+}
+
+/// Temperature-only factor, shared with observed thermal operating-window policies.
+/// The input tire must have passed the normal resolved-request validation.
+pub fn tire_temperature_grip_factor(tire_temp: f64, tire: &TireParams) -> f64 {
+    let temp_z = (tire_temp - tire.temp_opt) / tire.temp_sigma.max(1e-3);
+    let exponent = -temp_z * temp_z;
+    let factor = match tire.math_semantics {
+        Some(PortableMathV1::SoftwareLibm) => libm::exp(exponent),
+        None => exponent.exp(),
+    };
+    factor.max(tire.temp_min_k)
 }
 
 /// Aggregate force available from all four tires in Model V3.
@@ -2933,7 +4190,13 @@ pub fn aggregate_tire_force_capacity_v3(
         return 0.0;
     }
     let load_ratio = normal_load_n / contact.reference_normal_load_n;
-    nominal_mu * normal_load_n * load_ratio.powf(-contact.load_sensitivity_exponent)
+    let factor = match contact.math_semantics {
+        Some(PortableMathV1::SoftwareLibm) => {
+            libm::pow(load_ratio, -contact.load_sensitivity_exponent)
+        }
+        None => load_ratio.powf(-contact.load_sensitivity_exponent),
+    };
+    nominal_mu * normal_load_n * factor
 }
 
 /// Remaining longitudinal force after the lateral demand consumes part of the
@@ -2943,15 +4206,35 @@ pub fn remaining_longitudinal_force(available_force_n: f64, lateral_force_n: f64
     squared.max(0.0).sqrt()
 }
 
+pub fn portable_hypot_v1(x: f64, y: f64, math: Option<PortableMathV1>) -> f64 {
+    match math {
+        Some(PortableMathV1::SoftwareLibm) => libm::hypot(x, y),
+        None => x.hypot(y),
+    }
+}
 pub fn combined_force_utilization(
     longitudinal_force_n: f64,
     lateral_force_n: f64,
     available_force_n: f64,
 ) -> f64 {
+    combined_force_utilization_with_math(
+        longitudinal_force_n,
+        lateral_force_n,
+        available_force_n,
+        None,
+    )
+}
+pub fn combined_force_utilization_with_math(
+    longitudinal_force_n: f64,
+    lateral_force_n: f64,
+    available_force_n: f64,
+    math: Option<PortableMathV1>,
+) -> f64 {
     if available_force_n <= 0.0 {
         return f64::from(longitudinal_force_n != 0.0 || lateral_force_n != 0.0);
     }
-    (longitudinal_force_n.hypot(lateral_force_n) / available_force_n).clamp(0.0, 1.0)
+    (portable_hypot_v1(longitudinal_force_n, lateral_force_n, math) / available_force_n)
+        .clamp(0.0, 1.0)
 }
 
 pub fn derating_factor(temp: f64, engine: &EngineParams) -> f64 {
@@ -3049,6 +4332,40 @@ pub fn select_sequential_gear_v3(
     } else {
         (current, false)
     }
+}
+
+/// The energy integrator caps speed at the exact mechanical redline. Converting
+/// that speed back to RPM can land a few floating-point ULPs below the shift
+/// threshold. Admit that representational equality, without moving the authored
+/// shift point by a physically meaningful RPM interval. Legacy selection stays
+/// byte-for-byte unchanged; this belongs to a newly versioned energy runtime.
+pub fn select_energy_sequential_gear_v1(
+    speed_mps: f64,
+    current_gear: u8,
+    engine: &EngineParams,
+    chassis: &ChassisParams,
+    mechanical: &MechanicalParamsV3,
+    shift_available: bool,
+) -> (u8, bool) {
+    let maximum = engine.gear_ratios.len().max(1) as u8;
+    let current = current_gear.clamp(1, maximum);
+    let rpm = rpm_from_speed_gear(
+        speed_mps,
+        engine.gear_ratios[usize::from(current) - 1],
+        chassis,
+    );
+    let roundoff = 8. * f64::EPSILON * rpm.abs().max(mechanical.upshift_rpm);
+    if shift_available && current < maximum && (rpm - mechanical.upshift_rpm).abs() <= roundoff {
+        return (current + 1, true);
+    }
+    select_sequential_gear_v3(
+        speed_mps,
+        current,
+        engine,
+        chassis,
+        mechanical,
+        shift_available,
+    )
 }
 
 fn resolved_driver_utilization_profile(
@@ -3165,6 +4482,7 @@ fn validate_tire_contact_v3(contact: &TireContactParamsV3) -> Result<(), String>
 fn validate_mechanical_v3(
     mechanical: &MechanicalParamsV3,
     vehicle: &VehicleParams,
+    allow_zero_drag: bool,
 ) -> Result<(), String> {
     require_positive(
         "mechanical.maximum_brake_force_n",
@@ -3173,10 +4491,17 @@ fn validate_mechanical_v3(
     require_positive("mechanical.upshift_rpm", mechanical.upshift_rpm)?;
     require_positive("mechanical.downshift_rpm", mechanical.downshift_rpm)?;
     require_non_negative("mechanical.shift_duration_s", mechanical.shift_duration_s)?;
-    require_positive(
-        "mechanical.fixed_drag_area_m2",
-        mechanical.fixed_drag_area_m2,
-    )?;
+    if allow_zero_drag {
+        require_non_negative(
+            "mechanical.fixed_drag_area_m2",
+            mechanical.fixed_drag_area_m2,
+        )?;
+    } else {
+        require_positive(
+            "mechanical.fixed_drag_area_m2",
+            mechanical.fixed_drag_area_m2,
+        )?;
+    }
     require_non_negative(
         "mechanical.fixed_downforce_area_m2",
         mechanical.fixed_downforce_area_m2,
@@ -3257,9 +4582,7 @@ fn validate_driver_correction_workload_v3(
             "driver_correction_workload_multiplier must be finite and in [1, 3.5]".to_string(),
         );
     }
-    if capacity_model == Some(DriverCorrectionCapacityModelV3::FrictionBudgetV1)
-        && multiplier.is_none()
-    {
+    if capacity_model.is_some() && multiplier.is_none() {
         return Err("driver correction friction budget requires a workload multiplier".to_string());
     }
     Ok(())
@@ -3406,6 +4729,9 @@ pub fn validate_resolved_vehicle(vehicle: &VehicleParams) -> Result<(), String> 
 }
 
 fn validate_tire_params(tire: &TireParams) -> Result<(), String> {
+    if let Some(curve) = &tire.wear_grip_curve {
+        curve.validate()?;
+    }
     require_positive("vehicle.tire.grip_multiplier", tire.mu_scale)?;
     require_positive("vehicle.tire.optimal_temperature_c", tire.temp_opt)?;
     require_positive("vehicle.tire.temperature_sigma_c", tire.temp_sigma)?;
