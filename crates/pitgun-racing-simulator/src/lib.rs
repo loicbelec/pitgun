@@ -10,6 +10,7 @@ pub mod hybrid_hardware;
 mod local_stream;
 pub mod physical_events;
 mod power_stream;
+pub mod qualification_diagnostics;
 pub mod qualified_career;
 pub mod thermal_career;
 pub mod thermal_driver;
