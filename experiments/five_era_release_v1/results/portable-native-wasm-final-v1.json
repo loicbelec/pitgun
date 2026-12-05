@@ -1,0 +1,306 @@
+{
+  "passed": true,
+  "attempts": 28,
+  "exactRepeatedCases": 2,
+  "pins": {
+    "source": "16d03963e1305d83516b6cbe89f560fe2802c466",
+    "binary": "sha256:040a2888d79f5f3092e4b471cdbdb5e035f800f80c3ec6e2fac92cd3963065d5",
+    "wasm": "sha256:f22314c7e3f5dde8f8e126cbc76fea3b4f3083c27d8e9b7c0055eefe988e6535",
+    "files": {
+      "portable-matrix-v1.json": "sha256:09eb63e78f3636ec3d1cffad75854e01eb6a4c77a418294496bf926cf20b35ab",
+      "PORTABLE_ACCEPTANCE.md": "sha256:61f3740856ee5811f2dc59c0b1a392fe124e10650e96725bbd799ee550b72e85",
+      "run_portable.mjs": "sha256:822b43737f909a3e560bc831dfdd1345db4104ada4a412ac540ef1d75842b75d",
+      "profile": "sha256:b73e39e269716a89d45c75ec9d4f7d93cf20410c1b37f4af79ddf90a6d0a7439"
+    }
+  },
+  "summaries": [
+    {
+      "id": "1/retained-player",
+      "exact": true,
+      "finished": true,
+      "timeS": 7264.020814930396,
+      "nativeWallMs": 10033.5685,
+      "wasmWallMs": 9350.671041999998,
+      "rss": 547831808,
+      "resultDigest": "sha256:8494a3a091df84888690f3d2a2e1b3550500b92f26649721ff1c5d2aa7a4b7c8"
+    },
+    {
+      "id": "2/retained-player",
+      "exact": true,
+      "finished": true,
+      "timeS": 6849.983341702355,
+      "nativeWallMs": 8767.393457999999,
+      "wasmWallMs": 8479.671834,
+      "rss": 555630592,
+      "resultDigest": "sha256:1da71187a518d20500f531f65da3c1e068bb2b72490080ae1ab3cdc89cfb6bac"
+    },
+    {
+      "id": "3/MONZA/player",
+      "exact": true,
+      "finished": true,
+      "timeS": 5583.903713418751,
+      "nativeWallMs": 14518.283624999996,
+      "wasmWallMs": 13570.103166,
+      "rss": 557088768,
+      "resultDigest": "sha256:cb369646b2106b999bfb130b9cdaae32632f89c88c6605a9ca4c54261ecd5436"
+    },
+    {
+      "id": "4/SAKHIR/nominal/battery_voltas",
+      "exact": true,
+      "finished": true,
+      "timeS": 6681.12217274533,
+      "nativeWallMs": 11999.306957999994,
+      "wasmWallMs": 11426.974667000002,
+      "rss": 408322048,
+      "resultDigest": "sha256:bb110f2c4d67063165f2aa1cba0da16873a4cdaf04c44f000052a99cba1c8780"
+    },
+    {
+      "id": "4/SAKHIR/nominal/charles_leclair",
+      "exact": true,
+      "finished": true,
+      "timeS": 6724.145704660956,
+      "nativeWallMs": 11778.390415999995,
+      "wasmWallMs": 11233.404999999999,
+      "rss": 470728704,
+      "resultDigest": "sha256:faa565a9fbec5f3fcae614be1066369eb001b21084b20ad3d47bcb8e6d6b57fa"
+    },
+    {
+      "id": "4/SAKHIR/nominal/daniel_enchantier",
+      "exact": true,
+      "finished": true,
+      "timeS": 6770.603954606139,
+      "nativeWallMs": 11496.930875000005,
+      "wasmWallMs": 11328.305957999997,
+      "rss": 473808896,
+      "resultDigest": "sha256:1dba7c3d9f8595a9b642929c18aba6045a489293d77053519ec728ea5b92cf7f"
+    },
+    {
+      "id": "4/SAKHIR/nominal/franz_hermann",
+      "exact": true,
+      "finished": true,
+      "timeS": 6661.625010381266,
+      "nativeWallMs": 11246.740542000014,
+      "wasmWallMs": 11108.821208999987,
+      "rss": 479821824,
+      "resultDigest": "sha256:220aeb23e075b54a3ccb6ceea914511652a88c6e2a3d7b94c77d4478fef0d205"
+    },
+    {
+      "id": "4/SAKHIR/nominal/goat_tifi",
+      "exact": true,
+      "finished": true,
+      "timeS": 6734.967811271892,
+      "nativeWallMs": 12225.876499999984,
+      "wasmWallMs": 11793.984375,
+      "rss": 384319488,
+      "resultDigest": "sha256:b400e75d78fac68c0194763258d9c9eefe9c96452fbd5f03b26ddf2c08d2bda7"
+    },
+    {
+      "id": "4/SAKHIR/nominal/isa_kadjar",
+      "exact": true,
+      "finished": true,
+      "timeS": 6758.357719701522,
+      "nativeWallMs": 11826.57591699998,
+      "wasmWallMs": 11430.347833000007,
+      "rss": 403750912,
+      "resultDigest": "sha256:7eeb011a5c91afffec68343c71196c741cdc6d48097690a1995e1e01939076ca"
+    },
+    {
+      "id": "4/SAKHIR/nominal/luis_amilton",
+      "exact": true,
+      "finished": true,
+      "timeS": 6650.842750062821,
+      "nativeWallMs": 12013.259625000006,
+      "wasmWallMs": 11401.908333,
+      "rss": 402325504,
+      "resultDigest": "sha256:7a12bfc0fcb3a514a9a27de5f0743f698e22e1d797c495d2244ff17e2414535a"
+    },
+    {
+      "id": "4/SAKHIR/nominal/pedro_gaseoso",
+      "exact": true,
+      "finished": true,
+      "timeS": 6661.080518951297,
+      "nativeWallMs": 12069.117790999997,
+      "wasmWallMs": 11922.01787500002,
+      "rss": 385253376,
+      "resultDigest": "sha256:39764b33ce9c5856221b869744762c43fb712805723c83062a239cc8022615e1"
+    },
+    {
+      "id": "4/SAKHIR/nominal/player",
+      "exact": true,
+      "finished": true,
+      "timeS": 6654.353330827158,
+      "nativeWallMs": 11932.555082999985,
+      "wasmWallMs": 11565.474334000028,
+      "rss": 391905280,
+      "resultDigest": "sha256:383ca336fb5234fb9a02af5de6ef340cacf8d731897e1f9bf02b368c00e7c5c1"
+    },
+    {
+      "id": "4/SAKHIR/nominal/smooth_operator",
+      "exact": true,
+      "finished": true,
+      "timeS": 6689.302809199026,
+      "nativeWallMs": 11888.63058399997,
+      "wasmWallMs": 11330.169041999965,
+      "rss": 392429568,
+      "resultDigest": "sha256:3bbdc78eb186839cc8f3ec2e73bb339d31b3066679f44cedfc30b2b5c53d8477"
+    },
+    {
+      "id": "5/JEDDAH/nominal/battery_voltas",
+      "exact": true,
+      "finished": true,
+      "timeS": 6053.407694597674,
+      "nativeWallMs": 12240.578458000033,
+      "wasmWallMs": 11942.786708,
+      "rss": 412188672,
+      "resultDigest": "sha256:3afdf4a20ddf91d03cd6ce04c0d82794381ea6e703387497a8501bfe97cac389"
+    },
+    {
+      "id": "5/JEDDAH/nominal/charles_leclair",
+      "exact": true,
+      "finished": true,
+      "timeS": 6029.799828970123,
+      "nativeWallMs": 12524.201041999971,
+      "wasmWallMs": 15010.555333000026,
+      "rss": 314540032,
+      "resultDigest": "sha256:71577f1d3010e9e1463145e71f1a861799229e657dbbede9a12ac633cbac5823"
+    },
+    {
+      "id": "5/JEDDAH/nominal/daniel_enchantier",
+      "exact": true,
+      "finished": true,
+      "timeS": 6068.797853088114,
+      "nativeWallMs": 12087.202834000054,
+      "wasmWallMs": 11849.046499999997,
+      "rss": 399491072,
+      "resultDigest": "sha256:267e9a9f23b2b6a09802eac04af616a4dd9a49781bea2172090b733ef378b5a3"
+    },
+    {
+      "id": "5/JEDDAH/nominal/franz_hermann",
+      "exact": true,
+      "finished": true,
+      "timeS": 6041.600125357983,
+      "nativeWallMs": 12034.446166999987,
+      "wasmWallMs": 11918.36379199999,
+      "rss": 410370048,
+      "resultDigest": "sha256:5bdaeabf88968ccf4a08033acd4c2fe6ba893abf75da822a0faaac7c5df981d7"
+    },
+    {
+      "id": "5/JEDDAH/nominal/goat_tifi",
+      "exact": true,
+      "finished": true,
+      "timeS": 6138.353593915013,
+      "nativeWallMs": 12041.51195799996,
+      "wasmWallMs": 11984.498291999975,
+      "rss": 421429248,
+      "resultDigest": "sha256:a86bcc4fe98547eb71728bbfa39495442782f61213dfb1d9a20677f2e02dd358"
+    },
+    {
+      "id": "5/JEDDAH/nominal/isa_kadjar",
+      "exact": true,
+      "finished": true,
+      "timeS": 6058.294358641806,
+      "nativeWallMs": 11794.681333000015,
+      "wasmWallMs": 12140.5,
+      "rss": 423657472,
+      "resultDigest": "sha256:555fda9548d28c3a3038447ef868e82bcaa79de1dbcb143d120203ffc275244e"
+    },
+    {
+      "id": "5/JEDDAH/nominal/luis_amilton",
+      "exact": true,
+      "finished": true,
+      "timeS": 6057.082479503991,
+      "nativeWallMs": 12383.048958000029,
+      "wasmWallMs": 12077.57041699998,
+      "rss": 403374080,
+      "resultDigest": "sha256:858d9c62740a4c9de2e31e7f549c7099916420b5cb9f45f98f42ce455b3d79d5"
+    },
+    {
+      "id": "5/JEDDAH/nominal/pedro_gaseoso",
+      "exact": true,
+      "finished": true,
+      "timeS": 6051.670156992027,
+      "nativeWallMs": 11712.339917000034,
+      "wasmWallMs": 11643.049666999956,
+      "rss": 418840576,
+      "resultDigest": "sha256:9851545fae1bf05f1fd649c840ec67b1605f1a73e47f522450122e1c23dea994"
+    },
+    {
+      "id": "5/JEDDAH/nominal/player",
+      "exact": true,
+      "finished": true,
+      "timeS": 6059.050787560156,
+      "nativeWallMs": 11933.777291000006,
+      "wasmWallMs": 11915.767375000054,
+      "rss": 422985728,
+      "resultDigest": "sha256:3693d968f5556cd363174f20cdad18d0a739dd48af58286e9160a047ec9c6bab"
+    },
+    {
+      "id": "5/JEDDAH/nominal/smooth_operator",
+      "exact": true,
+      "finished": true,
+      "timeS": 6063.5932202991535,
+      "nativeWallMs": 11562.595374999975,
+      "wasmWallMs": 11679.173624999938,
+      "rss": 424771584,
+      "resultDigest": "sha256:53a9e5132c373fc1acfd1e28baac6245fe714b2d76cd3973873c1d4ee1470127"
+    },
+    {
+      "id": "5/MONZA/short-conserve",
+      "exact": true,
+      "finished": true,
+      "timeS": 372.31759884483284,
+      "nativeWallMs": 1398.969625000027,
+      "wasmWallMs": 1600.954625000013,
+      "rss": 425967616,
+      "resultDigest": "sha256:111ba24c6e661dbe253c7c5da80ee36a3f3b5d790281264fa7a282644746364b"
+    },
+    {
+      "id": "5/MONZA/short-balanced",
+      "exact": true,
+      "finished": true,
+      "timeS": 368.4731714923209,
+      "nativeWallMs": 1414.1912909999955,
+      "wasmWallMs": 1609.1302909998922,
+      "rss": 425984000,
+      "resultDigest": "sha256:1c6723a26c0336019e479cc7cf80d9b1f0d1497c54318dfccc978834268d3800"
+    },
+    {
+      "id": "5/MONZA/short-attack",
+      "exact": true,
+      "finished": true,
+      "timeS": 370.86781146373596,
+      "nativeWallMs": 1394.1867909999564,
+      "wasmWallMs": 1598.4094160000095,
+      "rss": 426016768,
+      "resultDigest": "sha256:33cb0c4e94bb7d60c95be74cde564911d9a8407d3a6b3a0783b15d862db4dbdc"
+    },
+    {
+      "id": "4/SAKHIR/nominal/pedro_gaseoso/repeat",
+      "exact": true,
+      "finished": true,
+      "timeS": 6661.080518951297,
+      "nativeWallMs": 11577.696375000058,
+      "wasmWallMs": 11384.294625000097,
+      "rss": 425345024,
+      "resultDigest": "sha256:39764b33ce9c5856221b869744762c43fb712805723c83062a239cc8022615e1"
+    },
+    {
+      "id": "5/JEDDAH/nominal/player/repeat",
+      "exact": true,
+      "finished": true,
+      "timeS": 6059.050787560156,
+      "nativeWallMs": 11844.581208999967,
+      "wasmWallMs": 12251.829750000034,
+      "rss": 424558592,
+      "resultDigest": "sha256:3693d968f5556cd363174f20cdad18d0a739dd48af58286e9160a047ec9c6bab"
+    }
+  ],
+  "nativeCallsThisInvocation": 28,
+  "publicAdmission": false,
+  "cacheResumeProof": {
+    "passed": true,
+    "rowsUnmodified": true,
+    "nativeCalls": 0,
+    "rows": 28
+  }
+}

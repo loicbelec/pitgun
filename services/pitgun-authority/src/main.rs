@@ -1269,6 +1269,7 @@ mod tests {
                 .expect("subject"),
             seed: Seed::new(42),
             input: RunRaceInput {
+                hybrid_deployment_mode_v1: None,
                 race: RaceInput {
                     track_id: "LASVEGAS".to_string(),
                     laps: 50,
