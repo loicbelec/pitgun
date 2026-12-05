@@ -576,3 +576,12 @@ mod tests {
         }
     }
 }
+
+/// Accepted segment sidecar. Does not change control, integration or result hashes.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct HybridTelemetryPointV1 {
+    pub stored_energy_j: f64,
+    pub state_of_charge_pct: f64,
+    pub recovered_store_power_w: f64,
+    pub deployed_shaft_power_w: f64,
+}

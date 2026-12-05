@@ -1,6 +1,6 @@
 //! Opt-in reduced thermal candidate. Parameters are physical inputs, never HQ points.
 //! No battery, measured slip, four-wheel distribution or experimental identification.
-use crate::{FuelMassParamsV3, TireParams, longitudinal_energy::thermal_step};
+use crate::{FuelMassParamsV3, TireParams, longitudinal_energy::thermal_step_with_math};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
@@ -23,6 +23,8 @@ pub struct ThermalPhysicsV2 {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct EngineHeatParamsV2 {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub math_semantics: Option<crate::PortableMathV1>,
     pub fuel_lower_heating_value_j_per_kg: f64,
     /// Fraction of chemical input minus shaft work entering the lumped engine/coolant.
     pub coolant_waste_fraction: f64,
@@ -259,13 +261,14 @@ impl EngineHeatParamsV2 {
                 + opening
                     * (self.radiator_idle_conductance_w_per_k
                         + self.radiator_speed_conductance_w_per_k_mps * speed_mps);
-            let (next, q) = thermal_step(
+            let (next, q) = thermal_step_with_math(
                 temperature,
                 ambient_c,
                 capacity_j_per_k,
                 conductance,
                 heat / duration_s,
                 dt,
+                self.math_semantics,
             )?;
             temperature = next;
             exchange += q;
@@ -378,6 +381,7 @@ mod tests {
     use super::*;
     fn engine() -> EngineHeatParamsV2 {
         EngineHeatParamsV2 {
+            math_semantics: None,
             fuel_lower_heating_value_j_per_kg: 43e6,
             coolant_waste_fraction: 0.4,
             passive_conductance_w_per_k: 0.0,
@@ -413,6 +417,7 @@ mod tests {
             wear_grip_k: 0.5,
             wear_min: 0.5,
             wear_grip_curve: None,
+            math_semantics: None,
             temp_opt: 100.0,
             temp_sigma: 40.0,
             temp_min_k: 0.55,

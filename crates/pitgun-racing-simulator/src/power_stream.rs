@@ -82,13 +82,21 @@ fn readable_cues(
     Ok([output, 100.0 * (1.0 - factor), brake_n / 1000.0])
 }
 
+/// Native stock and accepted mean segment powers; emitted by explicit catalog opt-in.
+pub const HYBRID_CHANNELS: [(u16, &str, &str); 4] = [
+    (5120, "sim.battery_soc_pct", "%"),
+    (5121, "sim.battery_energy_j", "J"),
+    (5122, "sim.battery_recovery_w", "W"),
+    (5123, "sim.battery_deployment_w", "W"),
+];
+type PowerRowV1 = (i64, PowerPointV1, Option<[f64; 3]>, Option<[f64; 4]>);
 /// Compact exported rows, not a second native history or full frame archive.
 pub(crate) struct PowerLapCache {
     energy: bool,
     readable: bool,
     start_us: i64,
     end_us: i64,
-    rows: Vec<(i64, PowerPointV1, Option<[f64; 3]>)>,
+    rows: Vec<PowerRowV1>,
 }
 impl PowerLapCache {
     pub(crate) fn from_lap(
@@ -99,6 +107,7 @@ impl PowerLapCache {
         times: &[f64],
         offset: f64,
         readable: bool,
+        emit_hybrid: bool,
     ) -> Result<Self, String> {
         if lap.solution.longitudinal_model.is_some() {
             let solution = &lap.solution;
@@ -136,6 +145,26 @@ impl PowerLapCache {
                 {
                     return Err("accepted energy power exceeds its physical request cap".into());
                 }
+                let hybrid = if emit_hybrid && !solution.hybrid_telemetry_v1.is_empty() {
+                    if solution.hybrid_telemetry_v1.len() != solution.t.len() {
+                        return Err(
+                            "hybrid telemetry must align with accepted native points".into()
+                        );
+                    }
+                    let h = solution.hybrid_telemetry_v1[i];
+                    let values = [
+                        h.state_of_charge_pct,
+                        h.stored_energy_j,
+                        h.recovered_store_power_w,
+                        h.deployed_shaft_power_w,
+                    ];
+                    if values.iter().any(|v| !v.is_finite() || *v < 0.) || values[0] > 100. + 1e-9 {
+                        return Err("invalid accepted hybrid telemetry".into());
+                    }
+                    Some(values)
+                } else {
+                    None
+                };
                 rows.push((
                     ((time + offset) * 1e6).round() as i64,
                     PowerPointV1 {
@@ -162,6 +191,7 @@ impl PowerLapCache {
                     } else {
                         None
                     },
+                    hybrid,
                 ));
             }
             return Ok(Self {
@@ -179,7 +209,7 @@ impl PowerLapCache {
         let rows = projection
             .sample_at_times(times)?
             .into_iter()
-            .map(|p| (us(p.time_s), p, None))
+            .map(|p| (us(p.time_s), p, None, None))
             .collect();
         Ok(Self {
             energy: false,
@@ -189,11 +219,11 @@ impl PowerLapCache {
             rows,
         })
     }
-    fn at(&self, time: i64) -> Option<&(i64, PowerPointV1, Option<[f64; 3]>)> {
+    fn at(&self, time: i64) -> Option<&PowerRowV1> {
         if time < self.start_us || time >= self.end_us {
             return None;
         }
-        let index = self.rows.partition_point(|(t, _, _)| *t <= time);
+        let index = self.rows.partition_point(|(t, _, _, _)| *t <= time);
         index.checked_sub(1).map(|i| &self.rows[i])
     }
 }
@@ -230,7 +260,7 @@ pub(crate) fn apply_power_frames(frames: &mut [TelemetryFrame], caches: &[PowerL
         let point = index
             .checked_sub(1)
             .and_then(|i| caches[i].at(frame.timestamp_us));
-        if let Some((_, p, cue)) = point {
+        if let Some((_, p, cue, hybrid)) = point {
             let values = [
                 p.equivalent_engine_load_pct,
                 p.engine_available_w,
@@ -252,6 +282,18 @@ pub(crate) fn apply_power_frames(frames: &mut [TelemetryFrame], caches: &[PowerL
                         .iter()
                         .zip(cue)
                         .map(|((id, _, _), v)| gateway_sample(*id, *v)),
+                );
+            }
+            if let Some(values) = hybrid {
+                frame.samples.extend(
+                    HYBRID_CHANNELS
+                        .iter()
+                        .zip(values)
+                        .map(|((id, _, _), value)| gateway_sample(*id, *value)),
+                );
+                frame.metadata.insert(
+                    "hybrid_telemetry_version".into(),
+                    "pitgun.racing-hybrid-telemetry/v1".into(),
                 );
             }
             frame.samples.sort_by_key(|s| s.parameter_id);
@@ -304,7 +346,7 @@ mod tests {
             readable: false,
             start_us: 10,
             end_us: 30,
-            rows: vec![(10, p.clone(), None), (20, p, None)],
+            rows: vec![(10, p.clone(), None, None), (20, p, None, None)],
         };
         assert!(cache.at(9).is_none());
         assert!(cache.at(10).is_some());

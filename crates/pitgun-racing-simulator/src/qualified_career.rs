@@ -16,6 +16,11 @@ const VALIDATED_BYTES: &[u8] = include_bytes!(concat!(
     "/../../catalogs/racing/v1.10.3/simulation/qualified-career/profile-v1.json"
 ));
 
+const FIVE_ERA_BYTES: &[u8] = include_bytes!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../catalogs/racing/v1.10.7/simulation/qualified-career/profile-v1.json"
+));
+
 const HYBRID_ERA_BYTES: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../catalogs/racing/v1.10.6/simulation/qualified-career/profile-v1.json"
@@ -56,6 +61,10 @@ pub struct QualifiedCareerProfile {
     pub hybrid_hardware: Option<crate::hybrid_hardware::RacingHybridHardwarePolicyV1>,
     #[serde(default)]
     pub hybrid_bindings_by_engine: BTreeMap<String, String>,
+    #[serde(default)]
+    pub hybrid_telemetry_v1: bool,
+    #[serde(default)]
+    pub portable_math_v1: bool,
     pub thermal: ThermalCareerPolicyV1,
     pub tires: TirePerformanceProfileV1,
     #[serde(default)]
@@ -213,7 +222,9 @@ pub fn three_compound_model_identity() -> ArtifactIdentity {
 pub fn model_identity_for(snapshot: &RacingCatalogSnapshot) -> Result<ArtifactIdentity, String> {
     profile(snapshot)?;
     Ok(
-        if snapshot.qualified_career_profile_bytes() == Some(HYBRID_ERA_BYTES) {
+        if snapshot.qualified_career_profile_bytes() == Some(FIVE_ERA_BYTES) {
+            five_era_model_identity()
+        } else if snapshot.qualified_career_profile_bytes() == Some(HYBRID_ERA_BYTES) {
             hybrid_era_model_identity()
         } else if snapshot.qualified_career_profile_bytes() == Some(FOUR_ERA_BYTES) {
             four_era_model_identity()
@@ -231,7 +242,9 @@ pub fn model_identity_for(snapshot: &RacingCatalogSnapshot) -> Result<ArtifactId
 
 /// Compiled service support; an operator must still admit the exact runtime digest.
 pub fn is_service_model(model: &ArtifactIdentity) -> bool {
-    *model == model_identity() || *model == early_energy_model_identity()
+    *model == model_identity()
+        || *model == early_energy_model_identity()
+        || *model == five_era_model_identity()
 }
 
 pub fn service_model_identity_for(
@@ -460,13 +473,14 @@ pub fn profile(snapshot: &RacingCatalogSnapshot) -> Result<QualifiedCareerProfil
         && bytes != EARLY_ENERGY_BYTES
         && bytes != FOUR_ERA_BYTES
         && bytes != HYBRID_ERA_BYTES
+        && bytes != FIVE_ERA_BYTES
     {
         return Err("qualified career profile differs from the compiled candidate".into());
     }
     let p: QualifiedCareerProfile = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
     if p.schema_version != "pitgun.racing-qualified-career/v1"
         || p.supported_eras
-            != if bytes == HYBRID_ERA_BYTES {
+            != if bytes == HYBRID_ERA_BYTES || bytes == FIVE_ERA_BYTES {
                 vec![1, 2, 3, 4, 5]
             } else if bytes == FOUR_ERA_BYTES {
                 vec![1, 2, 3, 4]
@@ -477,8 +491,10 @@ pub fn profile(snapshot: &RacingCatalogSnapshot) -> Result<QualifiedCareerProfil
     {
         return Err("qualified career schema/scope/roster mismatch".into());
     }
-    if (bytes == HYBRID_ERA_BYTES) != p.hybrid_hardware.is_some()
-        || (bytes != HYBRID_ERA_BYTES && !p.hybrid_bindings_by_engine.is_empty())
+    if (bytes == HYBRID_ERA_BYTES || bytes == FIVE_ERA_BYTES) != p.hybrid_hardware.is_some()
+        || (bytes != HYBRID_ERA_BYTES
+            && bytes != FIVE_ERA_BYTES
+            && !p.hybrid_bindings_by_engine.is_empty())
     {
         return Err("hybrid hardware requires its own catalog identity".into());
     }
@@ -490,12 +506,16 @@ pub fn profile(snapshot: &RacingCatalogSnapshot) -> Result<QualifiedCareerProfil
     if (bytes == VALIDATED_BYTES
         || bytes == EARLY_ENERGY_BYTES
         || bytes == FOUR_ERA_BYTES
-        || bytes == HYBRID_ERA_BYTES)
+        || bytes == HYBRID_ERA_BYTES
+        || bytes == FIVE_ERA_BYTES)
         != (p.preparation_basis.as_deref() == Some("effective-cap-table/v1"))
     {
         return Err("preparation table/profile identity mismatch".into());
     }
-    if (bytes == EARLY_ENERGY_BYTES || bytes == FOUR_ERA_BYTES || bytes == HYBRID_ERA_BYTES)
+    if (bytes == EARLY_ENERGY_BYTES
+        || bytes == FOUR_ERA_BYTES
+        || bytes == HYBRID_ERA_BYTES
+        || bytes == FIVE_ERA_BYTES)
         != p.energy_hardware.is_some()
     {
         return Err("energy hardware/profile identity mismatch".into());
@@ -505,6 +525,7 @@ pub fn profile(snapshot: &RacingCatalogSnapshot) -> Result<QualifiedCareerProfil
     }
     if bytes != FOUR_ERA_BYTES
         && bytes != HYBRID_ERA_BYTES
+        && bytes != FIVE_ERA_BYTES
         && (!p.tire_operating_by_era.is_empty()
             || p.contexts.iter().any(|c| c.allocation_projection.is_some()))
     {
@@ -794,6 +815,23 @@ pub fn resolve_cars(
                     return Err("deployment requires installed works hybrid hardware".into());
                 }
             }
+            if p.portable_math_v1 {
+                let semantics = Some(pitgun_racing_solver::PortableMathV1::SoftwareLibm);
+                input.vehicle.tire.math_semantics = semantics;
+                input.tire_contact.math_semantics = semantics;
+                if let Some(lapses) = &mut input.driver_lapses_v1 {
+                    lapses.math_semantics = semantics;
+                }
+                for stop in &mut input.pit_plan.stops {
+                    stop.tire.math_semantics = semantics;
+                }
+                if let Some(thermal) = &mut input.thermal_physics_v2 {
+                    thermal.engine.math_semantics = semantics;
+                    for compound in &mut thermal.compounds {
+                        compound.tire.math_semantics = semantics;
+                    }
+                }
+            }
             Ok((id, QualifiedResolvedCarV1 { input, hybrid }))
         })
         .collect()
@@ -877,6 +915,7 @@ pub fn start(
     session.align_player_horizon = true;
     session.enable_power_telemetry_v1()?;
     session.readable_power_telemetry = p.tire_operating.is_some();
+    session.hybrid_telemetry_v1 = p.hybrid_telemetry_v1;
     Ok(session)
 }
 
@@ -964,9 +1003,150 @@ pub fn resolved_qualified_career_inputs_json(
     }
 }
 
+/// Candidate identity: old models retain their original math and telemetry.
+pub fn five_era_model_identity() -> ArtifactIdentity {
+    ArtifactIdentity {
+        id: "pitgun.racing-v3-candidate".parse().unwrap(),
+        version: "0.16.7".parse().unwrap(),
+        digest: Digest::from_bytes(
+            format!(
+                "pitgun.racing:0.16.7:five-era:software-libm-0.2.16:hybrid-telemetry-v1:{}",
+                Digest::from_bytes(FIVE_ERA_BYTES)
+            )
+            .as_bytes(),
+        ),
+    }
+}
+pub fn five_era_profile_identity() -> ArtifactIdentity {
+    ArtifactIdentity {
+        id: "pitgun.racing.qualified-career.profile-v1".parse().unwrap(),
+        version: "1.6.0".parse().unwrap(),
+        digest: canonical_json_digest(&serde_json::from_slice::<Value>(FIVE_ERA_BYTES).unwrap())
+            .unwrap(),
+    }
+}
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn five_era_career_metadata_json() -> String {
+    serialize_json(
+        &serde_json::json!({"model":five_era_model_identity(),"profile":five_era_profile_identity(),
+        "control_policy":crate::service_control::five_era_control_policy_identity(),
+        "physics":"pitgun.local-qualified-career/v1","signed_service_admitted":false,
+        "scope":"I-V candidate; explicit portable arithmetic, common IV160kg and native hybrid telemetry; qualification/admission separate"}),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn five_era_candidate_retains_old_bytes_and_governs_the_new_arithmetic() {
+        let old = RacingCatalogSnapshot::embedded_hybrid_era().unwrap();
+        let candidate = RacingCatalogSnapshot::embedded_five_era_candidate().unwrap();
+        let a = profile(&old).unwrap();
+        let b = profile(&candidate).unwrap();
+        assert!(!a.portable_math_v1 && !a.hybrid_telemetry_v1);
+        assert!(b.portable_math_v1 && b.hybrid_telemetry_v1);
+        assert_eq!(
+            a.energy_hardware.as_ref().unwrap().initial_fuel_kg_by_era["4"],
+            170.
+        );
+        assert_eq!(
+            b.energy_hardware.as_ref().unwrap().initial_fuel_kg_by_era["4"],
+            160.
+        );
+        assert_eq!(
+            model_identity_for(&old).unwrap(),
+            hybrid_era_model_identity()
+        );
+        assert_eq!(
+            model_identity_for(&candidate).unwrap(),
+            five_era_model_identity()
+        );
+        assert!(is_service_model(&five_era_model_identity()));
+    }
+    #[test]
+    fn five_era_hybrid_channels_come_from_accepted_segments_and_leave_result_identity_intact() {
+        let fixtures: Value = serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../experiments/era5_hybrid_v1/results/career-fixtures-v1.json"
+        )))
+        .unwrap();
+        let fixture = fixtures["fixtures"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["id"] == "craft_engineering:era5-developed")
+            .unwrap();
+        let mut input: RunRaceRequest =
+            serde_json::from_value(fixture["preparedRequests"][0]["request"].clone()).unwrap();
+        input.input.race.laps = 2;
+        input.input.pit_strategy = None;
+        input
+            .input
+            .race
+            .competitors
+            .iter_mut()
+            .find(|c| c.is_player)
+            .unwrap()
+            .stint_strategy = Some(
+            serde_json::from_value(
+                serde_json::json!({"stints":[{"tire_id":"medium","laps":2}],"pit_laps":[]}),
+            )
+            .unwrap(),
+        );
+        let catalog = RacingCatalogSnapshot::embedded_five_era_candidate().unwrap();
+        let prepared = prepare_request(input, &catalog).unwrap();
+        let cars = resolve_cars(&prepared, &catalog).unwrap();
+        assert!(
+            cars.values()
+                .all(|c| c.input.tire_contact.math_semantics.is_some())
+        );
+        assert!(cars.values().all(|c| c.input.state.fuel_mass == 100.));
+        let mut session = start(prepared, &catalog, false).unwrap();
+        session.advance().unwrap();
+        let solution = &session
+            .competitors
+            .iter()
+            .find(|c| c.is_player)
+            .unwrap()
+            .latest_lap
+            .as_ref()
+            .unwrap()
+            .solution;
+        assert_eq!(solution.hybrid_telemetry_v1.len(), solution.t.len());
+        assert_eq!(solution.hybrid_telemetry_v1[0].state_of_charge_pct, 50.);
+        let digest = canonical_json_digest(solution).unwrap();
+        let mut copy = solution.clone();
+        copy.hybrid_telemetry_v1.clear();
+        assert_eq!(digest, canonical_json_digest(&copy).unwrap());
+        let output = session.collect().unwrap();
+        let frames: Vec<_> = output
+            .player_batches
+            .iter()
+            .flat_map(|b| &b.frames)
+            .collect();
+        let soc: Vec<_> = frames
+            .iter()
+            .flat_map(|f| &f.samples)
+            .filter(|s| s.parameter_id == 5120)
+            .map(|s| {
+                serde_json::to_value(&s.value).unwrap()["value"]
+                    .as_f64()
+                    .unwrap()
+            })
+            .collect();
+        assert!(!soc.is_empty());
+        assert_eq!(soc[0], 50.);
+        assert!(soc.iter().all(|v| (0.0..=100.0).contains(v)));
+        for id in [5121, 5122, 5123] {
+            assert!(
+                frames
+                    .iter()
+                    .any(|f| f.samples.iter().any(|s| s.parameter_id == id))
+            );
+        }
+        assert_eq!(output.standings.len(), 10);
+    }
     #[test]
     fn four_era_projection_conserves_caps_and_has_no_negative_budget_feedback() {
         for weights in [[3, 4, 5, 4], [4, 4, 5, 3], [1, 1, 1, 1]] {

@@ -517,7 +517,9 @@ fn prepare_racing_run_with(
         &state.tuning_policy,
     )
     .map_err(|error| ContractError::BadRequest(error.to_string()))?;
-    if context.model == &pitgun_racing_simulator::qualified_career::early_energy_model_identity() {
+    if context.model == &pitgun_racing_simulator::qualified_career::early_energy_model_identity()
+        || context.model == &pitgun_racing_simulator::qualified_career::five_era_model_identity()
+    {
         // Generic slider quantization can turn a catalog value such as0.35 into
         // 0.35000000000000003. Resolve the trusted field after normalizing the
         // player's input, before hashing/signing; never quantize its frozen

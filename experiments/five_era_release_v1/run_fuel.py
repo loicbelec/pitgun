@@ -32,6 +32,7 @@ def main():
    else:
     req=a.cache/'request.json';write(req,c['request']);run=lim.limited_run([a.binary,req,c['actor'],'150'],timeout_s=1800)
     if run['returncode']:raise RuntimeError(run['stderr'])
+    if run['observed_nice']!=15 or run['observed_core_fraction']>.30:raise RuntimeError('Resource policy not met')
     d=json.loads(run['stdout']);row=dict(case=c,data=d,execution={k:v for k,v in run.items()if k not in ['stdout','stderr']});write(out,row);calls+=1
    assert row['case']==c
    d=row['data']['diagnostic'];laps=d['laps'];errors=[]

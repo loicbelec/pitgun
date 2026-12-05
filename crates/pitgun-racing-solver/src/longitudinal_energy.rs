@@ -177,7 +177,8 @@ impl SegmentContext<'_> {
                 self.mass_kg * (v1 * v1 - v0 * v0) / (2.0 * self.ds_m) + drag + rolling + grade;
             let lateral = self.mass_kg * v * v * self.curvature_radpm;
             let utilization = if available > 0.0 {
-                base_longitudinal.hypot(lateral) / available
+                crate::portable_hypot_v1(base_longitudinal, lateral, self.contact.math_semantics)
+                    / available
             } else {
                 0.0
             };
@@ -479,7 +480,7 @@ impl SegmentContext<'_> {
             self.vehicle.engine.c_th * (next_temp - temperature_c) - (heat - rejected);
         let mid_speed = 0.5 * (start + end);
         let lateral = self.mass_kg * mid_speed * mid_speed * self.curvature_radpm;
-        let demand = (drive - brake).hypot(lateral);
+        let demand = crate::portable_hypot_v1(drive - brake, lateral, self.contact.math_semantics);
         let raw_contact = if available > 0.0 {
             demand / available
         } else if demand == 0.0 {
@@ -645,6 +646,25 @@ pub fn thermal_step(
     heat_w: f64,
     duration_s: f64,
 ) -> Result<(f64, f64), String> {
+    thermal_step_with_math(
+        initial_c,
+        ambient_c,
+        capacity_j_per_k,
+        conductance_w_per_k,
+        heat_w,
+        duration_s,
+        None,
+    )
+}
+pub fn thermal_step_with_math(
+    initial_c: f64,
+    ambient_c: f64,
+    capacity_j_per_k: f64,
+    conductance_w_per_k: f64,
+    heat_w: f64,
+    duration_s: f64,
+    math: Option<crate::PortableMathV1>,
+) -> Result<(f64, f64), String> {
     if ![
         initial_c,
         ambient_c,
@@ -667,7 +687,10 @@ pub fn thermal_step(
     let (decay, phi) = if z == 0.0 {
         (0.0, 1.0)
     } else {
-        let decay = -(-z).exp_m1();
+        let decay = -match math {
+            Some(crate::PortableMathV1::SoftwareLibm) => libm::expm1(-z),
+            None => (-z).exp_m1(),
+        };
         (decay, decay / z)
     };
     let delta = (ambient_c - initial_c) * decay + energy / capacity_j_per_k * phi;
@@ -769,6 +792,7 @@ mod tests {
                 wear_grip_k: 0.,
                 wear_min: 1.,
                 wear_grip_curve: None,
+                math_semantics: None,
                 temp_opt: 90.,
                 temp_sigma: 20.,
                 temp_min_k: 1.,

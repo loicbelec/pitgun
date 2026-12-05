@@ -57,6 +57,7 @@ impl ThermalDriverPolicyV1 {
         }
         DriverLapseParamsV1 {
             schema_version: DriverLapseVersion::V1,
+            math_semantics: None,
             noise_stream_id: "validation".into(),
             hazard_per_100km: self.base_hazard_per_100km + self.commitment_hazard_gain_per_100km,
             exposure_cell_m: self.exposure_cell_m,
@@ -92,6 +93,7 @@ pub fn resolve_thermal_driver_resource_v1(
             * (1.0 - driver.traits.consistency).powi(2);
     let lapse_profile = DriverLapseParamsV1 {
         schema_version: DriverLapseVersion::V1,
+        math_semantics: None,
         noise_stream_id: noise_stream_id.into(),
         hazard_per_100km: hazard,
         exposure_cell_m: policy.exposure_cell_m,
@@ -139,6 +141,7 @@ pub fn apply_thermal_driver_v1(
         Some(resolution.controls.correction_workload_multiplier);
     next.driver_correction_capacity_model = Some(resolution.correction_model);
     next.driver_lapses_v1 = Some(resolution.lapse_profile.clone());
+    next.driver_lapses_v1.as_mut().unwrap().math_semantics = input.tire_contact.math_semantics;
     ResolvedSimulationSessionV3::new(next.clone())?;
     *input = next;
     Ok(())

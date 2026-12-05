@@ -443,6 +443,7 @@ mod tests {
                 wear_grip_k: 0.0,
                 wear_min: 0.5,
                 wear_grip_curve: None,
+                math_semantics: None,
                 heat_k: 0.0,
                 cool_k: 0.0,
                 temp_opt: opt,

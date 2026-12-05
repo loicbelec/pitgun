@@ -259,6 +259,7 @@ fn synthetic_request() -> SimulationRequest {
                 wear_grip_k: 0.3,
                 wear_min: 0.7,
                 wear_grip_curve: None,
+                math_semantics: None,
                 temp_opt: 90.0,
                 temp_sigma: 20.0,
                 temp_min_k: 0.5,
@@ -2067,6 +2068,7 @@ fn driver_hesitations_change_the_solved_motion_and_replay_across_service() {
     // Manufactured near-certain events, not the gameplay policy's rate.
     input.driver_lapses_v1 = Some(DriverLapseParamsV1 {
         schema_version: DriverLapseVersion::V1,
+        math_semantics: None,
         noise_stream_id: "same-actor".into(),
         hazard_per_100km: 1000.0,
         exposure_cell_m: 500.0,
@@ -2135,6 +2137,7 @@ fn energy_accounted_driver_fields_require_the_explicit_new_profile() {
     r.driver_correction_workload_multiplier = None;
     r.driver_lapses_v1 = Some(DriverLapseParamsV1 {
         schema_version: DriverLapseVersion::V1,
+        math_semantics: None,
         noise_stream_id: "test".into(),
         hazard_per_100km: 0.0,
         exposure_cell_m: 500.0,

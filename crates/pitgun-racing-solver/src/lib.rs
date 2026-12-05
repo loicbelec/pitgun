@@ -73,8 +73,17 @@ pub struct EngineParams {
     pub fuel_burn_kg_per_s: f64,
 }
 
+/// Opt-in arithmetic implementation; omitted fields preserve historical primitives.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+pub enum PortableMathV1 {
+    #[serde(rename = "pitgun.racing-portable-math/v1")]
+    SoftwareLibm,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TireParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub math_semantics: Option<PortableMathV1>,
     pub mu_scale: f64,
     pub wear_per_s: f64,
     pub wear_load_k: f64,
@@ -659,6 +668,8 @@ impl Default for DriverControlParamsV3 {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct TireContactParamsV3 {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub math_semantics: Option<PortableMathV1>,
     pub reference_normal_load_n: f64,
     pub load_sensitivity_exponent: f64,
     pub thermal_capacity_j_per_c: f64,
@@ -672,6 +683,7 @@ pub struct TireContactParamsV3 {
 impl Default for TireContactParamsV3 {
     fn default() -> Self {
         Self {
+            math_semantics: None,
             reference_normal_load_n: 8_500.0,
             load_sensitivity_exponent: 0.08,
             thermal_capacity_j_per_c: 180_000.0,
@@ -694,6 +706,9 @@ pub struct SimulationSolution {
     /// historical solution/result identity and not accumulated into final history.
     #[serde(skip)]
     pub energy_power_points: Vec<longitudinal_energy::EnergyPowerPointV1>,
+    /// Read-only accepted segment values, excluded from historical result identity.
+    #[serde(skip)]
+    pub hybrid_telemetry_v1: Vec<hybrid_energy::HybridTelemetryPointV1>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub driver_lapse_profile_v1: Option<driver_lapses::DriverLapseParamsV1>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1786,6 +1801,7 @@ fn run_compatibility_simulation_kernel(
 
     let solution = SimulationSolution {
         energy_power_points: Vec::new(),
+        hybrid_telemetry_v1: Vec::new(),
         driver_lapse_profile_v1: None,
         driver_lapses_v1: Vec::new(),
         longitudinal_model: None,
@@ -2588,6 +2604,11 @@ async fn run_resolved_simulation_kernel_incremental(
             } else {
                 Vec::new()
             };
+            let mut hybrid_telemetry_v1 = if hybrid_input.is_some() {
+                vec![hybrid_energy::HybridTelemetryPointV1::default(); n]
+            } else {
+                Vec::new()
+            };
             let mut tire_utilization = vec![0.0; n];
             let mut tire_normal_load = vec![0.0; n];
             let mut tire_available_force = vec![0.0; n];
@@ -2704,6 +2725,14 @@ async fn run_resolved_simulation_kernel_incremental(
                     }.map_err(|e|format!("{e}; lap {lap_idx}, segment {i}, s={}, v={}, target={}, gear={selected_gear}",s[i],v,v_bwd[i+1]))?;
                     if let Some(h) = &step.ledger.hybrid_energy_v1 {
                         iteration_hybrid_state = Some(h.final_state);
+                        hybrid_telemetry_v1[i] = hybrid_energy::HybridTelemetryPointV1 {
+                            stored_energy_j: h.initial_state.stored_energy_j,
+                            state_of_charge_pct: 100.0 * h.initial_state.stored_energy_j
+                                / hybrid_input.unwrap().parameters.usable_energy_j,
+                            recovered_store_power_w: h.ledger.charged_store_energy_j
+                                / step.duration_s,
+                            deployed_shaft_power_w: h.ledger.deployed_shaft_j / step.duration_s,
+                        };
                     }
                     dt = step.duration_s;
                     v_fwd[i + 1] = step.end_speed_mps;
@@ -2845,10 +2874,11 @@ async fn run_resolved_simulation_kernel_incremental(
                     tire_temp[i + 1] = surface;
                     carcass_temp[i + 1] = carcass;
                     tire_wear[i + 1] = (tire_wear[i] + wear).min(1.0);
-                    tire_utilization[i] = combined_force_utilization(
+                    tire_utilization[i] = combined_force_utilization_with_math(
                         longitudinal,
                         mass * speed * speed * input.track.kappa[i],
                         available,
+                        tire_curr.math_semantics,
                     );
                     tire_normal_load[i] = normal;
                     tire_available_force[i] = available;
@@ -2902,10 +2932,11 @@ async fn run_resolved_simulation_kernel_incremental(
                                     (
                                         normal,
                                         available,
-                                        combined_force_utilization(
+                                        combined_force_utilization_with_math(
                                             longitudinal,
                                             mass * speed * speed * input.track.kappa[i],
                                             available,
+                                            tire_curr.math_semantics,
                                         ),
                                         speed,
                                     )
@@ -2942,10 +2973,11 @@ async fn run_resolved_simulation_kernel_incremental(
                                     let longitudinal_force =
                                         mass * a_long + drag + rolling + slope_force;
                                     let lateral_force = mass * a_lat;
-                                    let utilization = combined_force_utilization(
+                                    let utilization = combined_force_utilization_with_math(
                                         longitudinal_force,
                                         lateral_force,
                                         available_force,
+                                        tire_curr.math_semantics,
                                     );
                                     (normal_load, available_force, utilization, v_safe)
                                 };
@@ -2986,10 +3018,11 @@ async fn run_resolved_simulation_kernel_incremental(
                                     (
                                         normal,
                                         available,
-                                        combined_force_utilization(
+                                        combined_force_utilization_with_math(
                                             longitudinal,
                                             mass * speed * speed * input.track.kappa[i],
                                             available,
+                                            tire_curr.math_semantics,
                                         ),
                                         speed,
                                     )
@@ -3026,10 +3059,11 @@ async fn run_resolved_simulation_kernel_incremental(
                                     let longitudinal_force =
                                         mass * a_long + drag + rolling + slope_force;
                                     let lateral_force = mass * a_lat;
-                                    let utilization = combined_force_utilization(
+                                    let utilization = combined_force_utilization_with_math(
                                         longitudinal_force,
                                         lateral_force,
                                         available_force,
+                                        tire_curr.math_semantics,
                                     );
                                     (normal_load, available_force, utilization, v_safe)
                                 };
@@ -3363,6 +3397,14 @@ async fn run_resolved_simulation_kernel_incremental(
                 }));
             }
             hybrid_state = iteration_hybrid_state;
+            if let Some(state) = hybrid_state {
+                hybrid_telemetry_v1[n - 1] = hybrid_energy::HybridTelemetryPointV1 {
+                    stored_energy_j: state.stored_energy_j,
+                    state_of_charge_pct: 100.0 * state.stored_energy_j
+                        / hybrid_input.unwrap().parameters.usable_energy_j,
+                    ..Default::default()
+                };
+            }
             let mut fuel_left = (state_curr.fuel_mass - requested_fuel_burn_kg.max(0.0)).max(0.0);
             if !fuel_left.is_finite() {
                 fuel_left = 0.0;
@@ -3417,6 +3459,7 @@ async fn run_resolved_simulation_kernel_incremental(
             out_driver_lapses.extend(accepted_lapses.iter().cloned());
             let mut lap_solution = Some(SimulationSolution {
                 energy_power_points,
+                hybrid_telemetry_v1,
                 driver_lapse_profile_v1: driver_lapses.cloned(),
                 driver_lapses_v1: accepted_lapses,
                 longitudinal_model: energy_model,
@@ -3615,6 +3658,7 @@ async fn run_resolved_simulation_kernel_incremental(
 
     let solution = SimulationSolution {
         energy_power_points: Vec::new(),
+        hybrid_telemetry_v1: Vec::new(),
         driver_lapse_profile_v1: driver_lapses.cloned(),
         driver_lapses_v1: out_driver_lapses,
         longitudinal_model: energy_model,
@@ -4124,7 +4168,12 @@ pub fn effective_mu(mu0: f64, tire_wear: f64, tire_temp: f64, tire: &TireParams)
 /// The input tire must have passed the normal resolved-request validation.
 pub fn tire_temperature_grip_factor(tire_temp: f64, tire: &TireParams) -> f64 {
     let temp_z = (tire_temp - tire.temp_opt) / tire.temp_sigma.max(1e-3);
-    (-temp_z * temp_z).exp().max(tire.temp_min_k)
+    let exponent = -temp_z * temp_z;
+    let factor = match tire.math_semantics {
+        Some(PortableMathV1::SoftwareLibm) => libm::exp(exponent),
+        None => exponent.exp(),
+    };
+    factor.max(tire.temp_min_k)
 }
 
 /// Aggregate force available from all four tires in Model V3.
@@ -4141,7 +4190,13 @@ pub fn aggregate_tire_force_capacity_v3(
         return 0.0;
     }
     let load_ratio = normal_load_n / contact.reference_normal_load_n;
-    nominal_mu * normal_load_n * load_ratio.powf(-contact.load_sensitivity_exponent)
+    let factor = match contact.math_semantics {
+        Some(PortableMathV1::SoftwareLibm) => {
+            libm::pow(load_ratio, -contact.load_sensitivity_exponent)
+        }
+        None => load_ratio.powf(-contact.load_sensitivity_exponent),
+    };
+    nominal_mu * normal_load_n * factor
 }
 
 /// Remaining longitudinal force after the lateral demand consumes part of the
@@ -4151,15 +4206,35 @@ pub fn remaining_longitudinal_force(available_force_n: f64, lateral_force_n: f64
     squared.max(0.0).sqrt()
 }
 
+pub fn portable_hypot_v1(x: f64, y: f64, math: Option<PortableMathV1>) -> f64 {
+    match math {
+        Some(PortableMathV1::SoftwareLibm) => libm::hypot(x, y),
+        None => x.hypot(y),
+    }
+}
 pub fn combined_force_utilization(
     longitudinal_force_n: f64,
     lateral_force_n: f64,
     available_force_n: f64,
 ) -> f64 {
+    combined_force_utilization_with_math(
+        longitudinal_force_n,
+        lateral_force_n,
+        available_force_n,
+        None,
+    )
+}
+pub fn combined_force_utilization_with_math(
+    longitudinal_force_n: f64,
+    lateral_force_n: f64,
+    available_force_n: f64,
+    math: Option<PortableMathV1>,
+) -> f64 {
     if available_force_n <= 0.0 {
         return f64::from(longitudinal_force_n != 0.0 || lateral_force_n != 0.0);
     }
-    (longitudinal_force_n.hypot(lateral_force_n) / available_force_n).clamp(0.0, 1.0)
+    (portable_hypot_v1(longitudinal_force_n, lateral_force_n, math) / available_force_n)
+        .clamp(0.0, 1.0)
 }
 
 pub fn derating_factor(temp: f64, engine: &EngineParams) -> f64 {

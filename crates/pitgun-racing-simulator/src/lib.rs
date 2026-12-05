@@ -98,6 +98,10 @@ include!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../generated/racing_catalog_hybrid_era.rs"
 ));
+include!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../generated/racing_catalog_five_era.rs"
+));
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::hash::{Hash, Hasher};
 
@@ -2868,6 +2872,7 @@ pub struct IncrementalRacingSession {
     physical_event_failure: Option<String>,
     power_telemetry_v1: bool,
     readable_power_telemetry: bool,
+    hybrid_telemetry_v1: bool,
     power_caches: Vec<power_stream::PowerLapCache>,
     track_id: String,
     track: Track,
@@ -3353,6 +3358,7 @@ impl IncrementalRacingSession {
             track_id,
             power_telemetry_v1: false,
             readable_power_telemetry: false,
+            hybrid_telemetry_v1: false,
             power_caches: Vec::new(),
             track: track_record.track,
             vehicle_id: vehicle_id.to_string(),
@@ -3605,6 +3611,7 @@ impl IncrementalRacingSession {
                     &resampled.time_s,
                     player_time_offset,
                     self.readable_power_telemetry,
+                    self.hybrid_telemetry_v1,
                 )?)
             } else {
                 None
@@ -6390,6 +6397,14 @@ fn parse_chassis(value: &Value) -> Result<ChassisParams, String> {
 
 fn parse_tire(value: &Value) -> Result<TireParams, String> {
     Ok(TireParams {
+        math_semantics: value
+            .get("math_semantics")
+            .filter(|v| !v.is_null())
+            .map(|v| {
+                serde_json::from_value(v.clone())
+                    .map_err(|e| format!("invalid tire math semantics: {e}"))
+            })
+            .transpose()?,
         mu_scale: read_required_f64(value, &["mu_scale"])?,
         wear_per_s: read_required_f64(value, &["wear_per_s"])?,
         wear_load_k: read_required_f64(value, &["wear_load_k"])?,

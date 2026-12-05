@@ -462,6 +462,31 @@ impl RacingCatalogSnapshot {
         )
     }
 
+    /// Additive five-era candidate; admission is separate from resource loading.
+    pub fn embedded_five_era_candidate() -> Result<Self, RacingCatalogResolutionError> {
+        Self::from_bytes(
+            include_bytes!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../catalogs/racing/v1.10.7/catalog.json"
+            )),
+            include_bytes!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../catalogs/racing/v1.10.7/release.json"
+            )),
+            include_bytes!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../catalogs/racing/v1.10.7/simulation/index.json"
+            )),
+            include_bytes!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../catalogs/racing/v1.10.7/presentation/index.json"
+            )),
+            crate::FIVE_ERA_EMBEDDED_FILES
+                .iter()
+                .map(|(path, bytes)| (format!("simulation/{path}"), bytes.to_vec())),
+        )
+    }
+
     /// Exact indexed bytes, already verified by the catalog boundary.
     pub fn qualified_career_profile_bytes(&self) -> Option<&[u8]> {
         self.resources

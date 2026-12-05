@@ -378,6 +378,7 @@ fn load_policy_identity() -> Result<ArtifactIdentity, String> {
 
 fn load_catalog(env_var: &str, model_version: &str) -> Option<RacingCatalogSnapshot> {
     let loaded = match std::env::var_os(env_var) {
+        None if model_version == "0.16.7" => RacingCatalogSnapshot::embedded_five_era_candidate(),
         None if model_version == "0.16.4" => RacingCatalogSnapshot::embedded_early_energy(),
         None if model_version == "0.16.1" => RacingCatalogSnapshot::embedded_qualified_career(),
         Some(path) => RacingCatalogSnapshot::from_release_dir(PathBuf::from(path)),

@@ -11,6 +11,8 @@ pub enum DriverLapseVersion {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DriverLapseParamsV1 {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub math_semantics: Option<crate::PortableMathV1>,
     pub schema_version: DriverLapseVersion,
     /// Actor-owned noise identity, separate from named ability/catalog identity.
     pub noise_stream_id: String,
@@ -40,7 +42,11 @@ impl DriverLapseParamsV1 {
         Ok(())
     }
     pub fn cell_probability(&self) -> f64 {
-        -(-self.hazard_per_100km * self.exposure_cell_m / 100000.0).exp_m1()
+        let x = -self.hazard_per_100km * self.exposure_cell_m / 100000.0;
+        -match self.math_semantics {
+            Some(crate::PortableMathV1::SoftwareLibm) => libm::expm1(x),
+            None => x.exp_m1(),
+        }
     }
     /// At most one first-arrival event per cell. This is not a full Poisson process.
     pub fn intervals(
@@ -72,7 +78,11 @@ impl DriverLapseParamsV1 {
             let raw = u64::from_be_bytes(hash[..8].try_into().unwrap());
             // Strictly inside (0,1), with representable half-integer52-bit draws.
             let uniform = ((raw >> 12) as f64 + 0.5) / 4503599627370496.0;
-            let offset = -(-uniform).ln_1p() * 100000.0 / self.hazard_per_100km;
+            let log = match self.math_semantics {
+                Some(crate::PortableMathV1::SoftwareLibm) => libm::log1p(-uniform),
+                None => (-uniform).ln_1p(),
+            };
+            let offset = -log * 100000.0 / self.hazard_per_100km;
             if offset >= self.exposure_cell_m {
                 continue;
             }
@@ -140,6 +150,7 @@ mod tests {
     fn profile() -> DriverLapseParamsV1 {
         DriverLapseParamsV1 {
             schema_version: DriverLapseVersion::V1,
+            math_semantics: None,
             noise_stream_id: "player".into(),
             hazard_per_100km: 1.0,
             exposure_cell_m: 500.0,

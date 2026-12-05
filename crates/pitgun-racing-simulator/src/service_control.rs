@@ -167,6 +167,8 @@ pub fn service_control_policy_for_envelope(
         Ok(service_control_policy_identity())
     } else if envelope.control_policy == power_service_control_policy_identity() {
         Ok(power_service_control_policy_identity())
+    } else if envelope.control_policy == five_era_control_policy_identity() {
+        Ok(five_era_control_policy_identity())
     } else if envelope.control_policy == early_energy_local_control_policy_identity() {
         Ok(early_energy_local_control_policy_identity())
     } else if envelope.control_policy == qualified_service_control_policy_identity() {
@@ -187,6 +189,7 @@ pub fn service_control_config(
         == qualified_service_control_policy_identity()
         || service_control_policy_for_envelope(envelope)?
             == early_energy_local_control_policy_identity()
+        || service_control_policy_for_envelope(envelope)? == five_era_control_policy_identity()
     {
         value["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
     }
@@ -273,7 +276,9 @@ pub fn resolve_service_authorization_with_power_telemetry(
     let envelope = RacingServiceAuthorizationV1 {
         schema_version: RacingServiceAuthorizationVersion::V1,
         authorized_input: initial.input.clone(),
-        control_policy: if initial.model == crate::qualified_career::early_energy_model_identity() {
+        control_policy: if initial.model == crate::qualified_career::five_era_model_identity() {
+            five_era_control_policy_identity()
+        } else if initial.model == crate::qualified_career::early_energy_model_identity() {
             early_energy_local_control_policy_identity()
         } else if qualified {
             qualified_service_control_policy_identity()
@@ -429,4 +434,17 @@ pub fn service_control_evidence(
         telemetry_summary: evidence.telemetry_summary,
         execution_resolution: resolution,
     })
+}
+
+/// Exact new profile/channel contract, not automatic service/runtime admission.
+pub fn five_era_control_policy_identity() -> ArtifactIdentity {
+    let mut control = policy_template();
+    control["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
+    let manifest = serde_json::json!({"control":control,"profile":crate::qualified_career::five_era_profile_identity(),
+        "telemetry":crate::power_stream::readable_power_telemetry_policy_identity(),"hybrid_channels":crate::power_stream::HYBRID_CHANNELS});
+    ArtifactIdentity {
+        id: "pitgun.racing-service-control-policy".parse().unwrap(),
+        version: "3.6.0".parse().unwrap(),
+        digest: canonical_json_digest(&manifest).unwrap(),
+    }
 }
