@@ -337,10 +337,26 @@ impl LocalControlledRacingSession {
             }
         }
         if config.physics == Some(CareerControlPhysics::QualifiedCareerV1) {
-            let profile = crate::qualified_career::profile(snapshot)?;
+            let mut profile = crate::qualified_career::profile(snapshot)?;
+            // The new candidate's live replacements must use the same era-specific
+            // compounds and arithmetic as its initially resolved thermal model.
+            // Keep historical service identities on their original compiler path.
+            let portable = crate::qualified_career::model_identity_for(snapshot)?
+                == crate::qualified_career::five_era_model_identity();
+            if portable {
+                if let Some(operating) = profile
+                    .tire_operating_by_era
+                    .get(&request.era.unwrap_or(request.input.era).to_string())
+                {
+                    profile.tire_operating = Some(operating.clone());
+                }
+            }
             let compiled = crate::qualified_career::compile_tires(snapshot, &profile)?;
             for (id, tire) in &mut tires {
                 *tire = compiled.tire(id)?.clone();
+                if portable {
+                    tire.math_semantics = Some(pitgun_racing_solver::PortableMathV1::SoftwareLibm);
+                }
             }
         }
         let run_digest = canonical_json_digest(&(

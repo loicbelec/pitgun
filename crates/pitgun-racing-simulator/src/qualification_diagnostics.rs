@@ -76,13 +76,25 @@ pub fn diagnose_resolved_racing_car_json(input_json: String) -> String {
 
 /// Resolve and execute without serializing intermediate floating-point state.
 #[cfg_attr(feature = "wasm", wasm_bindgen::prelude::wasm_bindgen)]
-pub fn diagnose_qualified_racing_car_json(request_json:String,catalog_json:String,actor:String)->String {
-    let result=(|| -> Result<Value,String> {
-        let catalog=crate::RacingCatalogSnapshot::from_bundle_json(&catalog_json).map_err(|e|e.to_string())?;
-        let request=crate::qualified_career::prepare_request(crate::parse_run_race_request(&request_json)?,&catalog)?;
-        let mut cars=crate::qualified_career::resolve_cars(&request,&catalog)?;
-        let car=cars.remove(&actor).ok_or("Unknown diagnostic actor")?;
-        diagnose(QualificationCar{input:car.input,hybrid:car.hybrid,trace_lap:None})
+pub fn diagnose_qualified_racing_car_json(
+    request_json: String,
+    catalog_json: String,
+    actor: String,
+) -> String {
+    let result = (|| -> Result<Value, String> {
+        let catalog = crate::RacingCatalogSnapshot::from_bundle_json(&catalog_json)
+            .map_err(|e| e.to_string())?;
+        let request = crate::qualified_career::prepare_request(
+            crate::parse_run_race_request(&request_json)?,
+            &catalog,
+        )?;
+        let mut cars = crate::qualified_career::resolve_cars(&request, &catalog)?;
+        let car = cars.remove(&actor).ok_or("Unknown diagnostic actor")?;
+        diagnose(QualificationCar {
+            input: car.input,
+            hybrid: car.hybrid,
+            trace_lap: None,
+        })
     })();
-    serde_json::to_string(&result.unwrap_or_else(|error|json!({"error":error}))).unwrap()
+    serde_json::to_string(&result.unwrap_or_else(|error| json!({"error":error}))).unwrap()
 }

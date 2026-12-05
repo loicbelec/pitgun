@@ -1361,3 +1361,50 @@ fn planned_reviews_do_not_invent_a_stop_or_an_unactionable_opening_lap() {
         assert_eq!(result.player_pit_laps, stop.into_iter().collect::<Vec<_>>());
     }
 }
+
+#[test]
+fn five_era_live_pit_compounds_match_initial_thermal_resolution_and_replay() {
+    let snapshot = RacingCatalogSnapshot::embedded_five_era_candidate().unwrap();
+    let matrix: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../experiments/five_era_release_v1/portable-matrix-v1.json"
+    ))
+    .unwrap();
+    // Both an early car and a works hybrid exercise era-specific preparation.
+    for id in ["1/retained-player", "5/MONZA/short-balanced"] {
+        let raw = matrix
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == id)
+            .unwrap()["request"]
+            .clone();
+        let mut req = crate::qualified_career::prepare_request(
+            serde_json::from_value(raw).unwrap(),
+            &snapshot,
+        )
+        .unwrap();
+        req.input.race.laps = 3;
+        req.input.pit_strategy = None;
+        req.input.race.competitors.retain(|c| c.is_player);
+        req.input.race.competitors[0].stint_strategy = Some(
+            serde_json::from_value(
+                serde_json::json!({"stints":[{"tire_id":"soft","laps":3}],"pit_laps":[]}),
+            )
+            .unwrap(),
+        );
+        let req = crate::qualified_career::prepare_request(req, &snapshot).unwrap();
+        let mut cfg = config();
+        cfg.physics = Some(CareerControlPhysics::QualifiedCareerV1);
+        cfg.decision_laps = vec![1];
+        let mut run =
+            LocalControlledRacingSession::start(req.clone(), &snapshot, timeline(), cfg.clone())
+                .unwrap();
+        let actual = finish(&mut run, true);
+        assert_eq!(actual.player_pit_laps, vec![2]);
+        let replayed = replay(req, &snapshot, timeline(), cfg, &applied(&run)).unwrap();
+        assert_eq!(
+            canonical_json_bytes(&actual).unwrap(),
+            canonical_json_bytes(&replayed).unwrap()
+        );
+    }
+}
