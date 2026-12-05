@@ -1,0 +1,919 @@
+{
+  "attempts": 47,
+  "complete": true,
+  "exact_repeats": [
+    true,
+    true
+  ],
+  "minimum_reserve_kg": 7.445266450564927,
+  "passed": true,
+  "public_admission": false,
+  "pins": {
+    "binary_sha256": "160fec4689c3968a69f0da61c2bb089db2ee2636e7057369e814405bcf25fc5e",
+    "fuel_kg": 160.0,
+    "matrix_sha256": "424b1a6b2731f128f3d05bb3eae7f88079b8d398835807a1d74b720bd8ed0bfa",
+    "profile_sha256": "b73e39e269716a89d45c75ec9d4f7d93cf20410c1b37f4af79ddf90a6d0a7439",
+    "protocol_sha256": "12d605356e78b26a1bae8556722ded994d7ad73b8a0bcb388445b18b442507c2",
+    "runner_sha256": "bf37d0e8272a01e30219103273fa02f7677c869030fd9ba92e7971f8bdd1af38",
+    "source_sha256": "e5aa714dfb27f69678fff56afb091210d246ed12465e59c5609cf541484107cf"
+  },
+  "cache_resume": {
+    "calls": 0,
+    "rows_unchanged": 47
+  },
+  "rows": [
+    {
+      "id": "4/SAKHIR/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.73548352223274,
+          "fuel_mass": 32.61306819300235,
+          "tire_temp": 100.65685007317194,
+          "tire_wear": 0.5186294511755712
+        },
+        "ok": true,
+        "result_digest": "sha256:383ca336fb5234fb9a02af5de6ef340cacf8d731897e1f9bf02b368c00e7c5c1",
+        "time_s": 6654.353330827158
+      },
+      "lap27_fuel_kg": 99.22810871738646,
+      "peak_carcass_c": 133.17694173957005,
+      "peak_surface_c": 118.52775381080119
+    },
+    {
+      "id": "4/SAKHIR/nominal/battery_voltas",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 95.08828955892587,
+          "fuel_mass": 33.245014776533054,
+          "tire_temp": 99.51473397516284,
+          "tire_wear": 0.5134369657877408
+        },
+        "ok": true,
+        "result_digest": "sha256:bb110f2c4d67063165f2aa1cba0da16873a4cdaf04c44f000052a99cba1c8780",
+        "time_s": 6681.12217274533
+      },
+      "lap27_fuel_kg": 99.48625587833486,
+      "peak_carcass_c": 131.74811680299752,
+      "peak_surface_c": 116.88993347787209
+    },
+    {
+      "id": "4/SAKHIR/nominal/charles_leclair",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 95.15031664978815,
+          "fuel_mass": 33.86596499041674,
+          "tire_temp": 99.96888198427833,
+          "tire_wear": 0.8044822313630781
+        },
+        "ok": true,
+        "result_digest": "sha256:faa565a9fbec5f3fcae614be1066369eb001b21084b20ad3d47bcb8e6d6b57fa",
+        "time_s": 6724.145704660956
+      },
+      "lap27_fuel_kg": 100.2489731919963,
+      "peak_carcass_c": 134.43661728937306,
+      "peak_surface_c": 119.86930585416368
+    },
+    {
+      "id": "4/SAKHIR/nominal/daniel_enchantier",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.71109812834655,
+          "fuel_mass": 34.08531383793537,
+          "tire_temp": 99.26198072231134,
+          "tire_wear": 0.7880610392587132
+        },
+        "ok": true,
+        "result_digest": "sha256:1dba7c3d9f8595a9b642929c18aba6045a489293d77053519ec728ea5b92cf7f",
+        "time_s": 6770.603954606139
+      },
+      "lap27_fuel_kg": 100.20898101396564,
+      "peak_carcass_c": 132.9191594417713,
+      "peak_surface_c": 118.31929193171756
+    },
+    {
+      "id": "4/SAKHIR/nominal/franz_hermann",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.69416821911696,
+          "fuel_mass": 33.55371958353125,
+          "tire_temp": 100.16296096958278,
+          "tire_wear": 0.5211199290014592
+        },
+        "ok": true,
+        "result_digest": "sha256:220aeb23e075b54a3ccb6ceea914511652a88c6e2a3d7b94c77d4478fef0d205",
+        "time_s": 6661.625010381266
+      },
+      "lap27_fuel_kg": 99.7381365617707,
+      "peak_carcass_c": 132.58252013297178,
+      "peak_surface_c": 117.85772508864274
+    },
+    {
+      "id": "4/SAKHIR/nominal/goat_tifi",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 92.71897932783541,
+          "fuel_mass": 31.206097625212145,
+          "tire_temp": 99.70790003078669,
+          "tire_wear": 0.5079556256864296
+        },
+        "ok": true,
+        "result_digest": "sha256:b400e75d78fac68c0194763258d9c9eefe9c96452fbd5f03b26ddf2c08d2bda7",
+        "time_s": 6734.967811271892
+      },
+      "lap27_fuel_kg": 98.43224895576631,
+      "peak_carcass_c": 131.96258763242437,
+      "peak_surface_c": 117.14923332915546
+    },
+    {
+      "id": "4/SAKHIR/nominal/isa_kadjar",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 95.8020102206025,
+          "fuel_mass": 33.273603679477716,
+          "tire_temp": 99.32722039343884,
+          "tire_wear": 0.8000422052500868
+        },
+        "ok": true,
+        "result_digest": "sha256:7eeb011a5c91afffec68343c71196c741cdc6d48097690a1995e1e01939076ca",
+        "time_s": 6758.357719701522
+      },
+      "lap27_fuel_kg": 99.95575224774602,
+      "peak_carcass_c": 133.47308046814413,
+      "peak_surface_c": 118.8961180923839
+    },
+    {
+      "id": "4/SAKHIR/nominal/luis_amilton",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.71487496279694,
+          "fuel_mass": 31.933398940127592,
+          "tire_temp": 100.82355038867053,
+          "tire_wear": 0.5108495380983887
+        },
+        "ok": true,
+        "result_digest": "sha256:7a12bfc0fcb3a514a9a27de5f0743f698e22e1d797c495d2244ff17e2414535a",
+        "time_s": 6650.842750062821
+      },
+      "lap27_fuel_kg": 98.87831370504395,
+      "peak_carcass_c": 133.31132438534374,
+      "peak_surface_c": 118.48096811391154
+    },
+    {
+      "id": "4/SAKHIR/nominal/pedro_gaseoso",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 95.09402493169979,
+          "fuel_mass": 31.94551599142125,
+          "tire_temp": 101.38400935544342,
+          "tire_wear": 0.5139825470839445
+        },
+        "ok": true,
+        "result_digest": "sha256:39764b33ce9c5856221b869744762c43fb712805723c83062a239cc8022615e1",
+        "time_s": 6661.080518951297
+      },
+      "lap27_fuel_kg": 98.87947998269425,
+      "peak_carcass_c": 134.20909953853592,
+      "peak_surface_c": 119.20534848068046
+    },
+    {
+      "id": "4/SAKHIR/nominal/smooth_operator",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.68864261346616,
+          "fuel_mass": 33.59314339099695,
+          "tire_temp": 99.89239950286843,
+          "tire_wear": 0.5187730856421935
+        },
+        "ok": true,
+        "result_digest": "sha256:3bbdc78eb186839cc8f3ec2e73bb339d31b3066679f44cedfc30b2b5c53d8477",
+        "time_s": 6689.302809199026
+      },
+      "lap27_fuel_kg": 99.63017405016542,
+      "peak_carcass_c": 132.42397895301238,
+      "peak_surface_c": 117.58325675869465
+    },
+    {
+      "id": "4/SAKHIR/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 91.6613019251696,
+          "fuel_mass": 31.06149437566101,
+          "tire_temp": 102.37826173531565,
+          "tire_wear": 0.5206061206071703
+        },
+        "ok": true,
+        "result_digest": "sha256:c42e3636b283082873487959425763a5bc49f6f1929980c1e1f1d55c884a3b76",
+        "time_s": 6591.02902098063
+      },
+      "lap27_fuel_kg": 98.52348384032027,
+      "peak_carcass_c": 135.63236969508523,
+      "peak_surface_c": 120.45954906701807
+    },
+    {
+      "id": "4/SHANGHAI/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.69984269420891,
+          "fuel_mass": 35.506239037951765,
+          "tire_temp": 108.46679214571886,
+          "tire_wear": 0.5085500682964555
+        },
+        "ok": true,
+        "result_digest": "sha256:7e2fc7bbe3ab1443b24c0dae4680ae138c56e35f3cdfe3aadc2decdca5c824fc",
+        "time_s": 6327.69070766035
+      },
+      "lap27_fuel_kg": 99.64154007807622,
+      "peak_carcass_c": 139.98766517350376,
+      "peak_surface_c": 119.97086563833535
+    },
+    {
+      "id": "4/SHANGHAI/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 91.62294040370216,
+          "fuel_mass": 34.025355601628206,
+          "tire_temp": 110.12135792953823,
+          "tire_wear": 0.5122779076978242
+        },
+        "ok": true,
+        "result_digest": "sha256:02a1fc334be2af93b89f5f8c8bbd8101141fcd98956bf26edfdb1d1672ab633a",
+        "time_s": 6275.310416306335
+      },
+      "lap27_fuel_kg": 98.92289079836333,
+      "peak_carcass_c": 142.75467729345647,
+      "peak_surface_c": 121.9036882902577
+    },
+    {
+      "id": "4/SINGAPORE/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 94.20356515666136,
+          "fuel_mass": 26.855351234461743,
+          "tire_temp": 101.77598365429986,
+          "tire_wear": 0.5129127053893134
+        },
+        "ok": true,
+        "result_digest": "sha256:28d85a117d3e858943faf5d0f2a7311ca49e7834d171d219de6d05b5d94b081e",
+        "time_s": 6690.74257840516
+      },
+      "lap27_fuel_kg": 101.47883048179472,
+      "peak_carcass_c": 128.7926524693862,
+      "peak_surface_c": 111.89461757350814
+    },
+    {
+      "id": "4/SINGAPORE/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 92.01600749838275,
+          "fuel_mass": 25.2256182585451,
+          "tire_temp": 103.22988628151523,
+          "tire_wear": 0.5103815058983926
+        },
+        "ok": true,
+        "result_digest": "sha256:c6ea31e6eb0d212ac1632e588281f454755ec83218857535da2ba95e0efbe39e",
+        "time_s": 6625.7430166425
+      },
+      "lap27_fuel_kg": 100.84299233424781,
+      "peak_carcass_c": 130.70085338342489,
+      "peak_surface_c": 113.34923491832693
+    },
+    {
+      "id": "4/BARCELONA/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.71880778170927,
+          "fuel_mass": 30.422280585508904,
+          "tire_temp": 105.9663065170916,
+          "tire_wear": 0.4987165337456175
+        },
+        "ok": true,
+        "result_digest": "sha256:a18437f53616db2a5ad5de6b9f58ef903da80bd5fa39235f352e946b12d27dd8",
+        "time_s": 6170.210377389743
+      },
+      "lap27_fuel_kg": 106.6145570456808,
+      "peak_carcass_c": 141.2474715530074,
+      "peak_surface_c": 122.3789854833749
+    },
+    {
+      "id": "4/BARCELONA/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 91.68579577594097,
+          "fuel_mass": 28.91347084398203,
+          "tire_temp": 107.68319593084591,
+          "tire_wear": 0.5042423950252679
+        },
+        "ok": true,
+        "result_digest": "sha256:6667e7834db2dedd165e5bbe8d9a6ec343c1b0c7c059ba41176b560a90cc7fd4",
+        "time_s": 6119.929932996943
+      },
+      "lap27_fuel_kg": 105.9795398758341,
+      "peak_carcass_c": 143.94861025703545,
+      "peak_surface_c": 124.50169728413984
+    },
+    {
+      "id": "4/SILVERSTONE/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.77945743051245,
+          "fuel_mass": 29.53200158687676,
+          "tire_temp": 106.99856573550123,
+          "tire_wear": 0.45074146168772516
+        },
+        "ok": true,
+        "result_digest": "sha256:dbebfbd1b0232afceab56bb70b8b97ccebe513c4fa370c5000b03ead2876fcb8",
+        "time_s": 5823.599536634392
+      },
+      "lap27_fuel_kg": 91.59541213588011,
+      "peak_carcass_c": 145.74210078435632,
+      "peak_surface_c": 122.53364910173144
+    },
+    {
+      "id": "4/SILVERSTONE/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 91.71416039985365,
+          "fuel_mass": 28.13018920273123,
+          "tire_temp": 108.62578799166313,
+          "tire_wear": 0.4546876986812189
+        },
+        "ok": true,
+        "result_digest": "sha256:3cad8cd27f964054e0c3f679a3a66a7fa8d72e8d166b65d03059ede2f671103d",
+        "time_s": 5780.507441793264
+      },
+      "lap27_fuel_kg": 90.90233558757993,
+      "peak_carcass_c": 148.54051047372408,
+      "peak_surface_c": 124.47553371539702
+    },
+    {
+      "id": "4/MONZA/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.23970506821787,
+          "fuel_mass": 26.65914391681631,
+          "tire_temp": 112.6109850514511,
+          "tire_wear": 0.43684593890805556
+        },
+        "ok": true,
+        "result_digest": "sha256:4b38b26f27584bd435121fdc14ed27d95ea389507b3b8a364cddfe262c86832c",
+        "time_s": 5541.448605989757
+      },
+      "lap27_fuel_kg": 91.65348690365805,
+      "peak_carcass_c": 152.13330381842275,
+      "peak_surface_c": 128.18216141276005
+    },
+    {
+      "id": "4/MONZA/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 91.24469763534955,
+          "fuel_mass": 25.690007328857284,
+          "tire_temp": 114.55563315021848,
+          "tire_wear": 0.442625558995128
+        },
+        "ok": true,
+        "result_digest": "sha256:831f2ff13cf9d8a5e0a7feecf5e38ac59232884345c3f1811d4c951ac8e57f10",
+        "time_s": 5511.9359595343285
+      },
+      "lap27_fuel_kg": 91.23933750949406,
+      "peak_carcass_c": 155.29120893310792,
+      "peak_surface_c": 130.25318908230494
+    },
+    {
+      "id": "4/ZANDVOORT/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.68888855044071,
+          "fuel_mass": 32.48891993419912,
+          "tire_temp": 104.27173312376733,
+          "tire_wear": 0.4954001213217542
+        },
+        "ok": true,
+        "result_digest": "sha256:401d6021112b1a863ec1235944662c76cb09104bf099af5a914816bb4d59e6c7",
+        "time_s": 6371.880107571273
+      },
+      "lap27_fuel_kg": 111.71539736781467,
+      "peak_carcass_c": 135.81671993205052,
+      "peak_surface_c": 118.99111536759008
+    },
+    {
+      "id": "4/ZANDVOORT/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 91.68248284735272,
+          "fuel_mass": 30.93939069218923,
+          "tire_temp": 106.3044797817707,
+          "tire_wear": 0.5005965971500825
+        },
+        "ok": true,
+        "result_digest": "sha256:410480af48f264322e360c37fb9c3e65fe28d8b1bb8de874942d93b46d7969a2",
+        "time_s": 6312.494419200287
+      },
+      "lap27_fuel_kg": 111.21789896852474,
+      "peak_carcass_c": 138.57760017350043,
+      "peak_surface_c": 121.2071400282971
+    },
+    {
+      "id": "4/MONTREAL/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 94.8288070336877,
+          "fuel_mass": 24.679359360586673,
+          "tire_temp": 113.78040527932576,
+          "tire_wear": 0.4332507019253639
+        },
+        "ok": true,
+        "result_digest": "sha256:bdd6db1b75d5d179f8c18c936a16bddc84a4dce4952a053bc0c8b444ac34b231",
+        "time_s": 6041.875205891217
+      },
+      "lap27_fuel_kg": 107.39573777715913,
+      "peak_carcass_c": 140.56399853709723,
+      "peak_surface_c": 118.86736584133102
+    },
+    {
+      "id": "4/MONTREAL/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 92.66894820730141,
+          "fuel_mass": 23.30372563715979,
+          "tire_temp": 115.51437735719928,
+          "tire_wear": 0.4338969479243228
+        },
+        "ok": true,
+        "result_digest": "sha256:689de408166ca76a9d9eb4188f960e8a3964c4e0efe9e44c07b6e2598cba9785",
+        "time_s": 5998.589638661778
+      },
+      "lap27_fuel_kg": 106.8796213359568,
+      "peak_carcass_c": 142.99279345394166,
+      "peak_surface_c": 120.63308470776892
+    },
+    {
+      "id": "4/SPIELBERG/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.78520455155136,
+          "fuel_mass": 26.005232686004526,
+          "tire_temp": 107.27693361772864,
+          "tire_wear": 0.4300854638408088
+        },
+        "ok": true,
+        "result_digest": "sha256:89c68dcf3a21f558858f608a834953eda6709486ff08f35596c772585cb4048e",
+        "time_s": 5749.663935857601
+      },
+      "lap27_fuel_kg": 108.79811302100183,
+      "peak_carcass_c": 140.7264851721116,
+      "peak_surface_c": 119.75041280946824
+    },
+    {
+      "id": "4/SPIELBERG/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 91.70591730449854,
+          "fuel_mass": 24.50737810895951,
+          "tire_temp": 109.01113367108087,
+          "tire_wear": 0.43185814343767337
+        },
+        "ok": true,
+        "result_digest": "sha256:7add3fce29b45bf6f0345a4e994b1069d46547b9ea53d461bc4941af92c7c316",
+        "time_s": 5708.825236392456
+      },
+      "lap27_fuel_kg": 108.2226126940699,
+      "peak_carcass_c": 143.30807224329556,
+      "peak_surface_c": 121.50006368706197
+    },
+    {
+      "id": "4/MEXICO/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 94.1883437984819,
+          "fuel_mass": 31.13722780533592,
+          "tire_temp": 99.93885136303756,
+          "tire_wear": 0.4848273552744473
+        },
+        "ok": true,
+        "result_digest": "sha256:74f8e448d0e3edfd3eb7c13b1f150b8bbaf2067e986140452f04642959b9b28c",
+        "time_s": 6786.579927017986
+      },
+      "lap27_fuel_kg": 110.5104640085812,
+      "peak_carcass_c": 134.94497247359257,
+      "peak_surface_c": 115.96638314432168
+    },
+    {
+      "id": "4/MEXICO/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 92.02328636874574,
+          "fuel_mass": 29.57590190069682,
+          "tire_temp": 101.54336678500282,
+          "tire_wear": 0.48361264290684536
+        },
+        "ok": true,
+        "result_digest": "sha256:c15da532c69a2eaf7063f99e14ded4abfb1a8a18cf6e2868fc70152b92e17cce",
+        "time_s": 6721.299778206674
+      },
+      "lap27_fuel_kg": 109.93329245243683,
+      "peak_carcass_c": 137.45335741056024,
+      "peak_surface_c": 117.40815692543003
+    },
+    {
+      "id": "4/SAOPAULO/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.27378594604325,
+          "fuel_mass": 29.312172973969858,
+          "tire_temp": 105.9687713612841,
+          "tire_wear": 0.49244918157965284
+        },
+        "ok": true,
+        "result_digest": "sha256:361a86264311532c3e27f613247f5403e559af213acf6c88a951fdf61852335a",
+        "time_s": 6047.17869299561
+      },
+      "lap27_fuel_kg": 109.99813502664416,
+      "peak_carcass_c": 144.11007514662356,
+      "peak_surface_c": 123.91980281102799
+    },
+    {
+      "id": "4/SAOPAULO/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 91.24258661560279,
+          "fuel_mass": 27.719663453154734,
+          "tire_temp": 107.8301095466265,
+          "tire_wear": 0.4989331766797076
+        },
+        "ok": true,
+        "result_digest": "sha256:9ea91b703ad7f97212ab83b19751481928f0040f36ff2ba792e03c4e3985f693",
+        "time_s": 5999.058660005363
+      },
+      "lap27_fuel_kg": 109.36717088216378,
+      "peak_carcass_c": 147.473486046172,
+      "peak_surface_c": 126.25583396342152
+    },
+    {
+      "id": "4/BUDAPEST/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.76147046846432,
+          "fuel_mass": 31.409331333212403,
+          "tire_temp": 99.22439764395425,
+          "tire_wear": 0.498393998887868
+        },
+        "ok": true,
+        "result_digest": "sha256:6d006e52b4bec5d6b6319b474b3fb65ee87ed582fd2b436557172983ebc6514d",
+        "time_s": 6785.725107101419
+      },
+      "lap27_fuel_kg": 109.95320907868648,
+      "peak_carcass_c": 126.12017520707609,
+      "peak_surface_c": 109.02116348723007
+    },
+    {
+      "id": "4/BUDAPEST/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 91.71743825639467,
+          "fuel_mass": 30.023797353916002,
+          "tire_temp": 100.31289662376525,
+          "tire_wear": 0.4939521709765919
+        },
+        "ok": true,
+        "result_digest": "sha256:9d60549ed8996716e09ccdab2e6bbaa9d20b22fc98247a735ced2201d90c6f85",
+        "time_s": 6711.363253165983
+      },
+      "lap27_fuel_kg": 109.33141658205557,
+      "peak_carcass_c": 128.24600050733812,
+      "peak_surface_c": 110.52551497751956
+    },
+    {
+      "id": "4/MELBOURNE/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 92.35619363708774,
+          "fuel_mass": 28.70591816823858,
+          "tire_temp": 118.75748556666564,
+          "tire_wear": 0.4936323843845999
+        },
+        "ok": true,
+        "result_digest": "sha256:ecc6d78c414f44832e3ca3bb48bdc9ea4c0691234c5cfa643e09f6984cf0a533",
+        "time_s": 5916.434285182344
+      },
+      "lap27_fuel_kg": 98.64633842718719,
+      "peak_carcass_c": 146.29052687340064,
+      "peak_surface_c": 123.20054744474935
+    },
+    {
+      "id": "4/MELBOURNE/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 90.65427780676049,
+          "fuel_mass": 27.270032552071996,
+          "tire_temp": 120.89176350473075,
+          "tire_wear": 0.4993844934747004
+        },
+        "ok": true,
+        "result_digest": "sha256:8427f276f80b885b4460246c8180ac8f21cbbb878df5a6f145ee98bcbcb48ff0",
+        "time_s": 5871.056942806782
+      },
+      "lap27_fuel_kg": 98.07279528850565,
+      "peak_carcass_c": 149.6202945861007,
+      "peak_surface_c": 125.25547799015204
+    },
+    {
+      "id": "4/MONACO/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 92.14658352308764,
+          "fuel_mass": 50.563395213722536,
+          "tire_temp": 102.05801248933379,
+          "tire_wear": 0.4295604046551159
+        },
+        "ok": true,
+        "result_digest": "sha256:77e35b06ab7ae43a28f909b5696be5c239b7ca8a036da64c687936f65d39604f",
+        "time_s": 6241.457275573594
+      },
+      "lap27_fuel_kg": 121.93515340329766,
+      "peak_carcass_c": 119.52469836643144,
+      "peak_surface_c": 105.95537529582461
+    },
+    {
+      "id": "4/MONACO/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 90.91062438116481,
+          "fuel_mass": 49.36867698531207,
+          "tire_temp": 103.13325738757901,
+          "tire_wear": 0.42314117179628563
+        },
+        "ok": true,
+        "result_digest": "sha256:d408b98f163f595f66ed7560d534bf4816eb0456bea9747bac8a86db70d48736",
+        "time_s": 6178.700835959309
+      },
+      "lap27_fuel_kg": 121.43690535729175,
+      "peak_carcass_c": 121.20821702961243,
+      "peak_surface_c": 107.25977590309007
+    },
+    {
+      "id": "4/SPA/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.68300586914043,
+          "fuel_mass": 28.78768657161919,
+          "tire_temp": 118.1551187002195,
+          "tire_wear": 0.46652907297230156
+        },
+        "ok": true,
+        "result_digest": "sha256:2dfa2d4c229f1d569e6d3dfaf23cefbd58a81f38a80aec34591de0470570a4e2",
+        "time_s": 5771.1088417428755
+      },
+      "lap27_fuel_kg": 79.15975928959212,
+      "peak_carcass_c": 150.56329953374902,
+      "peak_surface_c": 124.79290871969832
+    },
+    {
+      "id": "4/SPA/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 91.73997844656989,
+          "fuel_mass": 28.012827713627768,
+          "tire_temp": 120.3188525526494,
+          "tire_wear": 0.47302459091924237
+        },
+        "ok": true,
+        "result_digest": "sha256:aa8b23c5f0e7292f8662b108606543d8588b7300063b25aa6b43b3c96a9969b6",
+        "time_s": 5734.91520653007
+      },
+      "lap27_fuel_kg": 78.924992866038,
+      "peak_carcass_c": 153.590252713926,
+      "peak_surface_c": 126.80115739050558
+    },
+    {
+      "id": "4/SUZUKA/nominal",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.79080835098259,
+          "fuel_mass": 28.84620930523745,
+          "tire_temp": 110.94907575599868,
+          "tire_wear": 0.5182984765834804
+        },
+        "ok": true,
+        "result_digest": "sha256:c58f3ed67e3a91d9a6bf5088a27a1d8328c3c58932ea2a0ecaa419eaff88487d",
+        "time_s": 5928.296960338476
+      },
+      "lap27_fuel_kg": 92.90966277276355,
+      "peak_carcass_c": 147.56154186683173,
+      "peak_surface_c": 124.20894545203622
+    },
+    {
+      "id": "4/SUZUKA/ceiling",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 91.73206417385302,
+          "fuel_mass": 27.432340931558777,
+          "tire_temp": 112.83770936344291,
+          "tire_wear": 0.5246919348118786
+        },
+        "ok": true,
+        "result_digest": "sha256:75f32572b08194c4702c120a8095669776d659875063b91a9c0b2e9cce411220",
+        "time_s": 5887.499100894957
+      },
+      "lap27_fuel_kg": 92.18725223291439,
+      "peak_carcass_c": 150.51494513513623,
+      "peak_surface_c": 126.33591779415694
+    },
+    {
+      "id": "4/SAKHIR/nominal/repeat",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 93.73548352223274,
+          "fuel_mass": 32.61306819300235,
+          "tire_temp": 100.65685007317194,
+          "tire_wear": 0.5186294511755712
+        },
+        "ok": true,
+        "result_digest": "sha256:383ca336fb5234fb9a02af5de6ef340cacf8d731897e1f9bf02b368c00e7c5c1",
+        "time_s": 6654.353330827158
+      },
+      "lap27_fuel_kg": 99.22810871738646,
+      "peak_carcass_c": 133.17694173957005,
+      "peak_surface_c": 118.52775381080119
+    },
+    {
+      "id": "4/SINGAPORE/nominal/repeat",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 94.20356515666136,
+          "fuel_mass": 26.855351234461743,
+          "tire_temp": 101.77598365429986,
+          "tire_wear": 0.5129127053893134
+        },
+        "ok": true,
+        "result_digest": "sha256:28d85a117d3e858943faf5d0f2a7311ca49e7834d171d219de6d05b5d94b081e",
+        "time_s": 6690.74257840516
+      },
+      "lap27_fuel_kg": 101.47883048179472,
+      "peak_carcass_c": 128.7926524693862,
+      "peak_surface_c": 111.89461757350814
+    },
+    {
+      "id": "4/MONTREAL/ceiling/stress-df1-gear0.0",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 92.52600623148714,
+          "fuel_mass": 7.445266450564927,
+          "tire_temp": 117.87315853422176,
+          "tire_wear": 0.4291952520358489
+        },
+        "ok": true,
+        "result_digest": "sha256:eb81c4188d07deaaaa5be55144b657c87b7a4c7244158044acc52651219e015b",
+        "time_s": 6039.593355271694
+      },
+      "lap27_fuel_kg": 100.95976303177405,
+      "peak_carcass_c": 146.45559421871582,
+      "peak_surface_c": 123.53826624123565
+    },
+    {
+      "id": "4/MONTREAL/ceiling/stress-df1-gear1.0",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 92.64049539803321,
+          "fuel_mass": 10.730574991463854,
+          "tire_temp": 115.73478185629324,
+          "tire_wear": 0.419129623093621
+        },
+        "ok": true,
+        "result_digest": "sha256:db2d97f2cec7e4681fbac1ca56843ea5511f59df9d6eacb7e8827a4480e2b8a7",
+        "time_s": 6052.52901866962
+      },
+      "lap27_fuel_kg": 101.96765385386023,
+      "peak_carcass_c": 144.52015466648442,
+      "peak_surface_c": 123.07152550819833
+    },
+    {
+      "id": "4/SPIELBERG/ceiling/stress-df1-gear0.0",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 92.40875561297116,
+          "fuel_mass": 7.459809094706593,
+          "tire_temp": 112.64353748267837,
+          "tire_wear": 0.4252755560948558
+        },
+        "ok": true,
+        "result_digest": "sha256:cb9fafd7d29be0e2b71ffb4c039edded72677e004785571c98096d907062bcdd",
+        "time_s": 5754.845985796429
+      },
+      "lap27_fuel_kg": 101.52953557876509,
+      "peak_carcass_c": 149.148852714399,
+      "peak_surface_c": 125.61519331133117
+    },
+    {
+      "id": "4/SPIELBERG/ceiling/stress-df1-gear1.0",
+      "ok": true,
+      "errors": [],
+      "outcome": {
+        "final_state": {
+          "engine_temp": 92.12800392624617,
+          "fuel_mass": 12.504354316260399,
+          "tire_temp": 111.43828779404674,
+          "tire_wear": 0.41185190804776456
+        },
+        "ok": true,
+        "result_digest": "sha256:52c605fb32565c6fa784a5c8542379dbf74fae8cb5a1f28417cfd5cbcab24a76",
+        "time_s": 5774.774084309642
+      },
+      "lap27_fuel_kg": 103.48294229724497,
+      "peak_carcass_c": 146.98830994007523,
+      "peak_surface_c": 124.34573035508937
+    }
+  ]
+}

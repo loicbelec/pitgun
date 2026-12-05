@@ -343,13 +343,12 @@ impl LocalControlledRacingSession {
             // Keep historical service identities on their original compiler path.
             let portable = crate::qualified_career::model_identity_for(snapshot)?
                 == crate::qualified_career::five_era_model_identity();
-            if portable {
-                if let Some(operating) = profile
+            if portable
+                && let Some(operating) = profile
                     .tire_operating_by_era
                     .get(&request.era.unwrap_or(request.input.era).to_string())
-                {
-                    profile.tire_operating = Some(operating.clone());
-                }
+            {
+                profile.tire_operating = Some(operating.clone());
             }
             let compiled = crate::qualified_career::compile_tires(snapshot, &profile)?;
             for (id, tire) in &mut tires {

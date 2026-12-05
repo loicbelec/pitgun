@@ -99,6 +99,9 @@ pub(crate) struct PowerLapCache {
     rows: Vec<PowerRowV1>,
 }
 impl PowerLapCache {
+    // Explicit borrowed lap/time context and two independent versioned channel
+    // switches keep this internal boundary free of extra allocation or builders.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn from_lap(
         lap: &ResolvedSimulationLapV3,
         vehicle: &VehicleParams,

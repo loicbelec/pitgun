@@ -9,19 +9,24 @@ It is a game qualification, not an industrial model identification.
 -150kg era-IV proposal: **REFINE**. Four preregistered ceiling/downforce1 stress
   controls invalidate it: two fuel-depleted races; two finish below5kg reserve.
   Keep all47rows and the original acceptance criteria. No coefficient retuning.
--160kg successor: actual indexed candidate, same47-case matrix, running. Do not
-  claim accepted until the complete summary and conservation checks pass.
+-160kg successor: all47 actual indexed cases pass, minimum7.445266kg reserve,
+  monotonic fuel, residual checks and two exact repeats. Cache resume makes zero
+  calls and preserves every row. See results/fuel160-v1.json.
 -28-case full-car native/WASM matrix at57e3: exact, including two fresh repeats.
   Cache resume performs zero native calls; all28 compressed rows remain unchanged.
   See results/portable-native-wasm-v1.json. This covers the ordinary solver;
-  signed live interventions have their separate HTTP/Verifier acceptance.
+  signed live interventions have their separate HTTP/Verifier acceptance. The
+  repaired16d0396/f22314c7 runtime also passes all28 with a zero-call resume; see
+  results/portable-native-wasm-final-v1.json.
 -HTTP integration exposed a live-replacement compound mismatch. The new
   candidate must compile delegated sets using its actual era-specific operating
   policy and portable arithmetic, just like its initial thermal model. Historical
-  service identities retain their original compiler. Re-run intervention,
-  tamper rejection and immutable-runtime proof after this repair.
+  service identities retain their original compiler. After the repair, keep/pit/timeout are independently VERIFIED; six altered
+  histories are rejected and corrupt server bytes remain PENDING then recover.
 -Linux native CI has a full Sakhir/Pedro and three hybrid-mode result identity
-  anchor. Its execution is a gate; an added test alone is not a passing result.
+  anchor. The complete Linux test suite (including these anchors) passes at1827db0.
+  Golden Node/WASM and hermetic scenario-to-VERIFIED also pass. Two final style
+  diagnostics require this nonphysical cleanup before whole CI becomes green.
 
 ## Recorded electrical telemetry
 
