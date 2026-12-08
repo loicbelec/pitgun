@@ -213,6 +213,39 @@
         "crates/pitgun-racing-simulator/src/service_control.rs",
         "services/pitgun-authority/src/tests/service_control.rs"
       ]
+    },
+    {
+      "id": "https://schemas.pitgun.io/racing-controller-context-policy/v1.json",
+      "path": "racing-controller-context-policy/v1.json",
+      "kind": "json-schema",
+      "lifecycle": "experimental",
+      "owner": "racing-controller-adapter",
+      "evidence": [
+        "crates/pitgun-racing-simulator/src/control_prototype/context.rs",
+        "crates/pitgun-racing-simulator/src/control_prototype/context_tests.rs"
+      ]
+    },
+    {
+      "id": "https://schemas.pitgun.io/racing-consultation-policy/v1.json",
+      "path": "racing-consultation-policy/v1.json",
+      "kind": "json-schema",
+      "lifecycle": "experimental",
+      "owner": "racing-controller-adapter",
+      "evidence": [
+        "crates/pitgun-racing-simulator/src/control_prototype/context.rs",
+        "crates/pitgun-racing-simulator/src/control_prototype/context_tests.rs"
+      ]
+    },
+    {
+      "id": "https://schemas.pitgun.io/racing-controller-context/v1.json",
+      "path": "racing-controller-context/v1.json",
+      "kind": "json-schema",
+      "lifecycle": "experimental",
+      "owner": "racing-controller-adapter",
+      "evidence": [
+        "crates/pitgun-racing-simulator/src/control_prototype/context.rs",
+        "crates/pitgun-racing-simulator/src/control_prototype/context_tests.rs"
+      ]
     }
   ]
 }

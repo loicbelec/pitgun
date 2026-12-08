@@ -31,6 +31,27 @@ enum OutputTransport {
     Replay,
 }
 
+/// Candidate-only read API. Reading does not advance the engine, open an action
+/// window or expose the precomputed service prefix. Old runtime bytes lack this
+/// capability; callers must not assume it exists from a bridge version alone.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn read_experimental_controlled_racing_context_json(handle: u32) -> String {
+    SESSIONS.with(|sessions| {
+        let sessions = sessions.borrow();
+        let Some(session) = sessions.get(&handle) else { return json_error("unknown control handle"); };
+        match session.engine.latest_controller_context() {
+            Ok(context) => {
+                let digest = match context.as_ref().map(|c| c.digest()).transpose() {
+                    Ok(digest) => digest, Err(error) => return json_error(&error),
+                };
+                serde_json::json!({"schema_version":"pitgun.racing-context-read/v1", "handle":handle,
+                    "context":context,"context_digest":digest}).to_string()
+            }
+            Err(error) => json_error(&error),
+        }
+    })
+}
+
 /// Serialize the borrowed native batch directly. A serde_json::Value would
 /// materialize every telemetry scalar again before encoding the same JSON.
 #[derive(Serialize)]

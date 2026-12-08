@@ -36,6 +36,8 @@ fn main() -> Result<(), String> {
     let executable = std::env::current_exe().map_err(|e| e.to_string())?;
     let runtime_digest = Digest::from_bytes(&std::fs::read(executable).map_err(|e| e.to_string())?);
     let config = LocalControlConfig {
+        controller_context: None,
+        consultation: None,
         physics: None,
         planned_stop_reviews: None,
         strategy_observation: None,

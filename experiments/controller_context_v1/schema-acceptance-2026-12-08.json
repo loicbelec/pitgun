@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "readContextInstances": 25,
+  "decisionContextInstances": 13,
+  "policyInstances": 10,
+  "rejectedMutations": [
+    "future",
+    "duplicate",
+    "measurement",
+    "unknown",
+    "phase",
+    "missing-policy"
+  ],
+  "scope": "Source schemas and semantic history only; no provider or physical solve"
+}

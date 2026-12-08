@@ -124,6 +124,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ]);
     let request_digest = canonical_json_digest(&request)?;
     let config = LocalControlConfig {
+        controller_context: None,
+        consultation: None,
         execution_id: "physics-lot0-public-baseline".into(),
         runtime_digest: native_digest,
         physics: Some(CareerControlPhysics::PowerUnitThermalV1),
