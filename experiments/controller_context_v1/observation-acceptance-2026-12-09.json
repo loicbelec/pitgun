@@ -1,0 +1,67 @@
+{
+  "schema": "pitgun.simulation-observation-acceptance/v1",
+  "date": "2026-12-09",
+  "scope": "Local observations/provider projection; no signed new-runtime admission, model calls or deployment",
+  "runtime_digest": "sha256:312471251582b1e79e01b09abf7137247075da9f6387a313d841b5625e2e08a1",
+  "bindings_digest": "sha256:fd4591b591f0c9f9d2e2fccc116de7198c10ac4b7b97a45c7b43dbe74e81dea4",
+  "native_probe_digest": "sha256:f39657b82ed4a571a12493d79a1bbbb9be659e680734228a75f079b639e8ab91",
+  "schema_identity": {
+    "digest": "sha256:4845eb44d991c37ad95614882012b478a3c39cfd71d989e61356343d1dc32dbe",
+    "id": "racing-controller-context",
+    "version": "1.0.0"
+  },
+  "scenarios": [
+    {
+      "id": "events-only",
+      "read_observations": 5,
+      "consultations": 0,
+      "envelopes_exact_native_wasm": true,
+      "replay_exact": true
+    },
+    {
+      "id": "every-three",
+      "read_observations": 5,
+      "consultations": 1,
+      "envelopes_exact_native_wasm": true,
+      "replay_exact": true
+    },
+    {
+      "id": "every-lap",
+      "read_observations": 5,
+      "consultations": 4,
+      "envelopes_exact_native_wasm": true,
+      "replay_exact": true
+    },
+    {
+      "id": "merged-planned-review",
+      "read_observations": 5,
+      "consultations": 4,
+      "envelopes_exact_native_wasm": true,
+      "replay_exact": true
+    },
+    {
+      "id": "no-planned-stop",
+      "read_observations": 5,
+      "consultations": 4,
+      "envelopes_exact_native_wasm": true,
+      "replay_exact": true
+    }
+  ],
+  "unchanged_prior_native_result_and_governed_evidence": true,
+  "prior_qualification_digest": "sha256:939f041c335c8323da8bbfae38baac98de7e47d2e7aa9b73adbf6595e2a1fdc5",
+  "prior_retained_runtime": {
+    "runtimeDigest": "sha256:f22314c7e3f5dde8f8e126cbc76fea3b4f3083c27d8e9b7c0055eefe988e6535",
+    "bindingsDigest": "sha256:2b7a283354bfa4abdc63b6a706166695f880e7ec31502d58b1a1ce8241c5793f",
+    "projectedEvidenceDigest": "sha256:4be21f81835310b4ac2c5b5f4b53e4923dd92ac2514544f91b937b48f3b58eaa",
+    "candidateKeepEvidenceIdentical": true
+  },
+  "provider_calls": 0,
+  "remote_service_calls": 0,
+  "checks": {
+    "contract_tests": 106,
+    "simulator_tests": 178,
+    "clippy_lib_examples": "passed",
+    "schema_catalog_and_typed_examples": "passed",
+    "format": "passed"
+  }
+}
