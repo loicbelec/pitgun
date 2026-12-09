@@ -1,5 +1,11 @@
 # Interactive simulation control — architectural direction
 
+9 December update: the [experimental shared observation envelope](SIMULATION_OBSERVATION_V1.md)
+now reuses existing run/execution/clock identities with a typed Racing context.
+The lifecycle/domain split below remains authoritative. Historical sections describe
+their delivery date; this candidate does not freeze a universal contract or replace
+the planned second-domain energy proof.
+
 11 November 2026 · local delivery 2 · framework #415 / game #316.
 
 Pitgun's objective is a deterministic simulation that an external controller can

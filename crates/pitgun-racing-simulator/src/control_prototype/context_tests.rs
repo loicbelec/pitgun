@@ -2,6 +2,24 @@ use super::tests::{applied, config, finish, observe, request, timeline};
 use super::*;
 use pitgun_contract::canonical_json_bytes;
 
+#[test]
+fn portable_shared_observation_fixtures_retain_content_identity_on_readback() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../tests/fixtures/simulation-observation/racing.json"
+    ))
+    .unwrap();
+    for case in corpus["cases"].as_array().unwrap() {
+        let wire = case["context"]["observation"].clone();
+        let observation: pitgun_contract::SimulationObservationV1<ControllerContext> =
+            serde_json::from_value(wire).unwrap();
+        observation.payload().validate().unwrap();
+        assert_eq!(
+            observation.digest().unwrap().to_string(),
+            case["context"]["observation_digest"].as_str().unwrap()
+        );
+    }
+}
+
 fn candidate(interval: Option<u16>) -> LocalControlConfig {
     let mut cfg = config();
     cfg.decision_laps.clear();
@@ -45,6 +63,15 @@ fn contexts_are_generated_without_consultations_and_keep_physics_is_identical() 
             expected
         );
         let context = session.latest_controller_context().unwrap().unwrap();
+        let id = "019b0000-0000-7000-8000-000000000001".parse().unwrap();
+        let envelope = session.latest_simulation_observation(id).unwrap().unwrap();
+        assert_eq!(envelope.payload(), &context);
+        assert_eq!(envelope.metadata().sequence, 4);
+        assert_eq!(
+            envelope.metadata().stream_id.as_str(),
+            "racing.player.completed-laps"
+        );
+        assert!(envelope.metadata().source_records.is_empty());
         assert_eq!(context.measurement.lap, 5);
         assert_eq!(
             context
@@ -177,6 +204,23 @@ fn actual_service_phase_compound_and_bounded_history_are_captured_before_lookahe
         let observation = observe(&mut session);
         assert_eq!(observation.completed_laps, lap);
         let context = observation.context.as_ref().unwrap();
+        let id = "019b0000-0000-7000-8000-000000000001".parse().unwrap();
+        let envelope = observation.simulation_observation(id).unwrap();
+        assert_eq!(envelope.payload(), context.as_ref());
+        assert_eq!(
+            envelope.metadata().source_records,
+            vec![observation.digest().unwrap()]
+        );
+        assert_eq!(
+            envelope.metadata().stream_id.as_str(),
+            "racing.player.consultations"
+        );
+        let mut corrupt = observation.clone();
+        corrupt.context.as_mut().unwrap().recent_laps[0].end_at_us = context.observed_at_us + 1;
+        assert!(corrupt.simulation_observation(id).is_err());
+        let mut corrupt = observation.clone();
+        corrupt.fuel_mass_kg += 1.0;
+        assert!(corrupt.simulation_observation(id).is_err());
         assert_eq!(context.measurement.lap, lap);
         assert_eq!(
             context.observed_at_us,

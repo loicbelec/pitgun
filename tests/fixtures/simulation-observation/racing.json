@@ -1,0 +1,761 @@
+{
+  "schema": "pitgun.local-observation-fixtures/v1",
+  "scope": "Local five-lap fixture, real native/WASM facts; not service authorization, an energy proof or model quality",
+  "source": {
+    "runtime_digest": "sha256:312471251582b1e79e01b09abf7137247075da9f6387a313d841b5625e2e08a1",
+    "bindings_digest": "sha256:fd4591b591f0c9f9d2e2fccc116de7198c10ac4b7b97a45c7b43dbe74e81dea4",
+    "catalog_version": "1.10.7",
+    "qualification_digest": "sha256:dec68a6a73972f163ac87a50eb42091f97dc05e984b7087e934a6fb00e5c1e33",
+    "provider_calls": 0
+  },
+  "cases": [
+    {
+      "id": "completed-lap-1",
+      "native_parent": {
+        "allowed_tire_ids": [
+          "hard",
+          "medium",
+          "soft"
+        ],
+        "can_pit_next_lap": true,
+        "completed_laps": 1,
+        "context": {
+          "consultation_policy_digest": "sha256:6d2ab2be128ea9ec25e4f52fb39b4c068890ba521572bef37a253cdb88f3ef2a",
+          "measurement": {
+            "completed_lap_tire_id": "soft",
+            "end_at_us": 147963275,
+            "engine_temperature_c": 100.08053805846974,
+            "fuel_mass_kg": 98.87402979771493,
+            "lap": 1,
+            "lap_time_ms": 147963,
+            "state_phase": "after_lap",
+            "state_tire_id": "soft",
+            "tire_carcass_temperature_c": 76.20934114411487,
+            "tire_surface_temperature_c": 71.10159262650541,
+            "tire_wear_fraction": 0.03619081243214806
+          },
+          "observed_at_us": 147963275,
+          "policy_digest": "sha256:9d7941d16dc200df3a515a0373be3334fc6dc9ebebc5605a7deec94a8d4e4b97",
+          "recent_laps": [
+            {
+              "completed_lap_tire_id": "soft",
+              "end_at_us": 147963275,
+              "engine_temperature_c": 100.08053805846974,
+              "fuel_mass_kg": 98.87402979771493,
+              "lap": 1,
+              "lap_time_ms": 147963,
+              "state_phase": "after_lap",
+              "state_tire_id": "soft",
+              "tire_carcass_temperature_c": 76.20934114411487,
+              "tire_surface_temperature_c": 71.10159262650541,
+              "tire_wear_fraction": 0.03619081243214806
+            }
+          ],
+          "review_reasons": [
+            "scheduled_cadence"
+          ],
+          "schema_version": "pitgun.racing-controller-context/v1"
+        },
+        "cumulative_time_ms": 147963,
+        "decision_sequence": 0,
+        "domain": "racing",
+        "engine_temperature_c": 100.08053805846974,
+        "fuel_mass_kg": 98.87402979771493,
+        "last_lap_time_ms": 147963,
+        "next_lap_tire_id": "soft",
+        "player_id": "player",
+        "remaining_planned_pit_laps": [
+          3
+        ],
+        "run_digest": "sha256:e1404d1f9725c770eb8874ee1c09192baba5db161ab89a35ad5215e6d11d1b6e",
+        "strategy": {
+          "completed_lap_tire_id": "soft",
+          "remaining_stints": [
+            {
+              "from_lap": 2,
+              "through_lap": 3,
+              "tire_id": "soft"
+            },
+            {
+              "from_lap": 4,
+              "through_lap": 5,
+              "tire_id": "medium"
+            }
+          ],
+          "schema_version": "pitgun.racing-strategy-observation/v1"
+        },
+        "tire_temperature_c": 71.10159262650541,
+        "tire_wear_fraction": 0.03619081243214806,
+        "total_laps": 5,
+        "version": "pitgun.racing-control-prototype/v1",
+        "window": {
+          "deadline_at_us": 282389425,
+          "opened_at_us": 147963275,
+          "schema_version": "pitgun.racing-service-window/v1",
+          "service_at_us": 287389425,
+          "service_lap": 2
+        }
+      },
+      "native_parent_digest": "sha256:a8ad80baa1833d32d599ba057d85d10def36159ae13ea84c6ba62484137676b6",
+      "context": {
+        "observation": {
+          "metadata": {
+            "clock": {
+              "epoch": 0,
+              "kind": "logical-fixed-step",
+              "tick_denominator": 1,
+              "tick_numerator_us": 1
+            },
+            "coverage": {
+              "end_tick": 147963275,
+              "start_tick": 147963275
+            },
+            "execution_id": "019b0000-0000-7000-8000-000000000001",
+            "observed_through_tick": 147963275,
+            "payload_schema": {
+              "digest": "sha256:4845eb44d991c37ad95614882012b478a3c39cfd71d989e61356343d1dc32dbe",
+              "id": "racing-controller-context",
+              "version": "1.0.0"
+            },
+            "run_digest": "sha256:e1404d1f9725c770eb8874ee1c09192baba5db161ab89a35ad5215e6d11d1b6e",
+            "sequence": 0,
+            "source_records": [
+              "sha256:a8ad80baa1833d32d599ba057d85d10def36159ae13ea84c6ba62484137676b6"
+            ],
+            "stream_id": "racing.player.consultations"
+          },
+          "payload": {
+            "consultation_policy_digest": "sha256:6d2ab2be128ea9ec25e4f52fb39b4c068890ba521572bef37a253cdb88f3ef2a",
+            "measurement": {
+              "completed_lap_tire_id": "soft",
+              "end_at_us": 147963275,
+              "engine_temperature_c": 100.08053805846974,
+              "fuel_mass_kg": 98.87402979771493,
+              "lap": 1,
+              "lap_time_ms": 147963,
+              "state_phase": "after_lap",
+              "state_tire_id": "soft",
+              "tire_carcass_temperature_c": 76.20934114411487,
+              "tire_surface_temperature_c": 71.10159262650541,
+              "tire_wear_fraction": 0.03619081243214806
+            },
+            "observed_at_us": 147963275,
+            "policy_digest": "sha256:9d7941d16dc200df3a515a0373be3334fc6dc9ebebc5605a7deec94a8d4e4b97",
+            "recent_laps": [
+              {
+                "completed_lap_tire_id": "soft",
+                "end_at_us": 147963275,
+                "engine_temperature_c": 100.08053805846974,
+                "fuel_mass_kg": 98.87402979771493,
+                "lap": 1,
+                "lap_time_ms": 147963,
+                "state_phase": "after_lap",
+                "state_tire_id": "soft",
+                "tire_carcass_temperature_c": 76.20934114411487,
+                "tire_surface_temperature_c": 71.10159262650541,
+                "tire_wear_fraction": 0.03619081243214806
+              }
+            ],
+            "review_reasons": [
+              "scheduled_cadence"
+            ],
+            "schema_version": "pitgun.racing-controller-context/v1"
+          },
+          "payload_digest": "sha256:11d84797d559340a18f43bca97e27ed09dc2f13e62c78826951c0a26702416bd",
+          "schema_version": "pitgun.simulation-observation/v1"
+        },
+        "observation_digest": "sha256:6b3f74fa3987415c95d055af58d9044701bbaf7cb269643c2048f840917a4e5f"
+      }
+    },
+    {
+      "id": "completed-lap-2",
+      "native_parent": {
+        "allowed_tire_ids": [
+          "hard",
+          "medium",
+          "soft"
+        ],
+        "can_pit_next_lap": true,
+        "completed_laps": 2,
+        "context": {
+          "consultation_policy_digest": "sha256:6d2ab2be128ea9ec25e4f52fb39b4c068890ba521572bef37a253cdb88f3ef2a",
+          "measurement": {
+            "completed_lap_tire_id": "soft",
+            "end_at_us": 287389425,
+            "engine_temperature_c": 100.55158166679114,
+            "fuel_mass_kg": 97.77443944019107,
+            "lap": 2,
+            "lap_time_ms": 139426,
+            "state_phase": "after_lap",
+            "state_tire_id": "soft",
+            "tire_carcass_temperature_c": 81.04509937553726,
+            "tire_surface_temperature_c": 74.96374322090529,
+            "tire_wear_fraction": 0.07009755699316175
+          },
+          "observed_at_us": 287389425,
+          "policy_digest": "sha256:9d7941d16dc200df3a515a0373be3334fc6dc9ebebc5605a7deec94a8d4e4b97",
+          "recent_laps": [
+            {
+              "completed_lap_tire_id": "soft",
+              "end_at_us": 147963275,
+              "engine_temperature_c": 100.08053805846974,
+              "fuel_mass_kg": 98.87402979771493,
+              "lap": 1,
+              "lap_time_ms": 147963,
+              "state_phase": "after_lap",
+              "state_tire_id": "soft",
+              "tire_carcass_temperature_c": 76.20934114411487,
+              "tire_surface_temperature_c": 71.10159262650541,
+              "tire_wear_fraction": 0.03619081243214806
+            },
+            {
+              "completed_lap_tire_id": "soft",
+              "end_at_us": 287389425,
+              "engine_temperature_c": 100.55158166679114,
+              "fuel_mass_kg": 97.77443944019107,
+              "lap": 2,
+              "lap_time_ms": 139426,
+              "state_phase": "after_lap",
+              "state_tire_id": "soft",
+              "tire_carcass_temperature_c": 81.04509937553726,
+              "tire_surface_temperature_c": 74.96374322090529,
+              "tire_wear_fraction": 0.07009755699316175
+            }
+          ],
+          "review_reasons": [
+            "scheduled_cadence"
+          ],
+          "schema_version": "pitgun.racing-controller-context/v1"
+        },
+        "cumulative_time_ms": 287389,
+        "decision_sequence": 1,
+        "domain": "racing",
+        "engine_temperature_c": 100.55158166679114,
+        "fuel_mass_kg": 97.77443944019107,
+        "last_lap_time_ms": 139426,
+        "next_lap_tire_id": "soft",
+        "player_id": "player",
+        "remaining_planned_pit_laps": [
+          3
+        ],
+        "run_digest": "sha256:e1404d1f9725c770eb8874ee1c09192baba5db161ab89a35ad5215e6d11d1b6e",
+        "strategy": {
+          "completed_lap_tire_id": "soft",
+          "remaining_stints": [
+            {
+              "from_lap": 3,
+              "through_lap": 3,
+              "tire_id": "soft"
+            },
+            {
+              "from_lap": 4,
+              "through_lap": 5,
+              "tire_id": "medium"
+            }
+          ],
+          "schema_version": "pitgun.racing-strategy-observation/v1"
+        },
+        "tire_temperature_c": 74.96374322090529,
+        "tire_wear_fraction": 0.07009755699316175,
+        "total_laps": 5,
+        "version": "pitgun.racing-control-prototype/v1",
+        "window": {
+          "deadline_at_us": 420631208,
+          "opened_at_us": 287389425,
+          "schema_version": "pitgun.racing-service-window/v1",
+          "service_at_us": 425631208,
+          "service_lap": 3
+        }
+      },
+      "native_parent_digest": "sha256:4628aec5311feb722e39961da6c75149f9eaddab99a31dfdd482d27e3af241f8",
+      "context": {
+        "observation": {
+          "metadata": {
+            "clock": {
+              "epoch": 0,
+              "kind": "logical-fixed-step",
+              "tick_denominator": 1,
+              "tick_numerator_us": 1
+            },
+            "coverage": {
+              "end_tick": 287389425,
+              "start_tick": 147963275
+            },
+            "execution_id": "019b0000-0000-7000-8000-000000000001",
+            "observed_through_tick": 287389425,
+            "payload_schema": {
+              "digest": "sha256:4845eb44d991c37ad95614882012b478a3c39cfd71d989e61356343d1dc32dbe",
+              "id": "racing-controller-context",
+              "version": "1.0.0"
+            },
+            "run_digest": "sha256:e1404d1f9725c770eb8874ee1c09192baba5db161ab89a35ad5215e6d11d1b6e",
+            "sequence": 1,
+            "source_records": [
+              "sha256:4628aec5311feb722e39961da6c75149f9eaddab99a31dfdd482d27e3af241f8"
+            ],
+            "stream_id": "racing.player.consultations"
+          },
+          "payload": {
+            "consultation_policy_digest": "sha256:6d2ab2be128ea9ec25e4f52fb39b4c068890ba521572bef37a253cdb88f3ef2a",
+            "measurement": {
+              "completed_lap_tire_id": "soft",
+              "end_at_us": 287389425,
+              "engine_temperature_c": 100.55158166679114,
+              "fuel_mass_kg": 97.77443944019107,
+              "lap": 2,
+              "lap_time_ms": 139426,
+              "state_phase": "after_lap",
+              "state_tire_id": "soft",
+              "tire_carcass_temperature_c": 81.04509937553726,
+              "tire_surface_temperature_c": 74.96374322090529,
+              "tire_wear_fraction": 0.07009755699316175
+            },
+            "observed_at_us": 287389425,
+            "policy_digest": "sha256:9d7941d16dc200df3a515a0373be3334fc6dc9ebebc5605a7deec94a8d4e4b97",
+            "recent_laps": [
+              {
+                "completed_lap_tire_id": "soft",
+                "end_at_us": 147963275,
+                "engine_temperature_c": 100.08053805846974,
+                "fuel_mass_kg": 98.87402979771493,
+                "lap": 1,
+                "lap_time_ms": 147963,
+                "state_phase": "after_lap",
+                "state_tire_id": "soft",
+                "tire_carcass_temperature_c": 76.20934114411487,
+                "tire_surface_temperature_c": 71.10159262650541,
+                "tire_wear_fraction": 0.03619081243214806
+              },
+              {
+                "completed_lap_tire_id": "soft",
+                "end_at_us": 287389425,
+                "engine_temperature_c": 100.55158166679114,
+                "fuel_mass_kg": 97.77443944019107,
+                "lap": 2,
+                "lap_time_ms": 139426,
+                "state_phase": "after_lap",
+                "state_tire_id": "soft",
+                "tire_carcass_temperature_c": 81.04509937553726,
+                "tire_surface_temperature_c": 74.96374322090529,
+                "tire_wear_fraction": 0.07009755699316175
+              }
+            ],
+            "review_reasons": [
+              "scheduled_cadence"
+            ],
+            "schema_version": "pitgun.racing-controller-context/v1"
+          },
+          "payload_digest": "sha256:f57c38c478e1261ac7cd843fb1b3fd348ff4176ccfedced77da8c807fb31a850",
+          "schema_version": "pitgun.simulation-observation/v1"
+        },
+        "observation_digest": "sha256:9c8c714853ed76a9396e3893416336a1a1b3574c1e28a86b52f7f429d2f9bf0e"
+      }
+    },
+    {
+      "id": "completed-lap-3",
+      "native_parent": {
+        "allowed_tire_ids": [
+          "hard",
+          "medium",
+          "soft"
+        ],
+        "can_pit_next_lap": true,
+        "completed_laps": 3,
+        "context": {
+          "consultation_policy_digest": "sha256:6d2ab2be128ea9ec25e4f52fb39b4c068890ba521572bef37a253cdb88f3ef2a",
+          "measurement": {
+            "completed_lap_tire_id": "soft",
+            "end_at_us": 447631208,
+            "engine_temperature_c": 100.2667050260557,
+            "fuel_mass_kg": 96.67048337564124,
+            "lap": 3,
+            "lap_time_ms": 138242,
+            "state_phase": "after_lap_and_service",
+            "state_tire_id": "medium",
+            "tire_carcass_temperature_c": 70,
+            "tire_surface_temperature_c": 70,
+            "tire_wear_fraction": 0
+          },
+          "observed_at_us": 447631208,
+          "policy_digest": "sha256:9d7941d16dc200df3a515a0373be3334fc6dc9ebebc5605a7deec94a8d4e4b97",
+          "recent_laps": [
+            {
+              "completed_lap_tire_id": "soft",
+              "end_at_us": 147963275,
+              "engine_temperature_c": 100.08053805846974,
+              "fuel_mass_kg": 98.87402979771493,
+              "lap": 1,
+              "lap_time_ms": 147963,
+              "state_phase": "after_lap",
+              "state_tire_id": "soft",
+              "tire_carcass_temperature_c": 76.20934114411487,
+              "tire_surface_temperature_c": 71.10159262650541,
+              "tire_wear_fraction": 0.03619081243214806
+            },
+            {
+              "completed_lap_tire_id": "soft",
+              "end_at_us": 287389425,
+              "engine_temperature_c": 100.55158166679114,
+              "fuel_mass_kg": 97.77443944019107,
+              "lap": 2,
+              "lap_time_ms": 139426,
+              "state_phase": "after_lap",
+              "state_tire_id": "soft",
+              "tire_carcass_temperature_c": 81.04509937553726,
+              "tire_surface_temperature_c": 74.96374322090529,
+              "tire_wear_fraction": 0.07009755699316175
+            },
+            {
+              "completed_lap_tire_id": "soft",
+              "end_at_us": 447631208,
+              "engine_temperature_c": 100.2667050260557,
+              "fuel_mass_kg": 96.67048337564124,
+              "lap": 3,
+              "lap_time_ms": 138242,
+              "state_phase": "after_lap_and_service",
+              "state_tire_id": "medium",
+              "tire_carcass_temperature_c": 70,
+              "tire_surface_temperature_c": 70,
+              "tire_wear_fraction": 0
+            }
+          ],
+          "review_reasons": [
+            "scheduled_cadence"
+          ],
+          "schema_version": "pitgun.racing-controller-context/v1"
+        },
+        "cumulative_time_ms": 447631,
+        "decision_sequence": 2,
+        "domain": "racing",
+        "engine_temperature_c": 100.2667050260557,
+        "fuel_mass_kg": 96.67048337564124,
+        "last_lap_time_ms": 138242,
+        "next_lap_tire_id": "medium",
+        "player_id": "player",
+        "remaining_planned_pit_laps": [],
+        "run_digest": "sha256:e1404d1f9725c770eb8874ee1c09192baba5db161ab89a35ad5215e6d11d1b6e",
+        "strategy": {
+          "completed_lap_tire_id": "soft",
+          "remaining_stints": [
+            {
+              "from_lap": 4,
+              "through_lap": 5,
+              "tire_id": "medium"
+            }
+          ],
+          "schema_version": "pitgun.racing-strategy-observation/v1"
+        },
+        "tire_temperature_c": 70,
+        "tire_wear_fraction": 0,
+        "total_laps": 5,
+        "version": "pitgun.racing-control-prototype/v1",
+        "window": {
+          "deadline_at_us": 593712110,
+          "opened_at_us": 447631208,
+          "schema_version": "pitgun.racing-service-window/v1",
+          "service_at_us": 598712110,
+          "service_lap": 4
+        }
+      },
+      "native_parent_digest": "sha256:f0ec584bd3c80ef43d1578448cf4d994d6de7465590868f54ce32206b55645a9",
+      "context": {
+        "observation": {
+          "metadata": {
+            "clock": {
+              "epoch": 0,
+              "kind": "logical-fixed-step",
+              "tick_denominator": 1,
+              "tick_numerator_us": 1
+            },
+            "coverage": {
+              "end_tick": 447631208,
+              "start_tick": 147963275
+            },
+            "execution_id": "019b0000-0000-7000-8000-000000000001",
+            "observed_through_tick": 447631208,
+            "payload_schema": {
+              "digest": "sha256:4845eb44d991c37ad95614882012b478a3c39cfd71d989e61356343d1dc32dbe",
+              "id": "racing-controller-context",
+              "version": "1.0.0"
+            },
+            "run_digest": "sha256:e1404d1f9725c770eb8874ee1c09192baba5db161ab89a35ad5215e6d11d1b6e",
+            "sequence": 2,
+            "source_records": [
+              "sha256:f0ec584bd3c80ef43d1578448cf4d994d6de7465590868f54ce32206b55645a9"
+            ],
+            "stream_id": "racing.player.consultations"
+          },
+          "payload": {
+            "consultation_policy_digest": "sha256:6d2ab2be128ea9ec25e4f52fb39b4c068890ba521572bef37a253cdb88f3ef2a",
+            "measurement": {
+              "completed_lap_tire_id": "soft",
+              "end_at_us": 447631208,
+              "engine_temperature_c": 100.2667050260557,
+              "fuel_mass_kg": 96.67048337564124,
+              "lap": 3,
+              "lap_time_ms": 138242,
+              "state_phase": "after_lap_and_service",
+              "state_tire_id": "medium",
+              "tire_carcass_temperature_c": 70,
+              "tire_surface_temperature_c": 70,
+              "tire_wear_fraction": 0
+            },
+            "observed_at_us": 447631208,
+            "policy_digest": "sha256:9d7941d16dc200df3a515a0373be3334fc6dc9ebebc5605a7deec94a8d4e4b97",
+            "recent_laps": [
+              {
+                "completed_lap_tire_id": "soft",
+                "end_at_us": 147963275,
+                "engine_temperature_c": 100.08053805846974,
+                "fuel_mass_kg": 98.87402979771493,
+                "lap": 1,
+                "lap_time_ms": 147963,
+                "state_phase": "after_lap",
+                "state_tire_id": "soft",
+                "tire_carcass_temperature_c": 76.20934114411487,
+                "tire_surface_temperature_c": 71.10159262650541,
+                "tire_wear_fraction": 0.03619081243214806
+              },
+              {
+                "completed_lap_tire_id": "soft",
+                "end_at_us": 287389425,
+                "engine_temperature_c": 100.55158166679114,
+                "fuel_mass_kg": 97.77443944019107,
+                "lap": 2,
+                "lap_time_ms": 139426,
+                "state_phase": "after_lap",
+                "state_tire_id": "soft",
+                "tire_carcass_temperature_c": 81.04509937553726,
+                "tire_surface_temperature_c": 74.96374322090529,
+                "tire_wear_fraction": 0.07009755699316175
+              },
+              {
+                "completed_lap_tire_id": "soft",
+                "end_at_us": 447631208,
+                "engine_temperature_c": 100.2667050260557,
+                "fuel_mass_kg": 96.67048337564124,
+                "lap": 3,
+                "lap_time_ms": 138242,
+                "state_phase": "after_lap_and_service",
+                "state_tire_id": "medium",
+                "tire_carcass_temperature_c": 70,
+                "tire_surface_temperature_c": 70,
+                "tire_wear_fraction": 0
+              }
+            ],
+            "review_reasons": [
+              "scheduled_cadence"
+            ],
+            "schema_version": "pitgun.racing-controller-context/v1"
+          },
+          "payload_digest": "sha256:912e1f8906a7d3787ce6c1745c7a860a43baaa4811b928f6f8337434e1e4243f",
+          "schema_version": "pitgun.simulation-observation/v1"
+        },
+        "observation_digest": "sha256:1fc2f2d46668a9a8d6d8739f7c66b20c1319f3fb8d763566fa0cff80dd3d46f2"
+      }
+    },
+    {
+      "id": "completed-lap-4",
+      "native_parent": {
+        "allowed_tire_ids": [
+          "hard",
+          "medium",
+          "soft"
+        ],
+        "can_pit_next_lap": false,
+        "completed_laps": 4,
+        "context": {
+          "consultation_policy_digest": "sha256:6d2ab2be128ea9ec25e4f52fb39b4c068890ba521572bef37a253cdb88f3ef2a",
+          "measurement": {
+            "completed_lap_tire_id": "medium",
+            "end_at_us": 598712110,
+            "engine_temperature_c": 100.05698563040035,
+            "fuel_mass_kg": 95.54973367803944,
+            "lap": 4,
+            "lap_time_ms": 151081,
+            "state_phase": "after_lap",
+            "state_tire_id": "medium",
+            "tire_carcass_temperature_c": 75.53244607778332,
+            "tire_surface_temperature_c": 70.81939099892584,
+            "tire_wear_fraction": 0.026626246702859506
+          },
+          "observed_at_us": 598712110,
+          "policy_digest": "sha256:9d7941d16dc200df3a515a0373be3334fc6dc9ebebc5605a7deec94a8d4e4b97",
+          "recent_laps": [
+            {
+              "completed_lap_tire_id": "soft",
+              "end_at_us": 287389425,
+              "engine_temperature_c": 100.55158166679114,
+              "fuel_mass_kg": 97.77443944019107,
+              "lap": 2,
+              "lap_time_ms": 139426,
+              "state_phase": "after_lap",
+              "state_tire_id": "soft",
+              "tire_carcass_temperature_c": 81.04509937553726,
+              "tire_surface_temperature_c": 74.96374322090529,
+              "tire_wear_fraction": 0.07009755699316175
+            },
+            {
+              "completed_lap_tire_id": "soft",
+              "end_at_us": 447631208,
+              "engine_temperature_c": 100.2667050260557,
+              "fuel_mass_kg": 96.67048337564124,
+              "lap": 3,
+              "lap_time_ms": 138242,
+              "state_phase": "after_lap_and_service",
+              "state_tire_id": "medium",
+              "tire_carcass_temperature_c": 70,
+              "tire_surface_temperature_c": 70,
+              "tire_wear_fraction": 0
+            },
+            {
+              "completed_lap_tire_id": "medium",
+              "end_at_us": 598712110,
+              "engine_temperature_c": 100.05698563040035,
+              "fuel_mass_kg": 95.54973367803944,
+              "lap": 4,
+              "lap_time_ms": 151081,
+              "state_phase": "after_lap",
+              "state_tire_id": "medium",
+              "tire_carcass_temperature_c": 75.53244607778332,
+              "tire_surface_temperature_c": 70.81939099892584,
+              "tire_wear_fraction": 0.026626246702859506
+            }
+          ],
+          "review_reasons": [
+            "scheduled_cadence"
+          ],
+          "schema_version": "pitgun.racing-controller-context/v1"
+        },
+        "cumulative_time_ms": 598712,
+        "decision_sequence": 3,
+        "domain": "racing",
+        "engine_temperature_c": 100.05698563040035,
+        "fuel_mass_kg": 95.54973367803944,
+        "last_lap_time_ms": 151081,
+        "next_lap_tire_id": "medium",
+        "player_id": "player",
+        "remaining_planned_pit_laps": [],
+        "run_digest": "sha256:e1404d1f9725c770eb8874ee1c09192baba5db161ab89a35ad5215e6d11d1b6e",
+        "strategy": {
+          "completed_lap_tire_id": "medium",
+          "remaining_stints": [
+            {
+              "from_lap": 5,
+              "through_lap": 5,
+              "tire_id": "medium"
+            }
+          ],
+          "schema_version": "pitgun.racing-strategy-observation/v1"
+        },
+        "tire_temperature_c": 70.81939099892584,
+        "tire_wear_fraction": 0.026626246702859506,
+        "total_laps": 5,
+        "version": "pitgun.racing-control-prototype/v1",
+        "window": {
+          "deadline_at_us": 736270475,
+          "opened_at_us": 598712110,
+          "schema_version": "pitgun.racing-service-window/v1",
+          "service_at_us": 741270475,
+          "service_lap": 5
+        }
+      },
+      "native_parent_digest": "sha256:ef29e923770747f5dd4ef6cdd106b792ced32fae69248346e53461339708f8f3",
+      "context": {
+        "observation": {
+          "metadata": {
+            "clock": {
+              "epoch": 0,
+              "kind": "logical-fixed-step",
+              "tick_denominator": 1,
+              "tick_numerator_us": 1
+            },
+            "coverage": {
+              "end_tick": 598712110,
+              "start_tick": 287389425
+            },
+            "execution_id": "019b0000-0000-7000-8000-000000000001",
+            "observed_through_tick": 598712110,
+            "payload_schema": {
+              "digest": "sha256:4845eb44d991c37ad95614882012b478a3c39cfd71d989e61356343d1dc32dbe",
+              "id": "racing-controller-context",
+              "version": "1.0.0"
+            },
+            "run_digest": "sha256:e1404d1f9725c770eb8874ee1c09192baba5db161ab89a35ad5215e6d11d1b6e",
+            "sequence": 3,
+            "source_records": [
+              "sha256:ef29e923770747f5dd4ef6cdd106b792ced32fae69248346e53461339708f8f3"
+            ],
+            "stream_id": "racing.player.consultations"
+          },
+          "payload": {
+            "consultation_policy_digest": "sha256:6d2ab2be128ea9ec25e4f52fb39b4c068890ba521572bef37a253cdb88f3ef2a",
+            "measurement": {
+              "completed_lap_tire_id": "medium",
+              "end_at_us": 598712110,
+              "engine_temperature_c": 100.05698563040035,
+              "fuel_mass_kg": 95.54973367803944,
+              "lap": 4,
+              "lap_time_ms": 151081,
+              "state_phase": "after_lap",
+              "state_tire_id": "medium",
+              "tire_carcass_temperature_c": 75.53244607778332,
+              "tire_surface_temperature_c": 70.81939099892584,
+              "tire_wear_fraction": 0.026626246702859506
+            },
+            "observed_at_us": 598712110,
+            "policy_digest": "sha256:9d7941d16dc200df3a515a0373be3334fc6dc9ebebc5605a7deec94a8d4e4b97",
+            "recent_laps": [
+              {
+                "completed_lap_tire_id": "soft",
+                "end_at_us": 287389425,
+                "engine_temperature_c": 100.55158166679114,
+                "fuel_mass_kg": 97.77443944019107,
+                "lap": 2,
+                "lap_time_ms": 139426,
+                "state_phase": "after_lap",
+                "state_tire_id": "soft",
+                "tire_carcass_temperature_c": 81.04509937553726,
+                "tire_surface_temperature_c": 74.96374322090529,
+                "tire_wear_fraction": 0.07009755699316175
+              },
+              {
+                "completed_lap_tire_id": "soft",
+                "end_at_us": 447631208,
+                "engine_temperature_c": 100.2667050260557,
+                "fuel_mass_kg": 96.67048337564124,
+                "lap": 3,
+                "lap_time_ms": 138242,
+                "state_phase": "after_lap_and_service",
+                "state_tire_id": "medium",
+                "tire_carcass_temperature_c": 70,
+                "tire_surface_temperature_c": 70,
+                "tire_wear_fraction": 0
+              },
+              {
+                "completed_lap_tire_id": "medium",
+                "end_at_us": 598712110,
+                "engine_temperature_c": 100.05698563040035,
+                "fuel_mass_kg": 95.54973367803944,
+                "lap": 4,
+                "lap_time_ms": 151081,
+                "state_phase": "after_lap",
+                "state_tire_id": "medium",
+                "tire_carcass_temperature_c": 75.53244607778332,
+                "tire_surface_temperature_c": 70.81939099892584,
+                "tire_wear_fraction": 0.026626246702859506
+              }
+            ],
+            "review_reasons": [
+              "scheduled_cadence"
+            ],
+            "schema_version": "pitgun.racing-controller-context/v1"
+          },
+          "payload_digest": "sha256:37f0bfdc804606e721d9dc3748b47890d5c9ff6d4a9f20f0035aac93cf81db7e",
+          "schema_version": "pitgun.simulation-observation/v1"
+        },
+        "observation_digest": "sha256:989f491860e075c9ba62538e91ecdd43de508825c9f87f85461c0ad97bfc93cc"
+      }
+    }
+  ]
+}

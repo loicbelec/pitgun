@@ -138,6 +138,12 @@ remain in the private operator directory. Provider/remote-service calls: 0.
 
 ## Remaining gates
 
+9 December: the [shared observation envelope](SIMULATION_OBSERVATION_V1.md), native/WASM
+passive and pending-consultation views, portable Racing vectors and experimental
+Engineer-v3 schema are implemented locally. They reuse this context without
+changing its existing bytes or the physical model. Their separate qualification
+is recorded in `experiments/controller_context_v1/observation-acceptance-2026-12-09.json`.
+
 - Engineer observation v3 projection, strict clients and portable artifact export;
   these native context schemas are not yet a provider request accepted by the game.
 - Local Ollama/Pit Wall connection with real playback-clock eligibility, durable

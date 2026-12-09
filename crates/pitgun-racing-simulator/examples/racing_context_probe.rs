@@ -21,6 +21,10 @@ fn main() -> Result<(), String> {
         .ok_or("Pass an explicitly prepared local input JSON file")?;
     let input: Input = serde_json::from_slice(&std::fs::read(file).map_err(|e| e.to_string())?)
         .map_err(|e| e.to_string())?;
+    // Fixed local fixture identity, never an Authority-issued execution claim.
+    let execution_id = "019b0000-0000-7000-8000-000000000001"
+        .parse()
+        .map_err(|e: pitgun_contract::RunContractError| e.to_string())?;
     let request: RunRaceRequest =
         serde_json::from_str(&input.request_json).map_err(|e| e.to_string())?;
     let catalog = RacingCatalogSnapshot::from_bundle_json(&input.catalog_bundle_json)
@@ -37,6 +41,8 @@ fn main() -> Result<(), String> {
     )?;
     let mut contexts = vec![];
     let mut boundaries = vec![];
+    let mut observations = vec![];
+    let mut consultation_observations = vec![];
     let output;
     loop {
         let next = session.advance()?;
@@ -45,10 +51,16 @@ fn main() -> Result<(), String> {
                 old.measurement.lap != context.measurement.lap
             })
         {
+            observations.push(
+                session
+                    .latest_simulation_observation(execution_id)?
+                    .ok_or("missing shared observation")?,
+            );
             contexts.push(context);
         }
         match next {
             ControlStep::AwaitingDecision(observation) => {
+                consultation_observations.push(observation.simulation_observation(execution_id)?);
                 boundaries.push((*observation).clone());
                 session.propose(Proposal::for_observation(
                     &observation,
@@ -92,7 +104,7 @@ fn main() -> Result<(), String> {
         json!({"output":evidence.output,"telemetry_summary":evidence.telemetry_summary});
     println!(
         "{}",
-        json!({"scope":"Local candidate, no service authorization or provider calls","contexts":contexts,"boundaries":boundaries,"native_full_result_digest":digest,"native_evidence":native_evidence,"native_replay_matches":true,"applied":applied})
+        json!({"scope":"Local candidate, no service authorization or provider calls","contexts":contexts,"boundaries":boundaries,"observations":observations,"consultation_observations":consultation_observations,"native_full_result_digest":digest,"native_evidence":native_evidence,"native_replay_matches":true,"applied":applied})
     );
     Ok(())
 }

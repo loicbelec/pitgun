@@ -54,6 +54,19 @@ fn context_reads_are_passive_and_every_lap_facts_do_not_require_every_lap_consul
             .unwrap()
     };
     assert!(read()["context"].is_null());
+    let execution = "019b0000-0000-7000-8000-000000000001";
+    let shared = || {
+        serde_json::from_str::<Value>(&read_experimental_controlled_racing_observation_json(
+            handle,
+            execution.into(),
+        ))
+        .unwrap()
+    };
+    assert!(shared()["observation"].is_null());
+    assert!(
+        read_experimental_controlled_racing_observation_json(handle, "not-an-execution".into())
+            .contains("error")
+    );
     let mut laps = std::collections::BTreeSet::new();
     let mut decisions = vec![];
     loop {
@@ -63,6 +76,9 @@ fn context_reads_are_passive_and_every_lap_facts_do_not_require_every_lap_consul
         let first = read();
         assert_eq!(read(), first);
         if first["context"].is_object() {
+            let common = shared();
+            assert_eq!(common, shared());
+            assert_eq!(common["observation"]["payload"], first["context"]);
             assert!(
                 first["context_digest"]
                     .as_str()
@@ -72,6 +88,18 @@ fn context_reads_are_passive_and_every_lap_facts_do_not_require_every_lap_consul
             laps.insert(first["context"]["measurement"]["lap"].as_u64().unwrap());
         }
         if r["kind"] == "decision" {
+            let projected: Value = serde_json::from_str(
+                &read_experimental_controlled_racing_consultation_json(handle, execution.into()),
+            )
+            .unwrap();
+            assert_eq!(
+                projected["observation"]["metadata"]["source_records"][0],
+                r["observation_digest"]
+            );
+            assert_eq!(
+                projected["observation"]["payload"],
+                r["observation"]["context"]
+            );
             decisions.push(r["observation"]["completed_laps"].as_u64().unwrap());
             assert_eq!(
                 first["context"]["measurement"],

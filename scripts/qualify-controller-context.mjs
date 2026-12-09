@@ -27,6 +27,7 @@ const resources=await Promise.all(simulation.resources.map(async resource=>({pat
 const catalogBundleJson=JSON.stringify({manifest:JSON.stringify(manifest),release_identity:JSON.stringify(release),simulation_index:JSON.stringify(simulation),presentation_index:JSON.stringify(presentation),resources});
 const authored=JSON.parse(await fs.readFile(path.join(root,'experiments/qualified_career_v1/native-reference-v1.json'),'utf8')).vectors[0].request;
 const records=[];let legacyInput;
+const executionId='019b0000-0000-7000-8000-000000000001'; // local fixture only
 const save=(name,value)=>fs.writeFile(path.join(out,name),JSON.stringify(value,null,2)+'\n',{flag:'wx'});
 for(const scenario of [
  {id:'events-only',interval:null,planned:false,pit:true,expected:[]},
@@ -53,14 +54,19 @@ for(const scenario of [
  await save(scenario.id+'-native.json',native);
  assert.equal(native.native_replay_matches,true);
  const start=parse(module.start_experimental_controlled_racing_session_json(input.requestJson,input.catalogBundleJson,input.timelineJson,input.configJson));
- const contexts=[],boundaries=[];let completion;
+ const contexts=[],boundaries=[],observations=[],consultationObservations=[],consultationEnvelopes=[];let completion;
  const current=()=>parse(module.read_experimental_controlled_racing_context_json(start.handle));
+ const shared=()=>parse(module.read_experimental_controlled_racing_observation_json(start.handle,executionId));
  assert.equal(current().context,null);
+ assert.equal(shared().observation,null);
  try {
   for(let pulls=0;pulls<10000;pulls++) {
    const step=parse(module.pull_experimental_controlled_racing_replay_json(start.handle));
    const read=current();assert.deepEqual(current(),read);
-   if(read.context&&contexts.at(-1)?.measurement.lap!==read.context.measurement.lap)contexts.push(read.context);
+   if(read.context&&contexts.at(-1)?.measurement.lap!==read.context.measurement.lap){
+    contexts.push(read.context);const value=shared();assert.deepEqual(shared(),value);
+    assert.deepEqual(value.observation.payload,read.context);observations.push(value.observation);
+   }
    if(read.context) {
     assert.ok(read.context.recent_laps.length<=3);
     assert.ok(read.context.recent_laps.every(row=>row.end_at_us<=read.context.observed_at_us&&row.lap<=read.context.measurement.lap));
@@ -68,6 +74,10 @@ for(const scenario of [
    }
    if(step.kind==='decision') {
     const o=step.observation;boundaries.push(o);
+    const projected=parse(module.read_experimental_controlled_racing_consultation_json(start.handle,executionId));
+    assert.deepEqual(projected.observation.metadata.source_records,[step.observation_digest]);
+    consultationObservations.push(projected.observation);
+    consultationEnvelopes.push(projected);
     assert.deepEqual(parse(module.pull_experimental_controlled_racing_replay_json(start.handle)),step);
     assert.deepEqual(current(),read);
     assert.equal(o.context.measurement.lap,o.completed_laps);
@@ -86,6 +96,8 @@ for(const scenario of [
  // histories and full observation bindings, not merely rounded display labels.
  assert.deepEqual(contexts,native.contexts);
  assert.deepEqual(boundaries,native.boundaries);
+ assert.deepEqual(observations,native.observations);
+ assert.deepEqual(consultationObservations,native.consultation_observations);
  assert.ok(completion.native_evidence?.output?.standings?.length===10,'Compact replay must return actual governed evidence');
  assert.ok(completion.native_evidence.telemetry_summary,'Compact replay must retain its telemetry summary');
  assert.deepEqual(completion.native_evidence,native.native_evidence,'Governed native/WASM evidence must match, not absent presentation fields');
@@ -96,8 +108,8 @@ for(const scenario of [
   assert.equal(after.state_phase,'after_lap_and_service');assert.equal(after.tire_wear_fraction,0);
  }
  if(scenario.planned)assert.deepEqual(boundaries[0].context.review_reasons,['scheduled_cadence','planned_stop_review']);
- const report={id:scenario.id,contexts,consultedAfterLaps:boundaries.map(o=>o.completed_laps),
-  contextValuesExactNativeWasm:true,observationBindingsExactNativeWasm:true,nativeReplayMatches:true,
+ const report={id:scenario.id,contexts,observations,consultationEnvelopes,consultedAfterLaps:boundaries.map(o=>o.completed_laps),
+  contextValuesExactNativeWasm:true,observationBindingsExactNativeWasm:true,sharedEnvelopeExactNativeWasm:true,nativeReplayMatches:true,
   nativeFullResultDigest:native.native_full_result_digest,projectedEvidence:completion.native_evidence,
   projectedEvidenceDigest:hash(JSON.stringify(completion.native_evidence)),governedEvidenceExactNativeWasm:true,
   maxContextBytes:Math.max(...contexts.map(c=>Buffer.byteLength(JSON.stringify(c))))};

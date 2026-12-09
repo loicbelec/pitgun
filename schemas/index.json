@@ -246,6 +246,37 @@
         "crates/pitgun-racing-simulator/src/control_prototype/context.rs",
         "crates/pitgun-racing-simulator/src/control_prototype/context_tests.rs"
       ]
+    },
+    {
+      "id": "https://schemas.pitgun.io/simulation-observation/v1.json",
+      "path": "simulation-observation/v1.json",
+      "kind": "json-schema",
+      "lifecycle": "experimental",
+      "owner": "pitgun-contract",
+      "evidence": [
+        "crates/pitgun-contract/src/observation.rs"
+      ]
+    },
+    {
+      "id": "https://schemas.pitgun.io/racing-controller-observation/v1.json",
+      "path": "racing-controller-observation/v1.json",
+      "kind": "json-schema",
+      "lifecycle": "experimental",
+      "owner": "racing-controller-adapter",
+      "evidence": [
+        "crates/pitgun-racing-simulator/src/control_prototype/observation.rs"
+      ]
+    },
+    {
+      "id": "https://schemas.pitgun.io/racing-engineer-observation/v3.json",
+      "path": "racing-engineer-observation/v3.json",
+      "kind": "json-schema",
+      "lifecycle": "experimental",
+      "owner": "racing-controller-adapter",
+      "evidence": [
+        "docs/SIMULATION_OBSERVATION_V1.md",
+        "crates/pitgun-racing-simulator/src/control_prototype/observation.rs"
+      ]
     }
   ]
 }

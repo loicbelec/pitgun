@@ -52,6 +52,64 @@ pub fn read_experimental_controlled_racing_context_json(handle: u32) -> String {
     })
 }
 
+/// Experimental shared envelope for a passive read. The supplied UUID is a host
+/// binding, not a new authorization. Returns null before the first committed lap.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn read_experimental_controlled_racing_observation_json(
+    handle: u32,
+    execution_id: String,
+) -> String {
+    let execution_id = match execution_id.parse::<pitgun_contract::ExecutionId>() {
+        Ok(id) => id,
+        Err(e) => return json_error(&e.to_string()),
+    };
+    SESSIONS.with(|sessions| {
+        let sessions = sessions.borrow();
+        let Some(session) = sessions.get(&handle) else {
+            return json_error("unknown control handle");
+        };
+        match session.engine.latest_simulation_observation(execution_id) {
+            Ok(observation) => match observation.as_ref().map(|o| o.digest()).transpose() {
+                Ok(digest) => {
+                    serde_json::json!({"observation":observation,"observation_digest":digest})
+                        .to_string()
+                }
+                Err(e) => json_error(&e.to_string()),
+            },
+            Err(e) => json_error(&e),
+        }
+    })
+}
+
+/// Read the already pending native consultation. No pull, input deserialization,
+/// controller permission or future prefix is introduced by this view.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn read_experimental_controlled_racing_consultation_json(
+    handle: u32,
+    execution_id: String,
+) -> String {
+    let execution_id = match execution_id.parse::<pitgun_contract::ExecutionId>() {
+        Ok(id) => id,
+        Err(e) => return json_error(&e.to_string()),
+    };
+    SESSIONS.with(|sessions| {
+        let sessions = sessions.borrow();
+        let Some(session) = sessions.get(&handle) else {
+            return json_error("unknown control handle");
+        };
+        match session.engine.pending_simulation_observation(execution_id) {
+            Ok(observation) => match observation.as_ref().map(|o| o.digest()).transpose() {
+                Ok(digest) => {
+                    serde_json::json!({"observation":observation,"observation_digest":digest})
+                        .to_string()
+                }
+                Err(e) => json_error(&e.to_string()),
+            },
+            Err(e) => json_error(&e),
+        }
+    })
+}
+
 /// Serialize the borrowed native batch directly. A serde_json::Value would
 /// materialize every telemetry scalar again before encoding the same JSON.
 #[derive(Serialize)]

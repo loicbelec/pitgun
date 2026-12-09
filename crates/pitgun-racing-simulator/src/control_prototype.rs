@@ -5,6 +5,7 @@
 //! no clock, provider, network, renderer or access to a competitor's future.
 
 mod context;
+mod observation;
 mod relevance;
 use context::ContextHistory;
 pub use context::{
@@ -12,6 +13,7 @@ pub use context::{
     ControllerContext, ControllerContextPolicy, ControllerContextPolicyVersion,
     ControllerContextVersion, ControllerLapFact, ControllerStatePhase,
 };
+pub use observation::racing_context_schema_identity;
 use relevance::RivalPitFilter;
 pub use relevance::{RivalPitEpisode, RivalPitEvidence, RivalPitPolicy, RivalPitPolicyVersion};
 

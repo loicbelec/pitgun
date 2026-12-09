@@ -37,7 +37,9 @@ pub use controlled_stream::{
     propose_experimental_controlled_racing_session_json,
     pull_experimental_controlled_racing_replay_json,
     pull_experimental_controlled_racing_session_json,
+    read_experimental_controlled_racing_consultation_json,
     read_experimental_controlled_racing_context_json,
+    read_experimental_controlled_racing_observation_json,
     release_experimental_controlled_racing_session_json,
     start_experimental_controlled_racing_session_json,
 };
