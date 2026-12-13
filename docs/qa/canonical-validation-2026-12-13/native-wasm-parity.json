@@ -1,0 +1,448 @@
+{
+  "passed": true,
+  "scope": "Two fresh Node/WASM processes, prepared retained Monza53 fixture; equal full native RaceOutput canonical digest includes canonical final telemetry, not merely result projection. Separate from browser RSS and signed five-lap qualification.",
+  "reference": {
+    "passed": true,
+    "runtime": "sha256:f22314c7e3f5dde8f8e126cbc76fea3b4f3083c27d8e9b7c0055eefe988e6535",
+    "fixtureRequestDigest": "sha256:049f10d25eef352080c29f15b92403a64a4c3f147373a28324eb4d9f9154c67a",
+    "scope": "Actual Monza53 prepared retained native-reference request with keep-plan decisions; full presentation then native canonical-result digest, separate from browser profiling and signed-service tests.",
+    "cars": 10,
+    "decisions": 1,
+    "canonicalResultDigest": "sha256:c8c9590a8c4e8c60d9846e0364da9741affb786a2f2004c4011186ad66476e2d",
+    "nativeEvidence": {
+      "output": {
+        "player_lap_times_ms": [
+          147963,
+          139426,
+          138078,
+          137187,
+          136430,
+          135913,
+          135509,
+          135238,
+          135053,
+          134892,
+          134790,
+          134717,
+          134656,
+          134667,
+          134649,
+          134682,
+          134727,
+          134772,
+          134825,
+          134922,
+          135011,
+          135135,
+          135282,
+          135476,
+          135648,
+          157976,
+          150290,
+          142438,
+          140670,
+          139381,
+          138403,
+          137688,
+          137551,
+          137119,
+          136792,
+          136540,
+          136319,
+          136169,
+          136023,
+          135945,
+          135833,
+          135782,
+          135706,
+          135707,
+          135682,
+          136468,
+          135696,
+          135702,
+          135717,
+          135751,
+          135785,
+          135819,
+          135421
+        ],
+        "player_pit_laps": [
+          26
+        ],
+        "schema_version": "pitgun.racing-output/v1",
+        "standings": [
+          {
+            "best_lap_ms": 134047,
+            "competitor_id": "franz_hermann",
+            "gap_to_leader_ms": 0,
+            "laps_completed": 53,
+            "position": 1,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7225861
+          },
+          {
+            "best_lap_ms": 133942,
+            "competitor_id": "charles_leclair",
+            "gap_to_leader_ms": 1303,
+            "laps_completed": 53,
+            "position": 2,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7227164
+          },
+          {
+            "best_lap_ms": 134417,
+            "competitor_id": "smooth_operator",
+            "gap_to_leader_ms": 19053,
+            "laps_completed": 53,
+            "position": 3,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7244914
+          },
+          {
+            "best_lap_ms": 134447,
+            "competitor_id": "luis_amilton",
+            "gap_to_leader_ms": 23819,
+            "laps_completed": 53,
+            "position": 4,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7249680
+          },
+          {
+            "best_lap_ms": 134524,
+            "competitor_id": "isa_kadjar",
+            "gap_to_leader_ms": 27381,
+            "laps_completed": 53,
+            "position": 5,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7253242
+          },
+          {
+            "best_lap_ms": 134711,
+            "competitor_id": "battery_voltas",
+            "gap_to_leader_ms": 35665,
+            "laps_completed": 53,
+            "position": 6,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7261526
+          },
+          {
+            "best_lap_ms": 134649,
+            "competitor_id": "player",
+            "gap_to_leader_ms": 38160,
+            "laps_completed": 53,
+            "position": 7,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7264021
+          },
+          {
+            "best_lap_ms": 134738,
+            "competitor_id": "daniel_enchantier",
+            "gap_to_leader_ms": 39284,
+            "laps_completed": 53,
+            "position": 8,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7265145
+          },
+          {
+            "best_lap_ms": 134786,
+            "competitor_id": "pedro_gaseoso",
+            "gap_to_leader_ms": 50672,
+            "laps_completed": 53,
+            "position": 9,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7276533
+          },
+          {
+            "best_lap_ms": 135513,
+            "competitor_id": "goat_tifi",
+            "gap_to_leader_ms": 95915,
+            "laps_completed": 53,
+            "position": 10,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7321776
+          }
+        ],
+        "total_time_ms": 7225861
+      },
+      "telemetry_summary": {
+        "batch_count": 568,
+        "dropped_frame_count": 0,
+        "event_count": 0,
+        "first_sequence": 0,
+        "first_timestamp_us": 0,
+        "frame_count": 36321,
+        "last_sequence": 36320,
+        "last_timestamp_us": 7264000000,
+        "parameter_ids": [
+          5000,
+          5001,
+          5002,
+          5003,
+          5004,
+          5005,
+          5006,
+          5007,
+          5010,
+          5011,
+          5012,
+          5013,
+          5015,
+          5016,
+          5100,
+          5101,
+          5102,
+          5103,
+          5104,
+          5105,
+          5106,
+          5107,
+          5108,
+          5109
+        ],
+        "schema_version": "pitgun.telemetry-summary/v1"
+      }
+    }
+  },
+  "candidate": {
+    "passed": true,
+    "runtime": "sha256:5f892ea13fcfc2a668c4f09fc0b3c47b40c369e92a033b759748d108e080436a",
+    "fixtureRequestDigest": "sha256:049f10d25eef352080c29f15b92403a64a4c3f147373a28324eb4d9f9154c67a",
+    "scope": "Actual Monza53 prepared retained native-reference request with keep-plan decisions; full presentation then native canonical-result digest, separate from browser profiling and signed-service tests.",
+    "cars": 10,
+    "decisions": 1,
+    "canonicalResultDigest": "sha256:c8c9590a8c4e8c60d9846e0364da9741affb786a2f2004c4011186ad66476e2d",
+    "nativeEvidence": {
+      "output": {
+        "player_lap_times_ms": [
+          147963,
+          139426,
+          138078,
+          137187,
+          136430,
+          135913,
+          135509,
+          135238,
+          135053,
+          134892,
+          134790,
+          134717,
+          134656,
+          134667,
+          134649,
+          134682,
+          134727,
+          134772,
+          134825,
+          134922,
+          135011,
+          135135,
+          135282,
+          135476,
+          135648,
+          157976,
+          150290,
+          142438,
+          140670,
+          139381,
+          138403,
+          137688,
+          137551,
+          137119,
+          136792,
+          136540,
+          136319,
+          136169,
+          136023,
+          135945,
+          135833,
+          135782,
+          135706,
+          135707,
+          135682,
+          136468,
+          135696,
+          135702,
+          135717,
+          135751,
+          135785,
+          135819,
+          135421
+        ],
+        "player_pit_laps": [
+          26
+        ],
+        "schema_version": "pitgun.racing-output/v1",
+        "standings": [
+          {
+            "best_lap_ms": 134047,
+            "competitor_id": "franz_hermann",
+            "gap_to_leader_ms": 0,
+            "laps_completed": 53,
+            "position": 1,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7225861
+          },
+          {
+            "best_lap_ms": 133942,
+            "competitor_id": "charles_leclair",
+            "gap_to_leader_ms": 1303,
+            "laps_completed": 53,
+            "position": 2,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7227164
+          },
+          {
+            "best_lap_ms": 134417,
+            "competitor_id": "smooth_operator",
+            "gap_to_leader_ms": 19053,
+            "laps_completed": 53,
+            "position": 3,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7244914
+          },
+          {
+            "best_lap_ms": 134447,
+            "competitor_id": "luis_amilton",
+            "gap_to_leader_ms": 23819,
+            "laps_completed": 53,
+            "position": 4,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7249680
+          },
+          {
+            "best_lap_ms": 134524,
+            "competitor_id": "isa_kadjar",
+            "gap_to_leader_ms": 27381,
+            "laps_completed": 53,
+            "position": 5,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7253242
+          },
+          {
+            "best_lap_ms": 134711,
+            "competitor_id": "battery_voltas",
+            "gap_to_leader_ms": 35665,
+            "laps_completed": 53,
+            "position": 6,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7261526
+          },
+          {
+            "best_lap_ms": 134649,
+            "competitor_id": "player",
+            "gap_to_leader_ms": 38160,
+            "laps_completed": 53,
+            "position": 7,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7264021
+          },
+          {
+            "best_lap_ms": 134738,
+            "competitor_id": "daniel_enchantier",
+            "gap_to_leader_ms": 39284,
+            "laps_completed": 53,
+            "position": 8,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7265145
+          },
+          {
+            "best_lap_ms": 134786,
+            "competitor_id": "pedro_gaseoso",
+            "gap_to_leader_ms": 50672,
+            "laps_completed": 53,
+            "position": 9,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7276533
+          },
+          {
+            "best_lap_ms": 135513,
+            "competitor_id": "goat_tifi",
+            "gap_to_leader_ms": 95915,
+            "laps_completed": 53,
+            "position": 10,
+            "status": {
+              "type": "finished"
+            },
+            "total_time_ms": 7321776
+          }
+        ],
+        "total_time_ms": 7225861
+      },
+      "telemetry_summary": {
+        "batch_count": 568,
+        "dropped_frame_count": 0,
+        "event_count": 0,
+        "first_sequence": 0,
+        "first_timestamp_us": 0,
+        "frame_count": 36321,
+        "last_sequence": 36320,
+        "last_timestamp_us": 7264000000,
+        "parameter_ids": [
+          5000,
+          5001,
+          5002,
+          5003,
+          5004,
+          5005,
+          5006,
+          5007,
+          5010,
+          5011,
+          5012,
+          5013,
+          5015,
+          5016,
+          5100,
+          5101,
+          5102,
+          5103,
+          5104,
+          5105,
+          5106,
+          5107,
+          5108,
+          5109
+        ],
+        "schema_version": "pitgun.telemetry-summary/v1"
+      }
+    }
+  }
+}
