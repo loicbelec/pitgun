@@ -1,0 +1,126 @@
+{
+  "passed": true,
+  "scope": "Post-measurement healthy-path confirmation after completing wrapper/native capability checks; not another before/after memory pair. Same five requests/results and full canonical RACE digest as reference-a.",
+  "nativeCanonicalDigest": "sha256:dce3f43e42d379853843d7554b30b44ac788f395c962018f5b38d1fd0ab2396b",
+  "frames": 37278,
+  "terminalTransport": {
+    "expectedParts": 583,
+    "parts": 583,
+    "frames": 37278,
+    "maxFrames": 64
+  },
+  "exceptions": 0,
+  "foreignRequests": 0,
+  "runtime": {
+    "artifactDigest": "sha256:e3f3899af60edeb443118ced77911deb52027804d992f94a1504a1b5386b7a32",
+    "bindingsDigest": "sha256:33db24c251e6b586db1da599cb578b3306ea51df4f60b13c8565083005e7109d",
+    "sourceCommit": "5616c20137dad88800c2dad0ef988d25eb5dc201"
+  },
+  "compiledBuild": [
+    {
+      "path": "assets/App-w0HI32WH.js",
+      "bytes": 35088,
+      "digest": "sha256:d097ebf54cd11d0670dd630335d21763a5e3649732963103acd368b7634c5f2a"
+    },
+    {
+      "path": "assets/InfoPanelModal-BdeAgehp.css",
+      "bytes": 7189,
+      "digest": "sha256:6d6db4d2e87c29bf9fa6d3dd94910e3938b235c90eb0120b4461d0b0068a86b2"
+    },
+    {
+      "path": "assets/InfoPanelModal-C24bgWJQ.js",
+      "bytes": 696465,
+      "digest": "sha256:da56ffcb1979b1037eb829ba2fa76c970048c06c613b5d1c682adfb97a31fe18"
+    },
+    {
+      "path": "assets/RacingTrackSceneCanvas-D_4Va_Bd.js",
+      "bytes": 913188,
+      "digest": "sha256:908b1b5090cf7493d0f63f690e25b32a60045e23c5ab58a01fbc62dfdeb1d515"
+    },
+    {
+      "path": "assets/SeasonCareer-DNZ9izKr.css",
+      "bytes": 3157,
+      "digest": "sha256:0b5d649b631a8296c881ffa429723745a38f160e38cd41d41a142f0490a19d81"
+    },
+    {
+      "path": "assets/SeasonCareer-UVrSaRh9.js",
+      "bytes": 65359,
+      "digest": "sha256:f74009124cfb286f3f9c9cd4c30f0045b299d583ee9a1ac68bc5c3a2a9f3a3a9"
+    },
+    {
+      "path": "assets/controlledRacing.worker-CuN28dnc.js",
+      "bytes": 93674,
+      "digest": "sha256:e8799967cc150c6e675125db08a693d07fe5a56738f4bfb6212b5cebe75cc926"
+    },
+    {
+      "path": "assets/fiveEraBindings-CIWNofCu.js",
+      "bytes": 18193,
+      "digest": "sha256:472a5bd0f6dcc63ab6a9af68cd7e1cb2a1a77d8338d8a68152a8af2d16efd64b"
+    },
+    {
+      "path": "assets/gp-memory-DTBZ5ZDr.js",
+      "bytes": 203169,
+      "digest": "sha256:3cf0bca4407aa91ef6bab85542bfbac0e94904d78de847ef79971aecd0f09b83"
+    },
+    {
+      "path": "assets/localRacing.worker-DeBr3shG.js",
+      "bytes": 94063,
+      "digest": "sha256:a9c6ec399d1685910430e66a5ffdc59e417f7e9b64ec87e77f48429889c54656"
+    },
+    {
+      "path": "assets/main-Bh3OtJwS.css",
+      "bytes": 92697,
+      "digest": "sha256:e5230d500de50c4c76f9e6d6dafb13038a5639a853379a9204cf6709d148633c"
+    },
+    {
+      "path": "assets/main-Di2Q5da7.js",
+      "bytes": 324166,
+      "digest": "sha256:c8617b5d815ab004deae0a00f0a0f6420a5fe0a343f3c81631bbe46dfa82e858"
+    },
+    {
+      "path": "assets/pitgun_racing_simulator-BqZGH3Vl.js",
+      "bytes": 11665,
+      "digest": "sha256:bfb5d93f8896dc64099838d77ee1af32c742c27a8f71d5e07f7448228405d9b9"
+    },
+    {
+      "path": "assets/pitgun_racing_simulator-dnxDgRBw.js",
+      "bytes": 13689,
+      "digest": "sha256:9a53643fb672adb8a2d5f23adbc00f2668e290b52aac910d33823752e06a67dc"
+    },
+    {
+      "path": "assets/pitgun_racing_simulator-iZpqO1Sy.js",
+      "bytes": 13039,
+      "digest": "sha256:ad18f037e3ded60320f6e0e1f51e4907dece15cef7bfdc6163d239696b387a5a"
+    },
+    {
+      "path": "assets/pitgun_racing_simulator_bg-jiYa1Vy8.wasm",
+      "bytes": 30081034,
+      "digest": "sha256:e3f3899af60edeb443118ced77911deb52027804d992f94a1504a1b5386b7a32"
+    },
+    {
+      "path": "assets/powerBindings-3ZbDtIht.js",
+      "bytes": 14692,
+      "digest": "sha256:e267b58be1f468e8c1fb7e95a749fbfba0270e18a360c4b73e132ca58e5462f6"
+    },
+    {
+      "path": "assets/qualifiedBindings-A7umkpu6.js",
+      "bytes": 16973,
+      "digest": "sha256:931826b737c126575271de84a479525fcfba6299f935769c0c736a0bb31f95c2"
+    },
+    {
+      "path": "assets/runtime-Enn3C8ro.js",
+      "bytes": 109376,
+      "digest": "sha256:f916398e0f496d030ce5505f0faaef55faa94827486c63687477b7032f0aa4c1"
+    },
+    {
+      "path": "assets/seasonReplayLoading.worker-DDy3YdlY.js",
+      "bytes": 86850,
+      "digest": "sha256:c889d1d15e18fb861f175cd7a594d774fa9b30ee43ab67de6433b73792d92299"
+    },
+    {
+      "path": "scripts/control/gp-memory.html",
+      "bytes": 376,
+      "digest": "sha256:2359f1c8f07933c6ff820bda67ea278df420db2bbd632f56d0a5594f4f82515d"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "passed": true,
+  "retainedRuntime": "sha256:5f892ea13fcfc2a668c4f09fc0b3c47b40c369e92a033b759748d108e080436a",
+  "candidate": {
+    "artifactDigest": "sha256:e3f3899af60edeb443118ced77911deb52027804d992f94a1504a1b5386b7a32",
+    "sourceCommit": "5616c20137dad88800c2dad0ef988d25eb5dc201"
+  },
+  "scope": "Two alternating compiled full-weekend pairs; exact requests, UI result projections and canonical native outputs; no signed services or hosted activation.",
+  "reports": [
+    {
+      "label": "reference-a",
+      "frames": 37278,
+      "resultDigest": "sha256:805e26c7a6b62c38e68953fb571ee1a7854a74d965f680ede86ab938474fedf1",
+      "nativeCanonicalDigest": "sha256:dce3f43e42d379853843d7554b30b44ac788f395c962018f5b38d1fd0ab2396b",
+      "nativeEvidenceEqual": true,
+      "raceAggregateRssPeakBytes": 3749576704,
+      "raceLargestRendererRssPeakBytes": 2968190976,
+      "completionWasmCapacityBytes": 902889472,
+      "terminalWasmCapacityBytes": 902889472,
+      "largestControlJsonChars": 97451496,
+      "hqAfterGc": {
+        "usedSize": 10651728,
+        "totalSize": 13385728,
+        "embedderHeapUsedSize": 7784576,
+        "backingStorageSize": 18563091
+      },
+      "foreignRequests": 0,
+      "exceptions": 0
+    },
+    {
+      "label": "stream-a",
+      "frames": 37278,
+      "resultDigest": "sha256:805e26c7a6b62c38e68953fb571ee1a7854a74d965f680ede86ab938474fedf1",
+      "nativeCanonicalDigest": "sha256:dce3f43e42d379853843d7554b30b44ac788f395c962018f5b38d1fd0ab2396b",
+      "terminalTransport": {
+        "expectedParts": 583,
+        "parts": 583,
+        "frames": 37278,
+        "maxFrames": 64
+      },
+      "nativeEvidenceEqual": true,
+      "raceAggregateRssPeakBytes": 3460759552,
+      "raceLargestRendererRssPeakBytes": 2680897536,
+      "completionWasmCapacityBytes": 1000275968,
+      "terminalWasmCapacityBytes": 701431808,
+      "largestControlJsonChars": 3911370,
+      "hqAfterGc": {
+        "usedSize": 10698264,
+        "totalSize": 13647872,
+        "embedderHeapUsedSize": 6353816,
+        "backingStorageSize": 18563602
+      },
+      "foreignRequests": 0,
+      "exceptions": 0
+    },
+    {
+      "label": "reference-b",
+      "frames": 37278,
+      "resultDigest": "sha256:805e26c7a6b62c38e68953fb571ee1a7854a74d965f680ede86ab938474fedf1",
+      "nativeCanonicalDigest": "sha256:dce3f43e42d379853843d7554b30b44ac788f395c962018f5b38d1fd0ab2396b",
+      "nativeEvidenceEqual": true,
+      "raceAggregateRssPeakBytes": 3563618304,
+      "raceLargestRendererRssPeakBytes": 2780315648,
+      "completionWasmCapacityBytes": 902889472,
+      "terminalWasmCapacityBytes": 902889472,
+      "largestControlJsonChars": 97451496,
+      "hqAfterGc": {
+        "usedSize": 10693704,
+        "totalSize": 11288576,
+        "embedderHeapUsedSize": 5959960,
+        "backingStorageSize": 18563141
+      },
+      "foreignRequests": 0,
+      "exceptions": 0
+    },
+    {
+      "label": "stream-b",
+      "frames": 37278,
+      "resultDigest": "sha256:805e26c7a6b62c38e68953fb571ee1a7854a74d965f680ede86ab938474fedf1",
+      "nativeCanonicalDigest": "sha256:dce3f43e42d379853843d7554b30b44ac788f395c962018f5b38d1fd0ab2396b",
+      "terminalTransport": {
+        "expectedParts": 583,
+        "parts": 583,
+        "frames": 37278,
+        "maxFrames": 64
+      },
+      "nativeEvidenceEqual": true,
+      "raceAggregateRssPeakBytes": 3583279104,
+      "raceLargestRendererRssPeakBytes": 2800254976,
+      "completionWasmCapacityBytes": 1000275968,
+      "terminalWasmCapacityBytes": 701431808,
+      "largestControlJsonChars": 3911370,
+      "hqAfterGc": {
+        "usedSize": 10730964,
+        "totalSize": 13647872,
+        "embedderHeapUsedSize": 4884760,
+        "backingStorageSize": 18563551
+      },
+      "foreignRequests": 0,
+      "exceptions": 0
+    }
+  ]
+}

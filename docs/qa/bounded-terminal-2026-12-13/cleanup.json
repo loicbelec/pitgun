@@ -1,0 +1,30 @@
+{
+  "scope": "Only generated Cargo/bindgen targets and hash-checked temporary server copies after all processes stopped. Private candidate/bridge, source, compact evidence, original player data and persistent volumes preserved.",
+  "removed": [
+    {
+      "path": ".maintenance/bounded-terminal-2026-12-13.local/target",
+      "allocatedBytesBefore": 1153138688,
+      "existsAfter": false
+    },
+    {
+      "path": ".maintenance/bounded-terminal-2026-12-13.local/bindgen-target",
+      "allocatedBytesBefore": 315232256,
+      "existsAfter": false
+    },
+    {
+      "path": ".maintenance/bounded-terminal-2026-12-13.local/signed-service/server-runtime.wasm",
+      "allocatedBytesBefore": 30932992,
+      "existsAfter": false
+    },
+    {
+      "path": ".maintenance/bounded-terminal-2026-12-13.local/signed-service/bridge.mjs",
+      "allocatedBytesBefore": 49152,
+      "existsAfter": false
+    }
+  ],
+  "allocatedBytesRemoved": 1499353088,
+  "availableFilesystemBytesBefore": 70983364608,
+  "availableFilesystemBytesAfter": 72239296512,
+  "availableDeltaBytes": 1255931904,
+  "note": "File allocation and filesystem availability differ with APFS/OS accounting and concurrent activity."
+}
