@@ -16,6 +16,10 @@ use serde_json::{Map, Value};
 use sha2::{Digest as ShaDigest, Sha256};
 use unicode_normalization::UnicodeNormalization;
 
+mod validation;
+#[cfg(test)]
+mod validation_allocation;
+
 const SHA256_PREFIX: &str = "sha256:";
 const SHA256_HEX_LENGTH: usize = 64;
 const MAX_SAFE_JSON_INTEGER: u64 = 9_007_199_254_740_991;
@@ -229,13 +233,7 @@ where
 }
 
 fn validate_canonical_serializable<T: Serialize>(value: &T) -> Result<(), CanonicalJsonError> {
-    // serde_json maps non-finite floats to null, so validation must inspect the
-    // typed Serde value before JSON serialization can lose that information.
-    let validation_value =
-        serde_value::to_value(value).map_err(CanonicalJsonError::ValueSerialization)?;
-    // Finish and drop this tree before the canonicalizer buffers object values.
-    // Keep the existing validation traversal/error semantics unchanged.
-    validate_serializable_value(&validation_value, "$")
+    validation::validate(value)
 }
 
 /// Calculates the digest of RFC 8785 canonical bytes for a serializable value.
@@ -331,6 +329,7 @@ fn validate_value(value: &Value, path: &str) -> Result<(), CanonicalJsonError> {
     }
 }
 
+#[cfg(test)]
 fn validate_serializable_value(
     value: &serde_value::Value,
     path: &str,
