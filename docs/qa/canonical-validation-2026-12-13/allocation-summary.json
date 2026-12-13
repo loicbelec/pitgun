@@ -1,0 +1,70 @@
+{
+  "fixture": "synthetic object containing a lazily generated array of typed frames; 24 channels; input not materialized",
+  "scope": "tracked native allocation, not RSS/WASM/browser performance",
+  "results": [
+    {
+      "rows": 1024,
+      "mode": "original-validation",
+      "trials": 3,
+      "medianPeakAdditionalAllocatedBytes": 38430690,
+      "medianElapsedUs": 46761,
+      "digest": null
+    },
+    {
+      "rows": 1024,
+      "mode": "stream-validation",
+      "trials": 3,
+      "medianPeakAdditionalAllocatedBytes": 2974,
+      "medianElapsedUs": 40051,
+      "digest": null
+    },
+    {
+      "rows": 1024,
+      "mode": "original-digest",
+      "trials": 3,
+      "medianPeakAdditionalAllocatedBytes": 38430690,
+      "medianElapsedUs": 88544,
+      "digest": "sha256:dce3c4e5b4577e7aac59de173e59907f248620ac4671982d3b7fc12555c9a7ca"
+    },
+    {
+      "rows": 1024,
+      "mode": "stream-digest",
+      "trials": 3,
+      "medianPeakAdditionalAllocatedBytes": 3843117,
+      "medianElapsedUs": 81874,
+      "digest": "sha256:dce3c4e5b4577e7aac59de173e59907f248620ac4671982d3b7fc12555c9a7ca"
+    },
+    {
+      "rows": 37278,
+      "mode": "original-validation",
+      "trials": 3,
+      "medianPeakAdditionalAllocatedBytes": 1399911320,
+      "medianElapsedUs": 1685116,
+      "digest": null
+    },
+    {
+      "rows": 37278,
+      "mode": "stream-validation",
+      "trials": 3,
+      "medianPeakAdditionalAllocatedBytes": 2982,
+      "medianElapsedUs": 1399552,
+      "digest": null
+    },
+    {
+      "rows": 37278,
+      "mode": "original-digest",
+      "trials": 3,
+      "medianPeakAdditionalAllocatedBytes": 1399911320,
+      "medianElapsedUs": 3220642,
+      "digest": "sha256:1bbe1504ce7af16a8ecb3a0b8ffdce2a10c974b8e588bca76ae40238e07f2200"
+    },
+    {
+      "rows": 37278,
+      "mode": "stream-digest",
+      "trials": 3,
+      "medianPeakAdditionalAllocatedBytes": 122819630,
+      "medianElapsedUs": 2942166,
+      "digest": "sha256:1bbe1504ce7af16a8ecb3a0b8ffdce2a10c974b8e588bca76ae40238e07f2200"
+    }
+  ]
+}
