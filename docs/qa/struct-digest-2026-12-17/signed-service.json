@@ -1,0 +1,207 @@
+{
+  "passed": true,
+  "candidate": {
+    "sourceCommit": "09d5686f8077b209567b0f2385e95827137e095c",
+    "artifactDigest": "sha256:2b8759facb75d1b3bba1feea8754ac425edc0c160e08c77e27d87867bde34a73",
+    "bindingsDigest": "sha256:33db24c251e6b586db1da599cb578b3306ea51df4f60b13c8565083005e7109d"
+  },
+  "scope": "Real local services, actual pinned WASM and temporary signing key; fixed5-lap early-energy fixture, not career/publication/model quality; declared runtime remains unadmitted in game metadata",
+  "results": [
+    {
+      "mode": "keep",
+      "authorizationHttp": 200,
+      "verificationHttp": 200,
+      "verdict": {
+        "schema_version": "pitgun.verification-verdict/v1",
+        "run_id": "sha256:7e29ca422edc478bde07a3082180c878a2c49c96657a16a57dad4a498d5f078a",
+        "execution_id": "018f3b78-7e9a-7d20-a5e1-4ed92f02a591",
+        "status": "VERIFIED",
+        "reason_code": null,
+        "submitted_evidence": {
+          "receipt_digest": "sha256:e52d4b0831e2e0a49f3d167b797b11f00570e736306aee4fec3da08d265c82aa",
+          "output_digest": "sha256:55de7a2d672cf6a87d5b56b2facdf40d723449753ab00b3a4899ce1f08f2664a",
+          "telemetry_summary_digest": "sha256:a93655ee33cd042325d779097203d834159b0ee2809216988b9f7c043796a7be"
+        },
+        "verified_resolution": {
+          "model": {
+            "id": "pitgun.racing-v3-candidate",
+            "version": "0.16.7",
+            "digest": "sha256:20ad5b6def91156044ce8d1ac8613d2b8c8abae996505a3438c433a1936adc4d"
+          },
+          "data_pack": {
+            "id": "pitgun.racing.simulation",
+            "version": "1.10.7",
+            "digest": "sha256:7027e2c0420452dfe2836e8469ff3afd4247358c3dbc0c07cdcbd2061491b46b"
+          },
+          "policy": {
+            "id": "pitgun.racing.tuning",
+            "version": "1.0.0",
+            "digest": "sha256:abbcfb4fd24dcd0d29c7c74775ac4f62a5b08a2fc77ff7235202116a86fc198e"
+          }
+        },
+        "verifier": {
+          "id": "pitgun.verifier",
+          "version": "0.1.0",
+          "digest": "sha256:6af87d55aa106c2c7eb3f0b2a311ea54a8d3b4c34db5e94eb60ebd63d7760192"
+        },
+        "recorded_at_ms": 1797494590322
+      },
+      "runtimeDigest": "sha256:2b8759facb75d1b3bba1feea8754ac425edc0c160e08c77e27d87867bde34a73",
+      "wasmResultDigest": "sha256:fb224dec1afb2b21d46437bafad3f601bf0ccdd7d9d26da8234b1372bb58da9a",
+      "pitLaps": [
+        3
+      ],
+      "windows": 1,
+      "independentPinnedCompactWasmReplay": true,
+      "terminalDelivery": {
+        "parts": 58,
+        "maxJsonChars": 168164,
+        "resumedOriginalSignedInput": true
+      },
+      "negativeVectors": [
+        {
+          "kind": "missing",
+          "status": "REJECTED",
+          "reason": "replay_mismatch"
+        },
+        {
+          "kind": "extra",
+          "status": "REJECTED",
+          "reason": "replay_mismatch"
+        },
+        {
+          "kind": "observation",
+          "status": "REJECTED",
+          "reason": "replay_mismatch"
+        },
+        {
+          "kind": "wrong-effect",
+          "status": "REJECTED",
+          "reason": "replay_mismatch"
+        },
+        {
+          "kind": "wrong-tire",
+          "status": "REJECTED",
+          "reason": "replay_mismatch"
+        },
+        {
+          "kind": "late",
+          "status": "REJECTED",
+          "reason": "replay_mismatch"
+        }
+      ],
+      "notApplicableNegativeVectors": [
+        {
+          "kind": "reordered",
+          "reason": "A single-decision history has no nontrivial permutation; multi-window ordering is covered by the retained framework tests."
+        }
+      ],
+      "changedServerArtifactPending": true,
+      "restoredServerArtifactVerified": true
+    },
+    {
+      "mode": "pit",
+      "authorizationHttp": 200,
+      "verificationHttp": 200,
+      "verdict": {
+        "schema_version": "pitgun.verification-verdict/v1",
+        "run_id": "sha256:afafa8cf4c63e5948e93d49c6cfca2f5600e393d81cea51bda24791d3c1f642c",
+        "execution_id": "018f3b78-7e9a-7d20-a5e1-4ed92f02a592",
+        "status": "VERIFIED",
+        "reason_code": null,
+        "submitted_evidence": {
+          "receipt_digest": "sha256:189048cf0a09839b5f484adb4e3f1d0aa10b97cfebfa6b80739e65c516d8928c",
+          "output_digest": "sha256:70db9de015005fb0a7d559164f203833ff204da8d905c75f57530a97ba0f6f36",
+          "telemetry_summary_digest": "sha256:ea3c6aa34e4ab2f77827b802e056965b754d5d33fce96946c51d6d78b36b27c4"
+        },
+        "verified_resolution": {
+          "model": {
+            "id": "pitgun.racing-v3-candidate",
+            "version": "0.16.7",
+            "digest": "sha256:20ad5b6def91156044ce8d1ac8613d2b8c8abae996505a3438c433a1936adc4d"
+          },
+          "data_pack": {
+            "id": "pitgun.racing.simulation",
+            "version": "1.10.7",
+            "digest": "sha256:7027e2c0420452dfe2836e8469ff3afd4247358c3dbc0c07cdcbd2061491b46b"
+          },
+          "policy": {
+            "id": "pitgun.racing.tuning",
+            "version": "1.0.0",
+            "digest": "sha256:abbcfb4fd24dcd0d29c7c74775ac4f62a5b08a2fc77ff7235202116a86fc198e"
+          }
+        },
+        "verifier": {
+          "id": "pitgun.verifier",
+          "version": "0.1.0",
+          "digest": "sha256:6af87d55aa106c2c7eb3f0b2a311ea54a8d3b4c34db5e94eb60ebd63d7760192"
+        },
+        "recorded_at_ms": 1797494683543
+      },
+      "runtimeDigest": "sha256:2b8759facb75d1b3bba1feea8754ac425edc0c160e08c77e27d87867bde34a73",
+      "wasmResultDigest": "sha256:fd39db6abce44a2fe15b9443c27fc211e40e666a2599b53b4537a0035c1d3be5",
+      "pitLaps": [
+        2
+      ],
+      "windows": 1,
+      "independentPinnedCompactWasmReplay": true,
+      "terminalDelivery": {
+        "parts": 59,
+        "maxJsonChars": 167826,
+        "resumedOriginalSignedInput": false
+      }
+    },
+    {
+      "mode": "timeout",
+      "authorizationHttp": 200,
+      "verificationHttp": 200,
+      "verdict": {
+        "schema_version": "pitgun.verification-verdict/v1",
+        "run_id": "sha256:eab22224cf93c78a479dc7ee547bcc09c921ac9c0052909c1a87b444cfb7a4fa",
+        "execution_id": "018f3b78-7e9a-7d20-a5e1-4ed92f02a593",
+        "status": "VERIFIED",
+        "reason_code": null,
+        "submitted_evidence": {
+          "receipt_digest": "sha256:46c72d27a9a8a2160fbf338cf1bfbe6581e1060afef1d5e19458e107df9df91f",
+          "output_digest": "sha256:55de7a2d672cf6a87d5b56b2facdf40d723449753ab00b3a4899ce1f08f2664a",
+          "telemetry_summary_digest": "sha256:a93655ee33cd042325d779097203d834159b0ee2809216988b9f7c043796a7be"
+        },
+        "verified_resolution": {
+          "model": {
+            "id": "pitgun.racing-v3-candidate",
+            "version": "0.16.7",
+            "digest": "sha256:20ad5b6def91156044ce8d1ac8613d2b8c8abae996505a3438c433a1936adc4d"
+          },
+          "data_pack": {
+            "id": "pitgun.racing.simulation",
+            "version": "1.10.7",
+            "digest": "sha256:7027e2c0420452dfe2836e8469ff3afd4247358c3dbc0c07cdcbd2061491b46b"
+          },
+          "policy": {
+            "id": "pitgun.racing.tuning",
+            "version": "1.0.0",
+            "digest": "sha256:abbcfb4fd24dcd0d29c7c74775ac4f62a5b08a2fc77ff7235202116a86fc198e"
+          }
+        },
+        "verifier": {
+          "id": "pitgun.verifier",
+          "version": "0.1.0",
+          "digest": "sha256:6af87d55aa106c2c7eb3f0b2a311ea54a8d3b4c34db5e94eb60ebd63d7760192"
+        },
+        "recorded_at_ms": 1797494707243
+      },
+      "runtimeDigest": "sha256:2b8759facb75d1b3bba1feea8754ac425edc0c160e08c77e27d87867bde34a73",
+      "wasmResultDigest": "sha256:fb224dec1afb2b21d46437bafad3f601bf0ccdd7d9d26da8234b1372bb58da9a",
+      "pitLaps": [
+        3
+      ],
+      "windows": 1,
+      "independentPinnedCompactWasmReplay": true,
+      "terminalDelivery": {
+        "parts": 58,
+        "maxJsonChars": 168164,
+        "resumedOriginalSignedInput": false
+      }
+    }
+  ]
+}
