@@ -16,6 +16,8 @@ use serde_json::{Map, Value};
 use sha2::{Digest as ShaDigest, Sha256};
 use unicode_normalization::UnicodeNormalization;
 
+mod struct_stream;
+pub use struct_stream::canonical_struct_digest;
 mod validation;
 #[cfg(test)]
 mod validation_allocation;

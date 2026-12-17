@@ -1,0 +1,42 @@
+[
+  {
+    "allocation_calls": 2259095,
+    "channels": 24,
+    "digest": "sha256:dce3c4e5b4577e7aac59de173e59907f248620ac4671982d3b7fc12555c9a7ca",
+    "elapsed_us": 98007,
+    "mode": "stream-digest",
+    "peak_additional_allocated_bytes": 3843117,
+    "rows": 1024,
+    "scope": "isolated synthetic typed serialization; not a GP/RSS/WASM claim"
+  },
+  {
+    "allocation_calls": 2259067,
+    "channels": 24,
+    "digest": "sha256:dce3c4e5b4577e7aac59de173e59907f248620ac4671982d3b7fc12555c9a7ca",
+    "elapsed_us": 98083,
+    "mode": "struct-digest",
+    "peak_additional_allocated_bytes": 5221,
+    "rows": 1024,
+    "scope": "isolated synthetic typed serialization; not a GP/RSS/WASM claim"
+  },
+  {
+    "allocation_calls": 82208146,
+    "channels": 24,
+    "digest": "sha256:1bbe1504ce7af16a8ecb3a0b8ffdce2a10c974b8e588bca76ae40238e07f2200",
+    "elapsed_us": 3692923,
+    "mode": "stream-digest",
+    "peak_additional_allocated_bytes": 122819630,
+    "rows": 37278,
+    "scope": "isolated synthetic typed serialization; not a GP/RSS/WASM claim"
+  },
+  {
+    "allocation_calls": 82208113,
+    "channels": 24,
+    "digest": "sha256:1bbe1504ce7af16a8ecb3a0b8ffdce2a10c974b8e588bca76ae40238e07f2200",
+    "elapsed_us": 3542104,
+    "mode": "struct-digest",
+    "peak_additional_allocated_bytes": 5222,
+    "rows": 37278,
+    "scope": "isolated synthetic typed serialization; not a GP/RSS/WASM claim"
+  }
+]

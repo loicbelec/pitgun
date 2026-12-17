@@ -150,7 +150,8 @@ fn measure() {
             "original-validation",
             "stream-validation",
             "original-digest",
-            "stream-digest"
+            "stream-digest",
+            "struct-digest"
         ]
         .contains(&mode.as_str())
     );
@@ -174,6 +175,7 @@ fn measure() {
             None
         }
         "original-digest" => Some(original_digest(&input).unwrap()),
+        "struct-digest" => Some(super::canonical_struct_digest(&input, &[]).unwrap()),
         "stream-digest" => Some(super::canonical_json_digest(&input).unwrap()),
         _ => unreachable!(),
     };

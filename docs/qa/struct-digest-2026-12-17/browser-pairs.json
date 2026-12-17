@@ -1,0 +1,127 @@
+{
+  "passed": true,
+  "retainedRuntime": "sha256:e3f3899af60edeb443118ced77911deb52027804d992f94a1504a1b5386b7a32",
+  "candidate": {
+    "artifactDigest": "sha256:2b8759facb75d1b3bba1feea8754ac425edc0c160e08c77e27d87867bde34a73",
+    "sourceCommit": "09d5686f8077b209567b0f2385e95827137e095c"
+  },
+  "scope": "Two alternating compiled full-weekend pairs; exact requests, UI result projections and canonical native outputs; no signed services or hosted activation.",
+  "reports": [
+    {
+      "label": "reference-a",
+      "frames": 37278,
+      "resultDigest": "sha256:805e26c7a6b62c38e68953fb571ee1a7854a74d965f680ede86ab938474fedf1",
+      "nativeCanonicalDigest": "sha256:dce3f43e42d379853843d7554b30b44ac788f395c962018f5b38d1fd0ab2396b",
+      "terminalTransport": {
+        "expectedParts": 583,
+        "parts": 583,
+        "frames": 37278,
+        "maxFrames": 64
+      },
+      "nativeEvidenceEqual": true,
+      "raceAggregateRssPeakBytes": 2810085376,
+      "raceLargestRendererRssPeakBytes": 2030469120,
+      "completionWasmCapacityBytes": 1000275968,
+      "terminalWasmCapacityBytes": 701431808,
+      "largestControlJsonChars": 3911370,
+      "hqAfterGc": {
+        "usedSize": 10620636,
+        "totalSize": 13385728,
+        "embedderHeapUsedSize": 5062160,
+        "backingStorageSize": 18563615
+      },
+      "foreignRequests": 0,
+      "exceptions": 0,
+      "browser": "Chrome/159.0.8154.59",
+      "fixtureDigest": "sha256:0898f6349798b21a606c1119964c6302d8b91f0f30dee84686fedfd01f24e123",
+      "raceWallMs": 97730
+    },
+    {
+      "label": "stream-a",
+      "frames": 37278,
+      "resultDigest": "sha256:805e26c7a6b62c38e68953fb571ee1a7854a74d965f680ede86ab938474fedf1",
+      "nativeCanonicalDigest": "sha256:dce3f43e42d379853843d7554b30b44ac788f395c962018f5b38d1fd0ab2396b",
+      "terminalTransport": {
+        "expectedParts": 583,
+        "parts": 583,
+        "frames": 37278,
+        "maxFrames": 64
+      },
+      "nativeEvidenceEqual": true,
+      "raceAggregateRssPeakBytes": 2867609600,
+      "raceLargestRendererRssPeakBytes": 2138095616,
+      "completionWasmCapacityBytes": 701431808,
+      "terminalWasmCapacityBytes": 701431808,
+      "largestControlJsonChars": 3911370,
+      "hqAfterGc": {
+        "usedSize": 10659620,
+        "totalSize": 13385728,
+        "embedderHeapUsedSize": 6319344,
+        "backingStorageSize": 18563575
+      },
+      "foreignRequests": 0,
+      "exceptions": 0,
+      "browser": "Chrome/159.0.8154.59",
+      "fixtureDigest": "sha256:0898f6349798b21a606c1119964c6302d8b91f0f30dee84686fedfd01f24e123",
+      "raceWallMs": 97798
+    },
+    {
+      "label": "reference-b",
+      "frames": 37278,
+      "resultDigest": "sha256:805e26c7a6b62c38e68953fb571ee1a7854a74d965f680ede86ab938474fedf1",
+      "nativeCanonicalDigest": "sha256:dce3f43e42d379853843d7554b30b44ac788f395c962018f5b38d1fd0ab2396b",
+      "terminalTransport": {
+        "expectedParts": 583,
+        "parts": 583,
+        "frames": 37278,
+        "maxFrames": 64
+      },
+      "nativeEvidenceEqual": true,
+      "raceAggregateRssPeakBytes": 3329589248,
+      "raceLargestRendererRssPeakBytes": 2559344640,
+      "completionWasmCapacityBytes": 1000275968,
+      "terminalWasmCapacityBytes": 701431808,
+      "largestControlJsonChars": 3911370,
+      "hqAfterGc": {
+        "usedSize": 10663380,
+        "totalSize": 13385728,
+        "embedderHeapUsedSize": 6322400,
+        "backingStorageSize": 18563573
+      },
+      "foreignRequests": 0,
+      "exceptions": 0,
+      "browser": "Chrome/159.0.8154.59",
+      "fixtureDigest": "sha256:0898f6349798b21a606c1119964c6302d8b91f0f30dee84686fedfd01f24e123",
+      "raceWallMs": 97614
+    },
+    {
+      "label": "stream-b",
+      "frames": 37278,
+      "resultDigest": "sha256:805e26c7a6b62c38e68953fb571ee1a7854a74d965f680ede86ab938474fedf1",
+      "nativeCanonicalDigest": "sha256:dce3f43e42d379853843d7554b30b44ac788f395c962018f5b38d1fd0ab2396b",
+      "terminalTransport": {
+        "expectedParts": 583,
+        "parts": 583,
+        "frames": 37278,
+        "maxFrames": 64
+      },
+      "nativeEvidenceEqual": true,
+      "raceAggregateRssPeakBytes": 2464890880,
+      "raceLargestRendererRssPeakBytes": 1788444672,
+      "completionWasmCapacityBytes": 701431808,
+      "terminalWasmCapacityBytes": 701431808,
+      "largestControlJsonChars": 3911370,
+      "hqAfterGc": {
+        "usedSize": 10652476,
+        "totalSize": 13123584,
+        "embedderHeapUsedSize": 5583952,
+        "backingStorageSize": 18563567
+      },
+      "foreignRequests": 0,
+      "exceptions": 0,
+      "browser": "Chrome/159.0.8154.59",
+      "fixtureDigest": "sha256:0898f6349798b21a606c1119964c6302d8b91f0f30dee84686fedfd01f24e123",
+      "raceWallMs": 98799
+    }
+  ]
+}

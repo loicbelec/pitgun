@@ -9,6 +9,7 @@ use crate::control_prototype::{
 
 const MAX_SESSIONS: usize = 4;
 const MAX_SUBMISSIONS: usize = 256;
+mod terminal_transport;
 // The request includes the full-resolution circuit profile; 256 KiB excluded
 // legitimate tracks such as Silverstone. Keep a bounded, explicit transport cap.
 pub(crate) const MAX_CONTROL_REQUEST_BYTES: usize = 1024 * 1024;
@@ -23,12 +24,14 @@ struct Session {
         service_control::RacingServiceAuthorizationResponseV1,
         RacingCatalogSnapshot,
     )>,
+    terminal: Option<terminal_transport::TerminalDelivery>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum OutputTransport {
     Presentation,
     Replay,
+    Chunked,
 }
 
 /// Serialize the borrowed native batch directly. A serde_json::Value would
@@ -154,6 +157,7 @@ pub fn start_experimental_controlled_racing_session_json(
             transport: None,
             submissions: 0,
             signed_service,
+            terminal: None,
         })
     };
     SESSIONS.with(|sessions| {
@@ -184,6 +188,27 @@ pub fn pull_experimental_controlled_racing_session_json(handle: u32) -> String {
     pull_controlled_session(handle, OutputTransport::Presentation)
 }
 
+/// Opt-in presentation transport. Final canonical telemetry crosses the ABI in
+/// bounded pages, without changing the underlying result or sampling grid.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn pull_experimental_controlled_racing_chunked_session_json(handle: u32) -> String {
+    pull_controlled_session(handle, OutputTransport::Chunked)
+}
+
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn read_experimental_controlled_racing_terminal_chunk_json(handle: u32, part: u32) -> String {
+    SESSIONS.with(|sessions| {
+        let mut sessions = sessions.borrow_mut();
+        let Some(session) = sessions.get_mut(&handle) else {
+            return json_error("unknown control handle");
+        };
+        match terminal_transport::read(session, handle, part as usize) {
+            Ok(raw) => raw,
+            Err(e) => json_error(&e),
+        }
+    })
+}
+
 /// Same engine/observations/proposal validation, without presentation batches
 /// crossing the ABI. Experimental; does not replace a distributed artifact.
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
@@ -208,6 +233,9 @@ fn pull_controlled_session(handle: u32, transport: OutputTransport) -> String {
                     "kind":"decision", "observation":observation, "observation_digest":digest}).to_string()
             }
             ControlStep::Batch(batch) => {
+                if transport == OutputTransport::Chunked && batch.records().iter().any(|r| matches!(r.event(), IncrementalExecutionStreamEventV1::Complete(_))) {
+                    return match terminal_transport::prepare(session,handle,batch) { Ok(raw)=>raw,Err(e)=>json_error(&e) };
+                }
                 if transport == OutputTransport::Replay {
                     // Borrow the terminal result once to project governed evidence.
                     // Avoid its full clone and the presentation JSON Value/tree.
@@ -279,12 +307,23 @@ pub fn complete_experimental_controlled_racing_metadata_json(handle: u32) -> Str
 fn complete_presentation_session(handle: u32, include_result: bool) -> String {
     SESSIONS.with(|sessions| {
         let mut sessions = sessions.borrow_mut();
-        let Some(session) = sessions.get(&handle) else { return json_error("unknown control handle"); };
+        let Some(session) = sessions.get_mut(&handle) else { return json_error("unknown control handle"); };
         if session.transport == Some(OutputTransport::Replay) {
             return json_error("cannot mix presentation and replay transports");
         }
+        if session.transport == Some(OutputTransport::Chunked) {
+            if include_result { return json_error("chunked presentation requires metadata completion"); }
+            if let Err(e)=terminal_transport::restore(session) {return json_error(&e);}
+        }
         let Some(output) = &session.output else { return json_error("control session is not complete"); };
-        let digest = match canonical_json_digest(output) { Ok(d) => d, Err(e) => return json_error(&e.to_string()) };
+        // Stream derived envelope fields only on the experimental paged path.
+        // Keep the retained presentation path as an independent digest oracle.
+        let digest = if session.transport == Some(OutputTransport::Chunked) {
+            pitgun_contract::determinism::canonical_struct_digest(output, &["player_batches"])
+        } else {
+            canonical_json_digest(output)
+        };
+        let digest = match digest { Ok(d) => d, Err(e) => return json_error(&e.to_string()) };
         let evidence=match evidence::RacingRunEvidenceV1::from_race_output(output){Ok(v)=>v,Err(e)=>return json_error(&e.to_string())};
         let schema = if include_result { "pitgun.racing-control-completion/v1" } else { "pitgun.racing-control-metadata/v1" };
         let mut response = serde_json::json!({"schema_version":schema, "handle":handle,
@@ -315,7 +354,7 @@ pub fn complete_experimental_controlled_racing_replay_json(handle: u32) -> Strin
     SESSIONS.with(|sessions| {
         let mut sessions = sessions.borrow_mut();
         let Some(session) = sessions.get(&handle) else { return json_error("unknown control handle"); };
-        if session.transport == Some(OutputTransport::Presentation) {
+        if matches!(session.transport, Some(OutputTransport::Presentation | OutputTransport::Chunked)) {
             return json_error("cannot mix presentation and replay transports");
         }
         let Some(evidence) = &session.replay_evidence else { return json_error("control session is not complete"); };

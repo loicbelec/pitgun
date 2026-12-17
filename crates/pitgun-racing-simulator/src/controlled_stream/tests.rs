@@ -148,6 +148,107 @@ fn replay_transport_preserves_decisions_evidence_and_rejects_mixed_lifecycles() 
 }
 
 #[test]
+fn bounded_terminal_preserves_every_canonical_frame_result_and_digest() {
+    for (pit, fallback) in [(false, false), (true, false), (false, true)] {
+        let full = run_transport(false, pit, fallback, false);
+        let h = start();
+        let mut receipts = Vec::new();
+        assert!(read_experimental_controlled_racing_terminal_chunk_json(h, 0).contains("require"));
+        let manifest = loop {
+            let raw = pull_experimental_controlled_racing_chunked_session_json(h);
+            let r: Value = serde_json::from_str(&raw).unwrap();
+            assert!(r.get("error").is_none(), "{r}");
+            assert!(pull_experimental_controlled_racing_session_json(h).contains("cannot mix"));
+            if r["schema_version"] == "pitgun.racing-control-terminal-manifest/v1" {
+                break r;
+            }
+            if r["kind"] == "decision" {
+                let action = if pit && receipts.is_empty() {
+                    Action::PitNextLap {
+                        tire_id: "hard".into(),
+                    }
+                } else {
+                    Action::KeepPlan
+                };
+                let mut p = proposal(&r, action, &format!("parity-{}", receipts.len()));
+                if fallback {
+                    p.source = ProposalSource::Fallback {
+                        reason: crate::control_prototype::FallbackReason::Timeout,
+                    };
+                }
+                let mut invalid = p.clone();
+                invalid.observation_digest = Digest::from_bytes(b"wrong observation");
+                assert!(submit(h, &invalid)["error"].is_string());
+                let applied = submit(h, &p);
+                assert_eq!(submit(h, &p), applied);
+                receipts.push(applied["receipt"].clone());
+            }
+        };
+        assert_eq!(receipts, full.1);
+        assert!(complete_experimental_controlled_racing_metadata_json(h).contains("not drained"));
+        assert!(
+            complete_experimental_controlled_racing_session_json(h).contains("requires metadata")
+        );
+        let mut frames: Vec<Vec<Value>> = manifest["frame_counts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|_| Vec::new())
+            .collect();
+        let count = manifest["part_count"].as_u64().unwrap() as u32;
+        assert!(count > 1);
+        assert!(
+            read_experimental_controlled_racing_terminal_chunk_json(h, 1)
+                .contains("cursor mismatch")
+        );
+        for part in 0..count {
+            let raw = read_experimental_controlled_racing_terminal_chunk_json(h, part);
+            assert!(raw.len() <= terminal_transport::MAX_JSON_BYTES);
+            assert_eq!(
+                read_experimental_controlled_racing_terminal_chunk_json(h, part),
+                raw,
+                "same-cursor retry"
+            );
+            let r: Value = serde_json::from_str(&raw).unwrap();
+            assert!(r.get("error").is_none(), "{r}");
+            assert_eq!(r["part"], part);
+            let batch = r["batch_index"].as_u64().unwrap() as usize;
+            assert_eq!(r["frame_offset"], frames[batch].len());
+            let chunk = r["frames"].as_array().unwrap();
+            assert!(chunk.len() <= 64 && !chunk.is_empty());
+            frames[batch].extend(chunk.iter().cloned());
+        }
+        assert!(
+            read_experimental_controlled_racing_terminal_chunk_json(h, count)
+                .contains("out of range")
+        );
+        let mut result = manifest["batch"]["records"]
+            .as_array()
+            .unwrap()
+            .last()
+            .unwrap()["event"]["payload"]
+            .clone();
+        result["player_batches"] = json!(
+            frames
+                .into_iter()
+                .map(|frames| json!({"frames":frames}))
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(
+            result, full.4["result"],
+            "all original terminal values and order"
+        );
+        let done: Value =
+            serde_json::from_str(&complete_experimental_controlled_racing_metadata_json(h))
+                .unwrap();
+        for field in ["canonical_result_digest", "native_evidence", "journal"] {
+            assert_eq!(done[field], full.4[field], "{field}");
+        }
+        assert!(read_experimental_controlled_racing_terminal_chunk_json(h, 0).contains("unknown"));
+    }
+}
+
+#[test]
 fn presentation_formatter_preserves_value_tree_f32_semantics() {
     let values = [
         0.3423208_f32,
