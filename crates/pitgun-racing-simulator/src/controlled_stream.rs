@@ -316,7 +316,14 @@ fn complete_presentation_session(handle: u32, include_result: bool) -> String {
             if let Err(e)=terminal_transport::restore(session) {return json_error(&e);}
         }
         let Some(output) = &session.output else { return json_error("control session is not complete"); };
-        let digest = match canonical_json_digest(output) { Ok(d) => d, Err(e) => return json_error(&e.to_string()) };
+        // Stream derived envelope fields only on the experimental paged path.
+        // Keep the retained presentation path as an independent digest oracle.
+        let digest = if session.transport == Some(OutputTransport::Chunked) {
+            pitgun_contract::determinism::canonical_struct_digest(output, &["player_batches"])
+        } else {
+            canonical_json_digest(output)
+        };
+        let digest = match digest { Ok(d) => d, Err(e) => return json_error(&e.to_string()) };
         let evidence=match evidence::RacingRunEvidenceV1::from_race_output(output){Ok(v)=>v,Err(e)=>return json_error(&e.to_string())};
         let schema = if include_result { "pitgun.racing-control-completion/v1" } else { "pitgun.racing-control-metadata/v1" };
         let mut response = serde_json::json!({"schema_version":schema, "handle":handle,
