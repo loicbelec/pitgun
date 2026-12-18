@@ -12,6 +12,7 @@ use std::fmt;
 use std::path::PathBuf;
 
 mod batch;
+mod connect;
 mod demo;
 mod manifest;
 mod replay;
@@ -30,6 +31,8 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Cmd {
+    /// Check a private MCP participant configuration offline (experimental)
+    Connect(connect::CheckArgs),
     /// Run a complete built-in demonstration workload
     Demo(DemoArgs),
     /// Execute one resolved scenario and emit a compact machine-readable result
@@ -179,6 +182,7 @@ impl fmt::Display for CommandError {
 
 fn execute(cli: Cli) -> Result<(), CommandError> {
     match cli.cmd {
+        Cmd::Connect(args) => connect::check(args).map_err(CommandError::General),
         Cmd::Demo(args) => run_demo(args),
         Cmd::Run(args) => run_batch(args),
         Cmd::Replay(args) => run_replay(args),
@@ -507,7 +511,9 @@ mod tests {
                     assert_eq!(args.output, None);
                 }
             },
-            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) => panic!("expected demo command"),
+            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) | Cmd::Connect(_) => {
+                panic!("expected demo command")
+            }
         }
     }
 
@@ -521,7 +527,9 @@ mod tests {
             Cmd::Demo(args) => match args.workload {
                 DemoWorkload::Racing(args) => assert_eq!(args.seed, u64::MAX),
             },
-            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) => panic!("expected demo command"),
+            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) | Cmd::Connect(_) => {
+                panic!("expected demo command")
+            }
         }
     }
 
@@ -544,7 +552,9 @@ mod tests {
                     );
                 }
             },
-            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) => panic!("expected demo command"),
+            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) | Cmd::Connect(_) => {
+                panic!("expected demo command")
+            }
         }
     }
 
@@ -557,7 +567,9 @@ mod tests {
             Cmd::Replay(args) => {
                 assert_eq!(args.bundle, std::path::Path::new("runs/example"));
             }
-            Cmd::Demo(_) | Cmd::Run(_) | Cmd::Subscribe(_) => panic!("expected replay command"),
+            Cmd::Demo(_) | Cmd::Run(_) | Cmd::Subscribe(_) | Cmd::Connect(_) => {
+                panic!("expected replay command")
+            }
         }
     }
 
@@ -596,7 +608,7 @@ mod tests {
                     assert_eq!(args.bundle.as_deref(), Some(std::path::Path::new("bundle")));
                 }
             },
-            Cmd::Demo(_) | Cmd::Replay(_) | Cmd::Subscribe(_) => {
+            Cmd::Demo(_) | Cmd::Replay(_) | Cmd::Subscribe(_) | Cmd::Connect(_) => {
                 panic!("expected run command")
             }
         }

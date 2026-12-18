@@ -1425,6 +1425,7 @@ dependencies = [
  "pitgun-runtime",
  "pitgun-source-udp",
  "pitgun-source-ws",
+ "rustix",
  "serde",
  "serde_json",
  "serde_yaml",
