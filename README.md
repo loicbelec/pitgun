@@ -154,6 +154,8 @@ For the entire Rust workspace:
 cargo test --all
 ```
 
+The experimental [participant preflight](apps/pitgun-cli/CONNECT.md) checks a private MCP configuration offline with `pitgun connect --check`.
+
 The CLI executes the versioned Racing scenario, collects typed telemetry, and
 persists a validated deterministic run bundle locally:
 
