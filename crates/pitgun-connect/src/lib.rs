@@ -2,7 +2,8 @@
 //! of trusted adapters. No endpoint can provide executable code or select
 //! an adapter outside that set.
 mod contract;
-pub use contract::{prepare, Adapter, Projection, Request};
+use contract::Grant;
+pub use contract::{prepare, Access, Adapter, Mission, Projection, Request};
 mod attempt;
 mod ollama;
 mod pair;
@@ -47,6 +48,7 @@ pub struct ConnectArgs {
 }
 
 const LOCAL: &str = "pitgun.local-mcp-runner-connection/v1";
+const SCOPED: &str = "pitgun.local-mcp-runner-connection/v2";
 const REMOTE: &str = "pitgun.staging-mcp-runner-connection/v1";
 const STAGING_URL: &str = "https://api.staging.pitgun.io/v1/mcp";
 const LIMIT: u64 = 4096;
@@ -59,13 +61,19 @@ struct Connection {
     url: String,
     token: String,
     identity: Identity,
+    #[serde(default, deserialize_with = "optional_grant")]
+    grant: Option<Grant>,
     #[serde(default, deserialize_with = "optional_integer")]
     expires_at_ms: Option<u64>,
     #[serde(default, deserialize_with = "optional_integer")]
     poll_ms: Option<u64>,
 }
 
-// Absent is valid, explicit null is not part of either runner schema.
+// Absence is allowed only on the old protocol. Never downgrade explicit null.
+fn optional_grant<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Grant>, D::Error> {
+    Grant::deserialize(d).map(Some)
+}
+
 fn optional_integer<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u64>, D::Error> {
     u64::deserialize(d).map(Some)
 }
@@ -165,9 +173,13 @@ fn parse(bytes: &[u8], now: u64) -> Result<(Connection, &'static str)> {
         "Invalid runner label"
     );
     let mode = match c.schema.as_str() {
-        LOCAL if local_url(&c.url) => "loopback",
+        LOCAL if local_url(&c.url) && c.grant.is_none() => "loopback",
+        SCOPED if local_url(&c.url) && c.grant.is_some() && c.expires_at_ms.is_some() => {
+            "scoped loopback"
+        }
         REMOTE
-            if c.url == STAGING_URL
+            if c.grant.is_none()
+                && c.url == STAGING_URL
                 && c.expires_at_ms.is_some()
                 && matches!(c.identity, Identity::Ollama { .. })
                 && label == "mistral:7b" =>
@@ -202,6 +214,13 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
         &bytes,
         SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis() as u64,
     )?;
+    if let Some(grant) = &config.grant {
+        contract::scoped_adapter(
+            adapters,
+            grant,
+            matches!(config.identity, Identity::Ollama { .. }),
+        )?;
+    }
     if args.check {
         println!("Configuration valid ({mode}). Offline check only. No connection attempted.");
         return Ok(());
@@ -212,7 +231,7 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
         return Ok(());
     }
     ensure!(
-        config.schema == LOCAL,
+        matches!(config.schema.as_str(), LOCAL | SCOPED),
         "Native execution requires a loopback assignment"
     );
     if args.ollama {
@@ -293,6 +312,37 @@ mod tests {
             assert!(run(&c).is_err());
         }
     }
+    #[test]
+    fn scoped_assignments_require_explicit_expiring_loopback_credentials() {
+        let contract = json!({"id":"test.data","version":"0.1.0","digest":format!("sha256:{}", "a".repeat(64))});
+        let mut c = staging();
+        c["grant"] = json!({"execution":"01a28e5d-e99c-7b4f-9f72-fe718c32aff9","mission":{
+            "role":"reader","operation":"read","access":"advice",
+            "input":contract,"output":contract
+        }});
+        assert!(run(&c).is_err());
+        c["schema"] = json!(SCOPED);
+        assert!(run(&c).is_err());
+        c["url"] = json!("http://127.0.0.1:8080/mcp");
+        assert!(run(&c).is_ok());
+        for (key, value) in [
+            ("grant", Value::Null),
+            ("expires_at_ms", json!(100)),
+            ("schema", json!(LOCAL)),
+        ] {
+            let mut bad = c.clone();
+            bad[key] = value;
+            assert!(run(&bad).is_err());
+        }
+        for key in ["grant", "expires_at_ms"] {
+            let mut bad = c.clone();
+            bad.as_object_mut().unwrap().remove(key);
+            assert!(run(&bad).is_err());
+        }
+        c["grant"]["mission"]["access"] = json!("apply");
+        assert!(run(&c).is_err());
+    }
+
     #[cfg(unix)]
     #[test]
     fn checks_the_open_file_and_rejects_symlinks() {

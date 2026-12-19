@@ -9,16 +9,27 @@ import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-from grid import CASE, HERE, balance, digest, require
+from grid import CASE, HERE, SCHEMA, balance, digest, require
 
 
-def ask(observation):
+def mission(advice):
+    name = "assessment" if advice else "discharge"
+    output = json.loads((HERE / (name + ".json")).read_text())
+    return dict(role="analyst" if advice else "controller",
+                operation="assess" if advice else "dispatch",
+                access="advice" if advice else "propose",
+                input=dict(id="experiment.ieee14.storage", version="0.1.0", digest=digest(SCHEMA)),
+                output=dict(id="experiment.ieee14." + name, version="0.1.0", digest=digest(output)))
+
+
+def ask(observation, *, advice=False):
     run = observation["metadata"]["execution_id"]
+    grant = dict(execution=run, mission=mission(advice))
     secret = secrets.token_hex(32)
     identity = dict(provider="mcp-reference", label="Storage reference")
-    job = dict(job_id="window-1", run_id=run, controller_identity=identity,
+    job = dict(grant=grant, job_id="window-1", run_id=run, controller_identity=identity,
                request_digest=digest(observation), expires_at_ms=time.time_ns() // 1000000 + 10000)
-    view = dict(job, schema="pitgun.local-controller-job/v0", observation=observation,
+    view = dict(job, schema="pitgun.local-controller-job/v1", observation=observation,
                 resolution=None)
     lease = secrets.token_hex(16)
 
@@ -35,16 +46,23 @@ def ask(observation):
         if tool == "get_resolution":
             return dict(structuredContent=view)
         require(args["job_id"] == job["job_id"] and view["resolution"] is None, "Closed")
+        require(args["grant"] == grant, "Wrong mission")
         if tool == "claim_observation":
             require("claim" not in view, "Already claimed")
             view["claim"] = dict(lease_id=lease)
         else:
-            require(tool == "propose_action" and "claim" in view and args["lease_id"] == lease
+            expected = "record_advice" if advice else "propose_action"
+            require(tool == expected and "claim" in view and args["lease_id"] == lease
                     and args["request_digest"] == job["request_digest"], "Wrong lease or input")
             output = args["output"]
-            require(type(output) is dict and set(output) == {"discharge_kw"}, "Invalid proposal")
-            balance(CASE["initial_wh"], output["discharge_kw"])
-            view["resolution"] = dict(kind="proposal-recorded", record_id="local-1",
+            if advice:
+                require(type(output) is dict and set(output) == {"above_threshold"}
+                        and type(output["above_threshold"]) is bool, "Invalid assessment")
+            else:
+                require(type(output) is dict and set(output) == {"discharge_kw"}, "Invalid proposal")
+                balance(CASE["initial_wh"], output["discharge_kw"])
+            view["resolution"] = dict(kind="advice-recorded" if advice else "proposal-recorded",
+                                      record_id="local-1",
                                       request_digest=job["request_digest"], output=output, applied=False)
         return dict(structuredContent=view)
 
@@ -72,7 +90,8 @@ def ask(observation):
 
     with HTTPServer(("127.0.0.1", 0), Handler) as server, tempfile.TemporaryDirectory() as root:
         path = Path(root) / "assignment.json"
-        config = dict(schema="pitgun.local-mcp-runner-connection/v1", token=secret,
+        config = dict(schema="pitgun.local-mcp-runner-connection/v2", token=secret,
+                      grant=grant, expires_at_ms=job["expires_at_ms"],
                       url=f"http://127.0.0.1:{server.server_port}/mcp", identity=identity)
         with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as file:
             json.dump(config, file)
@@ -80,9 +99,10 @@ def ask(observation):
         thread.start()
         try:
             binary = HERE.parents[1] / "target/debug/examples/grid-controller"
-            subprocess.run([binary, path], check=True, timeout=12)
+            # Keep grid.py's stdout a single JSON result, as in replay mode.
+            subprocess.run([binary, path], check=True, timeout=12, capture_output=True)
         finally:
             server.shutdown()
             thread.join()
-    require(view["resolution"] is not None, "No recorded action")
+    require(view["resolution"] is not None, "No recorded response")
     return view["resolution"]["output"]

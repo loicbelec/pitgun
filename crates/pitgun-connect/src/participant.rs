@@ -1,7 +1,7 @@
 use super::{
     read_private,
     transport::{now, Transport},
-    Connection, Identity,
+    Access, Connection, Grant, Identity,
 };
 use anyhow::{anyhow, ensure, Result};
 use serde::Deserialize;
@@ -17,6 +17,8 @@ pub(super) struct Job {
     pub(super) request_digest: String,
     pub(super) expires_at_ms: u64,
     controller_identity: Identity,
+    #[serde(default, deserialize_with = "super::optional_grant")]
+    grant: Option<Grant>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -46,11 +48,29 @@ impl Job {
         );
         Ok(())
     }
+    fn authorize(&self, assigned: Option<&Grant>) -> Result<()> {
+        ensure!(
+            self.grant.as_ref() == assigned
+                && assigned.is_none_or(|g| g.execution.to_string() == self.run_id),
+            "Job outside assignment"
+        );
+        Ok(())
+    }
     fn check(&self, view: &Value) -> Result<()> {
         let identity = serde_json::from_value::<Identity>(view["controller_identity"].clone())
             .map_err(|_| anyhow!("Invalid job identity"))?;
+        let schema = match &self.grant {
+            Some(g) => {
+                ensure!(view["grant"] == json!(g), "Changed mission");
+                "pitgun.local-controller-job/v1"
+            }
+            None => {
+                ensure!(view.get("grant").is_none(), "Unexpected mission");
+                "pitgun.local-controller-job/v0"
+            }
+        };
         ensure!(
-            view["schema"] == "pitgun.local-controller-job/v0"
+            view["schema"] == schema
                 && view["run_id"] == self.run_id
                 && view["job_id"] == self.job_id
                 && view["request_digest"] == self.request_digest
@@ -111,6 +131,7 @@ fn poll(
         return Ok("Ready. No pending job.");
     };
     job.validate(&config.identity)?;
+    job.authorize(config.grant.as_ref())?;
     if job.expires_at_ms <= now()? {
         return Ok("Expired. No proposal sent.");
     }
@@ -136,12 +157,13 @@ fn poll(
         observation: &'a serde_json::value::RawValue,
     }
     let original: Payload = serde_json::from_str(initial_raw.get())?;
-    let prepared = super::prepare(
+    let prepared = super::contract::prepare_job(
         adapters,
         original.observation,
         &job.request_digest,
         run,
         model,
+        config.grant.as_ref(),
     )?;
     let claim_id = if model {
         if !super::attempt::reserve(source.directory(), job)? {
@@ -151,12 +173,11 @@ fn poll(
     } else {
         "reference-claim".to_owned()
     };
-    let raw = t.call_raw(
-        run,
-        "claim_observation",
-        json!({"run_id":run,"job_id":job.job_id,"request_id":claim_id}),
-        job.expires_at_ms,
-    )?;
+    let mut claim_args = json!({"run_id":run,"job_id":job.job_id,"request_id":claim_id});
+    if let Some(grant) = &config.grant {
+        claim_args["grant"] = json!(grant);
+    }
+    let raw = t.call_raw(run, "claim_observation", claim_args, job.expires_at_ms)?;
     let claim: Value = serde_json::from_str(raw.get())?;
     job.check(&claim)?;
     if closed(&claim) {
@@ -202,21 +223,35 @@ fn poll(
     };
     proposal["output"] = output.clone();
     let provenance = proposal["provenance"].clone();
-    let accepted = job.rpc(t, "propose_action", proposal)?;
+    if let Some(grant) = &config.grant {
+        proposal["grant"] = json!(grant);
+    }
+    // Unscoped v0 jobs exist only on the original controller route.
+    let access = config.grant.as_ref().map(|g| g.mission.access);
+    let (tool, kind) = match access {
+        Some(Access::Advice) => ("record_advice", "advice-recorded"),
+        Some(Access::Propose) | None => ("propose_action", "proposal-recorded"),
+    };
+    let accepted = job.rpc(t, tool, proposal)?;
     let record = &accepted["resolution"];
     ensure!(
-        record["kind"] == "proposal-recorded"
+        record["kind"] == kind
             && record["request_digest"] == job.request_digest
             && record["output"] == output
             && record["applied"] == false
             && record["record_id"].as_str().is_some_and(valid_id),
-        "No matching recorded proposal"
+        "No matching recorded response"
     );
     if model {
         ensure!(
             accepted["model_provenance"] == provenance,
             "Model record was not preserved"
         );
+    }
+    if access == Some(Access::Advice) {
+        return Ok("Advice recorded. No action proposed.");
+    }
+    if model {
         return Ok("Model proposal recorded. Native application pending.");
     }
     Ok("Reference proposal recorded. Native application pending.")
@@ -296,6 +331,56 @@ mod tests {
         assert!(closed(&v));
     }
     #[test]
+    fn grant_must_match_from_discovery_through_receipt() {
+        let mut v = job();
+        v["run_id"] = json!("01a28e5d-e99c-7b4f-9f72-fe718c32aff9");
+        let contract = json!({"id":"test.data","version":"0.1.0","digest":v["request_digest"]});
+        v["grant"] = json!({"execution":v["run_id"],"mission":{
+            "role":"reader","operation":"summarize","access":"advice",
+            "input":contract,"output":contract
+        }});
+        let assigned: Grant = serde_json::from_value(v["grant"].clone()).unwrap();
+        let expected: Job = serde_json::from_value(v.clone()).unwrap();
+        expected.authorize(Some(&assigned)).unwrap();
+        assert!(expected.authorize(None).is_err());
+        assert!(serde_json::from_value::<Job>(job())
+            .unwrap()
+            .authorize(Some(&assigned))
+            .is_err());
+
+        let mut view = v.clone();
+        view["schema"] = json!("pitgun.local-controller-job/v1");
+        view["resolution"] = Value::Null;
+        expected.check(&view).unwrap();
+        for (field, replacement) in [
+            (
+                "/grant/execution",
+                json!("01a28e5d-e99c-7b4f-9f72-fe718c32aff8"),
+            ),
+            ("/grant/mission/role", json!("other")),
+            ("/grant/mission/operation", json!("dispatch")),
+            ("/grant/mission/access", json!("propose")),
+            ("/grant/mission/input/version", json!("1.0.0")),
+            (
+                "/grant/mission/output/digest",
+                json!(format!("sha256:{}", "b".repeat(64))),
+            ),
+        ] {
+            let mut changed = v.clone();
+            *changed.pointer_mut(field).unwrap() = replacement.clone();
+            let pending: Job = serde_json::from_value(changed).unwrap();
+            assert!(pending.authorize(Some(&assigned)).is_err());
+            let mut after = view.clone();
+            *after.pointer_mut(field).unwrap() = replacement;
+            assert!(expected.check(&after).is_err());
+        }
+        view["schema"] = json!("pitgun.local-controller-job/v0");
+        assert!(expected.check(&view).is_err());
+        v["grant"] = Value::Null;
+        assert!(serde_json::from_value::<Job>(v).is_err());
+    }
+
+    #[test]
     fn an_expired_job_cannot_open_a_connection() {
         let config = Connection {
             schema: String::from(super::super::LOCAL),
@@ -306,6 +391,7 @@ mod tests {
             token: "unused".into(),
             expires_at_ms: None,
             poll_ms: None,
+            grant: None,
         };
         let mut t = Transport::new(&config).unwrap();
         assert_eq!(

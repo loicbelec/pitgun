@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["discharge_kw"],
+  "properties": {"discharge_kw": {"enum": [0, 15000]}}
+}

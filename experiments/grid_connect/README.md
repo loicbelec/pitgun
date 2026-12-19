@@ -17,6 +17,7 @@ pypowsybl wheel, use an isolated environment. The recorded run used macOS arm64.
 python3.11 -m venv target/grid-qa/env
 target/grid-qa/env/bin/python -m pip install --only-binary=:all: -r experiments/grid_connect/requirements.txt
 cargo build --locked -p pitgun-connect --example grid-controller
+target/grid-qa/env/bin/python -m unittest discover -s experiments/grid_connect -v
 target/grid-qa/env/bin/python experiments/grid_connect/grid.py --record target/grid-qa/new.json
 target/grid-qa/env/bin/python experiments/grid_connect/grid.py --replay target/grid-qa/new.json
 target/grid-qa/env/bin/python experiments/grid_connect/grid.py --replay experiments/grid_connect/record.json
@@ -59,9 +60,9 @@ dispatch, voltage security, protection, battery ageing or dynamic stability.
 
 ## Boundary
 
-The example binary links the same Rust participant as the game. Its only
-adapter accepts the existing experimental observation v1 with an exact
-schema identity. The controller runs once using a loopback credential in
+The example binary links the same Rust participant as the game. Two
+adapters share the experimental observation v1 with an exact schema
+identity. Each invocation runs once using a loopback credential in
 a private temporary directory. The small Python host exercises the required
 MCP calls over HTTP, without production authentication, signed Authority,
 the shared PostgreSQL queue or the hosted Verifier. Its digest function
@@ -69,3 +70,29 @@ covers this ASCII, integer-only fixture. A production adapter needs the
 framework canonicalizer and durable authorization. A failed call aborts
 this experiment. Late, duplicate, lost and restarted jobs under a shared
 host and a multi-step storage trajectory remain open.
+
+## One observation, two permissions
+
+Build the example before running the Python tests to include both MCP calls.
+The regular numerical recording still opens only the dispatch window.
+The comparison test submits the same recorded measurement twice under
+separate temporary assignments. The implementations are deterministic rules.
+
+| Assigned role | Operation | Access | MCP reply tool | Expected output |
+| --- | --- | --- | --- | --- |
+| analyst | assess | advice | record_advice | `{"above_threshold":true}` |
+| controller | dispatch | propose | propose_action | `{"discharge_kw":15000}` |
+
+The experimental loopback connection `pitgun.local-mcp-runner-connection/v2`
+requires a deadline and one grant for an exact execution. Its mission binds
+role, operation, access and the id, version and canonical digest of both
+input and output schemas. The binary pins [measurement](measurement.json),
+[assessment](assessment.json) and [discharge](discharge.json). The relay
+checks the assigned tool and validates the output before recording it.
+
+The client checks registration before connecting. Discovery, claim and
+receipt must agree on the grant for `pitgun.local-controller-job/v1`.
+Only the host can apply a proposal. The analysis receipt cannot enter
+the simulation as a dispatch. The local grant is an experimental private
+fixture, without an Authority signature. No protocol change is required
+for legacy Racing jobs or staging. There is no public schema publication.

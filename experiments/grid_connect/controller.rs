@@ -2,12 +2,12 @@
 //! has no hosted modes, no model access and no dependency on the game.
 use anyhow::{ensure, Result};
 use clap::FromArgMatches;
-use pitgun_connect::{Adapter, ConnectArgs};
+use pitgun_connect::{Access, Adapter, ConnectArgs, Mission};
 use pitgun_contract::{canonical_json_digest, ArtifactIdentity, SimulationObservationV1};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, value::RawValue, Value};
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Measurement {
     line_kw: i32,
@@ -25,7 +25,7 @@ fn schema() -> Result<ArtifactIdentity> {
     })
 }
 
-fn decide(raw: &RawValue) -> Result<Value> {
+fn measurement(raw: &RawValue) -> Result<Measurement> {
     let event: SimulationObservationV1<Measurement> = serde_json::from_str(raw.get())?;
     let m = event.payload();
     ensure!(
@@ -38,12 +38,63 @@ fn decide(raw: &RawValue) -> Result<Value> {
             && (1_000_000..=5_000_000).contains(&m.stored_wh),
         "Unsupported experiment measurement"
     );
+    Ok(m.clone())
+}
+
+fn assess(raw: &RawValue) -> Result<Value> {
+    let m = measurement(raw)?;
+    Ok(json!({"above_threshold":m.line_kw > m.threshold_kw}))
+}
+
+fn decide(raw: &RawValue) -> Result<Value> {
+    let m = measurement(raw)?;
     let discharge = if m.line_kw > m.threshold_kw {
         m.discharge_limit_kw
     } else {
         0
     };
     Ok(json!({"discharge_kw":discharge}))
+}
+
+fn adapters() -> Result<[Adapter; 2]> {
+    let mission =
+        |role: &str, operation: &str, access, id: &str, document: &str| -> Result<Mission> {
+            Ok(Mission {
+                role: role.parse()?,
+                operation: operation.parse()?,
+                access,
+                input: schema()?,
+                output: ArtifactIdentity {
+                    id: id.parse()?,
+                    version: "0.1.0".parse()?,
+                    digest: canonical_json_digest(&serde_json::from_str::<Value>(document)?)?,
+                },
+            })
+        };
+    Ok([
+        Adapter::scoped(
+            mission(
+                "analyst",
+                "assess",
+                Access::Advice,
+                "experiment.ieee14.assessment",
+                include_str!("assessment.json"),
+            )?,
+            None,
+            Some(assess),
+        ),
+        Adapter::scoped(
+            mission(
+                "controller",
+                "dispatch",
+                Access::Propose,
+                "experiment.ieee14.discharge",
+                include_str!("discharge.json"),
+            )?,
+            None,
+            Some(decide),
+        ),
+    ])
 }
 
 fn main() -> Result<()> {
@@ -59,7 +110,7 @@ fn main() -> Result<()> {
         path,
     ])?;
     let args = ConnectArgs::from_arg_matches(&flags)?;
-    pitgun_connect::run(args, &[Adapter::observation(schema()?, None, Some(decide))])
+    pitgun_connect::run(args, &adapters()?)
 }
 
 #[cfg(test)]

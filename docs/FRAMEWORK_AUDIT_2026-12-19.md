@@ -74,11 +74,20 @@ and hosts. Racing still sends its existing wire format.
 
 ![Proposal and application](img/framework-control.svg)
 
+## Local follow-up after the first staging qualification
+
+The [assigned staging rehearsal](https://github.com/loicbelec/infra-vps/blob/b714582/pitgun/staging/API_STAGING.md#first-hosted-code-exchange--19-december-2026)
+qualified strategy on the legacy game route. The later [local IEEE 14 check](../experiments/grid_connect/README.md#one-observation-two-permissions)
+separates read-only assessment and proposed dispatch for one input.
+It uses the Rust participant with deterministic callbacks. An input,
+output, role, operation or permission mismatch fails before connecting.
+The experiment leaves the public catalog and the staging grant unchanged.
+
 ## Follow-up audit and delivery gates
 
-1. Bind distinct role, operation, access mode and input/output identities to
-   permissions. Today ambiguity is rejected and each assignment can have one
-   mission for a given input. A read-only analysis must never inherit control.
+1. Carry the local scoped permission check into the Racing gateway and
+   issuer. Start with post-session advice. Keep the existing strategy pilot
+   isolated until Racing admission, expiry, cancellation and replay pass.
 2. Route local post-session analysis, live advice and practice suggestions
    through those permissions. Retain priority for time-critical proposals.
    Expose observations, model, deadline, rejection, application and replay
