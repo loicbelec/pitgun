@@ -1,0 +1,111 @@
+{
+  "type": "object",
+  "properties": {
+    "track": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "session": {
+      "type": "string",
+      "enum": [
+        "FP1",
+        "FP2",
+        "FP3",
+        "RACE"
+      ]
+    },
+    "setup": {
+      "type": "object",
+      "properties": {
+        "aero_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "engine_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "chassis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "cooling_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "downforce_permille": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "gear_ratio_permille": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "aero_points",
+        "engine_points",
+        "chassis_points",
+        "cooling_points",
+        "downforce_permille",
+        "gear_ratio_permille"
+      ],
+      "additionalProperties": false
+    },
+    "laps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "lap": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "time_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600000
+          },
+          "max_speed_kph": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "end_wear_bp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "lap",
+          "time_ms",
+          "max_speed_kph",
+          "end_wear_bp"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "track",
+    "session",
+    "setup",
+    "laps"
+  ],
+  "additionalProperties": false
+}

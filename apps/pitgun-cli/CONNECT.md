@@ -9,7 +9,7 @@ on the command line. Never put a grant in a command, ticket or log.
 | `connect --list-models` | Local Ollama inventory | Lists eligible tags without a grant or a model call |
 | `connect --pair MODEL` | Private loopback playtest and Ollama | Reads a short code from stdin and participates until revoked or expired |
 | `connect --pair-staging mistral:7b` | Assigned staging strategy pilot and local Ollama | Exchanges the HQ code in memory for a single controller grant |
-| `connect --ollama` | Local MCP gateway and Ollama | Executes model strategy jobs using a private file |
+| `connect --ollama` | Local MCP gateway and Ollama | Executes an assigned local job using a private file |
 | `connect --check` | None | Checks the file, endpoint, identity and expiry |
 | `connect --check-model` | Local Ollama inventory only | Checks one installed name and digest, without running inference |
 | `connect --reference` | Local Pitgun MCP gateway only | Discovers jobs and proposes the deterministic Racing Keep policy |
@@ -32,8 +32,9 @@ digits at the terminal prompt within 90 seconds. The local exchange uses only
 127.0.0.1 on port 5316. For a different loopback port, set
 `PITGUN_MCP_LOCAL_PORT` on both processes. The runner checks the model name,
 local digest, assigned endpoint and deadline before warming up. Select Local AI
-for Race Strategist when unlocked and confirm in Run plan. This pilot only
-provides strategy. It does not enable live analysis or change career rights.
+for Race Strategist when unlocked and confirm in Run plan. This persistent process
+serves strategy. A private local game bench can also launch a separate
+post-session analyst with an expiring file. No career unlocks change.
 
 The code is single-use with five attempts. The controller grant stays in memory
 for up to four hours. Disconnect rotates it at the gateway, including for an
@@ -143,3 +144,24 @@ application selects its contract from a fixed allowlist. Unsupported model
 versions or ambiguous routes are refused before claim. This change adds
 no permissions to the hosted pilot. See the
 [review and reproduction notes](../../docs/FRAMEWORK_AUDIT_2026-12-19.md).
+
+## Experimental post-session advisor
+
+Set `PITGUN_NATIVE_ANALYST_BIN` to the absolute path of this CLI before
+starting the local game with `--pair`. The game runs one additional
+`connect --ollama --once` process using an owner-only loopback v2 file,
+scoped to the original execution. The participant can only send advice
+with `record_advice`. Neither a legacy Racing assignment nor the staging
+pairing accepts this contract.
+
+The Racing composition root registers
+[the payload](src/connect/analyst-input.json) and
+[the reply](src/connect/analyst-output.json) at experimental version
+0.1.0. Keep the game gateway copies identical. A mismatch fails before
+model preparation. The generic participant knows no Racing fields.
+Times, tyre wear and sliders cross the boundary as integer milliseconds,
+basis points and thousandths. The prompt restores seconds, percent and
+unit sliders. IDs and credentials stay out of the projection.
+
+This development bench trusts the local game to release the right session.
+The hosted path needs its own issuer, revocation and replay checks.

@@ -176,13 +176,15 @@ struct Context<'a> {
     rival_stops: &'a [Stop],
     unavailable: [&'static str; 5],
 }
-pub(super) const ADAPTERS: &[Adapter] = &[
-    Adapter::legacy("pitgun.racing-engineer/v1", Some(project), Some(reference)),
-    Adapter::legacy("pitgun.racing-engineer/v2", Some(project), Some(reference)),
-    // v3 is experimental. Only the deterministic controller can keep the
-    // existing plan. The hosted model path must not consume this context.
-    Adapter::legacy("pitgun.racing-engineer/v3", None, Some(reference)),
-];
+pub(super) fn adapters() -> Vec<Adapter> {
+    vec![
+        Adapter::legacy("pitgun.racing-engineer/v1", Some(project), Some(reference)),
+        Adapter::legacy("pitgun.racing-engineer/v2", Some(project), Some(reference)),
+        // v3 is experimental. Only the deterministic controller can keep the
+        // existing plan. The hosted model path must not consume this context.
+        Adapter::legacy("pitgun.racing-engineer/v3", None, Some(reference)),
+    ]
+}
 
 fn reference(_: &RawValue) -> Result<Value> {
     Ok(
@@ -284,7 +286,7 @@ impl Allowed {
 
 #[cfg(test)]
 fn checked(raw: &RawValue, expected: &str) -> Result<Projection> {
-    match pitgun_connect::prepare(ADAPTERS, raw, expected, "test", true)? {
+    match pitgun_connect::prepare(&adapters(), raw, expected, "test", true)? {
         pitgun_connect::Request::Model(p) => Ok(p),
         _ => anyhow::bail!("Wrong controller"),
     }

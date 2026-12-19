@@ -1,0 +1,170 @@
+//! Experimental Racing composition only. The participant never receives a
+//! strategy tool for this assignment, even if the same model also drives.
+use anyhow::{ensure, Result};
+use pitgun_connect::{Access, Adapter, Mission, Projection};
+use pitgun_contract::{canonical_json_digest, ArtifactIdentity, SimulationObservationV1};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, value::RawValue, Value};
+
+const INPUT: &str = include_str!("analyst-input.json");
+const OUTPUT: &str = include_str!("analyst-output.json");
+const PROMPT: &str = "You are the Performance Analyst reviewing a completed session. Use only the supplied measurements. Write concise English. Compare lap times in seconds or quote the only lap. Give a tentative hypothesis. Suggest an A/B test of one control, measuring a delta under matched conditions. Do not infer which direction is faster or prescribe numeric settings. If times are identical, acknowledge that the data does not isolate a cause. State one limitation. Opponent setups, fuel loads and tyre history are unknown. Never invent missing evidence, issue race orders or promise gains. One short sentence per field. Return JSON.";
+
+fn artifact(id: &str, schema: &str) -> Result<ArtifactIdentity> {
+    Ok(ArtifactIdentity {
+        id: id.parse()?,
+        version: "0.1.0".parse()?,
+        digest: canonical_json_digest(&serde_json::from_str::<Value>(schema)?)?,
+    })
+}
+pub(super) fn adapter() -> Result<Adapter> {
+    Ok(Adapter::scoped(
+        Mission {
+            role: "performance-analyst".parse()?,
+            operation: "post-session".parse()?,
+            access: Access::Advice,
+            input: artifact("experiment.racing.session-summary", INPUT)?,
+            output: artifact("experiment.racing.session-advice", OUTPUT)?,
+        },
+        Some(project),
+        None,
+    ))
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Lap {
+    lap: u16,
+    time_ms: u32,
+    max_speed_kph: u16,
+    end_wear_bp: Option<u16>,
+}
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Setup {
+    aero_points: u16,
+    engine_points: u16,
+    chassis_points: u16,
+    cooling_points: u16,
+    downforce_permille: u16,
+    gear_ratio_permille: u16,
+}
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Summary {
+    track: String,
+    session: String,
+    setup: Setup,
+    laps: Vec<Lap>,
+}
+
+fn project(raw: &RawValue) -> Result<Projection> {
+    let event: SimulationObservationV1<Summary> = serde_json::from_str(raw.get())?;
+    let m = event.metadata();
+    let s = event.payload();
+    let setup = &s.setup;
+    ensure!(
+        m.stream_id.as_str() == "post-session"
+            && m.sequence == 0
+            && m.coverage.end_tick == m.observed_through_tick
+            && m.coverage.start_tick < m.coverage.end_tick
+            && (1..=80).contains(&s.track.len())
+            && s.track
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
+            && matches!(s.session.as_str(), "FP1" | "FP2" | "FP3" | "RACE")
+            && [
+                setup.aero_points,
+                setup.engine_points,
+                setup.chassis_points,
+                setup.cooling_points,
+                setup.downforce_permille,
+                setup.gear_ratio_permille
+            ]
+            .iter()
+            .all(|v| *v <= 1000)
+            && (1..=2).contains(&s.laps.len())
+            && s.laps.windows(2).all(|p| p[0].lap < p[1].lap),
+        "Invalid session summary"
+    );
+    let mut laps = Vec::new();
+    for l in &s.laps {
+        ensure!(
+            (1..=1000).contains(&l.lap)
+                && (1..=3600000).contains(&l.time_ms)
+                && l.max_speed_kph <= 1000
+                && l.end_wear_bp.is_none_or(|v| v <= 10000),
+            "Invalid lap"
+        );
+        laps.push(json!({"lap":l.lap, "seconds":f64::from(l.time_ms)/1000.0,
+            "max_speed_kph":l.max_speed_kph,"end_wear_percent":l.end_wear_bp.map(|v|f64::from(v)/100.0)}));
+    }
+    let context = json!({"track":s.track,"session":s.session,"laps":laps,"setup":{
+        "aero_points":setup.aero_points, "engine_points":setup.engine_points,
+        "chassis_points":setup.chassis_points,"cooling_points":setup.cooling_points,
+        "downforce_slider":f64::from(setup.downforce_permille)/1000.0,
+        "gear_ratio_slider":f64::from(setup.gear_ratio_permille)/1000.0,
+    }});
+    Ok(Projection::new(
+        "pitgun.racing-session-advice/v1",
+        serde_json::to_string(&context)?,
+        PROMPT.into(),
+        serde_json::from_str(OUTPUT)?,
+        decode,
+    ))
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Advice {
+    title: String,
+    observation: String,
+    hypothesis: String,
+    control: String,
+    follow_up: String,
+    limitation: String,
+}
+fn decode(text: &str) -> Result<Value> {
+    let answer: Advice = serde_json::from_str(text)?;
+    let schema: Value = serde_json::from_str(OUTPUT)?;
+    let note = serde_json::to_value(answer)?;
+    for (field, rule) in schema["properties"].as_object().unwrap() {
+        let s = note[field].as_str().unwrap_or_default();
+        ensure!(
+            !s.trim().is_empty()
+                && !s.chars().any(char::is_control)
+                && rule["maxLength"]
+                    .as_u64()
+                    .is_none_or(|max| s.encode_utf16().count() <= max as usize)
+                && rule["enum"]
+                    .as_array()
+                    .is_none_or(|choices| choices.contains(&note[field])),
+            "Invalid advice"
+        );
+    }
+    Ok(note)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn advice_cannot_carry_orders_or_unlisted_controls() {
+        adapter().unwrap();
+        let mut note = json!({"title":"Pace","observation":"Lap 2 took 81 s.","hypothesis":"Possibly gearing.",
+            "control":"gear ratio","followUp":"Compare speeds.","limitation":"Fuel unknown."});
+        assert!(decode(&note.to_string()).is_ok());
+        note["action"] = json!("pit_next_lap");
+        assert!(decode(&note.to_string()).is_err());
+        note.as_object_mut().unwrap().remove("action");
+        note["control"] = json!("tyre wear");
+        assert!(decode(&note.to_string()).is_err());
+        assert!(decode(
+            &note
+                .to_string()
+                .replace("tyre wear", "gear ratio")
+                .replace("Pace", " ")
+        )
+        .is_err());
+    }
+}
