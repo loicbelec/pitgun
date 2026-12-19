@@ -31,8 +31,8 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Cmd {
-    /// Check a private MCP participant configuration offline (experimental)
-    Connect(connect::CheckArgs),
+    /// Check a private participant file or run a local MCP reference controller
+    Connect(connect::ConnectArgs),
     /// Run a complete built-in demonstration workload
     Demo(DemoArgs),
     /// Execute one resolved scenario and emit a compact machine-readable result
@@ -182,7 +182,7 @@ impl fmt::Display for CommandError {
 
 fn execute(cli: Cli) -> Result<(), CommandError> {
     match cli.cmd {
-        Cmd::Connect(args) => connect::check(args).map_err(CommandError::General),
+        Cmd::Connect(args) => connect::run(args).map_err(CommandError::General),
         Cmd::Demo(args) => run_demo(args),
         Cmd::Run(args) => run_batch(args),
         Cmd::Replay(args) => run_replay(args),

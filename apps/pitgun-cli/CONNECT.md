@@ -1,44 +1,61 @@
-# Connecting an external controller
+# Connecting a Pitgun participant
 
-The experimental native command currently checks a participant file offline.
-No pairing, network traffic, discovery, claims, local inference or model verification occurs.
-An accepted file cannot establish server availability, access rights or model readiness.
+All three experimental modes require an explicit selection and an owner-only
+regular file on macOS or Linux (maximum 4096 bytes, no symlink). Pass the path
+on the command line. Never put a grant in a command, ticket or log.
+
+| Mode | Network | Result |
+| --- | --- | --- |
+| `connect --check` | None | Checks the file, endpoint, identity and expiry |
+| `connect --check-model` | Local Ollama inventory only | Checks one installed name and digest, without running inference |
+| `connect --reference` | Local Pitgun MCP gateway only | Discovers jobs and proposes the deterministic Racing Keep policy |
+
+## Reproduce a local reference run
+
+Build with `cargo build --locked -p pitgun-cli`. In the corresponding game
+checkout run `npm run setup:mcp` and `npm run playtest:mcp -- --reference --external-runner`.
+Use its private configuration path with the native binary instead of starting
+the TypeScript participant.
 
 ```sh
-cargo run --locked -p pitgun-cli -- connect --check --config /path/to/runner.private.json
+target/debug/pitgun connect --check --config /path/to/runner.private.json
+target/debug/pitgun connect --reference --config /path/to/runner.private.json
 ```
 
-Supply only the path on the command line. Use a private directory and a regular
-owner-only file on macOS or Linux (maximum 4096 bytes, no symlink). The CLI
-rejects other platforms until they have an equivalent ownership check.
-Use a file issued by the pilot. A host or server assignment has a different
-purpose and is rejected. Never attach participant files to tickets or logs.
+Use `--once` with `--reference` for one discovery pass. Otherwise Ctrl-C
+ends the participant. Choose the connected reference in Run plan before
+starting an eligible race. Being connected does not select a strategist.
+The isolated file-backed launcher and PostgreSQL pilot have different
+readiness indicators. Both use the same controller tools.
 
-## Compatibility
+For an Ollama assignment use the following check.
 
-| Command | Current scope |
-| --- | --- |
-| demo racing | Built-in, versioned workload and immutable run bundle |
-| run racing | Resolved batch scenario, optional persistence |
-| replay | Independent validation of supported Run Bundle V1 artifacts |
-| subscribe | Existing UDP and WebSocket telemetry pipeline |
-| connect --check | Participant configuration preflight only |
+```sh
+target/debug/pitgun connect --check-model --config /path/to/runner.private.json
+```
 
-The interactive service uses a separate pinned replay path in the Verifier.
-A controller proposes an action. The simulator validates and applies it.
-Verification reuses recorded decisions without running the controller again.
+The check reads only `http://127.0.0.1:11434/api/tags` with a two-second
+timeout and a 32 KiB limit. It rejects remote models, duplicate names and
+digest mismatches. No grant is sent to Ollama. An inventory match does not
+measure inference latency or prove the provenance of a subsequent reply.
+The hosted assignment still requires the existing TypeScript runner for
+live inference. The Rust reference mode rejects every hosted assignment.
 
-## Boundary for the native participant
+## Transport and recovery
 
-The [TypeScript runner](https://github.com/loicbelec/pitgun-game/blob/9674b0e/services/engineer-api/mcp/standalone.ts)
-is the current transport reference. Keep its versioned local and staging
-connection files. This preflight accepts canonical loopback URLs only locally
-and pins the closed pilot to its exact HTTPS endpoint and enrolled model.
-It also rejects expired optional local deadlines and duplicate fields.
-Profile restrictions belong to enrollment, independent of Racing physics.
+The transport implements the gateway's stateless JSON subset of MCP
+2026-07-28. It negotiates `server/discover`, correlates JSON-RPC replies,
+bounds response bytes and deadlines, and refuses redirects and proxies.
+Discovery lists at most one job. Each job is bound to the original run,
+job ID, request digest, deadline and controller identity. The participant
+checks for an existing resolution before claiming and uses the same stable
+claim and proposal IDs as the deterministic TypeScript participant.
+A dropped reply leads back to discovery with bounded backoff. A file change
+requires restarting the participant. An unresolved claim can expire at
+the gateway. Only the host seals and applies a proposal. The interactive
+Verifier replays the recorded actions without contacting the controller.
 
-Next, test outbound discovery, claim, deadline, duplicate and reconnect
-semantics against a deterministic controller before introducing Ollama.
-Keep domain projections and prompts out of the transport. Reuse catalog
-and observation identities. A second domain is required before stabilizing
-the shared envelope. Track implementation in [#514](https://github.com/loicbelec/pitgun/issues/514).
+The Racing policy is separate from the transport and the job lifecycle.
+Its deterministic retry semantics must not be reused for a model without
+a durable attempt record. No new observation schema or catalog is introduced.
+Existing `demo`, `run`, `replay` and `subscribe` commands keep their contracts.

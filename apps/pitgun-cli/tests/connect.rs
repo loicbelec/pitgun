@@ -3,7 +3,7 @@
 use std::{fs, io::Write, os::unix::fs::OpenOptionsExt, process::Command};
 
 #[test]
-fn only_explicit_offline_check_is_available_and_no_credentials_are_printed() {
+fn modes_are_explicit_and_credentials_are_never_printed() {
     let path = std::env::temp_dir().join(uuid::Uuid::now_v7().to_string());
     let mut file = fs::OpenOptions::new()
         .create_new(true)
@@ -32,6 +32,14 @@ fn only_explicit_offline_check_is_available_and_no_credentials_are_printed() {
         output
     };
     assert!(!run(&[]).status.success());
+    for flags in [
+        &["--once"][..],
+        &["--check", "--reference"],
+        &["--check-model"],
+        &["--reference", "--check-model"],
+    ] {
+        assert!(!run(flags).status.success());
+    }
     let valid = run(&["--check"]);
     assert!(valid.status.success());
     assert!(String::from_utf8(valid.stdout)
