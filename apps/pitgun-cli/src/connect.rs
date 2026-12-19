@@ -1,6 +1,9 @@
-//! Explicit offline check or a loopback reference participant.
+//! Explicit offline check or an explicitly selected loopback participant.
+mod attempt;
 mod ollama;
+mod pair;
 mod participant;
+mod racing;
 mod transport;
 
 use anyhow::{bail, ensure, Result};
@@ -10,25 +13,30 @@ use std::path::{Path, PathBuf};
 
 #[derive(Args, Debug)]
 pub(super) struct ConnectArgs {
+    /// Show installed local Ollama models without sending any prompts
+    #[arg(long, exclusive = true)]
+    list_models: bool,
+    /// Pair a local strategy model using a one-time code from the local HQ
+    #[arg(long, exclusive = true, value_name = "MODEL")]
+    pair: Option<String>,
     /// Validate without connecting or claiming a job
-    #[arg(
-        long,
-        required_unless_present_any = ["reference","check_model"],
-        conflicts_with_all = ["reference","check_model"]
-    )]
+    #[arg(long, required_unless_present_any = ["reference","check_model","ollama","pair","list_models"], conflicts_with_all = ["reference","check_model","ollama"])]
     check: bool,
     /// Match the assigned model against the local Ollama inventory without inference
-    #[arg(long, conflicts_with = "reference")]
+    #[arg(long, conflicts_with_all = ["reference","ollama"])]
     check_model: bool,
     /// Run the deterministic Racing reference policy on local MCP jobs
-    #[arg(long)]
+    #[arg(long, conflicts_with = "ollama")]
     reference: bool,
+    /// Prepare the assigned local Ollama model and answer eligible MCP strategy jobs
+    #[arg(long)]
+    ollama: bool,
     /// Poll once and exit, even if no job is available
-    #[arg(long, requires = "reference")]
+    #[arg(long, conflicts_with_all = ["check","check_model"])]
     once: bool,
     /// Owner-only runner file issued for this participant
-    #[arg(long, value_name = "PRIVATE_FILE")]
-    config: PathBuf,
+    #[arg(long, value_name = "PRIVATE_FILE", required_unless_present_any=["pair","list_models"])]
+    config: Option<PathBuf>,
 }
 
 const LOCAL: &str = "pitgun.local-mcp-runner-connection/v1";
@@ -167,7 +175,19 @@ fn parse(bytes: &[u8], now: u64) -> Result<(Connection, &'static str)> {
 pub(super) fn run(args: ConnectArgs) -> Result<()> {
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    let bytes = read_private(&args.config)?;
+    if args.list_models {
+        for model in ollama::installed()? {
+            println!("{model}");
+        }
+        return Ok(());
+    }
+    if let Some(model) = args.pair {
+        return pair::run(model);
+    }
+    let path = args
+        .config
+        .ok_or_else(|| anyhow::anyhow!("Missing private file"))?;
+    let bytes = read_private(&path)?;
     let (config, mode) = parse(
         &bytes,
         SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis() as u64,
@@ -182,12 +202,19 @@ pub(super) fn run(args: ConnectArgs) -> Result<()> {
         return Ok(());
     }
     ensure!(
-        args.reference
-            && config.schema == LOCAL
-            && matches!(config.identity, Identity::Reference { .. }),
-        "Reference mode requires a local reference assignment"
+        config.schema == LOCAL,
+        "Native execution requires a loopback assignment"
     );
-    participant::run(config, args.once, &args.config, &bytes)
+    if args.ollama {
+        ollama::prepare(&config.identity)?;
+        println!("Local model prepared. Awaiting assigned decisions.");
+    } else {
+        ensure!(
+            args.reference && matches!(config.identity, Identity::Reference { .. }),
+            "Reference mode requires a local reference assignment"
+        );
+    }
+    participant::run(config, args.once, participant::Source::File(&path, &bytes))
 }
 
 // Racing adapter for the deterministic qualification. No model or host tools.

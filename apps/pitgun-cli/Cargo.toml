@@ -22,7 +22,7 @@ pitgun-source-udp = { path = "../../crates/pitgun-source-udp" }
 pitgun-source-ws = { path = "../../crates/pitgun-source-ws" }
 serde = { version = "1", features = ["derive"] }
 serde_yaml = "0.9"
-serde_json = "1"
+serde_json = { version = "1", features = ["raw_value"] }
 uuid = { version = "1", features = ["v7"] }
 
 [target.'cfg(unix)'.dependencies]

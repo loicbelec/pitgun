@@ -3,12 +3,21 @@
 use super::Connection;
 use anyhow::{anyhow, ensure, Result};
 use reqwest::{blocking::Client, redirect::Policy};
-use serde_json::{json, Value};
+use serde::Deserialize;
+use serde_json::{json, value::RawValue, Value};
 use std::{
     io::Read,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
+#[derive(Debug)]
+pub(super) struct Revoked;
+impl std::fmt::Display for Revoked {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Participant authorization ended.")
+    }
+}
+impl std::error::Error for Revoked {}
 const VERSION: &str = "2026-07-28";
 const RESPONSE_LIMIT: u64 = 256 * 1024;
 pub(super) fn now() -> Result<u64> {
@@ -34,7 +43,13 @@ impl<'a> Transport<'a> {
         })
     }
 
-    fn send(&mut self, run: &str, tool: Option<&str>, args: Value, expires: u64) -> Result<Value> {
+    fn send(
+        &mut self,
+        run: &str,
+        tool: Option<&str>,
+        args: Value,
+        expires: u64,
+    ) -> Result<Vec<u8>> {
         let method = if tool.is_some() {
             "tools/call"
         } else {
@@ -68,6 +83,9 @@ impl<'a> Transport<'a> {
             .json(&json!({"jsonrpc":"2.0","id":id,"method":method,"params":params}))
             .send()
             .map_err(|_| anyhow!("MCP connection unavailable"))?;
+        if matches!(response.status().as_u16(), 401 | 403) {
+            return Err(Revoked.into());
+        }
         ensure!(
             response.status() == 200,
             "MCP request refused ({})",
@@ -88,7 +106,7 @@ impl<'a> Transport<'a> {
             .read_to_end(&mut bytes)
             .map_err(|_| anyhow!("MCP reply interrupted"))?;
         ensure!(bytes.len() as u64 <= RESPONSE_LIMIT, "MCP reply too large");
-        let mut reply: Value =
+        let reply: Value =
             serde_json::from_slice(&bytes).map_err(|_| anyhow!("Invalid MCP reply"))?;
         ensure!(
             reply["jsonrpc"] == "2.0"
@@ -97,7 +115,7 @@ impl<'a> Transport<'a> {
                 && reply["result"]["resultType"] == "complete",
             "Unexpected MCP envelope"
         );
-        let result = &mut reply["result"];
+        let result = &reply["result"];
         if tool.is_none() {
             ensure!(
                 result["supportedVersions"]
@@ -106,20 +124,43 @@ impl<'a> Transport<'a> {
                     && result["capabilities"]["tools"].is_object(),
                 "Incompatible MCP server"
             );
-            return Ok(Value::Null);
+            return Ok(bytes);
         }
         ensure!(
             result.get("isError").is_none_or(|e| e == false)
                 && result["structuredContent"].is_object(),
             "MCP tool refused request"
         );
-        Ok(result["structuredContent"].take())
+        Ok(bytes)
     }
     pub fn discover(&mut self, run: &str, expires: u64) -> Result<()> {
         self.send(run, None, Value::Null, expires)?;
         Ok(())
     }
     pub fn call(&mut self, run: &str, name: &str, args: Value, expires: u64) -> Result<Value> {
-        self.send(run, Some(name), args, expires)
+        let raw = self.call_raw(run, name, args, expires)?;
+        serde_json::from_str(raw.get()).map_err(|_| anyhow!("Invalid tool content"))
+    }
+    // Some versioned provider projections bind the original JSON member order.
+    pub fn call_raw(
+        &mut self,
+        run: &str,
+        name: &str,
+        args: Value,
+        expires: u64,
+    ) -> Result<Box<RawValue>> {
+        #[derive(Deserialize)]
+        struct Response {
+            result: Body,
+        }
+        #[derive(Deserialize)]
+        struct Body {
+            #[serde(rename = "structuredContent")]
+            content: Box<RawValue>,
+        }
+        let bytes = self.send(run, Some(name), args, expires)?;
+        let reply: Response =
+            serde_json::from_slice(&bytes).map_err(|_| anyhow!("Invalid tool envelope"))?;
+        Ok(reply.result.content)
     }
 }
