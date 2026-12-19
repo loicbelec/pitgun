@@ -31,7 +31,7 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Cmd {
-    /// Check a private participant file or run a local MCP controller
+    /// Check a private participant file or pair a model for an assigned race
     Connect(connect::ConnectArgs),
     /// Run a complete built-in demonstration workload
     Demo(DemoArgs),

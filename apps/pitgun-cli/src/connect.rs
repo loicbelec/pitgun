@@ -19,8 +19,11 @@ pub(super) struct ConnectArgs {
     /// Pair a local strategy model using a one-time code from the local HQ
     #[arg(long, exclusive = true, value_name = "MODEL")]
     pair: Option<String>,
+    /// Pair Mistral for one assigned Pitgun staging race using a code from HQ
+    #[arg(long, exclusive = true, value_parser = ["mistral:7b"], value_name = "MODEL")]
+    pair_staging: Option<String>,
     /// Validate without connecting or claiming a job
-    #[arg(long, required_unless_present_any = ["reference","check_model","ollama","pair","list_models"], conflicts_with_all = ["reference","check_model","ollama"])]
+    #[arg(long, required_unless_present_any = ["reference","check_model","ollama","pair","pair_staging","list_models"], conflicts_with_all = ["reference","check_model","ollama"])]
     check: bool,
     /// Match the assigned model against the local Ollama inventory without inference
     #[arg(long, conflicts_with_all = ["reference","ollama"])]
@@ -35,7 +38,7 @@ pub(super) struct ConnectArgs {
     #[arg(long, conflicts_with_all = ["check","check_model"])]
     once: bool,
     /// Owner-only runner file issued for this participant
-    #[arg(long, value_name = "PRIVATE_FILE", required_unless_present_any=["pair","list_models"])]
+    #[arg(long, value_name = "PRIVATE_FILE", required_unless_present_any=["pair","pair_staging","list_models"])]
     config: Option<PathBuf>,
 }
 
@@ -182,7 +185,10 @@ pub(super) fn run(args: ConnectArgs) -> Result<()> {
         return Ok(());
     }
     if let Some(model) = args.pair {
-        return pair::run(model);
+        return pair::run(model, false);
+    }
+    if let Some(model) = args.pair_staging {
+        return pair::run(model, true);
     }
     let path = args
         .config

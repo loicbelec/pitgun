@@ -8,6 +8,7 @@ on the command line. Never put a grant in a command, ticket or log.
 | --- | --- | --- |
 | `connect --list-models` | Local Ollama inventory | Lists eligible tags without a grant or a model call |
 | `connect --pair MODEL` | Private loopback playtest and Ollama | Reads a short code from stdin and participates until revoked or expired |
+| `connect --pair-staging mistral:7b` | Assigned staging strategy pilot and local Ollama | Exchanges the HQ code in memory for a single controller grant |
 | `connect --ollama` | Local MCP gateway and Ollama | Executes model strategy jobs using a private file |
 | `connect --check` | None | Checks the file, endpoint, identity and expiry |
 | `connect --check-model` | Local Ollama inventory only | Checks one installed name and digest, without running inference |
@@ -42,6 +43,34 @@ private Unix directory. These bind job, run, digest and deadline. No prompt,
 token or telemetry is written there. The local server still owns the job audit.
 This local flow does not authenticate a public user or a hosted career.
 
+## Pair with an assigned staging weekend
+
+This mode needs a matching gateway, private browser relay and weekend
+provisioned with `--pair`. Building this branch does not activate the service.
+The operator reserves one eligible race for one test account for up to two
+hours. Start Ollama with the approved weights already installed, then run
+
+```sh
+target/debug/pitgun connect --pair-staging mistral:7b
+```
+
+In the assigned test browser, open Engineering Team → Pitgun Connect.
+Request a code and enter the eight digits at the terminal prompt within
+90 seconds. Never put the code in arguments, logs or chat. The CLI checks
+the installed tag and digest, contacts only the pinned HTTPS gateway
+`https://authority.staging.pitgun.io/v1/engineer/mcp` for the exchange and
+MCP calls, and runs inference via local Ollama. Keep the terminal open.
+The browser waits for actual MCP polling before showing Connected. Select
+Local AI for Race Strategist and confirm the choice in Run plan.
+
+A pending code allows five attempts and is invalidated on gateway restart.
+After exchange the controller credential is held in process memory. Losing
+the reply, stopping the process or failing warmup after issuance requires a
+fresh operator assignment to start another controller. Disconnect revokes
+the assignment. A gateway restart alone preserves the issued grant. There
+is no remote access to analyst tools or practice planning in this mode.
+Model identity is declared and checked against inventory, not attested.
+
 ## Reproduce a local reference run
 
 Build with `cargo build --locked -p pitgun-cli`. In the corresponding game
@@ -72,8 +101,8 @@ The inventory check reads only `http://127.0.0.1:11434/api/tags` with a two-seco
 timeout and a 32 KiB limit. It rejects remote models, duplicate names and
 digest mismatches. No grant is sent to Ollama. An inventory match does not
 measure inference latency or prove the provenance of a subsequent reply.
-The hosted assignment still requires the existing TypeScript runner for
-live inference. Both Rust execution modes reject hosted assignments. Use `--once` in file mode
+Hosted **file** assignments still require the TypeScript runner for live
+inference. Rust file execution rejects them. Use `--once` in file mode
 for a single discovery pass. Keep the terminal open during gameplay otherwise.
 
 ## Transport and recovery

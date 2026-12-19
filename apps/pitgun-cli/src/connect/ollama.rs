@@ -73,6 +73,24 @@ pub(super) fn installed() -> Result<Vec<String>> {
         })
         .collect())
 }
+pub(super) fn installed_digest(label: &str) -> Result<String> {
+    let data = inventory()?;
+    let raw = data["models"]
+        .as_array()
+        .and_then(|models| models.iter().find(|m| m["name"] == label))
+        .and_then(|m| m["digest"].as_str())
+        .ok_or_else(|| anyhow!("Missing model"))?;
+    let hex = raw.strip_prefix("sha256:").unwrap_or(raw);
+    let digest = format!("sha256:{hex}");
+    ensure!(
+        valid_name(label)
+            && hex.len() == 64
+            && hex.bytes().all(|c| c.is_ascii_hexdigit())
+            && matches_inventory(&data, label, &digest),
+        "Invalid local model"
+    );
+    Ok(digest)
+}
 pub(super) fn check(identity: &Identity) -> Result<()> {
     let Identity::Ollama {
         label,

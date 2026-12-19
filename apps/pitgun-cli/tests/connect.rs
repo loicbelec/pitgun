@@ -41,6 +41,7 @@ fn modes_are_explicit_and_credentials_are_never_printed() {
         &["--check", "--ollama"],
         &["--check-model", "--ollama"],
         &["--pair", "test"],
+        &["--pair-staging", "mistral:7b"],
         &["--list-models"],
         &["--check-model"],
         &["--reference", "--check-model"],

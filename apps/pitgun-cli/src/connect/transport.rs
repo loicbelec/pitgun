@@ -36,11 +36,15 @@ impl<'a> Transport<'a> {
             .no_proxy()
             .redirect(Policy::none())
             .build()?;
-        Ok(Self {
+        Ok(Self::with_client(config, http))
+    }
+
+    pub(super) fn with_client(config: &'a Connection, http: Client) -> Self {
+        Self {
             config,
             http,
             sequence: 0,
-        })
+        }
     }
 
     fn send(
