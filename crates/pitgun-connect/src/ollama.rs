@@ -1,0 +1,278 @@
+//! Local model preflight. No participant credentials are passed to this adapter.
+use super::Identity;
+use anyhow::{anyhow, bail, ensure, Result};
+use reqwest::{blocking::Client, redirect::Policy};
+use serde_json::Value;
+use std::{io::Read, time::Duration};
+
+const MAX: u64 = 32768;
+fn matches_inventory(inventory: &Value, label: &str, digest: &str) -> bool {
+    let Some(models) = inventory["models"].as_array() else {
+        return false;
+    };
+    let mut found = models.iter().filter(|m| m["name"] == label);
+    let Some(model) = found.next() else {
+        return false;
+    };
+    let Some(installed) = model["digest"].as_str() else {
+        return false;
+    };
+    found.next().is_none()
+        && model["remote_host"].is_null()
+        && model["remote_model"].is_null()
+        && (installed == digest || digest.strip_prefix("sha256:") == Some(installed))
+}
+
+fn valid_name(label: &str) -> bool {
+    label.len() <= 128
+        && !label.contains(":cloud")
+        && label
+            .as_bytes()
+            .first()
+            .is_some_and(u8::is_ascii_alphanumeric)
+        && label
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_./:-".contains(&b))
+}
+fn inventory() -> Result<Value> {
+    let response = Client::builder()
+        .no_proxy()
+        .redirect(Policy::none())
+        .timeout(Duration::from_secs(2))
+        .build()?
+        .get("http://127.0.0.1:11434/api/tags")
+        .send()
+        .map_err(|_| anyhow!("Local Ollama unavailable"))?;
+    ensure!(
+        response.status() == 200,
+        "Cannot read local Ollama inventory"
+    );
+    let mut raw = Vec::new();
+    response.take(MAX + 1).read_to_end(&mut raw)?;
+    ensure!(raw.len() as u64 <= MAX, "Ollama inventory too large");
+    serde_json::from_slice(&raw).map_err(|_| anyhow!("Invalid local Ollama inventory"))
+}
+pub(super) fn installed() -> Result<Vec<String>> {
+    let data = inventory()?;
+    let models = data["models"]
+        .as_array()
+        .ok_or_else(|| anyhow!("Invalid local inventory"))?;
+    Ok(models
+        .iter()
+        .filter_map(|model| {
+            let name = model["name"].as_str()?;
+            let digest = model["digest"].as_str()?;
+            let hex = digest.strip_prefix("sha256:").unwrap_or(digest);
+            (valid_name(name)
+                && hex.len() == 64
+                && hex
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
+                && matches_inventory(&data, name, digest))
+            .then(|| name.to_owned())
+        })
+        .collect())
+}
+pub(super) fn installed_digest(label: &str) -> Result<String> {
+    let data = inventory()?;
+    let raw = data["models"]
+        .as_array()
+        .and_then(|models| models.iter().find(|m| m["name"] == label))
+        .and_then(|m| m["digest"].as_str())
+        .ok_or_else(|| anyhow!("Missing model"))?;
+    let hex = raw.strip_prefix("sha256:").unwrap_or(raw);
+    let digest = format!("sha256:{hex}");
+    ensure!(
+        valid_name(label)
+            && hex.len() == 64
+            && hex.bytes().all(|c| c.is_ascii_hexdigit())
+            && matches_inventory(&data, label, &digest),
+        "Invalid local model"
+    );
+    Ok(digest)
+}
+pub(super) fn check(identity: &Identity) -> Result<()> {
+    let Identity::Ollama {
+        label,
+        model_digest,
+    } = identity
+    else {
+        bail!("Expected an Ollama assignment")
+    };
+    ensure!(valid_name(label), "Expected a local model name");
+    let inventory = inventory()?;
+    ensure!(
+        matches_inventory(&inventory, label, model_digest),
+        "Missing, remote or changed model"
+    );
+    Ok(())
+}
+// This adapter receives only the local model identity and the bounded projection.
+// The MCP bearer token, run identifier and lease cannot enter the prompt.
+use super::{transport::now, Projection};
+use pitgun_contract::Digest;
+use serde_json::json;
+use std::time::Instant;
+
+fn options() -> Value {
+    json!({"temperature":0,"num_predict":256,"num_ctx":2048,"seed":7})
+}
+
+fn post(path: &str, wire: &[u8], budget: Duration) -> Result<Vec<u8>> {
+    ensure!(
+        wire.len() <= 20_000 && !budget.is_zero(),
+        "Invalid local inference budget"
+    );
+    let response = Client::builder()
+        .no_proxy()
+        .redirect(Policy::none())
+        .timeout(budget)
+        .build()?
+        .post(format!("http://127.0.0.1:11434/api/{path}"))
+        .header("content-type", "application/json")
+        .body(wire.to_vec())
+        .send()
+        .map_err(|_| anyhow!("Local Ollama unavailable or timed out"))?;
+    ensure!(response.status() == 200, "Local Ollama refused request");
+    let mut bytes = Vec::new();
+    response
+        .take(MAX + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| anyhow!("Local reply interrupted"))?;
+    ensure!(bytes.len() as u64 <= MAX, "Local reply too large");
+    Ok(bytes)
+}
+
+pub(super) fn prepare(identity: &Identity) -> Result<()> {
+    check(identity)?;
+    let Identity::Ollama { label, .. } = identity else {
+        bail!("Missing model")
+    };
+    let wire = serde_json::to_vec(
+        &json!({"model":label,"prompt":"","stream":false,"keep_alive":"30m","options":options()}),
+    )?;
+    let raw = post("generate", &wire, Duration::from_secs(30))?;
+    let reply: Value =
+        serde_json::from_slice(&raw).map_err(|_| anyhow!("Invalid warmup response"))?;
+    ensure!(
+        reply["done"] == true && reply["model"] == *label && reply["response"] == "",
+        "Model preparation failed"
+    );
+    Ok(())
+}
+
+fn parse_response(projection: &Projection, label: &str, bytes: &[u8]) -> Result<(Value, Value)> {
+    let reply: Value =
+        serde_json::from_slice(bytes).map_err(|_| anyhow!("Invalid model response"))?;
+    let msg = &reply["message"];
+    ensure!(
+        reply["done"] == true
+            && reply["done_reason"] == "stop"
+            && reply["model"] == label
+            && msg["role"] == "assistant"
+            && msg
+                .get("tool_calls")
+                .is_none_or(|v| v.as_array().is_some_and(Vec::is_empty)),
+        "Unexpected or incomplete model response"
+    );
+    let output = projection.output(
+        msg["content"]
+            .as_str()
+            .ok_or_else(|| anyhow!("Missing model answer"))?,
+    )?;
+    let mut metrics = json!({});
+    for key in [
+        "prompt_eval_count",
+        "eval_count",
+        "total_duration",
+        "load_duration",
+    ] {
+        if let Some(n) = reply.get(key) {
+            ensure!(
+                n.as_u64().is_some_and(|v| v <= 9_007_199_254_740_991),
+                "Invalid model metrics"
+            );
+            metrics[key] = n.clone();
+        }
+    }
+    Ok((output, metrics))
+}
+
+pub(super) fn infer(
+    identity: &Identity,
+    projection: &Projection,
+    request_digest: &str,
+    expires: u64,
+) -> Result<(Value, Value)> {
+    let Identity::Ollama {
+        label,
+        model_digest,
+    } = identity
+    else {
+        bail!("Missing model")
+    };
+    let wire = serde_json::to_vec(
+        &json!({"model":label,"stream":false,"keep_alive":"30m","format":projection.format,
+        "options":options(),"messages":[{"role":"system","content":projection.instructions},
+        {"role":"user","content":projection.context}]}),
+    )?;
+    let budget =
+        Duration::from_millis(expires.saturating_sub(now()?).saturating_sub(250).min(8000));
+    let start = Instant::now();
+    let raw = post("chat", &wire, budget)?;
+    let elapsed = start.elapsed();
+    ensure!(elapsed < budget && now()? < expires, "Late local response");
+    let (output, metrics) = parse_response(projection, label, &raw)?;
+    let provenance = json!({"schema":"pitgun.mcp-ollama-provenance/v1","model":label,"model_digest":model_digest,
+        "request_digest":request_digest,"prompt_version":projection.prompt_version,
+        "projection_digest":Digest::from_bytes(projection.context.as_bytes()).to_string(),
+        "request_wire_digest":Digest::from_bytes(&wire).to_string(),"response_wire_digest":Digest::from_bytes(&raw).to_string(),
+        "generation":options(),"elapsed_ms":elapsed.as_millis() as u64,"metrics":metrics,
+        "identity_trust":"participant-local-server-report"});
+    Ok((output, provenance))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn only_one_installed_pinned_model_is_accepted() {
+        let raw = "a".repeat(64);
+        let digest = format!("sha256:{raw}");
+        let model = json!({"name":"model","digest":raw});
+        let check = |models: Value| matches_inventory(&json!({"models":models}), "model", &digest);
+        assert!(check(json!([model])));
+        assert!(check(json!([{"name":"model","digest":digest}])));
+        assert!(!check(json!([model, model])));
+        assert!(!check(
+            json!([{"name":"model","digest":raw,"remote_host":"remote"}])
+        ));
+        assert!(!check(json!([{"name":"model","digest":"b".repeat(64)}])));
+        assert!(!check(json!([{"name":"other","digest":raw}])));
+    }
+
+    #[test]
+    fn reject_incomplete_wrong_model_or_tool_response() {
+        let p = Projection::new("test/v1", "{}".into(), "Choose".into(), json!({}), |s| {
+            Ok(serde_json::from_str(s)?)
+        });
+        let reply = json!({"model":"mistral:7b","done":true,"done_reason":"stop","eval_count":23,"message":{
+            "role":"assistant","content":json!({"choice":"hold"}).to_string()}});
+        let read = |v: &Value| parse_response(&p, "mistral:7b", &serde_json::to_vec(v).unwrap());
+        assert_eq!(read(&reply).unwrap().1, json!({"eval_count":23}));
+        for (k, v) in [
+            ("done", json!(false)),
+            ("model", json!("other")),
+            ("done_reason", json!("length")),
+            ("eval_count", json!(-1)),
+        ] {
+            let mut bad = reply.clone();
+            bad[k] = v;
+            assert!(read(&bad).is_err());
+        }
+        let mut bad = reply;
+        bad["message"]["tool_calls"] = json!([{}]);
+        assert!(read(&bad).is_err());
+    }
+}

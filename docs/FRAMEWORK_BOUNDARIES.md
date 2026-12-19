@@ -173,3 +173,10 @@ Before merging a framework change, ask:
   depending on the Solver only?
 - Would a proposed generic abstraction still make sense for a materially
   different second domain?
+
+## December 2026 participant review
+
+The [cross-domain audit](FRAMEWORK_AUDIT_2026-12-19.md) records the
+`pitgun-connect` extraction and the limits of the first IEEE 14 replay.
+Run `python3 scripts/check-domain-boundaries.py` to inspect the current
+production workspace dependencies.

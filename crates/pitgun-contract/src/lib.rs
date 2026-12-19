@@ -7,6 +7,7 @@ pub mod determinism;
 pub mod execution_stream;
 pub mod frame;
 pub mod metrics;
+pub mod observation;
 pub mod registry;
 pub mod run;
 pub mod source;
@@ -54,6 +55,10 @@ pub use frame::{
 pub use metrics::{
     DerivedMetricProcessorV1, DerivedMetricStatisticV1, DerivedMetricV1, DerivedMetricsError,
     DerivedMetricsV1, DerivedMetricsVersion,
+};
+pub use observation::{
+    MAX_OBSERVATION_SOURCE_RECORDS, ObservationCoverageV1, ObservationCursorV1, ObservationError,
+    ObservationMetadataV1, SimulationObservationV1, SimulationObservationVersion,
 };
 pub use registry::{
     AccessLevel, Conversion, DataType, Parameter, ParameterRegistry, Range, RegistryError,

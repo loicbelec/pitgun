@@ -1,0 +1,24 @@
+[package]
+name = "pitgun-connect"
+version = "0.1.0-alpha.1"
+edition = "2021"
+license.workspace = true
+publish = false
+description = "Experimental participant for bounded Pitgun MCP decision requests"
+
+[dependencies]
+anyhow = { version = "1", default-features = true, features = ["std"] }
+reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+clap = { version = "4.5", features = ["derive"] }
+pitgun-contract = { path = "../pitgun-contract" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+uuid = { version = "1", features = ["v7"] }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["fs", "process"] }
+
+[[example]]
+name = "grid-controller"
+path = "../../experiments/grid_connect/controller.rs"
+test = true

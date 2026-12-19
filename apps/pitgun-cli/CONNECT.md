@@ -1,14 +1,78 @@
 # Connecting a Pitgun participant
 
-All three experimental modes require an explicit selection and an owner-only
+Choose one explicit mode. File-based modes require an owner-only
 regular file on macOS or Linux (maximum 4096 bytes, no symlink). Pass the path
 on the command line. Never put a grant in a command, ticket or log.
 
 | Mode | Network | Result |
 | --- | --- | --- |
+| `connect --list-models` | Local Ollama inventory | Lists eligible tags without a grant or a model call |
+| `connect --pair MODEL` | Private loopback playtest and Ollama | Reads a short code from stdin and participates until revoked or expired |
+| `connect --pair-staging mistral:7b` | Assigned staging strategy pilot and local Ollama | Exchanges the HQ code in memory for a single controller grant |
+| `connect --ollama` | Local MCP gateway and Ollama | Executes model strategy jobs using a private file |
 | `connect --check` | None | Checks the file, endpoint, identity and expiry |
 | `connect --check-model` | Local Ollama inventory only | Checks one installed name and digest, without running inference |
 | `connect --reference` | Local Pitgun MCP gateway only | Discovers jobs and proposes the deterministic Racing Keep policy |
+
+## Pair a model with the local HQ
+
+This experimental exchange is for one trusted operator on one machine. Do not
+expose the Vite server or Ollama to a network. Start the matching game with
+`npm run playtest:mcp -- --pair --model mistral:7b`. With Ollama already running
+and that model installed, run these commands from the framework checkout.
+
+```sh
+cargo build --locked -p pitgun-cli
+target/debug/pitgun connect --list-models
+target/debug/pitgun connect --pair mistral:7b
+```
+
+Open Engineering Team → Pitgun Connect in HQ and request a code. Type the eight
+digits at the terminal prompt within 90 seconds. The local exchange uses only
+127.0.0.1 on port 5316. For a different loopback port, set
+`PITGUN_MCP_LOCAL_PORT` on both processes. The runner checks the model name,
+local digest, assigned endpoint and deadline before warming up. Select Local AI
+for Race Strategist when unlocked and confirm in Run plan. This pilot only
+provides strategy. It does not enable live analysis or change career rights.
+
+The code is single-use with five attempts. The controller grant stays in memory
+for up to four hours. Disconnect rotates it at the gateway, including for an
+offline client. A stopped participant must be disconnected and paired again.
+Only small attempt markers persist in `~/.pitgun/standalone-runner` under a
+private Unix directory. These bind job, run, digest and deadline. No prompt,
+token or telemetry is written there. The local server still owns the job audit.
+This local flow does not authenticate a public user or a hosted career.
+
+## Pair with an assigned staging weekend
+
+This mode needs a matching gateway, private browser relay and weekend
+provisioned with `--pair`. Building this branch does not activate the service.
+The operator reserves one eligible race for one test account for up to two
+hours. Start Ollama with the approved weights already installed, then run
+
+```sh
+target/debug/pitgun connect --pair-staging mistral:7b
+```
+
+In the assigned test browser, open Engineering Team → Pitgun Connect.
+Request a code and enter the eight digits at the terminal prompt within
+90 seconds. Never put the code in arguments, logs or chat. The CLI checks
+the installed tag and digest, contacts only the pinned HTTPS gateway
+`https://api.staging.pitgun.io/v1/mcp` for the exchange and
+MCP calls, and runs inference via local Ollama. Keep the terminal open.
+The API health route only checks ingress. An offline pilot requires a new
+operator slot. Never send a pairing code to the previous Authority route or
+the production registry.
+The browser waits for actual MCP polling before showing Connected. Select
+Local AI for Race Strategist and confirm the choice in Run plan.
+
+A pending code allows five attempts and is invalidated on gateway restart.
+After exchange the controller credential is held in process memory. Losing
+the reply, stopping the process or failing warmup after issuance requires a
+fresh operator assignment to start another controller. Disconnect revokes
+the assignment. A gateway restart alone preserves the issued grant. There
+is no remote access to analyst tools or practice planning in this mode.
+Model identity is declared and checked against inventory, not attested.
 
 ## Reproduce a local reference run
 
@@ -28,18 +92,21 @@ starting an eligible race. Being connected does not select a strategist.
 The isolated file-backed launcher and PostgreSQL pilot have different
 readiness indicators. Both use the same controller tools.
 
-For an Ollama assignment use the following check.
+For separate-process testing without a code, launch the game with
+`npm run playtest:mcp -- --model mistral:7b --external-runner` and use its private file.
 
 ```sh
 target/debug/pitgun connect --check-model --config /path/to/runner.private.json
+target/debug/pitgun connect --ollama --config /path/to/runner.private.json
 ```
 
-The check reads only `http://127.0.0.1:11434/api/tags` with a two-second
+The inventory check reads only `http://127.0.0.1:11434/api/tags` with a two-second
 timeout and a 32 KiB limit. It rejects remote models, duplicate names and
 digest mismatches. No grant is sent to Ollama. An inventory match does not
 measure inference latency or prove the provenance of a subsequent reply.
-The hosted assignment still requires the existing TypeScript runner for
-live inference. The Rust reference mode rejects every hosted assignment.
+Hosted **file** assignments still require the TypeScript runner for live
+inference. Rust file execution rejects them. Use `--once` in file mode
+for a single discovery pass. Keep the terminal open during gameplay otherwise.
 
 ## Transport and recovery
 
@@ -48,14 +115,31 @@ The transport implements the gateway's stateless JSON subset of MCP
 bounds response bytes and deadlines, and refuses redirects and proxies.
 Discovery lists at most one job. Each job is bound to the original run,
 job ID, request digest, deadline and controller identity. The participant
-checks for an existing resolution before claiming and uses the same stable
-claim and proposal IDs as the deterministic TypeScript participant.
+checks for an existing resolution before claiming and the reference path reuses stable claim and
+proposal IDs. Ollama jobs reserve an exclusive, durable attempt marker before
+claiming. Restarting after a crash can lose the opportunity but cannot repeat
+the call while the marker is intact. In file mode markers live in a private
+`standalone-runner` directory beside the file.
 A dropped reply leads back to discovery with bounded backoff. A file change
 requires restarting the participant. An unresolved claim can expire at
 the gateway. Only the host seals and applies a proposal. The interactive
 Verifier replays the recorded actions without contacting the controller.
 
 The Racing policy is separate from the transport and the job lifecycle.
-Its deterministic retry semantics must not be reused for a model without
-a durable attempt record. No new observation schema or catalog is introduced.
+The current Racing adapter checks the v1/v2 request and projects only the
+model context used by the SDK. Before sending the reply it rechecks the open
+job, identity, observation and deadlines. Inference gets at most eight seconds,
+bounded by the remaining grant and job time with 250 ms reserved. The host can
+close earlier. A late result cannot replace its sealed fallback. No new observation schema or catalog is introduced.
 Existing `demo`, `run`, `replay` and `subscribe` commands keep their contracts.
+
+## Participant and domain adapters
+
+The executable registers trusted adapters in `src/connect/racing.rs`.
+Transport and controller execution live in the standalone
+[pitgun-connect library](../../crates/pitgun-connect/src/lib.rs).
+The player picks a model. The host supplies a scoped request, and the
+application selects its contract from a fixed allowlist. Unsupported model
+versions or ambiguous routes are refused before claim. This change adds
+no permissions to the hosted pilot. See the
+[review and reproduction notes](../../docs/FRAMEWORK_AUDIT_2026-12-19.md).

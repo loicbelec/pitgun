@@ -11,11 +11,11 @@ use std::{path::Path, thread::sleep, time::Duration};
 const DISCOVERY: &str = "local-runner-discovery";
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Job {
-    run_id: String,
-    job_id: String,
-    request_digest: String,
-    expires_at_ms: u64,
+pub(super) struct Job {
+    pub(super) run_id: String,
+    pub(super) job_id: String,
+    pub(super) request_digest: String,
+    pub(super) expires_at_ms: u64,
     controller_identity: Identity,
 }
 #[derive(Deserialize)]
@@ -23,7 +23,7 @@ struct Job {
 struct Pending {
     jobs: Vec<Job>,
 }
-fn valid_id(id: &str) -> bool {
+pub(super) fn valid_id(id: &str) -> bool {
     (1..=80).contains(&id.len())
         && id
             .bytes()
@@ -72,7 +72,36 @@ fn closed(v: &Value) -> bool {
     v["decision_closed"] == true || !v["resolution"].is_null()
 }
 
-fn poll(t: &mut Transport, config: &Connection) -> Result<&'static str> {
+pub(super) enum Source<'a> {
+    File(&'a Path, &'a [u8]),
+    Paired(&'a Path),
+}
+impl Source<'_> {
+    fn check(&self) -> Result<()> {
+        if let Self::File(path, original) = self {
+            ensure!(
+                read_private(path)? == *original,
+                "Participant file changed. Restart to use new assignment."
+            );
+        }
+        Ok(())
+    }
+    fn directory(&self) -> &Path {
+        match self {
+            Self::File(path, _) => path
+                .parent()
+                .filter(|p| !p.as_os_str().is_empty())
+                .unwrap_or(Path::new(".")),
+            Self::Paired(directory) => directory,
+        }
+    }
+}
+fn poll(
+    t: &mut Transport,
+    config: &Connection,
+    source: &Source<'_>,
+    adapters: &[super::Adapter],
+) -> Result<&'static str> {
     t.discover(DISCOVERY, u64::MAX)?;
     let pending: Pending =
         serde_json::from_value(t.call(DISCOVERY, "list_pending_jobs", json!({}), u64::MAX)?)
@@ -87,15 +116,49 @@ fn poll(t: &mut Transport, config: &Connection) -> Result<&'static str> {
     }
     let run = &job.run_id;
     t.discover(run, job.expires_at_ms)?;
-    let initial = job.rpc(t, "get_resolution", json!({"run_id":run}))?;
+    let initial_raw = t.call_raw(
+        run,
+        "get_resolution",
+        json!({"run_id":run}),
+        job.expires_at_ms,
+    )?;
+    let initial: Value = serde_json::from_str(initial_raw.get())?;
+    job.check(&initial)?;
     if closed(&initial) {
         return Ok("Already closed.");
     }
-    let claim = job.rpc(
-        t,
-        "claim_observation",
-        json!({"run_id":run,"job_id":job.job_id,"request_id":"reference-claim"}),
+    let model = matches!(config.identity, Identity::Ollama { .. });
+    // Validate identity, contract and payload before taking a lease or
+    // consuming the single on-disk attempt. Preserve exact JSON member order.
+    #[derive(Deserialize)]
+    struct Payload<'a> {
+        #[serde(borrow)]
+        observation: &'a serde_json::value::RawValue,
+    }
+    let original: Payload = serde_json::from_str(initial_raw.get())?;
+    let prepared = super::prepare(
+        adapters,
+        original.observation,
+        &job.request_digest,
+        run,
+        model,
     )?;
+    let claim_id = if model {
+        if !super::attempt::reserve(source.directory(), job)? {
+            return Ok("Prior attempt found. Original deadline retained.");
+        }
+        uuid::Uuid::now_v7().to_string()
+    } else {
+        "reference-claim".to_owned()
+    };
+    let raw = t.call_raw(
+        run,
+        "claim_observation",
+        json!({"run_id":run,"job_id":job.job_id,"request_id":claim_id}),
+        job.expires_at_ms,
+    )?;
+    let claim: Value = serde_json::from_str(raw.get())?;
+    job.check(&claim)?;
     if closed(&claim) {
         return Ok("Closed before proposal.");
     }
@@ -103,11 +166,42 @@ fn poll(t: &mut Transport, config: &Connection) -> Result<&'static str> {
         .as_str()
         .filter(|id| valid_id(id))
         .ok_or_else(|| anyhow!("Missing lease"))?;
-    let output = super::racing_reference();
-    // Stable request IDs match the reference SDK client. After a lost reply,
-    // discovery reads durable state first. It never issues another observation.
-    let proposal = json!({"run_id":run,"job_id":job.job_id,"request_id":"reference-proposal",
-        "lease_id":lease,"request_digest":job.request_digest,"output":output});
+    let mut proposal = json!({"run_id":run,"job_id":job.job_id,"lease_id":lease,"request_digest":job.request_digest});
+    let claimed: Payload = serde_json::from_str(raw.get())?;
+    ensure!(
+        original.observation.get() == claimed.observation.get(),
+        "Observation changed before proposal"
+    );
+    let output = match prepared {
+        super::Request::Model(projection) => {
+            let until = job
+                .expires_at_ms
+                .min(config.expires_at_ms.unwrap_or(u64::MAX));
+            super::ollama::check(&config.identity)?;
+            source.check()?;
+            let (answer, provenance) =
+                super::ollama::infer(&config.identity, &projection, &job.request_digest, until)?;
+            // A newer decision, cancellation or expired grant can supersede local work.
+            let current = job.rpc(t, "get_resolution", json!({"run_id":run}))?;
+            if closed(&current) {
+                return Ok("Closed during inference. No proposal sent.");
+            }
+            source.check()?;
+            ensure!(
+                current["observation"] == claim["observation"],
+                "Observation changed during inference"
+            );
+            proposal["request_id"] = json!("runner-proposal");
+            proposal["provenance"] = provenance;
+            answer
+        }
+        super::Request::Reference(answer) => {
+            proposal["request_id"] = json!("reference-proposal");
+            answer
+        }
+    };
+    proposal["output"] = output.clone();
+    let provenance = proposal["provenance"].clone();
     let accepted = job.rpc(t, "propose_action", proposal)?;
     let record = &accepted["resolution"];
     ensure!(
@@ -118,10 +212,22 @@ fn poll(t: &mut Transport, config: &Connection) -> Result<&'static str> {
             && record["record_id"].as_str().is_some_and(valid_id),
         "No matching recorded proposal"
     );
+    if model {
+        ensure!(
+            accepted["model_provenance"] == provenance,
+            "Model record was not preserved"
+        );
+        return Ok("Model proposal recorded. Native application pending.");
+    }
     Ok("Reference proposal recorded. Native application pending.")
 }
 
-pub(super) fn run(config: Connection, once: bool, path: &Path, original: &[u8]) -> Result<()> {
+pub(super) fn run(
+    config: Connection,
+    once: bool,
+    source: Source<'_>,
+    adapters: &[super::Adapter],
+) -> Result<()> {
     let mut transport = Transport::new(&config)?;
     let mut failures = 0;
     let mut previous = "";
@@ -130,16 +236,13 @@ pub(super) fn run(config: Connection, once: bool, path: &Path, original: &[u8]) 
             config.expires_at_ms.unwrap_or(u64::MAX) > now()?,
             "Participant expired"
         );
-        ensure!(
-            read_private(path)? == original,
-            "Participant file changed. Restart to use new assignment."
-        );
-        let status = match poll(&mut transport, &config) {
+        source.check()?;
+        let status = match poll(&mut transport, &config, &source, adapters) {
             Ok(status) => {
                 failures = 0;
                 status
             }
-            Err(e) if once => return Err(e),
+            Err(e) if once || e.is::<super::transport::Revoked>() => return Err(e),
             Err(_) => {
                 failures = (failures + 1).min(4);
                 "MCP unavailable or job refused. Retrying discovery."

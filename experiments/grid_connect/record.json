@@ -1,0 +1,69 @@
+{
+  "case": {
+    "network": "IEEE14",
+    "solver": "OpenLoadFlow",
+    "pypowsybl": "1.18.0",
+    "line": "L1-2-1",
+    "load": "B3-L",
+    "demand_kw": [
+      94200,
+      109200,
+      109200
+    ],
+    "interval_s": 300,
+    "capacity_wh": 5000000,
+    "initial_wh": 3000000,
+    "reserve_wh": 1000000,
+    "efficiency_percent": 90,
+    "limit_kw": 15000,
+    "threshold_kw": 160000
+  },
+  "observation": {
+    "schema_version": "pitgun.simulation-observation/v1",
+    "metadata": {
+      "execution_id": "01a28e5d-e99c-7b4f-9f72-fe718c32aff9",
+      "run_digest": "sha256:512de42fa68b4b81ee7048cffacb5be43a339fb8cf46d9c9fba76ab7c66cd12f",
+      "stream_id": "line-1-2",
+      "sequence": 0,
+      "clock": {
+        "kind": "logical-fixed-step",
+        "epoch": 0,
+        "tick_numerator_us": 300000000,
+        "tick_denominator": 1
+      },
+      "observed_through_tick": 1,
+      "coverage": {
+        "start_tick": 1,
+        "end_tick": 1
+      },
+      "payload_schema": {
+        "id": "experiment.ieee14.storage",
+        "version": "0.1.0",
+        "digest": "sha256:1f396aeeea0523c3cf441c29f2089db2ed4956b6374ed6a27772deded1cd8c73"
+      },
+      "source_records": []
+    },
+    "payload": {
+      "line_kw": 169746,
+      "threshold_kw": 160000,
+      "discharge_limit_kw": 15000,
+      "stored_wh": 3000000
+    },
+    "payload_digest": "sha256:98a516c186d03c653d2c09c7c10190b094341eef9eddf64cd408ac1ab25295ff"
+  },
+  "request_digest": "sha256:4db3b8f1bcffa49195b23569ce9ff17bdeb24ecf11dd9e0bdac2c4fd3904dd72",
+  "proposal": {
+    "discharge_kw": 15000
+  },
+  "applied": {
+    "tick": 2,
+    "discharge_kw": 15000
+  },
+  "final_wh": {
+    "numerator": 14500000,
+    "denominator": 9
+  },
+  "initial_kw": 156883,
+  "baseline_kw": 169746,
+  "controlled_kw": 156883
+}
