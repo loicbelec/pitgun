@@ -1,6 +1,7 @@
 //! The v1/v2 Pit Wall adapter. Caller and transport never interpret Racing fields.
 use anyhow::{anyhow, ensure, Result};
-use pitgun_contract::{canonicalize_json_str, Digest};
+use pitgun_connect::{Adapter, Projection};
+use pitgun_contract::Digest;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, value::RawValue, Value};
 use std::collections::HashSet;
@@ -79,6 +80,13 @@ struct Stop {
     absolute_pre_stop_crossing_gap_us: u64,
 }
 
+fn valid_competitor_id(id: &str) -> bool {
+    (1..=80).contains(&id.len())
+        && id
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
+}
+
 fn tire(id: &str) -> bool {
     (1..=32).contains(&id.len())
         && id
@@ -121,7 +129,7 @@ impl Observation {
                     || s.occurred_at_us > self.observed_at_us
                     || s.absolute_pre_stop_crossing_gap_us > SAFE
                     || s.competitor_id.len() > 64
-                    || !super::participant::valid_id(&s.competitor_id)
+                    || !valid_competitor_id(&s.competitor_id)
             })
         {
             return false;
@@ -168,20 +176,21 @@ struct Context<'a> {
     rival_stops: &'a [Stop],
     unavailable: [&'static str; 5],
 }
-pub(super) struct Projection {
-    pub context: String,
-    pub instructions: String,
-    pub format: Value,
-    allowed: Allowed,
+pub(super) const ADAPTERS: &[Adapter] = &[
+    Adapter::legacy("pitgun.racing-engineer/v1", Some(project), Some(reference)),
+    Adapter::legacy("pitgun.racing-engineer/v2", Some(project), Some(reference)),
+    // v3 is experimental. Only the deterministic controller can keep the
+    // existing plan. The hosted model path must not consume this context.
+    Adapter::legacy("pitgun.racing-engineer/v3", None, Some(reference)),
+];
+
+fn reference(_: &RawValue) -> Result<Value> {
+    Ok(
+        json!({"action":"keep_plan","tire_id":null,"rationale":"Deterministic qualification: keep plan."}),
+    )
 }
 
-pub(super) fn project(raw: &RawValue, expected: &str) -> Result<Projection> {
-    let bytes =
-        canonicalize_json_str(raw.get()).map_err(|_| anyhow!("Invalid observation JSON"))?;
-    ensure!(
-        Digest::from_bytes(&bytes).to_string() == expected,
-        "Changed observation"
-    );
+fn project(raw: &RawValue) -> Result<Projection> {
     let o: Observation =
         serde_json::from_str(raw.get()).map_err(|_| anyhow!("Unsupported Racing observation"))?;
     ensure!(o.valid(), "Invalid Racing fields");
@@ -211,12 +220,13 @@ pub(super) fn project(raw: &RawValue, expected: &str) -> Result<Projection> {
         OUTPUT,
     ]
     .concat();
-    Ok(Projection {
+    Ok(Projection::new(
+        VERSION,
         context,
         instructions,
-        format: schema(&o.allowed),
-        allowed: o.allowed,
-    })
+        schema(&o.allowed),
+        move |text| o.allowed.output(text),
+    ))
 }
 fn schema(a: &Allowed) -> Value {
     let null_type = json!({"type":"null"});
@@ -245,7 +255,7 @@ fn schema(a: &Allowed) -> Value {
     result["oneOf"] = json!(branches);
     result
 }
-impl Projection {
+impl Allowed {
     pub fn output(&self, text: &str) -> Result<Value> {
         #[derive(Deserialize)]
         #[serde(deny_unknown_fields)]
@@ -264,8 +274,8 @@ impl Projection {
         ensure!(
             (p.action == "keep_plan" && p.tire_id.is_null())
                 || (p.action == "pit_next_lap"
-                    && self.allowed.can_pit
-                    && self.allowed.tire_ids.iter().any(|s| p.tire_id == *s)),
+                    && self.can_pit
+                    && self.tire_ids.iter().any(|s| p.tire_id == *s)),
             "Disallowed action"
         );
         Ok(json!({"action":p.action,"tire_id":p.tire_id,"rationale":p.rationale}))
@@ -273,10 +283,17 @@ impl Projection {
 }
 
 #[cfg(test)]
-pub(super) fn fixture() -> Projection {
+fn checked(raw: &RawValue, expected: &str) -> Result<Projection> {
+    match pitgun_connect::prepare(ADAPTERS, raw, expected, "test", true)? {
+        pitgun_connect::Request::Model(p) => Ok(p),
+        _ => anyhow::bail!("Wrong controller"),
+    }
+}
+#[cfg(test)]
+fn fixture() -> Projection {
     let raw: &RawValue =
         serde_json::from_str(include_str!("../../tests/racing-observation.json")).unwrap();
-    project(
+    checked(
         raw,
         "sha256:c9f217a7f8a2d8eb260635f7e800cad6d5f72d35f8c48c3d1ecd958cb48dc8a4",
     )
@@ -307,7 +324,7 @@ mod tests {
     }
     fn observe(v: &Value) -> Result<Projection> {
         let raw = serde_json::value::to_raw_value(v)?;
-        project(
+        checked(
             &raw,
             &pitgun_contract::canonical_json_digest(v)?.to_string(),
         )
@@ -320,7 +337,7 @@ mod tests {
         let context = observe(&v).unwrap().context;
         assert!(!context.contains("private-id"));
         assert!(context.contains("crossing_gap_us"));
-        assert!(project(&serde_json::value::to_raw_value(&v).unwrap(), "changed").is_err());
+        assert!(checked(&serde_json::value::to_raw_value(&v).unwrap(), "changed").is_err());
         for (path, wrong) in [
             ("/rival_stops/0/lap", json!(2)),
             ("/rival_stops/0/occurred_at_us", json!(999999999)),
@@ -350,7 +367,7 @@ mod tests {
     }
     #[test]
     fn output_cannot_invent_authority_or_tyres() {
-        let mut p = fixture();
+        let p = fixture();
         let answer = json!({"action":"pit_next_lap","tire_id":"soft","rationale":"Test"});
         assert!(p.output(&answer.to_string()).is_ok());
         for (key, bad) in [
@@ -364,7 +381,10 @@ mod tests {
             v[key] = bad;
             assert!(p.output(&v.to_string()).is_err());
         }
-        p.allowed.can_pit = false;
+        let mut v: Value =
+            serde_json::from_str(include_str!("../../tests/racing-observation.json")).unwrap();
+        v["allowed"]["can_pit"] = json!(false);
+        let p = observe(&v).unwrap();
         assert!(p.output(&answer.to_string()).is_err());
         assert!(p
             .output(r#"{"action":"keep_plan","tire_id":null,"rationale":"No stop"}"#)

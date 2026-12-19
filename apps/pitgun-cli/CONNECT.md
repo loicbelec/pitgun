@@ -129,3 +129,14 @@ job, identity, observation and deadlines. Inference gets at most eight seconds,
 bounded by the remaining grant and job time with 250 ms reserved. The host can
 close earlier. A late result cannot replace its sealed fallback. No new observation schema or catalog is introduced.
 Existing `demo`, `run`, `replay` and `subscribe` commands keep their contracts.
+
+## Participant and domain adapters
+
+The executable registers trusted adapters in `src/connect/racing.rs`.
+Transport and controller execution live in the standalone
+[pitgun-connect library](../../crates/pitgun-connect/src/lib.rs).
+The player picks a model. The host supplies a scoped request, and the
+application selects its contract from a fixed allowlist. Unsupported model
+versions or ambiguous routes are refused before claim. This change adds
+no permissions to the hosted pilot. See the
+[review and reproduction notes](../../docs/FRAMEWORK_AUDIT_2026-12-19.md).

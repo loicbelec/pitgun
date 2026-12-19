@@ -75,7 +75,7 @@ fn exchange(
 }
 
 #[cfg(unix)]
-pub(super) fn run(model: String, staging: bool) -> Result<()> {
+pub(super) fn run(model: String, staging: bool, adapters: &[super::Adapter]) -> Result<()> {
     use std::{
         fs::{self, DirBuilder},
         os::unix::fs::{DirBuilderExt, MetadataExt},
@@ -117,9 +117,9 @@ pub(super) fn run(model: String, staging: bool) -> Result<()> {
         "Expected a private ~/.pitgun directory"
     );
     let target = if staging {
-        "the assigned staging race"
+        "the assigned staging session"
     } else {
-        "local strategy"
+        "local decisions"
     };
     println!(
         "Pair {model} for {target}. Enter the code from HQ → Engineering Team → Pitgun Connect."
@@ -133,10 +133,10 @@ pub(super) fn run(model: String, staging: bool) -> Result<()> {
     let config = exchange(&client, &endpoint, &model, &code, digest.as_deref())?;
     ollama::prepare(&config.identity)?;
     println!("Local model prepared. Keep this window open. Disconnect in HQ to revoke access.");
-    participant::run(config, false, participant::Source::Paired(&dir))
+    participant::run(config, false, participant::Source::Paired(&dir), adapters)
 }
 #[cfg(not(unix))]
-pub(super) fn run(_: String, _: bool) -> Result<()> {
+pub(super) fn run(_: String, _: bool, _: &[super::Adapter]) -> Result<()> {
     anyhow::bail!("Pairing requires Unix")
 }
 

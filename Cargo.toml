@@ -5,6 +5,7 @@ members = [
     "services/*",
 ]
 default-members = [
+    "crates/pitgun-connect",
     "crates/pitgun-core",
     "crates/pitgun-codec-udp",
     "crates/pitgun-source-udp",

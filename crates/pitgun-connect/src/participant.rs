@@ -96,7 +96,12 @@ impl Source<'_> {
         }
     }
 }
-fn poll(t: &mut Transport, config: &Connection, source: &Source<'_>) -> Result<&'static str> {
+fn poll(
+    t: &mut Transport,
+    config: &Connection,
+    source: &Source<'_>,
+    adapters: &[super::Adapter],
+) -> Result<&'static str> {
     t.discover(DISCOVERY, u64::MAX)?;
     let pending: Pending =
         serde_json::from_value(t.call(DISCOVERY, "list_pending_jobs", json!({}), u64::MAX)?)
@@ -111,11 +116,33 @@ fn poll(t: &mut Transport, config: &Connection, source: &Source<'_>) -> Result<&
     }
     let run = &job.run_id;
     t.discover(run, job.expires_at_ms)?;
-    let initial = job.rpc(t, "get_resolution", json!({"run_id":run}))?;
+    let initial_raw = t.call_raw(
+        run,
+        "get_resolution",
+        json!({"run_id":run}),
+        job.expires_at_ms,
+    )?;
+    let initial: Value = serde_json::from_str(initial_raw.get())?;
+    job.check(&initial)?;
     if closed(&initial) {
         return Ok("Already closed.");
     }
     let model = matches!(config.identity, Identity::Ollama { .. });
+    // Validate identity, contract and payload before taking a lease or
+    // consuming the single on-disk attempt. Preserve exact JSON member order.
+    #[derive(Deserialize)]
+    struct Payload<'a> {
+        #[serde(borrow)]
+        observation: &'a serde_json::value::RawValue,
+    }
+    let original: Payload = serde_json::from_str(initial_raw.get())?;
+    let prepared = super::prepare(
+        adapters,
+        original.observation,
+        &job.request_digest,
+        run,
+        model,
+    )?;
     let claim_id = if model {
         if !super::attempt::reserve(source.directory(), job)? {
             return Ok("Prior attempt found. Original deadline retained.");
@@ -140,41 +167,38 @@ fn poll(t: &mut Transport, config: &Connection, source: &Source<'_>) -> Result<&
         .filter(|id| valid_id(id))
         .ok_or_else(|| anyhow!("Missing lease"))?;
     let mut proposal = json!({"run_id":run,"job_id":job.job_id,"lease_id":lease,"request_digest":job.request_digest});
-    let output = if model {
-        #[derive(Deserialize)]
-        struct Payload<'a> {
-            #[serde(borrow)]
-            observation: &'a serde_json::value::RawValue,
+    let claimed: Payload = serde_json::from_str(raw.get())?;
+    ensure!(
+        original.observation.get() == claimed.observation.get(),
+        "Observation changed before proposal"
+    );
+    let output = match prepared {
+        super::Request::Model(projection) => {
+            let until = job
+                .expires_at_ms
+                .min(config.expires_at_ms.unwrap_or(u64::MAX));
+            super::ollama::check(&config.identity)?;
+            source.check()?;
+            let (answer, provenance) =
+                super::ollama::infer(&config.identity, &projection, &job.request_digest, until)?;
+            // A newer decision, cancellation or expired grant can supersede local work.
+            let current = job.rpc(t, "get_resolution", json!({"run_id":run}))?;
+            if closed(&current) {
+                return Ok("Closed during inference. No proposal sent.");
+            }
+            source.check()?;
+            ensure!(
+                current["observation"] == claim["observation"],
+                "Observation changed during inference"
+            );
+            proposal["request_id"] = json!("runner-proposal");
+            proposal["provenance"] = provenance;
+            answer
         }
-        let payload: Payload = serde_json::from_str(raw.get())?;
-        ensure!(
-            initial["observation"] == claim["observation"],
-            "Observation changed before inference"
-        );
-        let projection = super::racing::project(payload.observation, &job.request_digest)?;
-        let until = job
-            .expires_at_ms
-            .min(config.expires_at_ms.unwrap_or(u64::MAX));
-        super::ollama::check(&config.identity)?;
-        source.check()?;
-        let (answer, provenance) =
-            super::ollama::infer(&config.identity, &projection, &job.request_digest, until)?;
-        // A newer decision, cancellation or expired grant can supersede local work.
-        let current = job.rpc(t, "get_resolution", json!({"run_id":run}))?;
-        if closed(&current) {
-            return Ok("Closed during inference. No proposal sent.");
+        super::Request::Reference(answer) => {
+            proposal["request_id"] = json!("reference-proposal");
+            answer
         }
-        source.check()?;
-        ensure!(
-            current["observation"] == claim["observation"],
-            "Observation changed during inference"
-        );
-        proposal["request_id"] = json!("runner-proposal");
-        proposal["provenance"] = provenance;
-        answer
-    } else {
-        proposal["request_id"] = json!("reference-proposal");
-        super::racing_reference()
     };
     proposal["output"] = output.clone();
     let provenance = proposal["provenance"].clone();
@@ -198,7 +222,12 @@ fn poll(t: &mut Transport, config: &Connection, source: &Source<'_>) -> Result<&
     Ok("Reference proposal recorded. Native application pending.")
 }
 
-pub(super) fn run(config: Connection, once: bool, source: Source<'_>) -> Result<()> {
+pub(super) fn run(
+    config: Connection,
+    once: bool,
+    source: Source<'_>,
+    adapters: &[super::Adapter],
+) -> Result<()> {
     let mut transport = Transport::new(&config)?;
     let mut failures = 0;
     let mut previous = "";
@@ -208,7 +237,7 @@ pub(super) fn run(config: Connection, once: bool, source: Source<'_>) -> Result<
             "Participant expired"
         );
         source.check()?;
-        let status = match poll(&mut transport, &config, &source) {
+        let status = match poll(&mut transport, &config, &source, adapters) {
             Ok(status) => {
                 failures = 0;
                 status

@@ -103,6 +103,12 @@ jobs:
           python experiments/racing_tracks/build_spa_elevation_prototype.py --check
           python experiments/racing_tracks/compare_spa_elevation_sources.py --check
 
+      - name: Check shared framework dependencies
+        run: |
+          python scripts/check-domain-boundaries.py
+          python -m unittest discover -s experiments/grid_connect
+          cargo test --locked -p pitgun-connect --example grid-controller
+
       - name: Build project
         run: cargo build --all --verbose
 

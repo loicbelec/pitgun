@@ -1496,14 +1496,13 @@ dependencies = [
  "clap",
  "csv",
  "pitgun-codec-udp",
+ "pitgun-connect",
  "pitgun-contract",
  "pitgun-core",
  "pitgun-racing-simulator",
  "pitgun-runtime",
  "pitgun-source-udp",
  "pitgun-source-ws",
- "reqwest",
- "rustix",
  "serde",
  "serde_json",
  "serde_yaml",
@@ -1525,6 +1524,20 @@ version = "0.1.0"
 dependencies = [
  "pitgun-contract",
  "pitgun-core",
+]
+
+[[package]]
+name = "pitgun-connect"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "anyhow",
+ "clap",
+ "pitgun-contract",
+ "reqwest",
+ "rustix",
+ "serde",
+ "serde_json",
+ "uuid",
 ]
 
 [[package]]

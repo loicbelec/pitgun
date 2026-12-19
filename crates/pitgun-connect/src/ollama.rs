@@ -109,10 +109,7 @@ pub(super) fn check(identity: &Identity) -> Result<()> {
 }
 // This adapter receives only the local model identity and the bounded projection.
 // The MCP bearer token, run identifier and lease cannot enter the prompt.
-use super::{
-    racing::{self, Projection},
-    transport::now,
-};
+use super::{transport::now, Projection};
 use pitgun_contract::Digest;
 use serde_json::json;
 use std::time::Instant;
@@ -227,7 +224,7 @@ pub(super) fn infer(
     ensure!(elapsed < budget && now()? < expires, "Late local response");
     let (output, metrics) = parse_response(projection, label, &raw)?;
     let provenance = json!({"schema":"pitgun.mcp-ollama-provenance/v1","model":label,"model_digest":model_digest,
-        "request_digest":request_digest,"prompt_version":racing::VERSION,
+        "request_digest":request_digest,"prompt_version":projection.prompt_version,
         "projection_digest":Digest::from_bytes(projection.context.as_bytes()).to_string(),
         "request_wire_digest":Digest::from_bytes(&wire).to_string(),"response_wire_digest":Digest::from_bytes(&raw).to_string(),
         "generation":options(),"elapsed_ms":elapsed.as_millis() as u64,"metrics":metrics,
@@ -257,9 +254,11 @@ mod tests {
 
     #[test]
     fn reject_incomplete_wrong_model_or_tool_response() {
-        let p = racing::fixture();
+        let p = Projection::new("test/v1", "{}".into(), "Choose".into(), json!({}), |s| {
+            Ok(serde_json::from_str(s)?)
+        });
         let reply = json!({"model":"mistral:7b","done":true,"done_reason":"stop","eval_count":23,"message":{
-            "role":"assistant","content":json!({"action":"keep_plan","tire_id":null,"rationale":"No service"}).to_string()}});
+            "role":"assistant","content":json!({"choice":"hold"}).to_string()}});
         let read = |v: &Value| parse_response(&p, "mistral:7b", &serde_json::to_vec(v).unwrap());
         assert_eq!(read(&reply).unwrap().1, json!({"eval_count":23}));
         for (k, v) in [
