@@ -1,14 +1,31 @@
-//! Offline preflight only. No MCP transport, inference, or access to a job.
+//! Explicit offline check or a loopback reference participant.
+mod ollama;
+mod participant;
+mod transport;
+
 use anyhow::{bail, ensure, Result};
 use clap::Args;
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
 #[derive(Args, Debug)]
-pub(super) struct CheckArgs {
+pub(super) struct ConnectArgs {
     /// Validate without connecting or claiming a job
-    #[arg(long, required = true)]
+    #[arg(
+        long,
+        required_unless_present_any = ["reference","check_model"],
+        conflicts_with_all = ["reference","check_model"]
+    )]
     check: bool,
+    /// Match the assigned model against the local Ollama inventory without inference
+    #[arg(long, conflicts_with = "reference")]
+    check_model: bool,
+    /// Run the deterministic Racing reference policy on local MCP jobs
+    #[arg(long)]
+    reference: bool,
+    /// Poll once and exit, even if no job is available
+    #[arg(long, requires = "reference")]
+    once: bool,
     /// Owner-only runner file issued for this participant
     #[arg(long, value_name = "PRIVATE_FILE")]
     config: PathBuf,
@@ -38,7 +55,7 @@ fn optional_integer<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u64
     u64::deserialize(d).map(Some)
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq)]
 #[serde(tag = "provider", deny_unknown_fields)]
 enum Identity {
     #[serde(rename = "mcp-reference")]
@@ -91,7 +108,7 @@ fn local_url(url: &str) -> bool {
         })
 }
 
-fn validate(bytes: &[u8], now: u64) -> Result<&'static str> {
+fn parse(bytes: &[u8], now: u64) -> Result<(Connection, &'static str)> {
     let c: Connection = serde_json::from_slice(bytes)
         .map_err(|_| anyhow::anyhow!("Invalid runner configuration"))?;
     ensure!(
@@ -132,30 +149,50 @@ fn validate(bytes: &[u8], now: u64) -> Result<&'static str> {
         (1..=128).contains(&label.encode_utf16().count()),
         "Invalid runner label"
     );
-    match c.schema.as_str() {
-        LOCAL if local_url(&c.url) => Ok("loopback"),
+    let mode = match c.schema.as_str() {
+        LOCAL if local_url(&c.url) => "loopback",
         REMOTE
             if c.url == STAGING_URL
                 && c.expires_at_ms.is_some()
                 && matches!(c.identity, Identity::Ollama { .. })
                 && label == "mistral:7b" =>
         {
-            Ok("closed staging pilot")
+            "closed staging pilot"
         }
         _ => bail!("Unsupported runner schema, endpoint or assignment"),
-    }
+    };
+    Ok((c, mode))
 }
 
-pub(super) fn check(args: CheckArgs) -> Result<()> {
+pub(super) fn run(args: ConnectArgs) -> Result<()> {
     use std::time::{SystemTime, UNIX_EPOCH};
-    ensure!(args.check, "Only offline checks are available");
+
     let bytes = read_private(&args.config)?;
-    let mode = validate(
+    let (config, mode) = parse(
         &bytes,
         SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis() as u64,
     )?;
-    println!("Configuration valid ({mode}). Offline check only. No connection attempted.");
-    Ok(())
+    if args.check {
+        println!("Configuration valid ({mode}). Offline check only. No connection attempted.");
+        return Ok(());
+    }
+    if args.check_model {
+        ollama::check(&config.identity)?;
+        println!("Local model matches the assignment. No inference or MCP request.");
+        return Ok(());
+    }
+    ensure!(
+        args.reference
+            && config.schema == LOCAL
+            && matches!(config.identity, Identity::Reference { .. }),
+        "Reference mode requires a local reference assignment"
+    );
+    participant::run(config, args.once, &args.config, &bytes)
+}
+
+// Racing adapter for the deterministic qualification. No model or host tools.
+fn racing_reference() -> serde_json::Value {
+    serde_json::json!({"action":"keep_plan","tire_id":null,"rationale":"Deterministic qualification: keep plan."})
 }
 
 #[cfg(test)]
@@ -167,7 +204,7 @@ mod tests {
             "token":"a".repeat(32),"identity":{"provider":"ollama-local","label":"mistral:7b","modelDigest":format!("sha256:{}","a".repeat(64))}})
     }
     fn run(v: &Value) -> Result<&'static str> {
-        validate(&serde_json::to_vec(v).unwrap(), 100)
+        parse(&serde_json::to_vec(v).unwrap(), 100).map(|(_, mode)| mode)
     }
     #[test]
     fn remote_is_pinned_and_unexpired() {
