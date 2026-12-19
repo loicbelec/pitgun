@@ -102,3 +102,13 @@ The experiment leaves the public catalog and the staging grant unchanged.
 5. Only then review a stable public contract, publication through existing
    schemas and catalog, and the product blueprint. The shared runtime still
    has no universal numerical solver interface.
+
+## Paired participant follow-up
+
+The opt-in local participant now reuses one MCP connection configuration
+for advice and proposals. The scoped mission allowlist, delivery checks
+and interruption logic live in pitgun-connect. Racing supplies the roles,
+schemas, projection and response validation. The two IEEE 14 adapter tests
+still pass, but the persistent pairing experiment used Racing only.
+The hosted issuer still needs independent evidence and assignment checks
+before it can delegate advisory roles. See [Connect](../apps/pitgun-cli/CONNECT.md).

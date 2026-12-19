@@ -56,6 +56,18 @@ impl Job {
         );
         Ok(())
     }
+    fn paired_advice(&self, adapters: &[super::Adapter]) -> Result<&Grant> {
+        let grant = self
+            .grant
+            .as_ref()
+            .ok_or_else(|| anyhow!("Missing mission"))?;
+        ensure!(
+            grant.mission.access == Access::Advice && grant.execution.to_string() == self.run_id,
+            "Invalid read-only assignment"
+        );
+        super::contract::scoped_adapter(adapters, grant, true)?;
+        Ok(grant)
+    }
     fn check(&self, view: &Value) -> Result<()> {
         let identity = serde_json::from_value::<Identity>(view["controller_identity"].clone())
             .map_err(|_| anyhow!("Invalid job identity"))?;
@@ -131,7 +143,26 @@ fn poll(
         return Ok("Ready. No pending job.");
     };
     job.validate(&config.identity)?;
+    // A paired loopback host can issue an exact read-only job. Never extend
+    // file grants or staging authority from a job found during discovery.
+    let paired = matches!(source, Source::Paired(_)) && config.schema == super::LOCAL;
+    if paired && job.grant.is_some() {
+        job.paired_advice(adapters)?;
+        let mut channel = t.for_advice(&job.job_id);
+        return handle(&mut channel, config, source, adapters, job, true);
+    }
     job.authorize(config.grant.as_ref())?;
+    handle(t, config, source, adapters, job, false)
+}
+
+fn handle(
+    t: &mut Transport,
+    config: &Connection,
+    source: &Source<'_>,
+    adapters: &[super::Adapter],
+    job: &Job,
+    interruptible: bool,
+) -> Result<&'static str> {
     if job.expires_at_ms <= now()? {
         return Ok("Expired. No proposal sent.");
     }
@@ -163,7 +194,7 @@ fn poll(
         &job.request_digest,
         run,
         model,
-        config.grant.as_ref(),
+        job.grant.as_ref(),
     )?;
     let claim_id = if model {
         if !super::attempt::reserve(source.directory(), job)? {
@@ -174,7 +205,7 @@ fn poll(
         "reference-claim".to_owned()
     };
     let mut claim_args = json!({"run_id":run,"job_id":job.job_id,"request_id":claim_id});
-    if let Some(grant) = &config.grant {
+    if let Some(grant) = &job.grant {
         claim_args["grant"] = json!(grant);
     }
     let raw = t.call_raw(run, "claim_observation", claim_args, job.expires_at_ms)?;
@@ -200,8 +231,28 @@ fn poll(
                 .min(config.expires_at_ms.unwrap_or(u64::MAX));
             super::ollama::check(&config.identity)?;
             source.check()?;
-            let (answer, provenance) =
-                super::ollama::infer(&config.identity, &projection, &job.request_digest, until)?;
+            let mut check_open = || {
+                let state = job.rpc(t, "get_resolution", json!({"run_id":run}))?;
+                ensure!(
+                    !closed(&state)
+                        && state["observation"] == claim["observation"]
+                        && state["claim"] == claim["claim"],
+                    "Advice superseded"
+                );
+                Ok(())
+            };
+            let monitor: Option<&mut dyn FnMut() -> Result<()>> = if interruptible {
+                Some(&mut check_open)
+            } else {
+                None
+            };
+            let (answer, provenance) = super::ollama::infer(
+                &config.identity,
+                &projection,
+                &job.request_digest,
+                until,
+                monitor,
+            )?;
             // A newer decision, cancellation or expired grant can supersede local work.
             let current = job.rpc(t, "get_resolution", json!({"run_id":run}))?;
             if closed(&current) {
@@ -223,11 +274,11 @@ fn poll(
     };
     proposal["output"] = output.clone();
     let provenance = proposal["provenance"].clone();
-    if let Some(grant) = &config.grant {
+    if let Some(grant) = &job.grant {
         proposal["grant"] = json!(grant);
     }
     // Unscoped v0 jobs exist only on the original controller route.
-    let access = config.grant.as_ref().map(|g| g.mission.access);
+    let access = job.grant.as_ref().map(|g| g.mission.access);
     let (tool, kind) = match access {
         Some(Access::Advice) => ("record_advice", "advice-recorded"),
         Some(Access::Propose) | None => ("propose_action", "proposal-recorded"),
@@ -278,6 +329,14 @@ pub(super) fn run(
                 status
             }
             Err(e) if once || e.is::<super::transport::Revoked>() => return Err(e),
+            Err(e) if e.is::<super::transport::AdviceEnded>() => {
+                // A control window may already be running. Skip the normal
+                // error backoff but bound rediscovery if the host keeps closing.
+                failures = 0;
+                println!("Advice window closed. Checking for pending work.");
+                sleep(Duration::from_millis(50));
+                continue;
+            }
             Err(_) => {
                 failures = (failures + 1).min(4);
                 "MCP unavailable or job refused. Retrying discovery."
@@ -342,6 +401,23 @@ mod tests {
         let assigned: Grant = serde_json::from_value(v["grant"].clone()).unwrap();
         let expected: Job = serde_json::from_value(v.clone()).unwrap();
         expected.authorize(Some(&assigned)).unwrap();
+        let adapter = |g: &Grant| {
+            super::super::Adapter::scoped(
+                g.mission.clone(),
+                Some(|_| unreachable!("must not infer during admission")),
+                None,
+            )
+        };
+        expected.paired_advice(&[adapter(&assigned)]).unwrap();
+        assert!(expected.paired_advice(&[]).is_err());
+        let mut wrong = assigned.clone();
+        wrong.mission.access = Access::Propose;
+        let mut proposal: Job = serde_json::from_value(v.clone()).unwrap();
+        proposal.grant = Some(wrong.clone());
+        assert!(proposal.paired_advice(&[adapter(&wrong)]).is_err());
+        assert!(expected
+            .paired_advice(&[adapter(&assigned), adapter(&assigned)])
+            .is_err());
         assert!(expected.authorize(None).is_err());
         assert!(serde_json::from_value::<Job>(job())
             .unwrap()
@@ -370,6 +446,7 @@ mod tests {
             *changed.pointer_mut(field).unwrap() = replacement.clone();
             let pending: Job = serde_json::from_value(changed).unwrap();
             assert!(pending.authorize(Some(&assigned)).is_err());
+            assert!(pending.paired_advice(&[adapter(&assigned)]).is_err());
             let mut after = view.clone();
             *after.pointer_mut(field).unwrap() = replacement;
             assert!(expected.check(&after).is_err());

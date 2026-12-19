@@ -7,6 +7,7 @@ publish = false
 description = "Experimental participant for bounded Pitgun MCP decision requests"
 
 [dependencies]
+tokio = { version = "1", features = ["rt", "time"] }
 anyhow = { version = "1", default-features = true, features = ["std"] }
 reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 clap = { version = "4.5", features = ["derive"] }

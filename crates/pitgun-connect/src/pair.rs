@@ -59,7 +59,7 @@ fn exchange(
             .header("x-pitgun-pair", "redeem")
             .json(&serde_json::json!({"model":model,"modelDigest":digest,"code":code}))
     } else {
-        request.json(&serde_json::json!({"model":model,"code":code}))
+        request.json(&serde_json::json!({"model":model,"code":code,"scoped_advice":true}))
     };
     let reply = request
         .send()
@@ -119,7 +119,7 @@ pub(super) fn run(model: String, staging: bool, adapters: &[super::Adapter]) -> 
     let target = if staging {
         "the assigned staging session"
     } else {
-        "local decisions"
+        "local advice and decisions"
     };
     println!(
         "Pair {model} for {target}. Enter the code from HQ → Engineering Team → Pitgun Connect."

@@ -18,6 +18,15 @@ impl std::fmt::Display for Revoked {
     }
 }
 impl std::error::Error for Revoked {}
+// An individual review can end without revoking the participant.
+#[derive(Debug)]
+pub(super) struct AdviceEnded;
+impl std::fmt::Display for AdviceEnded {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Advice window closed.")
+    }
+}
+impl std::error::Error for AdviceEnded {}
 const VERSION: &str = "2026-07-28";
 const RESPONSE_LIMIT: u64 = 256 * 1024;
 pub(super) fn now() -> Result<u64> {
@@ -28,6 +37,7 @@ pub(super) struct Transport<'a> {
     config: &'a Connection,
     http: Client,
     sequence: u64,
+    advice_job: Option<String>,
 }
 
 impl<'a> Transport<'a> {
@@ -44,7 +54,16 @@ impl<'a> Transport<'a> {
             config,
             http,
             sequence: 0,
+            advice_job: None,
         }
+    }
+
+    // Same authenticated loopback endpoint. A separate transport keeps the
+    // advice selector off all later discovery and action requests.
+    pub fn for_advice(&self, job: &str) -> Self {
+        let mut channel = Self::with_client(self.config, self.http.clone());
+        channel.advice_job = Some(job.to_owned());
+        channel
     }
 
     fn send(
@@ -72,6 +91,9 @@ impl<'a> Transport<'a> {
             .header("mcp-method", method)
             .header("mcp-protocol-version", VERSION)
             .header("x-pitgun-execution", run);
+        if let Some(job) = &self.advice_job {
+            req = req.header("x-pitgun-advice", job);
+        }
         if let Some(name) = tool {
             params["name"] = json!(name);
             params["arguments"] = args;
@@ -87,6 +109,9 @@ impl<'a> Transport<'a> {
             .json(&json!({"jsonrpc":"2.0","id":id,"method":method,"params":params}))
             .send()
             .map_err(|_| anyhow!("MCP connection unavailable"))?;
+        if self.advice_job.is_some() && response.status().as_u16() == 410 {
+            return Err(AdviceEnded.into());
+        }
         if matches!(response.status().as_u16(), 401 | 403) {
             return Err(Revoked.into());
         }

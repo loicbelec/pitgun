@@ -198,11 +198,59 @@ fn parse_response(projection: &Projection, label: &str, bytes: &[u8]) -> Result<
     Ok((output, metrics))
 }
 
+// The participant normally blocks on inference. For paired advice only, keep
+// the HTTP future cancellable. Run the blocking MCP check outside Tokio.
+fn monitored_chat(
+    wire: Vec<u8>,
+    budget: Duration,
+    check: &mut dyn FnMut() -> Result<()>,
+) -> Result<Vec<u8>> {
+    ensure!(
+        wire.len() <= 20_000 && !budget.is_zero(),
+        "Invalid local inference budget"
+    );
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    let mut request = std::pin::pin!(async move {
+        let mut reply = reqwest::Client::builder()
+            .no_proxy()
+            .redirect(Policy::none())
+            .timeout(budget)
+            .build()?
+            .post("http://127.0.0.1:11434/api/chat")
+            .header("content-type", "application/json")
+            .body(wire)
+            .send()
+            .await
+            .map_err(|_| anyhow!("Local Ollama unavailable or timed out"))?;
+        ensure!(reply.status() == 200, "Local Ollama refused request");
+        let mut bytes = Vec::new();
+        while let Some(chunk) = reply.chunk().await? {
+            ensure!(
+                bytes.len() + chunk.len() <= MAX as usize,
+                "Local reply too large"
+            );
+            bytes.extend_from_slice(&chunk);
+        }
+        Ok(bytes)
+    });
+    loop {
+        if let Ok(result) = runtime.block_on(async {
+            tokio::time::timeout(Duration::from_millis(250), &mut request).await
+        }) {
+            return result;
+        }
+        check()?;
+    }
+}
+
 pub(super) fn infer(
     identity: &Identity,
     projection: &Projection,
     request_digest: &str,
     expires: u64,
+    monitor: Option<&mut dyn FnMut() -> Result<()>>,
 ) -> Result<(Value, Value)> {
     let Identity::Ollama {
         label,
@@ -219,7 +267,10 @@ pub(super) fn infer(
     let budget =
         Duration::from_millis(expires.saturating_sub(now()?).saturating_sub(250).min(8000));
     let start = Instant::now();
-    let raw = post("chat", &wire, budget)?;
+    let raw = match monitor {
+        Some(check) => monitored_chat(wire.clone(), budget, check)?,
+        None => post("chat", &wire, budget)?,
+    };
     let elapsed = start.elapsed();
     ensure!(elapsed < budget && now()? < expires, "Late local response");
     let (output, metrics) = parse_response(projection, label, &raw)?;

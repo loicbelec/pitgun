@@ -18,7 +18,7 @@ on the command line. Never put a grant in a command, ticket or log.
 
 This experimental exchange is for one trusted operator on one machine. Do not
 expose the Vite server or Ollama to a network. Start the matching game with
-`npm run playtest:mcp -- --pair --model mistral:7b`. With Ollama already running
+`npm run playtest:mcp -- --pair --paired-advice --model mistral:7b`. With Ollama already running
 and that model installed, run these commands from the framework checkout.
 
 ```sh
@@ -32,9 +32,9 @@ digits at the terminal prompt within 90 seconds. The local exchange uses only
 127.0.0.1 on port 5316. For a different loopback port, set
 `PITGUN_MCP_LOCAL_PORT` on both processes. The runner checks the model name,
 local digest, assigned endpoint and deadline before warming up. Select Local AI
-for Race Strategist when unlocked and confirm in Run plan. This persistent process
-serves strategy. A private local game bench can also launch a separate
-post-session analyst with an expiring file. No career unlocks change.
+for Race Strategist when unlocked and confirm in Run plan. With `--paired-advice` the same participant handles enabled read-only
+missions and strategy. Select each role separately. Career unlocks still apply.
+Omitting this game flag retains the earlier single-machine analysis path.
 
 The code is single-use with five attempts. The controller grant stays in memory
 for up to four hours. Disconnect rotates it at the gateway, including for an
@@ -147,12 +147,26 @@ no permissions to the hosted pilot. See the
 
 ## Experimental post-session and live advisors
 
-Set `PITGUN_NATIVE_ANALYST_BIN` to the absolute path of this CLI before
-starting the local game with `--pair`. The game runs one additional
-`connect --ollama --once` process using an owner-only loopback v2 file,
-scoped to the original execution. The participant can only send advice
-with `record_advice`. Neither a legacy Racing assignment nor the staging
-pairing accepts this contract.
+Local code redemption advertises `scoped_advice`. On the opt-in game bench
+the paired host can issue one advice grant at a time via MCP discovery.
+The execution and entire mission must match a single compiled adapter.
+The participant uses the existing loopback URL, model and bearer. The
+`X-Pitgun-Advice` job selector is confined to this mission. It disambiguates
+tools for the same execution and grants no authority on its own.
+Only `record_advice` can complete this mission. The next discovery cycle
+has no selector. A staging pairing or an ordinary file cannot gain this
+permission by receiving a new grant in discovery.
+
+During paired advice, the CLI checks the original claim and observation
+every 250 ms while awaiting Ollama. A closed review (HTTP 410) drops the
+pending HTTP future and schedules discovery after 50 ms. A revoked pairing
+(401 or 403) stops the participant. The strategy deadline never moves.
+A provider may still take time to release compute.
+
+For comparison, the older bench uses `--pair` with `PITGUN_NATIVE_ANALYST_BIN`
+set to the absolute path of this CLI. It launches a separate
+`connect --ollama --once` process with a private scoped loopback v2 file.
+Leave that variable unset when using `--paired-advice`.
 
 The Racing composition root registers
 [the payload](src/connect/analyst-input.json) and
