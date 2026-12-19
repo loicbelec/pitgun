@@ -1,0 +1,149 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="architecture" name="01 Framework boundaries">
+    <mxGraphModel pageWidth="1200" pageHeight="675" grid="1" page="1" background="#F7F1E7">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t0" value="PITGUN LAB     /     FRAMEWORK BOUNDARIES     •     01 / 03" parent="1" vertex="1" style="text;html=0;align=left;fontStyle=1;fontColor=#B64224;fontSize=18;">
+          <mxGeometry x="60" y="34" width="1090" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" value="The same participant can serve two domains" parent="1" vertex="1" style="text;html=0;align=left;fontStyle=1;fontColor=#143845;fontSize=37;">
+          <mxGeometry x="60" y="73" width="1090" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="The two programs link the same Rust library. Only the game uses the hosted Racing services." parent="1" vertex="1" style="text;html=0;align=left;fontStyle=1;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="60" y="600" width="1090" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n0" value="&lt;b style=&quot;font-size:23px&quot;&gt;Racing host&lt;/b&gt;&lt;br&gt;&lt;br&gt;Career and Pit Wall&lt;br&gt;Signed Racing services" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="60" y="174" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" value="&lt;b style=&quot;font-size:23px&quot;&gt;Game MCP gateway&lt;/b&gt;&lt;br&gt;&lt;br&gt;Scoped strategy job&lt;br&gt;Deadline and lease" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="440" y="174" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="&lt;b style=&quot;font-size:23px&quot;&gt;Pitgun Connect&lt;/b&gt;&lt;br&gt;&lt;br&gt;Racing adapter&lt;br&gt;Model or reference policy" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#143845;strokeColor=#143845;fontColor=#ffffff;fontSize=18;">
+          <mxGeometry x="820" y="174" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="&lt;b style=&quot;font-size:23px&quot;&gt;Grid experiment&lt;/b&gt;&lt;br&gt;&lt;br&gt;Local Python test host&lt;br&gt;IEEE 14 and OpenLoadFlow" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="60" y="403" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="&lt;b style=&quot;font-size:23px&quot;&gt;Loopback MCP fixture&lt;/b&gt;&lt;br&gt;&lt;br&gt;One experiment window&lt;br&gt;Pinned payload identity" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="440" y="403" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="&lt;b style=&quot;font-size:23px&quot;&gt;Pitgun Connect&lt;/b&gt;&lt;br&gt;&lt;br&gt;Storage adapter&lt;br&gt;0 or 15 MW discharge" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#143845;strokeColor=#143845;fontColor=#ffffff;fontSize=18;">
+          <mxGeometry x="820" y="403" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" parent="1" edge="1" source="n0" target="n1" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" source="n1" target="n2" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" source="n3" target="n4" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" source="n4" target="n5" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="execution" name="02 Distributed execution">
+    <mxGraphModel pageWidth="1200" pageHeight="675" grid="1" page="1" background="#F7F1E7">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t0" value="PITGUN LAB     /     DISTRIBUTED EXECUTION     •     02 / 03" parent="1" vertex="1" style="text;html=0;align=left;fontStyle=1;fontColor=#B64224;fontSize=18;">
+          <mxGeometry x="60" y="34" width="1090" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" value="Who computes and who verifies a race?" parent="1" vertex="1" style="text;html=0;align=left;fontStyle=1;fontColor=#143845;fontSize=37;">
+          <mxGeometry x="60" y="73" width="1090" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="The Worker runs on the player’s device. Independent replay costs server compute for admitted runs." parent="1" vertex="1" style="text;html=0;align=left;fontStyle=1;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="60" y="600" width="1090" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n0" value="&lt;b style=&quot;font-size:23px&quot;&gt;Catalog&lt;/b&gt;&lt;br&gt;&lt;br&gt;Model, policy and data&lt;br&gt;Pinned release identities" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="60" y="174" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" value="&lt;b style=&quot;font-size:23px&quot;&gt;Authority&lt;/b&gt;&lt;br&gt;&lt;br&gt;Checks the request&lt;br&gt;Signs the execution scope" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="440" y="174" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="&lt;b style=&quot;font-size:23px&quot;&gt;Browser Worker&lt;/b&gt;&lt;br&gt;&lt;br&gt;Runs the Racing model&lt;br&gt;Produces local evidence" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#143845;strokeColor=#143845;fontColor=#ffffff;fontSize=18;">
+          <mxGeometry x="820" y="174" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="&lt;b style=&quot;font-size:23px&quot;&gt;Leaderboard&lt;/b&gt;&lt;br&gt;&lt;br&gt;Publishes eligible results&lt;br&gt;Keeps verification status" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="60" y="403" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="&lt;b style=&quot;font-size:23px&quot;&gt;Independent replay&lt;/b&gt;&lt;br&gt;&lt;br&gt;Verifier replays the run&lt;br&gt;Checks the final evidence" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="440" y="403" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="&lt;b style=&quot;font-size:23px&quot;&gt;Submission&lt;/b&gt;&lt;br&gt;&lt;br&gt;Sends inputs and journal&lt;br&gt;Admission selects replays" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="820" y="403" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" parent="1" edge="1" source="n0" target="n1" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" source="n1" target="n2" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" source="n2" target="n5" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" source="n5" target="n4" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" parent="1" edge="1" source="n4" target="n3" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="control" name="03 Interactive simulation">
+    <mxGraphModel pageWidth="1200" pageHeight="675" grid="1" page="1" background="#F7F1E7">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t0" value="PITGUN LAB     /     INTERACTIVE SIMULATION     •     03 / 03" parent="1" vertex="1" style="text;html=0;align=left;fontStyle=1;fontColor=#B64224;fontSize=18;">
+          <mxGeometry x="60" y="34" width="1090" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" value="A proposed action becomes a measured effect" parent="1" vertex="1" style="text;html=0;align=left;fontStyle=1;fontColor=#143845;fontSize=37;">
+          <mxGeometry x="60" y="73" width="1090" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="IEEE 14 experiment     /     169.746 MW observed     /     15 MW discharge for 5 minutes     /     156.883 MW after action" parent="1" vertex="1" style="text;html=0;align=left;fontStyle=1;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="60" y="600" width="1090" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n0" value="&lt;b style=&quot;font-size:23px&quot;&gt;Observe&lt;/b&gt;&lt;br&gt;&lt;br&gt;Read the released state&lt;br&gt;Keep its logical time" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="60" y="174" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" value="&lt;b style=&quot;font-size:23px&quot;&gt;Request&lt;/b&gt;&lt;br&gt;&lt;br&gt;Host opens a window&lt;br&gt;Limit scope and deadline" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="440" y="174" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="&lt;b style=&quot;font-size:23px&quot;&gt;Propose&lt;/b&gt;&lt;br&gt;&lt;br&gt;Connect selects an adapter&lt;br&gt;Model or reference policy" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#143845;strokeColor=#143845;fontColor=#ffffff;fontSize=18;">
+          <mxGeometry x="820" y="174" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="&lt;b style=&quot;font-size:23px&quot;&gt;Replay&lt;/b&gt;&lt;br&gt;&lt;br&gt;Use the recorded action&lt;br&gt;Compare measured results" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="60" y="403" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="&lt;b style=&quot;font-size:23px&quot;&gt;Apply&lt;/b&gt;&lt;br&gt;&lt;br&gt;Advance the simulation&lt;br&gt;Record the actual effect" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="440" y="403" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="&lt;b style=&quot;font-size:23px&quot;&gt;Validate&lt;/b&gt;&lt;br&gt;&lt;br&gt;Check input and authority&lt;br&gt;Reject invalid or late output" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=left;spacingLeft=16;strokeWidth=3;fillColor=#ffffff;strokeColor=#143845;fontColor=#143845;fontSize=18;">
+          <mxGeometry x="820" y="403" width="320" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" parent="1" edge="1" source="n0" target="n1" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" source="n1" target="n2" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" source="n2" target="n5" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" source="n5" target="n4" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" parent="1" edge="1" source="n4" target="n3" style="endArrow=block;strokeWidth=3;strokeColor=#B64224;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
