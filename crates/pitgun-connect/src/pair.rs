@@ -74,33 +74,106 @@ fn exchange(
     assigned(&raw, now()?, model, digest)
 }
 
+// Discovery contains neither connection credentials nor a destination. Only the
+// configured loopback port can receive a local pairing code.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Offer {
+    schema: String,
+    identity: Identity,
+    scoped_advice: bool,
+}
+
+fn parse_offer(bytes: &[u8]) -> Result<(String, String, bool)> {
+    let offer: Offer =
+        serde_json::from_slice(bytes).map_err(|_| anyhow!("Invalid local HQ offer"))?;
+    ensure!(
+        offer.schema == "pitgun.local-pairing-offer/v1",
+        "Unsupported local HQ offer"
+    );
+    let Identity::Ollama {
+        label,
+        model_digest,
+    } = offer.identity
+    else {
+        anyhow::bail!("Expected a local Ollama model")
+    };
+    Ok((label, model_digest, offer.scoped_advice))
+}
+
+fn local_offer(client: &Client, url: &str) -> Result<(String, String, bool)> {
+    let response = client
+        .post(format!("{url}/describe"))
+        .json(&serde_json::json!({}))
+        .send()
+        .map_err(|_| {
+            anyhow!("Local HQ unavailable. Start the paired playtest on this computer first.")
+        })?;
+    ensure!(
+        response.status() != 409,
+        "A participant is already paired. Disconnect in HQ before pairing again."
+    );
+    ensure!(
+        response.status() == 200,
+        "Open a paired local HQ before connecting."
+    );
+    let mut raw = Vec::new();
+    response.take(LIMIT + 1).read_to_end(&mut raw)?;
+    ensure!(raw.len() as u64 <= LIMIT, "Oversized HQ offer");
+    parse_offer(&raw)
+}
+
 #[cfg(unix)]
-pub(super) fn run(model: String, staging: bool, adapters: &[super::Adapter]) -> Result<()> {
+pub(super) fn run(
+    requested: Option<String>,
+    staging: bool,
+    adapters: &[super::Adapter],
+) -> Result<()> {
     use std::{
         fs::{self, DirBuilder},
         os::unix::fs::{DirBuilderExt, MetadataExt},
         path::PathBuf,
     };
-    let (endpoint, digest) = if staging {
-        ensure!(model == "mistral:7b", "Unsupported pilot model");
+    let client = Client::builder()
+        .no_proxy()
+        .redirect(Policy::none())
+        .timeout(Duration::from_secs(5))
+        .build()?;
+    let (endpoint, model, expected, target) = if staging {
+        ensure!(
+            requested.as_deref() == Some("mistral:7b"),
+            "Unsupported pilot model"
+        );
         (
             STAGING_URL.to_owned(),
-            Some(ollama::installed_digest(&model)?),
+            "mistral:7b".to_owned(),
+            None,
+            "the assigned staging session",
         )
     } else {
-        ensure!(
-            ollama::installed()?.contains(&model),
-            "Choose an installed model with --list-models."
-        );
         let port = env::var("PITGUN_MCP_LOCAL_PORT")
             .unwrap_or_else(|_| "5316".into())
             .parse::<u16>()?;
         ensure!(port >= 1024, "Invalid local playtest port");
-        (
-            format!("http://127.0.0.1:{port}/__pitgun-connect/redeem"),
-            None,
-        )
+        let base = format!("http://127.0.0.1:{port}/__pitgun-connect");
+        let endpoint = format!("{base}/redeem");
+        if let Some(model) = requested {
+            (endpoint, model, None, "the local playtest")
+        } else {
+            let (label, model_digest, advice) = local_offer(&client, &base)?;
+            let target = if advice {
+                "local advice and decisions"
+            } else {
+                "local decisions"
+            };
+            (endpoint, label, Some(model_digest), target)
+        }
     };
+    let digest = ollama::installed_digest(&model)?;
+    ensure!(
+        expected.as_ref().is_none_or(|d| d == &digest),
+        "The local model has changed. Restart the paired HQ before requesting a code."
+    );
     let dir = PathBuf::from(env::var_os("HOME").ok_or_else(|| anyhow!("Missing home directory"))?)
         .join(".pitgun");
     ensure!(dir.is_absolute(), "Invalid home directory");
@@ -116,33 +189,59 @@ pub(super) fn run(model: String, staging: bool, adapters: &[super::Adapter]) -> 
             && stat.mode() & 0o077 == 0,
         "Expected a private ~/.pitgun directory"
     );
-    let target = if staging {
-        "the assigned staging session"
-    } else {
-        "local advice and decisions"
-    };
     println!(
         "Pair {model} for {target}. Enter the code from HQ → Engineering Team → Pitgun Connect."
     );
     let code = read_code(io::stdin().lock())?;
-    let client = Client::builder()
-        .no_proxy()
-        .redirect(Policy::none())
-        .timeout(Duration::from_secs(5))
-        .build()?;
-    let config = exchange(&client, &endpoint, &model, &code, digest.as_deref())?;
+    let config = exchange(
+        &client,
+        &endpoint,
+        &model,
+        &code,
+        staging.then_some(digest.as_str()),
+    )?;
+    ensure!(
+        matches!(&config.identity, Identity::Ollama{model_digest,..} if model_digest==&digest),
+        "Assigned model changed during pairing. Disconnect in HQ and pair again."
+    );
     ollama::prepare(&config.identity)?;
     println!("Local model prepared. Keep this window open. Disconnect in HQ to revoke access.");
     participant::run(config, false, participant::Source::Paired(&dir), adapters)
 }
 #[cfg(not(unix))]
-pub(super) fn run(_: String, _: bool, _: &[super::Adapter]) -> Result<()> {
+pub(super) fn run(_: Option<String>, _: bool, _: &[super::Adapter]) -> Result<()> {
     anyhow::bail!("Pairing requires Unix")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn local_offer_cannot_redirect_the_exchange_or_deliver_a_credential() {
+        let digest = format!("sha256:{}", "a".repeat(64));
+        let offer = serde_json::json!({"schema":"pitgun.local-pairing-offer/v1","scoped_advice":true,
+          "identity":{"provider":"ollama-local","label":"example:local","modelDigest":digest}});
+        let read = |v: &serde_json::Value| parse_offer(&serde_json::to_vec(v).unwrap());
+        assert_eq!(
+            read(&offer).unwrap(),
+            ("example:local".into(), digest, true)
+        );
+        for (k, v) in [
+            ("schema", serde_json::json!(REMOTE)),
+            ("url", serde_json::json!(STAGING_URL)),
+            ("token", serde_json::json!("credential")),
+            (
+                "identity",
+                serde_json::json!({"provider":"mcp-reference","label":"abc"}),
+            ),
+            ("scoped_advice", serde_json::json!("true")),
+        ] {
+            let mut bad = offer.clone();
+            bad[k] = v;
+            assert!(read(&bad).is_err());
+        }
+    }
+
     #[test]
     fn pilot_exchange_is_bound_to_mode_endpoint_and_installed_weights() {
         let digest = format!("sha256:{}", "a".repeat(64));

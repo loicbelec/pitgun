@@ -17,6 +17,7 @@ use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
 #[derive(Args, Debug)]
+#[command(group(clap::ArgGroup::new("file_mode").args(["check","check_model","reference","ollama"]).requires("config")))]
 pub struct ConnectArgs {
     /// Show installed local Ollama models without sending any prompts
     #[arg(long, exclusive = true)]
@@ -28,22 +29,22 @@ pub struct ConnectArgs {
     #[arg(long, exclusive = true, value_parser = ["mistral:7b"], value_name = "MODEL")]
     pair_staging: Option<String>,
     /// Validate without connecting or claiming a job
-    #[arg(long, required_unless_present_any = ["reference","check_model","ollama","pair","pair_staging","list_models"], conflicts_with_all = ["reference","check_model","ollama"])]
+    #[arg(long)]
     check: bool,
     /// Match the assigned model against the local Ollama inventory without inference
-    #[arg(long, conflicts_with_all = ["reference","ollama"])]
+    #[arg(long)]
     check_model: bool,
     /// Run the assigned deterministic reference policy on local MCP jobs
-    #[arg(long, conflicts_with = "ollama")]
+    #[arg(long)]
     reference: bool,
     /// Prepare the assigned local Ollama model and answer eligible MCP jobs
     #[arg(long)]
     ollama: bool,
     /// Poll once and exit, even if no job is available
-    #[arg(long, conflicts_with_all = ["check","check_model"])]
+    #[arg(long, requires="config", conflicts_with_all = ["check","check_model"])]
     once: bool,
     /// Owner-only runner file issued for this participant
-    #[arg(long, value_name = "PRIVATE_FILE", required_unless_present_any=["pair","pair_staging","list_models"])]
+    #[arg(long, value_name = "PRIVATE_FILE", requires = "file_mode")]
     config: Option<PathBuf>,
 }
 
@@ -201,14 +202,14 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
         return Ok(());
     }
     if let Some(model) = args.pair {
-        return pair::run(model, false, adapters);
+        return pair::run(Some(model), false, adapters);
     }
     if let Some(model) = args.pair_staging {
-        return pair::run(model, true, adapters);
+        return pair::run(Some(model), true, adapters);
     }
-    let path = args
-        .config
-        .ok_or_else(|| anyhow::anyhow!("Missing private file"))?;
+    let Some(path) = args.config else {
+        return pair::run(None, false, adapters);
+    };
     let bytes = read_private(&path)?;
     let (config, mode) = parse(
         &bytes,

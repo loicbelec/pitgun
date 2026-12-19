@@ -31,7 +31,7 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Cmd {
-    /// Check a private participant file or pair a model for an assigned race
+    /// Pair the model selected by local HQ or use an explicit participant mode
     Connect(connect::ConnectArgs),
     /// Run a complete built-in demonstration workload
     Demo(DemoArgs),
@@ -499,6 +499,22 @@ mod tests {
     use clap::Parser;
 
     use super::{Cli, Cmd, DemoWorkload, RunWorkload};
+
+    #[test]
+    fn connect_without_flags_is_local_and_file_modes_still_need_a_file() {
+        assert!(Cli::try_parse_from(["pitgun", "connect"]).is_ok());
+        for flag in [
+            "--check",
+            "--reference",
+            "--check-model",
+            "--ollama",
+            "--once",
+        ] {
+            assert!(Cli::try_parse_from(["pitgun", "connect", flag]).is_err());
+        }
+        assert!(Cli::try_parse_from(["pitgun", "connect", "--pair-staging", "other"]).is_err());
+        assert!(Cli::try_parse_from(["pitgun", "connect", "--pair-staging", "mistral:7b"]).is_ok());
+    }
 
     #[test]
     fn parses_racing_demo_with_default_seed() {

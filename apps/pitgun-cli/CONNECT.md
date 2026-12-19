@@ -1,11 +1,12 @@
 # Connecting a Pitgun participant
 
-Choose one explicit mode. File-based modes require an owner-only
+The default mode pairs with the local HQ. All other modes are explicit. File-based modes require an owner-only
 regular file on macOS or Linux (maximum 4096 bytes, no symlink). Pass the path
 on the command line. Never put a grant in a command, ticket or log.
 
 | Mode | Network | Result |
 | --- | --- | --- |
+| `connect` | Private loopback playtest and Ollama | Checks the requested tag and weights locally, then waits for a one-time HQ code |
 | `connect --list-models` | Local Ollama inventory | Lists eligible tags without a grant or a model call |
 | `connect --pair MODEL` | Private loopback playtest and Ollama | Reads a short code from stdin and participates until revoked or expired |
 | `connect --pair-staging mistral:7b` | Assigned staging strategy pilot and local Ollama | Exchanges the HQ code in memory for a single controller grant |
@@ -17,15 +18,23 @@ on the command line. Never put a grant in a command, ticket or log.
 ## Pair a model with the local HQ
 
 This experimental exchange is for one trusted operator on one machine. Do not
-expose the Vite server or Ollama to a network. Start the matching game with
-`npm run playtest:mcp -- --pair --paired-advice --model mistral:7b`. With Ollama already running
+expose the Vite server or Ollama to a network. In the game checkout run `npm run setup:mcp` once and then
+`npm run dev:connect` (defaults to `mistral:7b`). Use `npm run dev:connect -- --model TAG` to choose another installed model. With Ollama already running
 and that model installed, run these commands from the framework checkout.
 
 ```sh
 cargo build --locked -p pitgun-cli
 target/debug/pitgun connect --list-models
-target/debug/pitgun connect --pair mistral:7b
+target/debug/pitgun connect
 ```
+
+The native client reads a `pitgun.local-pairing-offer/v1` descriptor from
+`POST /__pitgun-connect/describe` on loopback. It contains only the schema,
+the Ollama identity (tag and digest) and a scoped advice flag. It cannot
+supply an endpoint, token, code, job or executable. The installed weights
+must match before the code prompt and after redemption. Only the existing
+redeem flow can issue a credential. An unreachable HQ never triggers a
+remote connection. Older local hosts can still use `connect --pair MODEL`.
 
 Open Engineering Team → Pitgun Connect in HQ and request a code. Type the eight
 digits at the terminal prompt within 90 seconds. The local exchange uses only
