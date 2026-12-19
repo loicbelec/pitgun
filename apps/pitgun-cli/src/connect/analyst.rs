@@ -8,6 +8,8 @@ use serde_json::{json, value::RawValue, Value};
 
 const INPUT: &str = include_str!("analyst-input.json");
 const OUTPUT: &str = include_str!("analyst-output.json");
+const LIVE_OUTPUT: &str = include_str!("trackside-output.json");
+const LIVE_PROMPT: &str = "You are the Trackside Engineer during an ongoing session. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON.";
 const PROMPT: &str = "You are the Performance Analyst reviewing a completed session. Use only the supplied measurements. Write concise English. Compare lap times in seconds or quote the only lap. Give a tentative hypothesis. Suggest an A/B test of one control, measuring a delta under matched conditions. Do not infer which direction is faster or prescribe numeric settings. If times are identical, acknowledge that the data does not isolate a cause. State one limitation. Opponent setups, fuel loads and tyre history are unknown. Never invent missing evidence, issue race orders or promise gains. One short sentence per field. Return JSON.";
 
 fn artifact(id: &str, schema: &str) -> Result<ArtifactIdentity> {
@@ -27,6 +29,20 @@ pub(super) fn adapter() -> Result<Adapter> {
             output: artifact("experiment.racing.session-advice", OUTPUT)?,
         },
         Some(project),
+        None,
+    ))
+}
+
+pub(super) fn trackside_adapter() -> Result<Adapter> {
+    Ok(Adapter::scoped(
+        Mission {
+            role: "trackside-engineer".parse()?,
+            operation: "live-review".parse()?,
+            access: Access::Advice,
+            input: artifact("experiment.racing.session-summary", INPUT)?,
+            output: artifact("experiment.racing.trackside-advice", LIVE_OUTPUT)?,
+        },
+        Some(project_live),
         None,
     ))
 }
@@ -59,14 +75,32 @@ struct Summary {
 }
 
 fn project(raw: &RawValue) -> Result<Projection> {
+    projection(raw, false)
+}
+fn project_live(raw: &RawValue) -> Result<Projection> {
+    projection(raw, true)
+}
+fn projection(raw: &RawValue, live: bool) -> Result<Projection> {
     let event: SimulationObservationV1<Summary> = serde_json::from_str(raw.get())?;
     let m = event.metadata();
     let s = event.payload();
     let setup = &s.setup;
+    if live {
+        ensure!(
+            m.stream_id.as_str() == "trackside"
+                && s.laps.len() == 2
+                && s.laps[1].lap >= 2
+                && m.sequence == u64::from(s.laps[1].lap >= 5),
+            "Unexpected live checkpoint"
+        );
+    } else {
+        ensure!(
+            m.stream_id.as_str() == "post-session" && m.sequence == 0,
+            "Expected post-session observation"
+        );
+    }
     ensure!(
-        m.stream_id.as_str() == "post-session"
-            && m.sequence == 0
-            && m.coverage.end_tick == m.observed_through_tick
+        m.coverage.end_tick == m.observed_through_tick
             && m.coverage.start_tick < m.coverage.end_tick
             && (1..=80).contains(&s.track.len())
             && s.track
@@ -105,6 +139,24 @@ fn project(raw: &RawValue) -> Result<Projection> {
         "downforce_slider":f64::from(setup.downforce_permille)/1000.0,
         "gear_ratio_slider":f64::from(setup.gear_ratio_permille)/1000.0,
     }});
+    if live {
+        let wear = s.laps.iter().all(|l| l.end_wear_bp.is_some());
+        let mut format: Value = serde_json::from_str(LIVE_OUTPUT)?;
+        if !wear {
+            format["properties"]["focus"]["enum"] = json!(["pace", "speed"]);
+        }
+        let constraints = format.clone();
+        return Ok(Projection::new(
+            "pitgun.racing-trackside-advice/v1",
+            serde_json::to_string(&context)?,
+            LIVE_PROMPT.into(),
+            format,
+            move |text| {
+                let reply: LiveAdvice = serde_json::from_str(text)?;
+                validate_fields(serde_json::to_value(reply)?, &constraints)
+            },
+        ));
+    }
     Ok(Projection::new(
         "pitgun.racing-session-advice/v1",
         serde_json::to_string(&context)?,
@@ -124,10 +176,22 @@ struct Advice {
     follow_up: String,
     limitation: String,
 }
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct LiveAdvice {
+    focus: String,
+    watch: String,
+    hypothesis: String,
+    follow_up: String,
+    limitation: String,
+}
+
 fn decode(text: &str) -> Result<Value> {
     let answer: Advice = serde_json::from_str(text)?;
     let schema: Value = serde_json::from_str(OUTPUT)?;
-    let note = serde_json::to_value(answer)?;
+    validate_fields(serde_json::to_value(answer)?, &schema)
+}
+fn validate_fields(note: Value, schema: &Value) -> Result<Value> {
     for (field, rule) in schema["properties"].as_object().unwrap() {
         let s = note[field].as_str().unwrap_or_default();
         ensure!(
@@ -148,6 +212,50 @@ fn decode(text: &str) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn sample(stream: &str, lap: u16, sequence: u64) -> Box<RawValue> {
+        let meta = pitgun_contract::ObservationMetadataV1 {
+            execution_id: "019b0000-0000-7000-8000-000000000001".parse().unwrap(),
+            run_digest: pitgun_contract::Digest::from_bytes(b"career"),
+            stream_id: stream.parse().unwrap(),
+            sequence,
+            clock: pitgun_contract::LogicalClockV1::new(0, 1, 1).unwrap(),
+            observed_through_tick: 120000000,
+            coverage: pitgun_contract::ObservationCoverageV1 {
+                start_tick: 0,
+                end_tick: 120000000,
+            },
+            payload_schema: artifact("experiment.racing.session-summary", INPUT).unwrap(),
+            source_records: vec![],
+        };
+        let payload = json!({"track":"BARCELONA","session":"FP1",
+            "setup":{"aero_points":2,"engine_points":7,"chassis_points":4,"cooling_points":1,
+            "downforce_permille":500,"gear_ratio_permille":740},
+            "laps":[{"lap":lap-1,"time_ms":80001,"max_speed_kph":250,"end_wear_bp":null},
+            {"lap":lap,"time_ms":81000,"max_speed_kph":251,"end_wear_bp":3000}]});
+        serde_json::value::to_raw_value(&SimulationObservationV1::new(meta, payload).unwrap())
+            .unwrap()
+    }
+
+    #[test]
+    fn live_and_final_streams_cannot_substitute_for_each_other() {
+        trackside_adapter().unwrap();
+        let raw = sample("trackside", 2, 0);
+        assert!(project(&raw).is_err());
+        assert!(project_live(&sample("post-session", 2, 0)).is_err());
+        assert!(project_live(&sample("trackside", 5, 0)).is_err());
+        assert!(project_live(&sample("trackside", 5, 1)).is_ok());
+        let live = project_live(&raw).unwrap();
+        assert!(!live.context.contains("019b0000"));
+        let mut note = json!({"focus":"pace","watch":"Compare sector times.","hypothesis":"Traffic may vary.",
+          "followUp":"Check the next lap.","limitation":"Rival setup unknown."});
+        assert!(live.output(&note.to_string()).is_ok());
+        note["control"] = json!("gear ratio");
+        assert!(live.output(&note.to_string()).is_err());
+        note.as_object_mut().unwrap().remove("control");
+        note["focus"] = json!("wear");
+        assert!(live.output(&note.to_string()).is_err());
+    }
+
     #[test]
     fn advice_cannot_carry_orders_or_unlisted_controls() {
         adapter().unwrap();

@@ -145,7 +145,7 @@ versions or ambiguous routes are refused before claim. This change adds
 no permissions to the hosted pilot. See the
 [review and reproduction notes](../../docs/FRAMEWORK_AUDIT_2026-12-19.md).
 
-## Experimental post-session advisor
+## Experimental post-session and live advisors
 
 Set `PITGUN_NATIVE_ANALYST_BIN` to the absolute path of this CLI before
 starting the local game with `--pair`. The game runs one additional
@@ -162,6 +162,14 @@ model preparation. The generic participant knows no Racing fields.
 Times, tyre wear and sliders cross the boundary as integer milliseconds,
 basis points and thousandths. The prompt restores seconds, percent and
 unit sliders. IDs and credentials stay out of the projection.
+
+The Trackside Engineer route uses the same lap payload and a distinct
+[live reply](src/connect/trackside-output.json). The adapter checks
+`trackside-engineer/live-review` and the live stream sequence before
+projecting two comparable laps. The live prompt asks for one metric
+and what to watch next. The game supplies the readings. Session-end
+advice can instead propose a setup comparison for the next session.
+Neither route can change a plan or apply a strategy decision.
 
 This development bench trusts the local game to release the right session.
 The hosted path needs its own issuer, revocation and replay checks.
