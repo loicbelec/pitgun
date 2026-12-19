@@ -171,5 +171,19 @@ and what to watch next. The game supplies the readings. Session-end
 advice can instead propose a setup comparison for the next session.
 Neither route can change a plan or apply a strategy decision.
 
+### Practice proposals
+
+The Racing adapter registers `performance-analyst/practice-plan` with
+[practice input](src/connect/practice-input.json) and
+[practice advice](src/connect/practice-output.json). The input describes
+the draft and earlier free practices with up to three measurements each.
+A planning request has a separate execution ID at tick zero. The adapter
+rejects races, unordered sessions and measurements beyond a prior run.
+The projection converts integer milliseconds and basis points into seconds
+and percentages. The response schema pins five experiments to the game.
+Ollama can return a choice and a short reason. The player reviews the
+result before the game constructs an editable plan. The adapter cannot
+launch a session. Keep both JSON artifacts identical in the game gateway.
+
 This development bench trusts the local game to release the right session.
 The hosted path needs its own issuer, revocation and replay checks.

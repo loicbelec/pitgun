@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["track", "session", "draft", "previous"],
+  "properties": {
+    "track": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"},
+    "session": {"enum": ["FP1", "FP2", "FP3"]},
+    "draft": {"$ref": "#/$defs/stints"},
+    "previous": {
+      "type": "array", "maxItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["session", "stints", "measured"],
+        "properties": {
+          "session": {"enum": ["FP1", "FP2"]},
+          "stints": {"$ref": "#/$defs/stints"},
+          "measured": {
+            "type": "array", "maxItems": 3,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["lap", "time_ms", "end_wear_bp"],
+              "properties": {
+                "lap": {"type":"integer","minimum":1,"maximum":20},
+                "time_ms": {"type":"integer","minimum":1,"maximum":3600000},
+                "end_wear_bp": {"type":["integer","null"],"minimum":0,"maximum":10000}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "stints": {
+      "type":"array","minItems":1,"maxItems":3,
+      "items": {
+        "type":"object","additionalProperties":false,
+        "required":["compound","laps"],
+        "properties":{
+          "compound":{"enum":["SOFT","MEDIUM","HARD"]},
+          "laps":{"type":"integer","minimum":1,"maximum":20}
+        }
+      }
+    }
+  }
+}

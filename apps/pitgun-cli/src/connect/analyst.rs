@@ -12,7 +12,7 @@ const LIVE_OUTPUT: &str = include_str!("trackside-output.json");
 const LIVE_PROMPT: &str = "You are the Trackside Engineer during an ongoing session. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON.";
 const PROMPT: &str = "You are the Performance Analyst reviewing a completed session. Use only the supplied measurements. Write concise English. Compare lap times in seconds or quote the only lap. Give a tentative hypothesis. Suggest an A/B test of one control, measuring a delta under matched conditions. Do not infer which direction is faster or prescribe numeric settings. If times are identical, acknowledge that the data does not isolate a cause. State one limitation. Opponent setups, fuel loads and tyre history are unknown. Never invent missing evidence, issue race orders or promise gains. One short sentence per field. Return JSON.";
 
-fn artifact(id: &str, schema: &str) -> Result<ArtifactIdentity> {
+pub(super) fn artifact(id: &str, schema: &str) -> Result<ArtifactIdentity> {
     Ok(ArtifactIdentity {
         id: id.parse()?,
         version: "0.1.0".parse()?,
@@ -191,7 +191,7 @@ fn decode(text: &str) -> Result<Value> {
     let schema: Value = serde_json::from_str(OUTPUT)?;
     validate_fields(serde_json::to_value(answer)?, &schema)
 }
-fn validate_fields(note: Value, schema: &Value) -> Result<Value> {
+pub(super) fn validate_fields(note: Value, schema: &Value) -> Result<Value> {
     for (field, rule) in schema["properties"].as_object().unwrap() {
         let s = note[field].as_str().unwrap_or_default();
         ensure!(
