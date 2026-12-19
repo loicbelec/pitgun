@@ -58,8 +58,11 @@ In the assigned test browser, open Engineering Team → Pitgun Connect.
 Request a code and enter the eight digits at the terminal prompt within
 90 seconds. Never put the code in arguments, logs or chat. The CLI checks
 the installed tag and digest, contacts only the pinned HTTPS gateway
-`https://authority.staging.pitgun.io/v1/engineer/mcp` for the exchange and
+`https://api.staging.pitgun.io/v1/mcp` for the exchange and
 MCP calls, and runs inference via local Ollama. Keep the terminal open.
+The API health route only checks ingress. An offline pilot requires a new
+operator slot. Never send a pairing code to the previous Authority route or
+the production registry.
 The browser waits for actual MCP polling before showing Connected. Select
 Local AI for Race Strategist and confirm the choice in Run plan.
 

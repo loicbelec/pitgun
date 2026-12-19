@@ -172,7 +172,10 @@ mod tests {
             .redirect(Policy::none())
             .tls_built_in_root_certs(false)
             .add_root_certificate(ca)
-            .resolve("authority.staging.pitgun.io", ([127, 0, 0, 1], port).into())
+            .resolve(
+                reqwest::Url::parse(STAGING_URL)?.host_str().unwrap(),
+                ([127, 0, 0, 1], port).into(),
+            )
             .timeout(Duration::from_secs(5))
             .build()?;
         let code = read_code(io::stdin().lock())?;

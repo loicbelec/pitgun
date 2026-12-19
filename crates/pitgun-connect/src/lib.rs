@@ -48,7 +48,7 @@ pub struct ConnectArgs {
 
 const LOCAL: &str = "pitgun.local-mcp-runner-connection/v1";
 const REMOTE: &str = "pitgun.staging-mcp-runner-connection/v1";
-const STAGING_URL: &str = "https://authority.staging.pitgun.io/v1/engineer/mcp";
+const STAGING_URL: &str = "https://api.staging.pitgun.io/v1/mcp";
 const LIMIT: u64 = 4096;
 
 // Never derive Debug or display deserialization diagnostics for the private file.
@@ -252,6 +252,15 @@ mod tests {
             ("expires_at_ms", Value::Null),
             ("poll_ms", json!(249)),
             ("url", json!(format!("{STAGING_URL}?token=bad"))),
+            (
+                "url",
+                json!("https://authority.staging.pitgun.io/v1/engineer/mcp"),
+            ),
+            (
+                "url",
+                json!("https://api.staging.pitgun.io/v1/engineer/mcp"),
+            ),
+            ("url", json!("https://api.pitgun.io/v1/mcp")),
             ("schema", json!(LOCAL)),
             ("token", json!("x")),
             ("unknown", json!(1)),
