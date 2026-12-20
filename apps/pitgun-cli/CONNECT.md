@@ -340,16 +340,28 @@ set to the absolute path of this CLI. It launches a separate
 `connect --ollama --once` process with a private scoped loopback v2 file.
 Leave that variable unset when using `--paired-advice`.
 
-The Racing composition root registers
-[the payload](src/connect/analyst-input.json) and
-[the reply](src/connect/analyst-output.json) at experimental version
-0.1.0. Keep the game gateway copies identical. A mismatch fails before
+The Racing composition root accepts the [original lap summary](src/connect/analyst-input.json)
+at 0.1.0. Local post-session advice also accepts the
+[enriched summary](src/connect/performance-input.json) at 0.2.0.
+Both use the [same reply](src/connect/analyst-output.json) at 0.1.0.
+Keep the game gateway copies identical. A mismatch fails before
 model preparation. The generic participant knows no Racing fields.
 Times, tyre wear and sliders cross the boundary as integer milliseconds,
 basis points and thousandths. The prompt restores seconds, percent and
 unit sliders. IDs and credentials stay out of the projection.
 
-The Trackside Engineer route uses the same lap payload and a distinct
+Only the 0.2.0 final report includes player era and installed engine,
+peak observed power loss per lap, and optionally a matched straight on two
+successive laps against one estimated trajectory. Missing readings are null.
+The Racing host checks whether the player could investigate a specific engine
+development, without sending inventory, prices, a balance or a rival identity.
+The adapter restores seconds and percentages, and spells out the direction of
+the gap. The host displays the delta from the evidence even if the model
+misreads it. The hypothesis remains advisory. The prompt version is
+`pitgun.racing-session-advice/v2`. Rebuild the CLI before restarting the
+local host. Existing 0.1.0 post-session jobs still use the earlier prompt.
+
+The Trackside Engineer route uses the original 0.1.0 lap payload and a distinct
 [live reply](src/connect/trackside-output.json). The adapter checks
 `trackside-engineer/live-review` and the live stream sequence before
 projecting two comparable laps. The live prompt asks for one metric

@@ -6,6 +6,7 @@ use pitgun_contract::{canonical_json_digest, ArtifactIdentity, SimulationObserva
 use serde::{Deserialize, Serialize};
 use serde_json::{json, value::RawValue, Value};
 
+mod performance;
 const INPUT: &str = include_str!("analyst-input.json");
 const OUTPUT: &str = include_str!("analyst-output.json");
 const LIVE_OUTPUT: &str = include_str!("trackside-output.json");
@@ -29,6 +30,30 @@ pub(super) fn adapter() -> Result<Adapter> {
             output: artifact("experiment.racing.session-advice", OUTPUT)?,
         },
         Some(project),
+        None,
+    ))
+}
+
+fn performance_input() -> Result<ArtifactIdentity> {
+    let mut input = artifact(
+        "experiment.racing.session-summary",
+        include_str!("performance-input.json"),
+    )?;
+    input.version = "0.2.0".parse()?;
+    Ok(input)
+}
+
+pub(super) fn performance_adapter() -> Result<Adapter> {
+    let input = performance_input()?;
+    Ok(Adapter::scoped(
+        Mission {
+            role: "performance-analyst".parse()?,
+            operation: "post-session".parse()?,
+            access: Access::Advice,
+            input,
+            output: artifact("experiment.racing.session-advice", OUTPUT)?,
+        },
+        Some(project_performance),
         None,
     ))
 }
@@ -72,18 +97,33 @@ struct Summary {
     session: String,
     setup: Setup,
     laps: Vec<Lap>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    performance: Option<performance::Facts>,
 }
 
 fn project(raw: &RawValue) -> Result<Projection> {
-    projection(raw, false)
+    projection(raw, false, false)
 }
 fn project_live(raw: &RawValue) -> Result<Projection> {
-    projection(raw, true)
+    projection(raw, true, false)
 }
-fn projection(raw: &RawValue, live: bool) -> Result<Projection> {
+fn project_performance(raw: &RawValue) -> Result<Projection> {
+    projection(raw, false, true)
+}
+fn projection(raw: &RawValue, live: bool, enriched: bool) -> Result<Projection> {
     let event: SimulationObservationV1<Summary> = serde_json::from_str(raw.get())?;
     let m = event.metadata();
     let s = event.payload();
+    ensure!(
+        enriched == s.performance.is_some()
+            && m.payload_schema
+                == if enriched {
+                    performance_input()?
+                } else {
+                    artifact("experiment.racing.session-summary", INPUT)?
+                },
+        "Unexpected performance contract"
+    );
     let setup = &s.setup;
     if live {
         ensure!(
@@ -141,7 +181,7 @@ fn projection(raw: &RawValue, live: bool) -> Result<Projection> {
         laps.push(json!({"lap":l.lap, "seconds":f64::from(l.time_ms)/1000.0,
             "max_speed_kph":l.max_speed_kph,"end_wear_percent":l.end_wear_bp.map(|v|f64::from(v)/100.0)}));
     }
-    let context = json!({"track":s.track,"session":s.session,"laps":laps,"setup":{
+    let mut context = json!({"track":s.track,"session":s.session,"laps":laps,"setup":{
         "aero_points":setup.aero_points, "engine_points":setup.engine_points,
         "chassis_points":setup.chassis_points,"cooling_points":setup.cooling_points,
         "downforce_slider":f64::from(setup.downforce_permille)/1000.0,
@@ -165,10 +205,16 @@ fn projection(raw: &RawValue, live: bool) -> Result<Projection> {
             },
         ));
     }
+    let (version, instructions) = if let Some(facts) = &s.performance {
+        context["performance"] = facts.project(&s.laps)?;
+        ("pitgun.racing-session-advice/v2", facts.instructions())
+    } else {
+        ("pitgun.racing-session-advice/v1", PROMPT.to_owned())
+    };
     Ok(Projection::new(
-        "pitgun.racing-session-advice/v1",
+        version,
         serde_json::to_string(&context)?,
-        PROMPT.into(),
+        instructions,
         serde_json::from_str(OUTPUT)?,
         decode,
     ))
@@ -245,6 +291,53 @@ mod tests {
             {"lap":lap,"time_ms":81000,"max_speed_kph":251,"end_wear_bp":3000}]});
         serde_json::value::to_raw_value(&SimulationObservationV1::new(meta, payload).unwrap())
             .unwrap()
+    }
+
+    #[test]
+    fn enrichment_is_versioned_bounded_and_advisory() {
+        let old = sample("post-session", 3, 0);
+        assert!(project(&old).is_ok());
+        assert!(project_performance(&old).is_err());
+        let base: SimulationObservationV1<Value> = serde_json::from_str(old.get()).unwrap();
+        let mut meta = base.metadata().clone();
+        let mut payload = base.payload().clone();
+        payload["performance"] = json!({"era":3,"installed":"v8_1970","peak_loss_bp":[null,325],
+            "hq_check":"e3_turbocharger","straight":{"start_m":200,"end_m":800,
+            "times":[{"player_ms":13935,"rival_ms":9114},{"player_ms":13935,"rival_ms":9114}]}});
+        let raw = |meta, p: &Value| {
+            serde_json::value::to_raw_value(&SimulationObservationV1::new(meta, p.clone()).unwrap())
+                .unwrap()
+        };
+        assert!(project_performance(&raw(meta.clone(), &payload)).is_err());
+        meta.payload_schema = performance_input().unwrap();
+        let enriched = raw(meta.clone(), &payload);
+        assert!(project(&enriched).is_err());
+        assert!(project_live(&enriched).is_err());
+        let result = project_performance(&enriched).unwrap();
+        let context: Value = serde_json::from_str(&result.context).unwrap();
+        let facts = &context["performance"];
+        assert_eq!(
+            facts["peak_thermal_power_loss_pct_by_lap"],
+            json!([null, 3.25])
+        );
+        assert_eq!(facts["straight"]["times"][0]["gap_s"], 4.821);
+        assert_eq!(
+            facts["straight"]["times"][0]["player_relative_to_estimate"],
+            "slower"
+        );
+        assert_eq!(facts["player_uninstalled_HQ_option"], "Turbocharger");
+        assert!(!result.context.contains("019b0000"));
+        for (key, bad) in [
+            ("installed", json!("v6t")),
+            ("peak_loss_bp", json!([0, 10001])),
+            ("straight", Value::Null),
+            ("hq_check", json!("buy")),
+            ("unexpected", json!("private")),
+        ] {
+            let mut invalid = payload.clone();
+            invalid["performance"][key] = bad;
+            assert!(project_performance(&raw(meta.clone(), &invalid)).is_err());
+        }
     }
 
     #[test]

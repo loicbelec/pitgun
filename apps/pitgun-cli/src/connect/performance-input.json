@@ -1,0 +1,216 @@
+{
+  "type": "object",
+  "properties": {
+    "track": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "session": {
+      "type": "string",
+      "enum": [
+        "FP1",
+        "FP2",
+        "FP3",
+        "RACE"
+      ]
+    },
+    "setup": {
+      "type": "object",
+      "properties": {
+        "aero_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "engine_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "chassis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "cooling_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "downforce_permille": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "gear_ratio_permille": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "aero_points",
+        "engine_points",
+        "chassis_points",
+        "cooling_points",
+        "downforce_permille",
+        "gear_ratio_permille"
+      ],
+      "additionalProperties": false
+    },
+    "laps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "lap": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "time_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600000
+          },
+          "max_speed_kph": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "end_wear_bp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "lap",
+          "time_ms",
+          "max_speed_kph",
+          "end_wear_bp"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "performance": {
+      "type": "object",
+      "properties": {
+        "era": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "installed": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "v8_1960",
+            "v8_1970",
+            "v6t",
+            "v6t_hybrid",
+            null
+          ]
+        },
+        "peak_loss_bp": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "straight": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "start_m": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "end_m": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "times": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "player_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600000
+                  },
+                  "rival_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600000
+                  }
+                },
+                "required": [
+                  "player_ms",
+                  "rival_ms"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "start_m",
+            "end_m",
+            "times"
+          ],
+          "additionalProperties": false
+        },
+        "hq_check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "e2_v8_engine",
+            "e3_turbocharger",
+            null
+          ]
+        }
+      },
+      "required": [
+        "era",
+        "installed",
+        "peak_loss_bp",
+        "straight",
+        "hq_check"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "track",
+    "session",
+    "setup",
+    "laps",
+    "performance"
+  ],
+  "additionalProperties": false
+}
