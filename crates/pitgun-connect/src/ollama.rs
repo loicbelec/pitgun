@@ -52,60 +52,65 @@ fn inventory() -> Result<Value> {
     ensure!(raw.len() as u64 <= MAX, "Ollama inventory too large");
     serde_json::from_slice(&raw).map_err(|_| anyhow!("Invalid local Ollama inventory"))
 }
-pub(super) fn installed() -> Result<Vec<String>> {
-    let data = inventory()?;
-    let models = data["models"]
-        .as_array()
-        .ok_or_else(|| anyhow!("Invalid local inventory"))?;
-    Ok(models
-        .iter()
-        .filter_map(|model| {
-            let name = model["name"].as_str()?;
-            let digest = model["digest"].as_str()?;
-            let hex = digest.strip_prefix("sha256:").unwrap_or(digest);
-            (valid_name(name)
+// One inventory snapshot for all routes during pairing. Refresh it before
+// each inference so a moved tag cannot silently replace the assigned model.
+pub(super) struct Inventory(Value);
+impl Inventory {
+    pub(super) fn load() -> Result<Self> {
+        inventory().map(Self)
+    }
+    pub(super) fn digest(&self, label: &str) -> Result<String> {
+        let raw = self.0["models"]
+            .as_array()
+            .and_then(|models| models.iter().find(|m| m["name"] == label))
+            .and_then(|m| m["digest"].as_str())
+            .ok_or_else(|| anyhow!("Missing model"))?;
+        let hex = raw.strip_prefix("sha256:").unwrap_or(raw);
+        let digest = format!("sha256:{hex}");
+        ensure!(
+            valid_name(label)
                 && hex.len() == 64
                 && hex
                     .bytes()
                     .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
-                && matches_inventory(&data, name, digest))
-            .then(|| name.to_owned())
-        })
+                && matches_inventory(&self.0, label, &digest),
+            "Invalid local model"
+        );
+        Ok(digest)
+    }
+    pub(super) fn check(&self, identity: &Identity) -> Result<()> {
+        let Identity::Ollama {
+            label,
+            model_digest,
+        } = identity
+        else {
+            bail!("Expected an Ollama assignment")
+        };
+        ensure!(
+            self.digest(label)? == *model_digest,
+            "Missing, remote or changed model"
+        );
+        Ok(())
+    }
+}
+pub(super) fn installed() -> Result<Vec<String>> {
+    let data = Inventory::load()?;
+    let models = data.0["models"]
+        .as_array()
+        .ok_or_else(|| anyhow!("Invalid local inventory"))?;
+    Ok(models
+        .iter()
+        .filter_map(|m| m["name"].as_str())
+        .filter(|name| data.digest(name).is_ok())
+        .map(str::to_owned)
         .collect())
 }
-pub(super) fn installed_digest(label: &str) -> Result<String> {
-    let data = inventory()?;
-    let raw = data["models"]
-        .as_array()
-        .and_then(|models| models.iter().find(|m| m["name"] == label))
-        .and_then(|m| m["digest"].as_str())
-        .ok_or_else(|| anyhow!("Missing model"))?;
-    let hex = raw.strip_prefix("sha256:").unwrap_or(raw);
-    let digest = format!("sha256:{hex}");
-    ensure!(
-        valid_name(label)
-            && hex.len() == 64
-            && hex.bytes().all(|c| c.is_ascii_hexdigit())
-            && matches_inventory(&data, label, &digest),
-        "Invalid local model"
-    );
-    Ok(digest)
-}
 pub(super) fn check(identity: &Identity) -> Result<()> {
-    let Identity::Ollama {
-        label,
-        model_digest,
-    } = identity
-    else {
-        bail!("Expected an Ollama assignment")
-    };
-    ensure!(valid_name(label), "Expected a local model name");
-    let inventory = inventory()?;
     ensure!(
-        matches_inventory(&inventory, label, model_digest),
-        "Missing, remote or changed model"
+        matches!(identity, Identity::Ollama { .. }),
+        "Expected an Ollama assignment"
     );
-    Ok(())
+    Inventory::load()?.check(identity)
 }
 // This adapter receives only the local model identity and the bounded projection.
 // The MCP bearer token, run identifier and lease cannot enter the prompt.
@@ -268,12 +273,30 @@ pub(super) fn infer(
         Duration::from_millis(expires.saturating_sub(now()?).saturating_sub(250).min(8000));
     let start = Instant::now();
     let raw = match monitor {
-        Some(check) => monitored_chat(wire.clone(), budget, check)?,
+        Some(check) => monitored_chat(wire.clone(), budget, check).inspect_err(|error| {
+            if !error.is::<super::transport::AdviceEnded>() {
+                eprintln!(
+                    "Local advice interrupted after {} ms (budget {} ms).",
+                    start.elapsed().as_millis(),
+                    budget.as_millis()
+                );
+            }
+        })?,
         None => post("chat", &wire, budget)?,
     };
     let elapsed = start.elapsed();
     ensure!(elapsed < budget && now()? < expires, "Late local response");
-    let (output, metrics) = parse_response(projection, label, &raw)?;
+    let (output, metrics) = parse_response(projection, label, &raw).inspect_err(|_| {
+        // Never print provider errors or untrusted model output.
+        let truncated =
+            serde_json::from_slice::<Value>(&raw).is_ok_and(|v| v["done_reason"] == "length");
+        let reason = if truncated {
+            "generation limit reached"
+        } else {
+            "response failed validation"
+        };
+        eprintln!("{label}: {reason} after {} ms.", elapsed.as_millis());
+    })?;
     let provenance = json!({"schema":"pitgun.mcp-ollama-provenance/v1","model":label,"model_digest":model_digest,
         "request_digest":request_digest,"prompt_version":projection.prompt_version,
         "projection_digest":Digest::from_bytes(projection.context.as_bytes()).to_string(),
@@ -301,6 +324,29 @@ mod tests {
         ));
         assert!(!check(json!([{"name":"model","digest":"b".repeat(64)}])));
         assert!(!check(json!([{"name":"other","digest":raw}])));
+    }
+
+    #[test]
+    fn roster_requires_an_exact_pin_for_each_model() {
+        let inventory = Inventory(json!({"models":[
+            {"name":"primary","digest":"a".repeat(64)},
+            {"name":"other","digest":"b".repeat(64)},
+            {"name":"remote","remote_model":"service","digest":"a".repeat(64)}
+        ]}));
+        let pin = |label: &str, hex: &str| Identity::Ollama {
+            label: label.into(),
+            model_digest: format!("sha256:{}", hex.repeat(64)),
+        };
+        inventory.check(&pin("primary", "a")).unwrap();
+        inventory.check(&pin("other", "b")).unwrap();
+        for invalid in [
+            pin("primary", "b"),
+            pin("other", "a"),
+            pin("remote", "a"),
+            pin("missing", "a"),
+        ] {
+            assert!(inventory.check(&invalid).is_err());
+        }
     }
 
     #[test]

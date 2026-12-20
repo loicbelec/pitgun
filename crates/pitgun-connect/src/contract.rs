@@ -126,12 +126,12 @@ pub enum Request {
 /// Validate the private assignment before opening the transport or warming a model.
 pub(crate) fn scoped_adapter<'a>(
     adapters: &'a [Adapter],
-    grant: &Grant,
+    mission: &Mission,
     model: bool,
 ) -> Result<&'a Adapter> {
     let mut matches = adapters
         .iter()
-        .filter(|a| matches!(&a.selector, Selector::Scoped(m) if **m == grant.mission));
+        .filter(|a| matches!(&a.selector, Selector::Scoped(m) if m.as_ref() == mission));
     let adapter = matches
         .next()
         .ok_or_else(|| anyhow!("Unsupported mission"))?;
@@ -184,7 +184,7 @@ pub(crate) fn prepare_job(
         None
     };
     let adapter = if let Some(g) = grant {
-        let adapter = scoped_adapter(adapters, g, model)?;
+        let adapter = scoped_adapter(adapters, &g.mission, model)?;
         let observation = typed
             .as_ref()
             .ok_or_else(|| anyhow!("Expected typed observation"))?;

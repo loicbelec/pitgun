@@ -53,6 +53,36 @@ private Unix directory. These bind job, run, digest and deadline. No prompt,
 token or telemetry is written there. The local server still owns the job audit.
 This local flow does not authenticate a public user or a hosted career.
 
+## Use several installed models in one process
+
+On the local game bench, start the host with fixed assignments. For example:
+
+```sh
+npm run dev:connect -- --race-team --model mistral:7b --analyst-model mistral:7b --trackside-model mistral:instruct
+```
+
+Run **one** `target/debug/pitgun connect` in the framework checkout. Check the
+printed assignments before entering the code. The primary model handles
+decisions. The performance analyst handles practice planning and post-session
+analysis. The trackside role handles live observations. Omitted overrides
+inherit the primary tag at launch. Reconfigure by restarting the bench and
+pairing again. Select each unlocked role in HQ. A different digest requires
+a new selection for that role.
+
+With either override the private launcher advertises a bounded
+`pitgun.local-pairing-offer/v2`. Each entry in `advice_routes` pairs a complete
+mission (role, operation, access and both contract identities) with an Ollama
+tag and digest. The CLI verifies compiled adapters and installed models before
+asking for the code and echoes the routes on redemption. The gateway requires
+an exact match. Old clients and explicit `--pair MODEL` cannot redeem this
+offer. Single-model launches still use v1.
+
+The Rust participant checks each discovered job against that fixed selection.
+A missing route, changed tag or changed weights cannot trigger another model.
+Only the primary model is preloaded. Additional models load on demand.
+This tests sequential routing and cancellation on loopback. It does not
+enable parallel inference, remote providers or dynamic editing from HQ.
+
 ## Pair with an assigned staging weekend
 
 This mode needs a matching gateway, private browser relay and weekend
@@ -138,7 +168,7 @@ Verifier replays the recorded actions without contacting the controller.
 The Racing policy is separate from the transport and the job lifecycle.
 The current Racing adapter checks the v1/v2 request and projects only the
 model context used by the SDK. Before sending the reply it rechecks the open
-job, identity, observation and deadlines. Inference gets at most eight seconds,
+job, identity, observation and deadlines. Decision inference gets at most eight seconds,
 bounded by the remaining grant and job time with 250 ms reserved. The host can
 close earlier. A late result cannot replace its sealed fallback. No new observation schema or catalog is introduced.
 Existing `demo`, `run`, `replay` and `subscribe` commands keep their contracts.
@@ -159,13 +189,14 @@ no permissions to the hosted pilot. See the
 Local code redemption advertises `scoped_advice`. On the opt-in game bench
 the paired host can issue one advice grant at a time via MCP discovery.
 The execution and entire mission must match a single compiled adapter.
-The participant uses the existing loopback URL, model and bearer. The
+The participant uses the existing loopback URL and bearer with the assigned model. The
 `X-Pitgun-Advice` job selector is confined to this mission. It disambiguates
 tools for the same execution and grants no authority on its own.
 Only `record_advice` can complete this mission. The next discovery cycle
 has no selector. A staging pairing or an ordinary file cannot gain this
 permission by receiving a new grant in discovery.
 
+Paired advice retains the same eight-second inference cap, including loading.
 During paired advice, the CLI checks the original claim and observation
 every 250 ms while awaiting Ollama. A closed review (HTTP 410) drops the
 pending HTTP future and schedules discovery after 50 ms. A revoked pairing

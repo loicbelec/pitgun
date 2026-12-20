@@ -65,7 +65,7 @@ impl Job {
             grant.mission.access == Access::Advice && grant.execution.to_string() == self.run_id,
             "Invalid read-only assignment"
         );
-        super::contract::scoped_adapter(adapters, grant, true)?;
+        super::contract::scoped_adapter(adapters, &grant.mission, true)?;
         Ok(grant)
     }
     fn check(&self, view: &Value) -> Result<()> {
@@ -106,7 +106,7 @@ fn closed(v: &Value) -> bool {
 
 pub(super) enum Source<'a> {
     File(&'a Path, &'a [u8]),
-    Paired(&'a Path),
+    Paired(&'a Path, &'a super::pair::AdvicePolicy),
 }
 impl Source<'_> {
     fn check(&self) -> Result<()> {
@@ -124,7 +124,7 @@ impl Source<'_> {
                 .parent()
                 .filter(|p| !p.as_os_str().is_empty())
                 .unwrap_or(Path::new(".")),
-            Self::Paired(directory) => directory,
+            Self::Paired(directory, _) => directory,
         }
     }
 }
@@ -142,15 +142,17 @@ fn poll(
     let Some(job) = pending.jobs.first() else {
         return Ok("Ready. No pending job.");
     };
-    job.validate(&config.identity)?;
-    // A paired loopback host can issue an exact read-only job. Never extend
-    // file grants or staging authority from a job found during discovery.
-    let paired = matches!(source, Source::Paired(_)) && config.schema == super::LOCAL;
-    if paired && job.grant.is_some() {
-        job.paired_advice(adapters)?;
-        let mut channel = t.for_advice(&job.job_id);
-        return handle(&mut channel, config, source, adapters, job, true);
+    // Only a locally paired participant can accept a read-only assignment
+    // during discovery. File grants and staging never inherit these routes.
+    if let Source::Paired(_, advice) = source {
+        if config.schema == super::LOCAL && job.grant.is_some() {
+            let grant = job.paired_advice(adapters)?;
+            job.validate(advice.select(&grant.mission, &config.identity)?)?;
+            let mut channel = t.for_advice(&job.job_id);
+            return handle(&mut channel, config, source, adapters, job, true);
+        }
     }
+    job.validate(&config.identity)?;
     job.authorize(config.grant.as_ref())?;
     handle(t, config, source, adapters, job, false)
 }
@@ -179,7 +181,8 @@ fn handle(
     if closed(&initial) {
         return Ok("Already closed.");
     }
-    let model = matches!(config.identity, Identity::Ollama { .. });
+    let identity = &job.controller_identity;
+    let model = matches!(identity, Identity::Ollama { .. });
     // Validate identity, contract and payload before taking a lease or
     // consuming the single on-disk attempt. Preserve exact JSON member order.
     #[derive(Deserialize)]
@@ -229,7 +232,7 @@ fn handle(
             let until = job
                 .expires_at_ms
                 .min(config.expires_at_ms.unwrap_or(u64::MAX));
-            super::ollama::check(&config.identity)?;
+            super::ollama::check(identity)?;
             source.check()?;
             let mut check_open = || {
                 let state = job.rpc(t, "get_resolution", json!({"run_id":run}))?;
@@ -246,13 +249,8 @@ fn handle(
             } else {
                 None
             };
-            let (answer, provenance) = super::ollama::infer(
-                &config.identity,
-                &projection,
-                &job.request_digest,
-                until,
-                monitor,
-            )?;
+            let (answer, provenance) =
+                super::ollama::infer(identity, &projection, &job.request_digest, until, monitor)?;
             // A newer decision, cancellation or expired grant can supersede local work.
             let current = job.rpc(t, "get_resolution", json!({"run_id":run}))?;
             if closed(&current) {

@@ -1,7 +1,7 @@
 //! Explicit loopback or assigned staging exchange. No bearer on disk.
 use super::{
-    ollama, parse, participant, transport::now, Connection, Identity, LIMIT, LOCAL, REMOTE,
-    STAGING_URL,
+    ollama, parse, participant, transport::now, Access, Adapter, Connection, Identity, Mission,
+    LIMIT, LOCAL, REMOTE, STAGING_URL,
 };
 use anyhow::{anyhow, ensure, Result};
 use reqwest::{blocking::Client, redirect::Policy};
@@ -52,6 +52,7 @@ fn exchange(
     model: &str,
     code: &str,
     digest: Option<&str>,
+    routes: &[AdviceRoute],
 ) -> Result<Connection> {
     let request = client.post(endpoint);
     let request = if let Some(digest) = digest {
@@ -59,7 +60,11 @@ fn exchange(
             .header("x-pitgun-pair", "redeem")
             .json(&serde_json::json!({"model":model,"modelDigest":digest,"code":code}))
     } else {
-        request.json(&serde_json::json!({"model":model,"code":code,"scoped_advice":true}))
+        let mut body = serde_json::json!({"model":model,"code":code,"scoped_advice":true});
+        if !routes.is_empty() {
+            body["advice_routes"] = serde_json::to_value(routes)?;
+        }
+        request.json(&body)
     };
     let reply = request
         .send()
@@ -76,32 +81,125 @@ fn exchange(
 
 // Discovery contains neither connection credentials nor a destination. Only the
 // configured loopback port can receive a local pairing code.
-#[derive(serde::Deserialize)]
+#[derive(serde::Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
-struct Offer {
-    schema: String,
-    identity: Identity,
-    scoped_advice: bool,
+pub(super) struct AdviceRoute {
+    pub mission: Mission,
+    pub identity: Identity,
 }
 
-fn parse_offer(bytes: &[u8]) -> Result<(String, String, bool)> {
+// A route selects a model for an already authorized mission. It grants
+// neither execution access nor any tool. Never substitute the default model.
+pub(super) enum AdvicePolicy {
+    Disabled,
+    Single,
+    Routed(Vec<AdviceRoute>),
+}
+
+impl AdvicePolicy {
+    fn routes(&self) -> &[AdviceRoute] {
+        match self {
+            Self::Routed(routes) => routes,
+            _ => &[],
+        }
+    }
+
+    pub(super) fn select<'a>(
+        &'a self,
+        mission: &Mission,
+        primary: &'a Identity,
+    ) -> Result<&'a Identity> {
+        ensure!(
+            mission.access == Access::Advice,
+            "Expected read-only mission"
+        );
+        match self {
+            Self::Disabled => anyhow::bail!("Advice is disabled"),
+            Self::Single => Ok(primary),
+            Self::Routed(routes) => routes
+                .iter()
+                .find(|r| &r.mission == mission)
+                .map(|r| &r.identity)
+                .ok_or_else(|| anyhow!("Unassigned advice mission")),
+        }
+    }
+}
+
+#[derive(serde::Deserialize)]
+#[serde(tag = "schema", deny_unknown_fields)]
+enum Offer {
+    #[serde(rename = "pitgun.local-pairing-offer/v1")]
+    Single {
+        identity: Identity,
+        scoped_advice: bool,
+    },
+    #[serde(rename = "pitgun.local-pairing-offer/v2")]
+    Routed {
+        identity: Identity,
+        advice_routes: Vec<AdviceRoute>,
+    },
+}
+
+struct LocalPlan {
+    model: String,
+    digest: String,
+    advice: AdvicePolicy,
+}
+
+fn parse_offer(bytes: &[u8], adapters: &[Adapter]) -> Result<LocalPlan> {
     let offer: Offer =
         serde_json::from_slice(bytes).map_err(|_| anyhow!("Invalid local HQ offer"))?;
-    ensure!(
-        offer.schema == "pitgun.local-pairing-offer/v1",
-        "Unsupported local HQ offer"
-    );
+    let (identity, advice) = match offer {
+        Offer::Single {
+            identity,
+            scoped_advice,
+        } => (
+            identity,
+            if scoped_advice {
+                AdvicePolicy::Single
+            } else {
+                AdvicePolicy::Disabled
+            },
+        ),
+        Offer::Routed {
+            identity,
+            advice_routes,
+        } => {
+            ensure!(
+                (1..=8).contains(&advice_routes.len()),
+                "Invalid route count"
+            );
+            for (i, route) in advice_routes.iter().enumerate() {
+                let mission = &route.mission;
+                ensure!(
+                    mission.access == Access::Advice
+                        && matches!(route.identity, Identity::Ollama { .. }),
+                    "Only local advice models can be routed"
+                );
+                super::contract::scoped_adapter(adapters, mission, true)?;
+                ensure!(
+                    !advice_routes[..i].iter().any(|r| r.mission == *mission),
+                    "Duplicate advice route"
+                );
+            }
+            (identity, AdvicePolicy::Routed(advice_routes))
+        }
+    };
     let Identity::Ollama {
         label,
         model_digest,
-    } = offer.identity
+    } = identity
     else {
         anyhow::bail!("Expected a local Ollama model")
     };
-    Ok((label, model_digest, offer.scoped_advice))
+    Ok(LocalPlan {
+        model: label,
+        digest: model_digest,
+        advice,
+    })
 }
 
-fn local_offer(client: &Client, url: &str) -> Result<(String, String, bool)> {
+fn local_offer(client: &Client, url: &str, adapters: &[Adapter]) -> Result<LocalPlan> {
     let response = client
         .post(format!("{url}/describe"))
         .json(&serde_json::json!({}))
@@ -120,7 +218,7 @@ fn local_offer(client: &Client, url: &str) -> Result<(String, String, bool)> {
     let mut raw = Vec::new();
     response.take(LIMIT + 1).read_to_end(&mut raw)?;
     ensure!(raw.len() as u64 <= LIMIT, "Oversized HQ offer");
-    parse_offer(&raw)
+    parse_offer(&raw, adapters)
 }
 
 #[cfg(unix)]
@@ -139,6 +237,7 @@ pub(super) fn run(
         .redirect(Policy::none())
         .timeout(Duration::from_secs(5))
         .build()?;
+    let mut advice = AdvicePolicy::Disabled;
     let (endpoint, model, expected, target) = if staging {
         ensure!(
             requested.as_deref() == Some("mistral:7b"),
@@ -158,22 +257,34 @@ pub(super) fn run(
         let base = format!("http://127.0.0.1:{port}/__pitgun-connect");
         let endpoint = format!("{base}/redeem");
         if let Some(model) = requested {
+            advice = AdvicePolicy::Single;
             (endpoint, model, None, "the local playtest")
         } else {
-            let (label, model_digest, advice) = local_offer(&client, &base)?;
-            let target = if advice {
+            let plan = local_offer(&client, &base, adapters)?;
+            advice = plan.advice;
+            let target = if !matches!(advice, AdvicePolicy::Disabled) {
                 "local advice and decisions"
             } else {
                 "local decisions"
             };
-            (endpoint, label, Some(model_digest), target)
+            (endpoint, plan.model, Some(plan.digest), target)
         }
     };
-    let digest = ollama::installed_digest(&model)?;
+    let inventory = ollama::Inventory::load()?;
+    let digest = inventory.digest(&model)?;
     ensure!(
         expected.as_ref().is_none_or(|d| d == &digest),
         "The local model has changed. Restart the paired HQ before requesting a code."
     );
+    for route in advice.routes() {
+        inventory.check(&route.identity)?;
+        if let Identity::Ollama { label, .. } = &route.identity {
+            println!(
+                "{} / {} → {label}",
+                route.mission.role, route.mission.operation
+            );
+        }
+    }
     let dir = PathBuf::from(env::var_os("HOME").ok_or_else(|| anyhow!("Missing home directory"))?)
         .join(".pitgun");
     ensure!(dir.is_absolute(), "Invalid home directory");
@@ -199,6 +310,7 @@ pub(super) fn run(
         &model,
         &code,
         staging.then_some(digest.as_str()),
+        advice.routes(),
     )?;
     ensure!(
         matches!(&config.identity, Identity::Ollama{model_digest,..} if model_digest==&digest),
@@ -206,7 +318,12 @@ pub(super) fn run(
     );
     ollama::prepare(&config.identity)?;
     println!("Local model prepared. Keep this window open. Disconnect in HQ to revoke access.");
-    participant::run(config, false, participant::Source::Paired(&dir), adapters)
+    participant::run(
+        config,
+        false,
+        participant::Source::Paired(&dir, &advice),
+        adapters,
+    )
 }
 #[cfg(not(unix))]
 pub(super) fn run(_: Option<String>, _: bool, _: &[super::Adapter]) -> Result<()> {
@@ -221,9 +338,12 @@ mod tests {
         let digest = format!("sha256:{}", "a".repeat(64));
         let offer = serde_json::json!({"schema":"pitgun.local-pairing-offer/v1","scoped_advice":true,
           "identity":{"provider":"ollama-local","label":"example:local","modelDigest":digest}});
-        let read = |v: &serde_json::Value| parse_offer(&serde_json::to_vec(v).unwrap());
+        let read = |v: &serde_json::Value| parse_offer(&serde_json::to_vec(v).unwrap(), &[]);
         assert_eq!(
-            read(&offer).unwrap(),
+            {
+                let p = read(&offer).unwrap();
+                (p.model, p.digest, matches!(p.advice, AdvicePolicy::Single))
+            },
             ("example:local".into(), digest, true)
         );
         for (k, v) in [
@@ -238,6 +358,51 @@ mod tests {
         ] {
             let mut bad = offer.clone();
             bad[k] = v;
+            assert!(read(&bad).is_err());
+        }
+    }
+
+    #[test]
+    fn routed_offer_is_an_exact_local_allowlist_without_control_or_default() {
+        use serde_json::json;
+        let pin = |name: &str| {
+            json!({"provider":"ollama-local","label":name,
+            "modelDigest":format!("sha256:{}","a".repeat(64))})
+        };
+        let contract = json!({"id":"test.data","version":"0.1.0","digest":pin("a")["modelDigest"]});
+        let mission = json!({"role":"reader","operation":"summary","access":"advice",
+            "input":contract,"output":contract});
+        let route = json!({"identity":pin("report"),"mission":mission});
+        let offer = json!({"schema":"pitgun.local-pairing-offer/v2","identity":pin("control"),
+            "advice_routes":[route]});
+        let primary: Identity = serde_json::from_value(pin("control")).unwrap();
+        let mut binding: Mission = serde_json::from_value(mission).unwrap();
+        let adapters = [Adapter::scoped(
+            binding.clone(),
+            Some(|_| unreachable!()),
+            None,
+        )];
+        let read = |v: &serde_json::Value| parse_offer(&serde_json::to_vec(v).unwrap(), &adapters);
+        let plan = read(&offer).unwrap();
+        let selected = plan.advice.select(&binding, &primary).unwrap();
+        assert_eq!(serde_json::to_value(selected).unwrap(), pin("report"));
+        assert!(AdvicePolicy::Disabled.select(&binding, &primary).is_err());
+        assert!(AdvicePolicy::Single.select(&binding, &primary).unwrap() == &primary);
+        binding.operation = "other".parse().unwrap();
+        assert!(plan.advice.select(&binding, &primary).is_err());
+        for (path, value) in [
+            ("/advice_routes", json!([])),
+            ("/advice_routes", json!([route, route])),
+            ("/advice_routes/0/mission/access", json!("propose")),
+            ("/advice_routes/0/mission/output/version", json!("1.0.0")),
+            (
+                "/advice_routes/0/identity",
+                json!({"provider":"mcp-reference","label":"other"}),
+            ),
+            ("/schema", json!("pitgun.local-pairing-offer/v1")),
+        ] {
+            let mut bad = offer.clone();
+            *bad.pointer_mut(path).unwrap() = value;
             assert!(read(&bad).is_err());
         }
     }
@@ -279,7 +444,14 @@ mod tests {
             .build()?;
         let code = read_code(io::stdin().lock())?;
         let digest = env::var("PITGUN_TEST_MODEL_DIGEST")?;
-        let config = exchange(&client, STAGING_URL, "mistral:7b", &code, Some(&digest))?;
+        let config = exchange(
+            &client,
+            STAGING_URL,
+            "mistral:7b",
+            &code,
+            Some(&digest),
+            &[],
+        )?;
         let mut transport = super::super::transport::Transport::with_client(&config, client);
         let scope = "local-runner-discovery";
         transport.discover(scope, u64::MAX)?;

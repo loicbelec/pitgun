@@ -79,7 +79,7 @@ fn optional_integer<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u64
     u64::deserialize(d).map(Some)
 }
 
-#[derive(Deserialize, PartialEq)]
+#[derive(Deserialize, serde::Serialize, PartialEq)]
 #[serde(tag = "provider", deny_unknown_fields)]
 enum Identity {
     #[serde(rename = "mcp-reference")]
@@ -218,7 +218,7 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
     if let Some(grant) = &config.grant {
         contract::scoped_adapter(
             adapters,
-            grant,
+            &grant.mission,
             matches!(config.identity, Identity::Ollama { .. }),
         )?;
     }
