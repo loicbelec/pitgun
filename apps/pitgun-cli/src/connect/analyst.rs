@@ -87,10 +87,18 @@ fn projection(raw: &RawValue, live: bool) -> Result<Projection> {
     let setup = &s.setup;
     if live {
         ensure!(
-            m.stream_id.as_str() == "trackside"
-                && s.laps.len() == 2
+            s.laps.len() == 2
                 && s.laps[1].lap >= 2
-                && m.sequence == u64::from(s.laps[1].lap >= 5),
+                && match m.stream_id.as_str() {
+                    "trackside" => m.sequence == u64::from(s.laps[1].lap >= 5),
+                    "trackside-events-v1" => {
+                        s.session == "RACE"
+                            && s.laps[1].lap <= 128
+                            && s.laps[0].lap == s.laps[1].lap - 1
+                            && m.sequence == u64::from(s.laps[1].lap - 1)
+                    }
+                    _ => false,
+                },
             "Unexpected live checkpoint"
         );
     } else {
@@ -213,6 +221,9 @@ pub(super) fn validate_fields(note: Value, schema: &Value) -> Result<Value> {
 mod tests {
     use super::*;
     fn sample(stream: &str, lap: u16, sequence: u64) -> Box<RawValue> {
+        sample_session(stream, lap, sequence, "FP1")
+    }
+    fn sample_session(stream: &str, lap: u16, sequence: u64, session: &str) -> Box<RawValue> {
         let meta = pitgun_contract::ObservationMetadataV1 {
             execution_id: "019b0000-0000-7000-8000-000000000001".parse().unwrap(),
             run_digest: pitgun_contract::Digest::from_bytes(b"career"),
@@ -227,7 +238,7 @@ mod tests {
             payload_schema: artifact("experiment.racing.session-summary", INPUT).unwrap(),
             source_records: vec![],
         };
-        let payload = json!({"track":"BARCELONA","session":"FP1",
+        let payload = json!({"track":"BARCELONA","session":session,
             "setup":{"aero_points":2,"engine_points":7,"chassis_points":4,"cooling_points":1,
             "downforce_permille":500,"gear_ratio_permille":740},
             "laps":[{"lap":lap-1,"time_ms":80001,"max_speed_kph":250,"end_wear_bp":null},
@@ -244,6 +255,11 @@ mod tests {
         assert!(project_live(&sample("post-session", 2, 0)).is_err());
         assert!(project_live(&sample("trackside", 5, 0)).is_err());
         assert!(project_live(&sample("trackside", 5, 1)).is_ok());
+        let events = "trackside-events-v1";
+        assert!(project_live(&sample_session(events, 18, 17, "RACE")).is_ok());
+        assert!(project_live(&sample_session(events, 18, 1, "RACE")).is_err());
+        assert!(project_live(&sample(events, 18, 17)).is_err());
+        assert!(project(&sample_session(events, 18, 17, "RACE")).is_err());
         let live = project_live(&raw).unwrap();
         assert!(!live.context.contains("019b0000"));
         let mut note = json!({"focus":"pace","watch":"Compare sector times.","hypothesis":"Traffic may vary.",
