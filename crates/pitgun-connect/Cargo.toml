@@ -7,6 +7,10 @@ publish = false
 description = "Experimental participant for bounded Pitgun MCP decision requests"
 
 [dependencies]
+toml_edit = { version = "0.23.10", features = ["serde"] }
+tempfile = "3"
+rpassword = "7.4"
+zeroize = "1"
 tokio = { version = "1", features = ["rt", "time"] }
 anyhow = { version = "1", default-features = true, features = ["std"] }
 reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "json", "rustls-tls"] }
@@ -15,6 +19,9 @@ pitgun-contract = { path = "../pitgun-contract" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
 uuid = { version = "1", features = ["v7"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "2.11.1"
 
 [target.'cfg(unix)'.dependencies]
 rustix = { version = "1", features = ["fs", "process"] }

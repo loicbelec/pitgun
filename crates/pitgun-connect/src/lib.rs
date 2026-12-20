@@ -5,9 +5,11 @@ mod contract;
 use contract::Grant;
 pub use contract::{prepare, Access, Adapter, Mission, Projection, Request};
 mod attempt;
+mod credentials;
 mod ollama;
 mod pair;
 mod participant;
+mod settings;
 
 mod transport;
 
@@ -17,16 +19,21 @@ use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
 #[derive(Args, Debug)]
-#[command(group(clap::ArgGroup::new("file_mode").args(["check","check_model","reference","ollama"]).requires("config")))]
+#[command(args_conflicts_with_subcommands = true, group(clap::ArgGroup::new("file_mode").args(["check","check_model","reference","ollama"]).requires("config")))]
 pub struct ConnectArgs {
+    #[command(subcommand)]
+    command: Option<settings::Command>,
+    /// Show mission, deadline, model fingerprint and receipt timing, without payloads
+    #[arg(long, conflicts_with_all=["check","check_model"])]
+    verbose: bool,
     /// Show installed local Ollama models without sending any prompts
     #[arg(long, exclusive = true)]
     list_models: bool,
     /// Pair a local model using a one-time code from the local HQ
-    #[arg(long, exclusive = true, value_name = "MODEL")]
+    #[arg(long, conflicts_with_all=["config","pair_staging"], value_name = "MODEL")]
     pair: Option<String>,
     /// Pair Mistral for one assigned staging execution using a code from HQ
-    #[arg(long, exclusive = true, value_parser = ["mistral:7b"], value_name = "MODEL")]
+    #[arg(long, conflicts_with="config", value_parser = ["mistral:7b"], value_name = "MODEL")]
     pair_staging: Option<String>,
     /// Validate without connecting or claiming a job
     #[arg(long)]
@@ -93,7 +100,7 @@ enum Identity {
 }
 
 #[cfg(unix)]
-fn read_private(path: &Path) -> Result<Vec<u8>> {
+fn read_private_bounded(path: &Path, limit: u64) -> Result<Vec<u8>> {
     use rustix::fs::{open, Mode, OFlags};
     use std::{fs::File, io::Read, os::unix::fs::MetadataExt};
     let fd = open(
@@ -107,18 +114,22 @@ fn read_private(path: &Path) -> Result<Vec<u8>> {
         m.is_file()
             && m.uid() == rustix::process::getuid().as_raw()
             && m.mode() & 0o077 == 0
-            && m.len() <= LIMIT,
+            && m.len() <= limit,
         "Expected a private runner file"
     );
     let mut bytes = Vec::new();
-    file.take(LIMIT + 1).read_to_end(&mut bytes)?;
-    ensure!(bytes.len() as u64 <= LIMIT, "Runner file too large");
+    file.take(limit + 1).read_to_end(&mut bytes)?;
+    ensure!(bytes.len() as u64 <= limit, "Runner file too large");
     Ok(bytes)
 }
 
 #[cfg(not(unix))]
-fn read_private(_: &Path) -> Result<Vec<u8>> {
+fn read_private_bounded(_: &Path, _: u64) -> Result<Vec<u8>> {
     bail!("Private file checks require Unix");
+}
+
+fn read_private(path: &Path) -> Result<Vec<u8>> {
+    read_private_bounded(path, LIMIT)
 }
 
 fn local_url(url: &str) -> bool {
@@ -195,6 +206,9 @@ fn parse(bytes: &[u8], now: u64) -> Result<(Connection, &'static str)> {
 pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
     use std::time::{SystemTime, UNIX_EPOCH};
 
+    if let Some(command) = args.command {
+        return settings::run(command, adapters);
+    }
     if args.list_models {
         for model in ollama::installed()? {
             println!("{model}");
@@ -202,13 +216,13 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
         return Ok(());
     }
     if let Some(model) = args.pair {
-        return pair::run(Some(model), false, adapters);
+        return pair::run(Some(model), false, adapters, args.verbose);
     }
     if let Some(model) = args.pair_staging {
-        return pair::run(Some(model), true, adapters);
+        return pair::run(Some(model), true, adapters, args.verbose);
     }
     let Some(path) = args.config else {
-        return pair::run(None, false, adapters);
+        return pair::run(None, false, adapters, args.verbose);
     };
     let bytes = read_private(&path)?;
     let (config, mode) = parse(
@@ -226,6 +240,15 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
         println!("Configuration valid ({mode}). Offline check only. No connection attempted.");
         return Ok(());
     }
+    let profile = if matches!(config.identity, Identity::Ollama { .. })
+        && (args.ollama || args.check_model)
+    {
+        let profile = settings::Profile::load()?;
+        profile.check(&config.identity)?;
+        Some(profile)
+    } else {
+        None
+    };
     if args.check_model {
         ollama::check(&config.identity)?;
         println!("Local model matches the assignment. No inference or MCP request.");
@@ -247,7 +270,7 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
     participant::run(
         config,
         args.once,
-        participant::Source::File(&path, &bytes),
+        participant::Session::file(&path, &bytes, profile.as_ref(), args.verbose),
         adapters,
     )
 }

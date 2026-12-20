@@ -15,6 +15,92 @@ on the command line. Never put a grant in a command, ticket or log.
 | `connect --check-model` | Local Ollama inventory only | Checks one installed name and digest, without running inference |
 | `connect --reference` | Local Pitgun MCP gateway only | Discovers jobs and proposes the deterministic Racing Keep policy |
 
+## Choose the models this computer may run
+
+After building the CLI, start Ollama and run these commands from the framework checkout.
+The profile is optional. Without it, guided pairing still works as before.
+
+```sh
+target/debug/pitgun connect models
+target/debug/pitgun connect init
+target/debug/pitgun connect mechanic
+target/debug/pitgun connect --verbose
+```
+
+Choose numbers separated by commas at the prompt. For a scripted first setup,
+use `connect init --model mistral:7b --model mistral:instruct` instead of the
+interactive command. Initialization records eligible installed models and
+enables only the selected tags. It refuses to overwrite an existing profile.
+Use exact tags in later commands.
+
+| Command after `pitgun connect` | Behaviour |
+| --- | --- |
+| `models` | Compare the installed inventory with recorded permissions and fingerprints. |
+| `enable TAG` | Pin a newly installed tag or re-enable an unchanged model. |
+| `disable TAG` | Revoke a tag without contacting Ollama or the host. |
+| `mechanic` or `doctor` | Inspect the profile and local models. If the host offers a pairing, check every requested model before entering a code. |
+| `status` | Ask the local host whether it is offline, awaiting pairing or already paired. This cannot establish participant liveness or ownership. |
+| `--verbose` | During participation, print validated mission, model, short fingerprint, remaining job time and recorded inference duration to stderr. |
+
+The two diagnostics only inspect local state. They never redeem a code, claim
+a job or run a model. An offline host or an existing pairing leaves the offer
+untested. A successful local check in that case only covers this computer.
+Set `PITGUN_MCP_LOCAL_PORT` to the port printed in HQ when it differs from 5316.
+
+A changed digest blocks the model. Compare the full pinned and installed
+digests in `models` before using `enable TAG --accept-change`. To approve
+different weights, restart any host still advertising the old digest.
+Changing the profile invalidates a running participant at its next check.
+Disconnect in HQ, restart the participant and pair again. An already
+submitted action stays recorded.
+
+### Profile v1
+
+`~/.pitgun/connect.toml` is a private, owner-only file (0600) in a private
+directory (0700). This example uses a synthetic digest. Generate the file
+locally to capture the installed fingerprints.
+
+```toml
+version = 1
+
+[providers.ollama]
+enabled = true
+
+[execution]
+max_concurrent_inferences = 1
+
+[[models]]
+provider = "ollama"
+model = "mistral:7b"
+digest = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+enabled = true
+```
+
+One participant processes one inference at a time. The provider switch
+overrides individual tags. Unknown fields, duplicate tags, unsupported
+versions, unsafe permissions and symlinks fail closed. Changes are written
+through a temporary file in the same directory. Keep the file in place and
+disable tags to revoke permissions. Removing the entire file restores the
+legacy guided mode on the next launch.
+
+The allowlist limits Ollama use across paired and file-based execution.
+`--check` remains an offline structural check. `--check-model` also enforces
+local permissions. Reference controllers need no Ollama profile.
+The host retains mission assignment, contracts, deadlines and authority to
+apply decisions. A model permission alone grants no assignment. The file
+contains no host URL, role mapping, code, prompt, key or telemetry.
+
+### Provider credentials on macOS
+
+For future personal providers, `connect credentials set openai` prompts
+without echo. Use `google` for Gemini. A secrets manager can pipe one key
+through `--stdin`. Never put the key in shell arguments or the TOML file.
+`connect credentials status openai` reports presence and
+`connect credentials remove openai` deletes that credential.
+Only these explicit commands access macOS Keychain under service
+`io.pitgun.connect`. Other platforms refuse storage. No remote inference
+is enabled and local Ollama needs no key.
+
 ## Pair a model with the local HQ
 
 This experimental exchange is for one trusted operator on one machine. Do not
@@ -48,7 +134,7 @@ Omitting this game flag retains the earlier single-machine analysis path.
 The code is single-use with five attempts. The controller grant stays in memory
 for up to four hours. Disconnect rotates it at the gateway, including for an
 offline client. A stopped participant must be disconnected and paired again.
-Only small attempt markers persist in `~/.pitgun/standalone-runner` under a
+During pairing only small attempt markers persist in `~/.pitgun/standalone-runner` under a
 private Unix directory. These bind job, run, digest and deadline. No prompt,
 token or telemetry is written there. The local server still owns the job audit.
 This local flow does not authenticate a public user or a hosted career.

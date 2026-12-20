@@ -23,7 +23,7 @@ fn matches_inventory(inventory: &Value, label: &str, digest: &str) -> bool {
         && (installed == digest || digest.strip_prefix("sha256:") == Some(installed))
 }
 
-fn valid_name(label: &str) -> bool {
+pub(super) fn valid_name(label: &str) -> bool {
     label.len() <= 128
         && !label.contains(":cloud")
         && label
@@ -93,17 +93,25 @@ impl Inventory {
         Ok(())
     }
 }
+impl Inventory {
+    pub(super) fn names(&self) -> Result<Vec<String>> {
+        let models = self.0["models"]
+            .as_array()
+            .ok_or_else(|| anyhow!("Invalid local inventory"))?;
+        Ok(models
+            .iter()
+            .filter_map(|m| m["name"].as_str())
+            .filter(|name| self.digest(name).is_ok())
+            .map(str::to_owned)
+            .collect())
+    }
+    #[cfg(test)]
+    pub(super) fn fixture(data: Value) -> Self {
+        Self(data)
+    }
+}
 pub(super) fn installed() -> Result<Vec<String>> {
-    let data = Inventory::load()?;
-    let models = data.0["models"]
-        .as_array()
-        .ok_or_else(|| anyhow!("Invalid local inventory"))?;
-    Ok(models
-        .iter()
-        .filter_map(|m| m["name"].as_str())
-        .filter(|name| data.digest(name).is_ok())
-        .map(str::to_owned)
-        .collect())
+    Inventory::load()?.names()
 }
 pub(super) fn check(identity: &Identity) -> Result<()> {
     ensure!(

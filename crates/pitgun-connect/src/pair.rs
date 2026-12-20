@@ -1,7 +1,9 @@
 //! Explicit loopback or assigned staging exchange. No bearer on disk.
 use super::{
-    ollama, parse, participant, transport::now, Access, Adapter, Connection, Identity, Mission,
-    LIMIT, LOCAL, REMOTE, STAGING_URL,
+    ollama, parse, participant,
+    settings::{self, Profile},
+    transport::now,
+    Access, Adapter, Connection, Identity, Mission, LIMIT, LOCAL, REMOTE, STAGING_URL,
 };
 use anyhow::{anyhow, ensure, Result};
 use reqwest::{blocking::Client, redirect::Policy};
@@ -199,18 +201,41 @@ fn parse_offer(bytes: &[u8], adapters: &[Adapter]) -> Result<LocalPlan> {
     })
 }
 
-fn local_offer(client: &Client, url: &str, adapters: &[Adapter]) -> Result<LocalPlan> {
+fn local_base() -> Result<String> {
+    let port = env::var("PITGUN_MCP_LOCAL_PORT")
+        .unwrap_or_else(|_| "5316".into())
+        .parse::<u16>()?;
+    ensure!(port >= 1024, "Invalid local playtest port");
+    Ok(format!("http://127.0.0.1:{port}/__pitgun-connect"))
+}
+
+fn client() -> Result<Client> {
+    Ok(Client::builder()
+        .no_proxy()
+        .redirect(Policy::none())
+        .timeout(Duration::from_secs(5))
+        .build()?)
+}
+
+enum Discovery {
+    Offline,
+    Paired,
+    Offered(LocalPlan),
+}
+
+fn discover(client: &Client, url: &str, adapters: &[Adapter]) -> Result<Discovery> {
     let response = client
         .post(format!("{url}/describe"))
         .json(&serde_json::json!({}))
-        .send()
-        .map_err(|_| {
-            anyhow!("Local HQ unavailable. Start the paired playtest on this computer first.")
-        })?;
-    ensure!(
-        response.status() != 409,
-        "A participant is already paired. Disconnect in HQ before pairing again."
-    );
+        .send();
+    let response = match response {
+        Ok(r) => r,
+        Err(e) if e.is_connect() => return Ok(Discovery::Offline),
+        Err(_) => anyhow::bail!("Local pairing inspection failed"),
+    };
+    if response.status() == 409 {
+        return Ok(Discovery::Paired);
+    }
     ensure!(
         response.status() == 200,
         "Open a paired local HQ before connecting."
@@ -218,7 +243,63 @@ fn local_offer(client: &Client, url: &str, adapters: &[Adapter]) -> Result<Local
     let mut raw = Vec::new();
     response.take(LIMIT + 1).read_to_end(&mut raw)?;
     ensure!(raw.len() as u64 <= LIMIT, "Oversized HQ offer");
-    parse_offer(&raw, adapters)
+    parse_offer(&raw, adapters).map(Discovery::Offered)
+}
+
+fn check_plan(
+    profile: &Profile,
+    inventory: &ollama::Inventory,
+    model: &str,
+    expected: Option<&str>,
+    advice: &AdvicePolicy,
+) -> Result<String> {
+    let digest = inventory.digest(model)?;
+    ensure!(
+        expected.is_none_or(|d| d == digest),
+        "The local model has changed. Restart the paired HQ before requesting a code."
+    );
+    profile.allow(model, &digest)?;
+    for route in advice.routes() {
+        inventory.check(&route.identity)?;
+        profile.check(&route.identity)?;
+        if let Identity::Ollama { label, .. } = &route.identity {
+            println!(
+                "{} / {} → {label}",
+                route.mission.role, route.mission.operation
+            );
+        }
+    }
+    Ok(digest)
+}
+
+pub(super) fn inspect(
+    adapters: &[Adapter],
+    check: Option<(&Profile, &ollama::Inventory)>,
+) -> Result<()> {
+    let base = local_base()?;
+    match discover(&client()?, &base, adapters)? {
+        Discovery::Offline => println!("Local host         Offline. Pairing not tested."),
+        Discovery::Paired => {
+            println!("Local host         Already paired. Live readiness not tested.")
+        }
+        Discovery::Offered(plan) => {
+            println!("Local host         Awaiting pairing");
+            if let Some((profile, inventory)) = check {
+                check_plan(
+                    profile,
+                    inventory,
+                    &plan.model,
+                    Some(&plan.digest),
+                    &plan.advice,
+                )?;
+                println!(
+                    "Host offer         Compatible with {} and local permissions",
+                    plan.model
+                );
+            }
+        }
+    }
+    Ok(())
 }
 
 #[cfg(unix)]
@@ -226,17 +307,10 @@ pub(super) fn run(
     requested: Option<String>,
     staging: bool,
     adapters: &[super::Adapter],
+    verbose: bool,
 ) -> Result<()> {
-    use std::{
-        fs::{self, DirBuilder},
-        os::unix::fs::{DirBuilderExt, MetadataExt},
-        path::PathBuf,
-    };
-    let client = Client::builder()
-        .no_proxy()
-        .redirect(Policy::none())
-        .timeout(Duration::from_secs(5))
-        .build()?;
+    let profile = Profile::load()?;
+    let client = client()?;
     let mut advice = AdvicePolicy::Disabled;
     let (endpoint, model, expected, target) = if staging {
         ensure!(
@@ -250,17 +324,21 @@ pub(super) fn run(
             "the assigned staging session",
         )
     } else {
-        let port = env::var("PITGUN_MCP_LOCAL_PORT")
-            .unwrap_or_else(|_| "5316".into())
-            .parse::<u16>()?;
-        ensure!(port >= 1024, "Invalid local playtest port");
-        let base = format!("http://127.0.0.1:{port}/__pitgun-connect");
+        let base = local_base()?;
         let endpoint = format!("{base}/redeem");
         if let Some(model) = requested {
             advice = AdvicePolicy::Single;
             (endpoint, model, None, "the local playtest")
         } else {
-            let plan = local_offer(&client, &base, adapters)?;
+            let plan = match discover(&client, &base, adapters)? {
+                Discovery::Offline => anyhow::bail!(
+                    "Local HQ unavailable. Start the paired playtest on this computer first."
+                ),
+                Discovery::Paired => anyhow::bail!(
+                    "A participant is already paired. Disconnect in HQ before pairing again."
+                ),
+                Discovery::Offered(plan) => plan,
+            };
             advice = plan.advice;
             let target = if !matches!(advice, AdvicePolicy::Disabled) {
                 "local advice and decisions"
@@ -271,39 +349,13 @@ pub(super) fn run(
         }
     };
     let inventory = ollama::Inventory::load()?;
-    let digest = inventory.digest(&model)?;
-    ensure!(
-        expected.as_ref().is_none_or(|d| d == &digest),
-        "The local model has changed. Restart the paired HQ before requesting a code."
-    );
-    for route in advice.routes() {
-        inventory.check(&route.identity)?;
-        if let Identity::Ollama { label, .. } = &route.identity {
-            println!(
-                "{} / {} → {label}",
-                route.mission.role, route.mission.operation
-            );
-        }
-    }
-    let dir = PathBuf::from(env::var_os("HOME").ok_or_else(|| anyhow!("Missing home directory"))?)
-        .join(".pitgun");
-    ensure!(dir.is_absolute(), "Invalid home directory");
-    match DirBuilder::new().mode(0o700).create(&dir) {
-        Ok(()) => {}
-        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
-        Err(e) => return Err(e.into()),
-    }
-    let stat = fs::symlink_metadata(&dir)?;
-    ensure!(
-        stat.is_dir()
-            && stat.uid() == rustix::process::getuid().as_raw()
-            && stat.mode() & 0o077 == 0,
-        "Expected a private ~/.pitgun directory"
-    );
+    let digest = check_plan(&profile, &inventory, &model, expected.as_deref(), &advice)?;
+    let dir = settings::private_directory()?;
     println!(
         "Pair {model} for {target}. Enter the code from HQ → Engineering Team → Pitgun Connect."
     );
     let code = read_code(io::stdin().lock())?;
+    profile.unchanged()?;
     let config = exchange(
         &client,
         &endpoint,
@@ -316,17 +368,18 @@ pub(super) fn run(
         matches!(&config.identity, Identity::Ollama{model_digest,..} if model_digest==&digest),
         "Assigned model changed during pairing. Disconnect in HQ and pair again."
     );
+    profile.unchanged()?;
     ollama::prepare(&config.identity)?;
     println!("Local model prepared. Keep this window open. Disconnect in HQ to revoke access.");
     participant::run(
         config,
         false,
-        participant::Source::Paired(&dir, &advice),
+        participant::Session::paired(&dir, &advice, &profile, verbose),
         adapters,
     )
 }
 #[cfg(not(unix))]
-pub(super) fn run(_: Option<String>, _: bool, _: &[super::Adapter]) -> Result<()> {
+pub(super) fn run(_: Option<String>, _: bool, _: &[super::Adapter], _: bool) -> Result<()> {
     anyhow::bail!("Pairing requires Unix")
 }
 

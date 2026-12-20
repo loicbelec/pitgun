@@ -104,13 +104,69 @@ fn closed(v: &Value) -> bool {
     v["decision_closed"] == true || !v["resolution"].is_null()
 }
 
-pub(super) enum Source<'a> {
+enum Source<'a> {
     File(&'a Path, &'a [u8]),
     Paired(&'a Path, &'a super::pair::AdvicePolicy),
 }
-impl Source<'_> {
+pub(super) struct Session<'a> {
+    source: Source<'a>,
+    profile: Option<&'a super::settings::Profile>,
+    verbose: bool,
+}
+impl<'a> Session<'a> {
+    pub(super) fn paired(
+        dir: &'a Path,
+        advice: &'a super::pair::AdvicePolicy,
+        profile: &'a super::settings::Profile,
+        verbose: bool,
+    ) -> Self {
+        Self {
+            source: Source::Paired(dir, advice),
+            profile: Some(profile),
+            verbose,
+        }
+    }
+    pub(super) fn file(
+        path: &'a Path,
+        original: &'a [u8],
+        profile: Option<&'a super::settings::Profile>,
+        verbose: bool,
+    ) -> Self {
+        Self {
+            source: Source::File(path, original),
+            profile,
+            verbose,
+        }
+    }
+
+    fn event(&self, job: &Job, stage: &str, elapsed: Option<u64>) {
+        if !self.verbose {
+            return;
+        }
+        let role = job
+            .grant
+            .as_ref()
+            .map(|g| format!("{}/{}", g.mission.role, g.mission.operation))
+            .unwrap_or_else(|| "controller".into());
+        let model = match &job.controller_identity {
+            Identity::Reference { .. } => "reference".into(),
+            Identity::Ollama {
+                label,
+                model_digest,
+            } => format!("{} {}", label, &model_digest[7..19]),
+        };
+        let remaining = job.expires_at_ms.saturating_sub(now().unwrap_or(u64::MAX));
+        let timing = elapsed
+            .map(|ms| format!(" · inference {ms} ms"))
+            .unwrap_or_default();
+        eprintln!("{stage:<10} {role} · {model} · {remaining} ms left{timing}");
+    }
+
     fn check(&self) -> Result<()> {
-        if let Self::File(path, original) = self {
+        if let Some(profile) = self.profile {
+            profile.unchanged()?;
+        }
+        if let Source::File(path, original) = &self.source {
             ensure!(
                 read_private(path)? == *original,
                 "Participant file changed. Restart to use new assignment."
@@ -119,19 +175,19 @@ impl Source<'_> {
         Ok(())
     }
     fn directory(&self) -> &Path {
-        match self {
-            Self::File(path, _) => path
+        match &self.source {
+            Source::File(path, _) => path
                 .parent()
                 .filter(|p| !p.as_os_str().is_empty())
                 .unwrap_or(Path::new(".")),
-            Self::Paired(directory, _) => directory,
+            Source::Paired(directory, _) => directory,
         }
     }
 }
 fn poll(
     t: &mut Transport,
     config: &Connection,
-    source: &Source<'_>,
+    source: &Session<'_>,
     adapters: &[super::Adapter],
 ) -> Result<&'static str> {
     t.discover(DISCOVERY, u64::MAX)?;
@@ -144,7 +200,7 @@ fn poll(
     };
     // Only a locally paired participant can accept a read-only assignment
     // during discovery. File grants and staging never inherit these routes.
-    if let Source::Paired(_, advice) = source {
+    if let Source::Paired(_, advice) = &source.source {
         if config.schema == super::LOCAL && job.grant.is_some() {
             let grant = job.paired_advice(adapters)?;
             job.validate(advice.select(&grant.mission, &config.identity)?)?;
@@ -160,7 +216,7 @@ fn poll(
 fn handle(
     t: &mut Transport,
     config: &Connection,
-    source: &Source<'_>,
+    source: &Session<'_>,
     adapters: &[super::Adapter],
     job: &Job,
     interruptible: bool,
@@ -199,6 +255,8 @@ fn handle(
         model,
         job.grant.as_ref(),
     )?;
+    source.check()?;
+    source.event(job, "RECEIVED", None);
     let claim_id = if model {
         if !super::attempt::reserve(source.directory(), job)? {
             return Ok("Prior attempt found. Original deadline retained.");
@@ -235,6 +293,7 @@ fn handle(
             super::ollama::check(identity)?;
             source.check()?;
             let mut check_open = || {
+                source.check()?;
                 let state = job.rpc(t, "get_resolution", json!({"run_id":run}))?;
                 ensure!(
                     !closed(&state)
@@ -249,6 +308,7 @@ fn handle(
             } else {
                 None
             };
+            source.event(job, "INFERENCE", None);
             let (answer, provenance) =
                 super::ollama::infer(identity, &projection, &job.request_digest, until, monitor)?;
             // A newer decision, cancellation or expired grant can supersede local work.
@@ -281,6 +341,7 @@ fn handle(
         Some(Access::Advice) => ("record_advice", "advice-recorded"),
         Some(Access::Propose) | None => ("propose_action", "proposal-recorded"),
     };
+    source.check()?;
     let accepted = job.rpc(t, tool, proposal)?;
     let record = &accepted["resolution"];
     ensure!(
@@ -297,6 +358,7 @@ fn handle(
             "Model record was not preserved"
         );
     }
+    source.event(job, "RECORDED", provenance["elapsed_ms"].as_u64());
     if access == Some(Access::Advice) {
         return Ok("Advice recorded. No action proposed.");
     }
@@ -309,7 +371,7 @@ fn handle(
 pub(super) fn run(
     config: Connection,
     once: bool,
-    source: Source<'_>,
+    source: Session<'_>,
     adapters: &[super::Adapter],
 ) -> Result<()> {
     let mut transport = Transport::new(&config)?;

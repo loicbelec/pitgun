@@ -154,7 +154,7 @@ For the entire Rust workspace:
 cargo test --all
 ```
 
-The experimental [Pitgun Connect participant](apps/pitgun-cli/CONNECT.md) checks a private assignment, matches installed Ollama models and runs a deterministic local controller through MCP.
+The experimental [Pitgun Connect participant](apps/pitgun-cli/CONNECT.md) runs local models or a deterministic controller through MCP. Use `pitgun connect init` to select permitted Ollama models and `pitgun connect mechanic` to check the setup without running inference.
 
 The CLI executes the versioned Racing scenario, collects typed telemetry, and
 persists a validated deterministic run bundle locally:
