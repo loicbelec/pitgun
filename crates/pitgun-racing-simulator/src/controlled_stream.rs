@@ -9,6 +9,14 @@ use crate::control_prototype::{
 
 const MAX_SESSIONS: usize = 4;
 const MAX_SUBMISSIONS: usize = 256;
+
+// Up to 126 decisions for a 128-lap GP, with room for one retry per
+// decision in the existing submission budget. Keep the prior ceiling for
+// signed sessions and arbitrary schedules.
+fn within_window_budget(laps: u16, windows: &[u16], signed: bool) -> bool {
+    windows.len() <= 64
+        || (!signed && (67..=128).contains(&laps) && windows.iter().copied().eq(1..laps - 1))
+}
 // The request includes the full-resolution circuit profile; 256 KiB excluded
 // legitimate tracks such as Silverstone. Keep a bounded, explicit transport cap.
 pub(crate) const MAX_CONTROL_REQUEST_BYTES: usize = 1024 * 1024;
@@ -103,11 +111,15 @@ pub fn start_experimental_controlled_racing_session_json(
         }
         if request.input.race.laps > 128
             || request.input.race.competitors.len() > 16
-            || config.decision_laps.len() > 64
+            || !within_window_budget(
+                request.input.race.laps,
+                &config.decision_laps,
+                service_metadata.is_some(),
+            )
             || config.allowed_tire_ids.len() > 16
             || !(1.0..=20.0).contains(&request.hz.unwrap_or(request.input.hz))
         {
-            return Err("experimental control limits: 128 laps, 16 competitors, 64 windows, 16 tires, 1..20 Hz".into());
+            return Err("experimental control limits: 128 laps, 16 competitors, 64 windows or unsigned full actionable schedule, 16 tires, 1..20 Hz".into());
         }
         let snapshot = RacingCatalogSnapshot::from_bundle_json(&catalog_bundle_json)
             .map_err(|e| e.to_string())?;

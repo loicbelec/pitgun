@@ -517,3 +517,26 @@ fn live_window_transport_marks_one_unaffected_prefix_and_accepts_only_the_bound_
         serde_json::from_str(&complete_experimental_controlled_racing_session_json(h)).unwrap();
     assert_eq!(result["result"]["player_pit_laps"], json!([3]));
 }
+
+#[test]
+fn only_unsigned_complete_lap_schedules_can_exceed_64_windows() {
+    for laps in [67, 70, 78, 128] {
+        let mut windows: Vec<_> = (1..laps - 1).collect();
+        assert!(within_window_budget(laps, &windows, false));
+        assert!(windows.len() * 2 <= MAX_SUBMISSIONS);
+        assert!(!within_window_budget(laps, &windows, true));
+        windows[0] = 2;
+        assert!(!within_window_budget(laps, &windows, false));
+    }
+    assert!(!within_window_budget(
+        70,
+        &(1..66).collect::<Vec<_>>(),
+        false
+    ));
+    assert!(!within_window_budget(
+        129,
+        &(1..128).collect::<Vec<_>>(),
+        false
+    ));
+    assert!(within_window_budget(66, &(1..65).collect::<Vec<_>>(), true));
+}
