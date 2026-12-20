@@ -139,7 +139,53 @@ private Unix directory. These bind job, run, digest and deadline. No prompt,
 token or telemetry is written there. The local server still owns the job audit.
 This local flow does not authenticate a public user or a hosted career.
 
-## Use several installed models in one process
+## Choose models in a local application
+
+A host supporting `pitgun.local-pairing-offer/v3` can offer a choice of
+models for each role. Initialize the profile first. Connect checks every
+enabled pin locally and displays the list and requested advice missions.
+Entering the code confirms sharing those model names and digests with
+that loopback host for advice and decisions. Cancel before entering the
+code if the list is wrong. Never enter a provider key at the code prompt.
+
+For Racing, start the game checkout with `npm run dev:connect -- --team-models`.
+Run the following in the framework checkout. Skip the first command for
+an existing profile and review it with `connect models` instead.
+
+```sh
+target/debug/pitgun connect init
+target/debug/pitgun connect mechanic
+target/debug/pitgun connect --verbose
+```
+
+Pair once and keep the process running. In HQ open Engineering Team, choose
+Local AI at each unlocked seat, then choose a model below the role name.
+The selector appears with two or more eligible models. Change roles between
+weekends without restarting Connect. A change to local permissions still
+requires a fresh pairing.
+
+The offer lists exact read-only missions. The participant rejects unknown
+contracts, duplicate missions and action permissions on advice routes.
+`pitgun.local-model-selection/v1` carries the confirmation, the same missions
+and 1–16 enabled local model identities. No inventory is sent on discovery.
+The original connection shape retains the first model for compatibility.
+Selection uses the actual job identity and checks that identity against
+the confirmed set and the current inventory. The trusted local host owns
+the per-execution role bindings. It cannot supply a model URL or program.
+
+Selectable advice can use spare time before its original deadline to
+load the requested weights. This step is cancellable and bounded to ten
+seconds. Generation still has at most eight seconds. The verbose PREPARE
+and INFERENCE events distinguish the two. Recorded inference duration
+excludes preparation. Control jobs get no extra preparation window.
+Different models may compete for memory or miss a deadline.
+
+The catalogue stays local to one pairing. A lost or expired pairing needs
+a new code. Fixed assignment modes and the closed staging pilot do not
+accept this exchange. The IEEE 14 example exercises separate deterministic
+missions and does not implement the browser selector.
+
+## Use fixed model assignments in one process
 
 On the local game bench, start the host with fixed assignments. For example:
 

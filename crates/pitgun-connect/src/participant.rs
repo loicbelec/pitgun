@@ -203,12 +203,18 @@ fn poll(
     if let Source::Paired(_, advice) = &source.source {
         if config.schema == super::LOCAL && job.grant.is_some() {
             let grant = job.paired_advice(adapters)?;
-            job.validate(advice.select(&grant.mission, &config.identity)?)?;
+            job.validate(advice.allowed(
+                &job.controller_identity,
+                Some(&grant.mission),
+                &config.identity,
+            )?)?;
             let mut channel = t.for_advice(&job.job_id);
             return handle(&mut channel, config, source, adapters, job, true);
         }
+        job.validate(advice.allowed(&job.controller_identity, None, &config.identity)?)?;
+    } else {
+        job.validate(&config.identity)?;
     }
-    job.validate(&config.identity)?;
     job.authorize(config.grant.as_ref())?;
     handle(t, config, source, adapters, job, false)
 }
@@ -304,6 +310,13 @@ fn handle(
                 Ok(())
             };
             let monitor: Option<&mut dyn FnMut() -> Result<()>> = if interruptible {
+                if matches!(
+                    &source.source,
+                    Source::Paired(_, super::pair::AdvicePolicy::Selectable { .. })
+                ) {
+                    source.event(job, "PREPARE", None);
+                    super::ollama::prepare_advice(identity, until, &mut check_open)?;
+                }
                 Some(&mut check_open)
             } else {
                 None

@@ -158,13 +158,37 @@ fn post(path: &str, wire: &[u8], budget: Duration) -> Result<Vec<u8>> {
 
 pub(super) fn prepare(identity: &Identity) -> Result<()> {
     check(identity)?;
+    warmup(identity, |wire| {
+        post("generate", &wire, Duration::from_secs(30))
+    })
+}
+
+// Use only the slack before an advice deadline. Never delay a control
+// window or increase the generation budget recorded in model provenance.
+pub(super) fn prepare_advice(
+    identity: &Identity,
+    until: u64,
+    monitor: &mut dyn FnMut() -> Result<()>,
+) -> Result<()> {
+    let slack = until.saturating_sub(now()?).saturating_sub(8250).min(10000);
+    if slack < 250 {
+        return Ok(());
+    }
+    warmup(identity, |wire| {
+        monitored_post("generate", wire, Duration::from_millis(slack), monitor)
+    })?;
+    monitor()?;
+    check(identity)
+}
+
+fn warmup(identity: &Identity, send: impl FnOnce(Vec<u8>) -> Result<Vec<u8>>) -> Result<()> {
     let Identity::Ollama { label, .. } = identity else {
         bail!("Missing model")
     };
     let wire = serde_json::to_vec(
         &json!({"model":label,"prompt":"","stream":false,"keep_alive":"30m","options":options()}),
     )?;
-    let raw = post("generate", &wire, Duration::from_secs(30))?;
+    let raw = send(wire)?;
     let reply: Value =
         serde_json::from_slice(&raw).map_err(|_| anyhow!("Invalid warmup response"))?;
     ensure!(
@@ -213,7 +237,8 @@ fn parse_response(projection: &Projection, label: &str, bytes: &[u8]) -> Result<
 
 // The participant normally blocks on inference. For paired advice only, keep
 // the HTTP future cancellable. Run the blocking MCP check outside Tokio.
-fn monitored_chat(
+fn monitored_post(
+    path: &str,
     wire: Vec<u8>,
     budget: Duration,
     check: &mut dyn FnMut() -> Result<()>,
@@ -231,7 +256,7 @@ fn monitored_chat(
             .redirect(Policy::none())
             .timeout(budget)
             .build()?
-            .post("http://127.0.0.1:11434/api/chat")
+            .post(format!("http://127.0.0.1:11434/api/{path}"))
             .header("content-type", "application/json")
             .body(wire)
             .send()
@@ -281,15 +306,17 @@ pub(super) fn infer(
         Duration::from_millis(expires.saturating_sub(now()?).saturating_sub(250).min(8000));
     let start = Instant::now();
     let raw = match monitor {
-        Some(check) => monitored_chat(wire.clone(), budget, check).inspect_err(|error| {
-            if !error.is::<super::transport::AdviceEnded>() {
-                eprintln!(
-                    "Local advice interrupted after {} ms (budget {} ms).",
-                    start.elapsed().as_millis(),
-                    budget.as_millis()
-                );
-            }
-        })?,
+        Some(check) => {
+            monitored_post("chat", wire.clone(), budget, check).inspect_err(|error| {
+                if !error.is::<super::transport::AdviceEnded>() {
+                    eprintln!(
+                        "Local advice interrupted after {} ms (budget {} ms).",
+                        start.elapsed().as_millis(),
+                        budget.as_millis()
+                    );
+                }
+            })?
+        }
         None => post("chat", &wire, budget)?,
     };
     let elapsed = start.elapsed();

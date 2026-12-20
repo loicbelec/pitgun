@@ -68,6 +68,14 @@ fn exchange(
         }
         request.json(&body)
     };
+    redeem(request, model, digest)
+}
+
+fn redeem(
+    request: reqwest::blocking::RequestBuilder,
+    model: &str,
+    digest: Option<&str>,
+) -> Result<Connection> {
     let reply = request
         .send()
         .map_err(|_| anyhow!("Pairing service unavailable. Check HQ."))?;
@@ -96,6 +104,10 @@ pub(super) enum AdvicePolicy {
     Disabled,
     Single,
     Routed(Vec<AdviceRoute>),
+    Selectable {
+        models: Vec<Identity>,
+        missions: Vec<Mission>,
+    },
 }
 
 impl AdvicePolicy {
@@ -106,17 +118,37 @@ impl AdvicePolicy {
         }
     }
 
-    pub(super) fn select<'a>(
+    pub(super) fn allowed<'a>(
         &'a self,
-        mission: &Mission,
+        requested: &Identity,
+        mission: Option<&Mission>,
         primary: &'a Identity,
     ) -> Result<&'a Identity> {
+        if let Self::Selectable { models, missions } = self {
+            if let Some(m) = mission {
+                ensure!(
+                    m.access == Access::Advice && missions.contains(m),
+                    "Unassigned advice mission"
+                );
+            }
+            return models
+                .iter()
+                .find(|id| *id == requested)
+                .ok_or_else(|| anyhow!("Model outside paired roster"));
+        }
+        match mission {
+            Some(m) => self.select(m, primary),
+            None => Ok(primary),
+        }
+    }
+
+    fn select<'a>(&'a self, mission: &Mission, primary: &'a Identity) -> Result<&'a Identity> {
         ensure!(
             mission.access == Access::Advice,
             "Expected read-only mission"
         );
         match self {
-            Self::Disabled => anyhow::bail!("Advice is disabled"),
+            Self::Disabled | Self::Selectable { .. } => anyhow::bail!("Fixed advice is disabled"),
             Self::Single => Ok(primary),
             Self::Routed(routes) => routes
                 .iter()
@@ -221,6 +253,7 @@ enum Discovery {
     Offline,
     Paired,
     Offered(LocalPlan),
+    Selectable(Vec<Mission>),
 }
 
 fn discover(client: &Client, url: &str, adapters: &[Adapter]) -> Result<Discovery> {
@@ -243,7 +276,32 @@ fn discover(client: &Client, url: &str, adapters: &[Adapter]) -> Result<Discover
     let mut raw = Vec::new();
     response.take(LIMIT + 1).read_to_end(&mut raw)?;
     ensure!(raw.len() as u64 <= LIMIT, "Oversized HQ offer");
-    parse_offer(&raw, adapters).map(Discovery::Offered)
+    parse_discovery(&raw, adapters)
+}
+
+fn parse_discovery(raw: &[u8], adapters: &[Adapter]) -> Result<Discovery> {
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Selectable {
+        schema: String,
+        advice_missions: Vec<Mission>,
+    }
+    if let Ok(offer) = serde_json::from_slice::<Selectable>(raw) {
+        let missions = offer.advice_missions;
+        ensure!(
+            offer.schema == "pitgun.local-pairing-offer/v3" && (1..=8).contains(&missions.len()),
+            "Invalid selectable offer"
+        );
+        for (i, m) in missions.iter().enumerate() {
+            ensure!(
+                m.access == Access::Advice && !missions[..i].contains(m),
+                "Invalid advice mission"
+            );
+            super::contract::scoped_adapter(adapters, m, true)?;
+        }
+        return Ok(Discovery::Selectable(missions));
+    }
+    parse_offer(raw, adapters).map(Discovery::Offered)
 }
 
 fn check_plan(
@@ -282,6 +340,12 @@ pub(super) fn inspect(
         Discovery::Paired => {
             println!("Local host         Already paired. Live readiness not tested.")
         }
+        Discovery::Selectable(_) => {
+            println!("Local host         Awaiting pairing · model selection");
+            if let Some((profile, inventory)) = check {
+                println!("Eligible models    {}", profile.enabled(inventory)?.len());
+            }
+        }
         Discovery::Offered(plan) => {
             println!("Local host         Awaiting pairing");
             if let Some((profile, inventory)) = check {
@@ -300,6 +364,58 @@ pub(super) fn inspect(
         }
     }
     Ok(())
+}
+
+#[cfg(unix)]
+fn pair_models(
+    client: &Client,
+    endpoint: &str,
+    profile: &Profile,
+    missions: Vec<Mission>,
+    adapters: &[Adapter],
+    verbose: bool,
+) -> Result<()> {
+    let models = profile.enabled(&ollama::Inventory::load()?)?;
+    println!("Share the following models for decisions and advice with this local host:");
+    for identity in &models {
+        if let Identity::Ollama {
+            label,
+            model_digest,
+        } = identity
+        {
+            println!("  {label} · {}", &model_digest[7..19]);
+        }
+    }
+    for mission in &missions {
+        println!("  {} / {}", mission.role, mission.operation);
+    }
+    println!("Enter the pairing code to confirm. Press Ctrl-C to cancel.");
+    let code = read_code(io::stdin().lock())?;
+    let dir = settings::private_directory()?;
+    profile.unchanged()?;
+    let inventory = ollama::Inventory::load()?;
+    for identity in &models {
+        inventory.check(identity)?;
+    }
+    let Some(Identity::Ollama { label, .. }) = models.first() else {
+        anyhow::bail!("Missing model")
+    };
+    let request=client.post(endpoint).json(&serde_json::json!({
+        "schema":"pitgun.local-model-selection/v1","code":code,"models":models,"advice_missions":missions
+    }));
+    // The connection identity is the first tag for wire compatibility.
+    // Every job must explicitly identify its own model, even for a single tag.
+    let config = redeem(request, label, None)?;
+    ensure!(config.identity == models[0], "Unexpected model assignment");
+    profile.unchanged()?;
+    let policy = AdvicePolicy::Selectable { models, missions };
+    println!("Connected. Select a model per role in the local host. Keep this terminal open.");
+    participant::run(
+        config,
+        false,
+        participant::Session::paired(&dir, &policy, profile, verbose),
+        adapters,
+    )
 }
 
 #[cfg(unix)]
@@ -338,6 +454,9 @@ pub(super) fn run(
                     "A participant is already paired. Disconnect in HQ before pairing again."
                 ),
                 Discovery::Offered(plan) => plan,
+                Discovery::Selectable(missions) => {
+                    return pair_models(&client, &endpoint, &profile, missions, adapters, verbose)
+                }
             };
             advice = plan.advice;
             let target = if !matches!(advice, AdvicePolicy::Disabled) {
@@ -437,11 +556,32 @@ mod tests {
         )];
         let read = |v: &serde_json::Value| parse_offer(&serde_json::to_vec(v).unwrap(), &adapters);
         let plan = read(&offer).unwrap();
+        let dynamic = json!({"schema":"pitgun.local-pairing-offer/v3","advice_missions":[binding]});
+        let parse =
+            |v: &serde_json::Value| parse_discovery(&serde_json::to_vec(v).unwrap(), &adapters);
+        let Discovery::Selectable(missions) = parse(&dynamic).unwrap() else {
+            panic!()
+        };
+        let report: Identity = serde_json::from_value(pin("report")).unwrap();
+        let policy = AdvicePolicy::Selectable {
+            missions,
+            models: vec![serde_json::from_value(pin("report")).unwrap()],
+        };
+        assert!(policy.allowed(&report, None, &primary).unwrap() == &report);
+        assert!(policy.allowed(&report, Some(&binding), &primary).unwrap() == &report);
+        assert!(policy.allowed(&primary, None, &primary).is_err());
+        let mut bad = dynamic.clone();
+        bad["advice_missions"] = json!([binding, binding]);
+        assert!(parse(&bad).is_err());
+        bad["advice_missions"] = json!([binding]);
+        bad["advice_missions"][0]["access"] = json!("propose");
+        assert!(parse(&bad).is_err());
         let selected = plan.advice.select(&binding, &primary).unwrap();
         assert_eq!(serde_json::to_value(selected).unwrap(), pin("report"));
         assert!(AdvicePolicy::Disabled.select(&binding, &primary).is_err());
         assert!(AdvicePolicy::Single.select(&binding, &primary).unwrap() == &primary);
         binding.operation = "other".parse().unwrap();
+        assert!(policy.allowed(&report, Some(&binding), &primary).is_err());
         assert!(plan.advice.select(&binding, &primary).is_err());
         for (path, value) in [
             ("/advice_routes", json!([])),

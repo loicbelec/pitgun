@@ -259,6 +259,29 @@ impl Profile {
         );
         Ok(())
     }
+    // Never export an unconfigured inventory, including in legacy guided mode.
+    pub(super) fn enabled(&self, inventory: &Inventory) -> Result<Vec<Identity>> {
+        let cfg = self
+            .config
+            .as_ref()
+            .context("Run pitgun connect init to select models for this host")?;
+        let mut models = Vec::new();
+        for m in cfg.models.iter().filter(|m| m.enabled) {
+            self.allow(&m.model, &m.digest)?;
+            let identity = Identity::Ollama {
+                label: m.model.clone(),
+                model_digest: m.digest.clone(),
+            };
+            inventory.check(&identity)?;
+            models.push(identity);
+        }
+        ensure!(
+            (1..=16).contains(&models.len()),
+            "Enable 1 to 16 installed models for this host"
+        );
+        Ok(models)
+    }
+
     pub(super) fn check(&self, identity: &Identity) -> Result<()> {
         if let Identity::Ollama {
             label,
@@ -533,6 +556,7 @@ mod tests {
         let inv = inventory();
         let first = inv.digest("one:1")?;
         no_profile.allow("one:1", &first)?;
+        assert!(no_profile.enabled(&inv).is_err());
         no_profile.write(profile())?;
         assert!(no_profile.unchanged().is_err());
         assert!(no_profile.write(profile()).is_err());
@@ -541,6 +565,7 @@ mod tests {
         assert_eq!(path.metadata()?.permissions().mode() & 0o777, 0o600);
         let profile = load()?;
         profile.allow("one:1", &first)?;
+        assert_eq!(profile.enabled(&inv)?.len(), 1);
         assert!(profile.allow("two:2", &inv.digest("two:2")?).is_err());
         assert!(profile.allow("unknown", &first).is_err());
         let changed = Inventory::fixture(json!({"models":[
@@ -548,6 +573,7 @@ mod tests {
             {"name":"new:3","digest":"e".repeat(64)}
         ]}));
         let second = changed.digest("one:1")?;
+        assert!(profile.enabled(&changed).is_err());
         assert!(profile.allow("one:1", &second).is_err());
         assert!(show(&profile, &changed, true).is_err());
         assert!(profile.set("one:1", Some(&changed), false).is_err());
