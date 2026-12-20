@@ -203,10 +203,16 @@ the draft and earlier free practices with up to three measurements each.
 A planning request has a separate execution ID at tick zero. The adapter
 rejects races, unordered sessions and measurements beyond a prior run.
 The projection converts integer milliseconds and basis points into seconds
-and percentages. The response schema pins five experiments to the game.
-Ollama can return a choice and a short reason. The player reviews the
-result before the game constructs an editable plan. The adapter cannot
-launch a session. Keep both JSON artifacts identical in the game gateway.
+and percentages. The v2 practice contract also carries the point budget,
+fixed bonuses, slider permissions and current setup. Use the matching game
+gateway and client together. Keep both JSON artifacts identical.
+
+The prompt lists only the offered adjustments. The adapter checks the
+budget and locked sliders and restricts the response to an offered ID,
+a tyre programme (five experiments or the current draft), a measurement
+and a short reason. The game reconstructs the chosen settings from its
+own options. It shows the actual changes for player approval. The free
+text remains in the console. Connect cannot apply a draft or start a run.
 
 This development bench trusts the local game to release the right session.
 The hosted path needs its own issuer, revocation and replay checks.

@@ -1,19 +1,80 @@
 {
   "type": "object",
   "properties": {
-    "choice": {"type":"string","enum":["baseline","compare","endurance","degradation","pace"]},
-    "reason": {"type":"string","minLength":1,"maxLength":140}
+    "adjustment": {
+      "type": "string",
+      "pattern": "^[a-zA-Z_]{1,32}$"
+    },
+    "choice": {
+      "type": "string",
+      "enum": [
+        "baseline",
+        "compare",
+        "endurance",
+        "degradation",
+        "pace",
+        "current"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "measure": {
+      "type": "string",
+      "enum": [
+        "pace",
+        "speed",
+        "wear",
+        "cooling"
+      ]
+    }
   },
-  "required":["choice","reason"],
-  "additionalProperties":false,
+  "required": [
+    "adjustment",
+    "choice",
+    "reason",
+    "measure"
+  ],
+  "additionalProperties": false,
   "$defs": {
     "experiments": {
       "const": {
-        "baseline":[{"compound":"MEDIUM","laps":5}],
-        "compare":[{"compound":"MEDIUM","laps":2},{"compound":"SOFT","laps":3}],
-        "endurance":[{"compound":"HARD","laps":5}],
-        "degradation":[{"compound":"SOFT","laps":5}],
-        "pace":[{"compound":"SOFT","laps":3}]
+        "baseline": [
+          {
+            "compound": "MEDIUM",
+            "laps": 5
+          }
+        ],
+        "compare": [
+          {
+            "compound": "MEDIUM",
+            "laps": 2
+          },
+          {
+            "compound": "SOFT",
+            "laps": 3
+          }
+        ],
+        "endurance": [
+          {
+            "compound": "HARD",
+            "laps": 5
+          }
+        ],
+        "degradation": [
+          {
+            "compound": "SOFT",
+            "laps": 5
+          }
+        ],
+        "pace": [
+          {
+            "compound": "SOFT",
+            "laps": 3
+          }
+        ]
       }
     }
   }

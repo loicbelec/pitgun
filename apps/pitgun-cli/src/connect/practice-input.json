@@ -1,46 +1,326 @@
 {
   "type": "object",
   "additionalProperties": false,
-  "required": ["track", "session", "draft", "previous"],
+  "required": [
+    "track",
+    "session",
+    "draft",
+    "previous",
+    "car",
+    "options"
+  ],
   "properties": {
-    "track": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"},
-    "session": {"enum": ["FP1", "FP2", "FP3"]},
-    "draft": {"$ref": "#/$defs/stints"},
+    "track": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "session": {
+      "enum": [
+        "FP1",
+        "FP2",
+        "FP3"
+      ]
+    },
+    "draft": {
+      "$ref": "#/$defs/stints"
+    },
     "previous": {
-      "type": "array", "maxItems": 2,
+      "type": "array",
+      "maxItems": 2,
       "items": {
-        "type": "object", "additionalProperties": false,
-        "required": ["session", "stints", "measured"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "session",
+          "stints",
+          "measured",
+          "settings"
+        ],
         "properties": {
-          "session": {"enum": ["FP1", "FP2"]},
-          "stints": {"$ref": "#/$defs/stints"},
+          "session": {
+            "enum": [
+              "FP1",
+              "FP2"
+            ]
+          },
+          "stints": {
+            "$ref": "#/$defs/stints"
+          },
           "measured": {
-            "type": "array", "maxItems": 3,
+            "type": "array",
+            "maxItems": 3,
             "items": {
-              "type": "object", "additionalProperties": false,
-              "required": ["lap", "time_ms", "end_wear_bp"],
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "lap",
+                "time_ms",
+                "end_wear_bp",
+                "topKph",
+                "comparison",
+                "peakEngineC",
+                "peakPowerLossPct"
+              ],
               "properties": {
-                "lap": {"type":"integer","minimum":1,"maximum":20},
-                "time_ms": {"type":"integer","minimum":1,"maximum":3600000},
-                "end_wear_bp": {"type":["integer","null"],"minimum":0,"maximum":10000}
+                "lap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "time_ms": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3600000
+                },
+                "end_wear_bp": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "topKph": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "comparison": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "startM": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "endM": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "deltaMs": {
+                          "type": "integer",
+                          "minimum": -3600000,
+                          "maximum": 3600000
+                        }
+                      },
+                      "required": [
+                        "startM",
+                        "endM",
+                        "deltaMs"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "peakEngineC": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": -100,
+                  "maximum": 1000
+                },
+                "peakPowerLossPct": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 100
+                }
               }
             }
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/settings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
+      }
+    },
+    "car": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "era": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "budget": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "bonus": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "aero": {
+              "type": "integer",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "chassis": {
+              "type": "integer",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "engine": {
+              "type": "integer",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "cooling": {
+              "type": "integer",
+              "minimum": -1000,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "aero",
+            "chassis",
+            "engine",
+            "cooling"
+          ]
+        },
+        "settings": {
+          "$ref": "#/$defs/settings"
+        },
+        "adjustable": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "downforce": {
+              "type": "boolean"
+            },
+            "gearRatio": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "downforce",
+            "gearRatio"
+          ]
+        }
+      },
+      "required": [
+        "era",
+        "budget",
+        "bonus",
+        "settings",
+        "adjustable"
+      ]
+    },
+    "options": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 17,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z_]{1,32}$"
+          },
+          "settings": {
+            "$ref": "#/$defs/settings"
+          }
+        },
+        "required": [
+          "id",
+          "settings"
+        ]
       }
     }
   },
   "$defs": {
     "stints": {
-      "type":"array","minItems":1,"maxItems":3,
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
       "items": {
-        "type":"object","additionalProperties":false,
-        "required":["compound","laps"],
-        "properties":{
-          "compound":{"enum":["SOFT","MEDIUM","HARD"]},
-          "laps":{"type":"integer","minimum":1,"maximum":20}
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "compound",
+          "laps"
+        ],
+        "properties": {
+          "compound": {
+            "enum": [
+              "SOFT",
+              "MEDIUM",
+              "HARD"
+            ]
+          },
+          "laps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
         }
       }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "aero": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "chassis": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "engine": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "cooling": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "downforce": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gearRatio": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "aero",
+        "chassis",
+        "engine",
+        "cooling",
+        "downforce",
+        "gearRatio"
+      ]
     }
   }
 }
