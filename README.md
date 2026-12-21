@@ -50,6 +50,7 @@ event streams, and auditable results matter.
 | Can I reproduce a result on my computer? | [Run and verify the seed-42 demo](docs/QUICKSTART.md). No model or account required. |
 | Can I process my own measurements? | [Try two power windows](docs/STATISTICS.md). Filter readings, resume a calculation and distinguish missing data from zero. |
 | How does a stream of measurements become a decision? | [Follow a measurement through the framework](docs/OBSERVATIONS_AND_CONTEXT.md), from an incremental statistic to a recorded action. |
+| What would a strategist know at lap 18? | [Inspect a real simulated crossing](experiments/strategy_windows_v1/DECISION_CONTEXT.md) and compare three local Mistral responses. |
 | What does Pitgun Connect let a model do? | [Inspect the participant before pairing](apps/pitgun-cli/CONNECT.md#before-you-pair). Run the contract tests without the game or an LLM. |
 | What carries over to another domain? | [Compare two permissions on the same synthetic grid observation](experiments/grid_connect/README.md#one-observation-two-permissions). |
 

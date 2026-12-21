@@ -1,0 +1,34 @@
+{
+  "scope": "Single observation, sequential local Ollama probes. No MCP or applied action.",
+  "model": "mistral:7b",
+  "installed_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "trials": [
+    {
+      "profile": "actions",
+      "request_digest": "sha256:bc88940f0bcb8b5f656cfbdf958a850375adc33733684b7658a98be92ea21850",
+      "elapsed_ms": 6847,
+      "prompt_tokens": 1045,
+      "proposal": {
+        "action": {"kind":"advance_next_stop","planned_pit_lap":23},
+        "rationale": "Rival stops at lap 17, suggesting a potential issue with current tire choice. Advancing the next pit stop to lap 23 allows for a switch to medium tires, which have shown better dur"
+      }
+    },
+    {
+      "profile": "choices",
+      "request_digest": "sha256:4bbc0772c23fdd9bd13143122e13c0e98dfd279f97efd1f084ceab870669a86a",
+      "elapsed_ms": 4817,
+      "prompt_tokens": 1040,
+      "proposal": {
+        "choice": "keep_plan",
+        "rationale": "The current plan keeps the medium tires for the next 5 laps, followed by a switch to medium tires in the next set. The last measured lap (18) shows wear_bp of 4437, a 971 bp (9.7%)"
+      }
+    },
+    {
+      "profile": "evidence",
+      "request_digest": "sha256:37e3ca17d32f99efdd7cff2a8ffd6fe1d3844d54c049aa8aa2c2c66b4d8111d3",
+      "elapsed_ms": 3408,
+      "prompt_tokens": 1079,
+      "proposal": {"choice": "keep_plan", "evidence": "rival_stops"}
+    }
+  ]
+}

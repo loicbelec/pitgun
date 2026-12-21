@@ -94,6 +94,11 @@ Then inspect the [strategy adapter](../apps/pitgun-cli/src/connect/racing.rs).
 The Rust model path supports the v1/v2 strategy inputs in this checkout.
 The experimental v3 path has a deterministic reference handler only.
 
+The [Monza decision brief](../experiments/strategy_windows_v1/DECISION_CONTEXT.md)
+is a separate native experiment. Its adapter translates a frozen observation
+into possible changes to the remaining plan. The model can cite a measurement
+by key. Neither the pairing protocol nor the live prompt uses this profile yet.
+
 ## 3. Change the domain
 
 The [IEEE 14 example](../experiments/grid_connect/README.md) sends the same

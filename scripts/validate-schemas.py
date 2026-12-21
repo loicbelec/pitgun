@@ -234,6 +234,14 @@ def validate_simulation_observation_examples() -> None:
     validator = jsonschema.Draft202012Validator(
         load_json(SCHEMAS_DIR / "racing-controller-observation/v1.json"), registry=registry
     )
+    brief = load_json(ROOT / "experiments/strategy_windows_v1/monza-brief.json")
+    jsonschema.Draft202012Validator(
+        load_json(SCHEMAS_DIR / "simulation-observation/v1.json"), registry=registry
+    ).validate(brief)
+    jsonschema.Draft202012Validator(
+        load_json(SCHEMAS_DIR / "racing-strategy-brief/v1.json"), registry=registry
+    ).validate(brief["payload"])
+    print("OK strategy brief Monza III")
     fixture = load_json(ROOT / "tests/fixtures/simulation-observation/racing.json")
     for case in fixture["cases"]:
         observation = case["context"]["observation"]

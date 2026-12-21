@@ -277,6 +277,16 @@
         "docs/SIMULATION_OBSERVATION_V1.md",
         "crates/pitgun-racing-simulator/src/control_prototype/observation.rs"
       ]
+    },
+    {
+      "id": "https://schemas.pitgun.io/racing-strategy-brief/v1.json",
+      "path": "racing-strategy-brief/v1.json",
+      "kind": "json-schema",
+      "lifecycle": "experimental",
+      "owner": "racing-controller-adapter",
+      "evidence": [
+        "crates/pitgun-racing-simulator/src/control_prototype/decision.rs"
+      ]
     }
   ]
 }

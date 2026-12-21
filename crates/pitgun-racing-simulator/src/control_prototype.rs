@@ -5,6 +5,8 @@
 //! no clock, provider, network, renderer or access to a competitor's future.
 
 mod context;
+mod decision;
+pub use decision::{StrategyBrief, StrategyOption};
 mod observation;
 mod relevance;
 use context::ContextHistory;

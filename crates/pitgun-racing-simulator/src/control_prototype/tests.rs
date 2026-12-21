@@ -1679,3 +1679,175 @@ fn advancing_the_last_stop_is_equivalent_to_replacing_with_the_same_tire() {
     }
     assert_eq!(outputs[0], outputs[1]);
 }
+
+fn decision_config() -> LocalControlConfig {
+    let mut c = advance_config();
+    c.controller_context = Some(ControllerContextPolicy {
+        schema_version: ControllerContextPolicyVersion::V1,
+        history_laps: 5,
+    });
+    c.consultation = Some(ConsultationPolicy {
+        schema_version: ConsultationPolicyVersion::V1,
+        cadence: ConsultationCadence::EveryLaps { interval: 1 },
+    });
+    c
+}
+
+fn execution() -> pitgun_contract::ExecutionId {
+    "019b0000-0000-7000-8000-000000000001".parse().unwrap()
+}
+
+#[test]
+fn strategy_brief_merges_three_reasons_and_keeps_the_second_review_after_service() {
+    use serde_json::json;
+    let snapshot = RacingCatalogSnapshot::embedded_model_v3_timeline().unwrap();
+    let cfg = decision_config();
+    let mut session = LocalControlledRacingSession::start(
+        two_stop_request(4),
+        &snapshot,
+        timeline(),
+        cfg.clone(),
+    )
+    .unwrap();
+    for lap in 1..=6 {
+        assert!(
+            session
+                .pending_strategy_observation(execution())
+                .unwrap()
+                .is_none()
+        );
+        let o = observe(&mut session);
+        assert_eq!(o.completed_laps, lap);
+        let view = session
+            .pending_strategy_observation(execution())
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            view.metadata().source_records,
+            vec![
+                o.digest().unwrap(),
+                o.simulation_observation(execution())
+                    .unwrap()
+                    .digest()
+                    .unwrap()
+            ]
+        );
+        assert_eq!(
+            view.metadata().observed_through_tick,
+            o.window.as_ref().unwrap().opened_at_us
+        );
+        assert_eq!(
+            view.digest().unwrap(),
+            session
+                .pending_strategy_observation(execution())
+                .unwrap()
+                .unwrap()
+                .digest()
+                .unwrap()
+        );
+        let data = json!(view.payload());
+        assert_eq!(data["completed_laps"], lap);
+        assert_eq!(data["options"][0]["action"]["kind"], "keep_plan");
+        if lap == 2 {
+            assert_eq!(
+                data["reasons"],
+                json!([
+                    "scheduled_cadence",
+                    "planned_stop_review",
+                    "rival_stop_episode"
+                ])
+            );
+            assert_eq!(data["rival_stops"].as_array().unwrap().len(), 9);
+            assert_eq!(data["options"][1]["remaining_stops"], json!([3, 6]));
+            assert_eq!(
+                data["options"][1]["next_set"],
+                json!({"tire_id":"medium","laps":3})
+            );
+            assert_eq!(data["options"][1]["more_laps_on_current_set"], 1);
+            assert_eq!(data["options"][2]["next_set"]["laps"], 4);
+            for forbidden in [
+                "competitor_id",
+                "player_id",
+                "deadline_at_us",
+                "service_at_us",
+                "run_digest",
+                "seed",
+                "latest_lap",
+            ] {
+                assert!(!data.to_string().contains(forbidden));
+            }
+            let mut p = advance_proposal(&o, 4);
+            p.action = view.payload().options[1].action.clone();
+            session.propose(p).unwrap();
+            continue;
+        }
+        if lap == 3 {
+            assert_eq!(data["current_set"]["laps_completed"], 0);
+            assert_eq!(data["current_set"]["tire_id"], "medium");
+            assert_eq!(data["comparable_laps"], json!([]));
+        }
+        if lap == 4 {
+            assert_eq!(
+                data["reasons"],
+                json!(["scheduled_cadence", "planned_stop_review"])
+            );
+            assert_eq!(data["options"][0]["remaining_stops"], json!([6]));
+            assert_eq!(data["comparable_laps"], json!([]));
+        }
+        if lap == 6 {
+            assert_eq!(data["options"].as_array().unwrap().len(), 1);
+            assert_eq!(data["options"][0]["next_set"], json!(null));
+        }
+        session
+            .propose(reference_proposal(&o, 0, "hard").unwrap())
+            .unwrap();
+    }
+    let actual = finish(&mut session, false);
+    let journal = applied(&session);
+    assert_eq!(journal.len(), 6);
+    assert_eq!(actual.player_pit_laps, [3, 6]);
+    let replayed = replay(two_stop_request(4), &snapshot, timeline(), cfg, &journal).unwrap();
+    assert_eq!(
+        canonical_json_digest(&actual).unwrap(),
+        canonical_json_digest(&replayed).unwrap()
+    );
+}
+
+#[test]
+fn cadence_and_early_rival_alert_do_not_consume_a_later_v2_review() {
+    let snapshot = RacingCatalogSnapshot::embedded_model_v3_timeline().unwrap();
+    let mut r = event_request();
+    r.input.race.competitors[0].stint_strategy = Some(
+        serde_json::from_value(serde_json::json!({
+        "stints":[{"tire_id":"soft","laps":6},{"tire_id":"soft","laps":1}],"pit_laps":[6]}))
+        .unwrap(),
+    );
+    let mut cfg = decision_config();
+    cfg.advance_next_stop = None;
+    let mut session = LocalControlledRacingSession::start(r, &snapshot, timeline(), cfg).unwrap();
+    for lap in 1..=6 {
+        let o = observe(&mut session);
+        assert_eq!(o.trigger.is_some(), lap == 2);
+        assert_eq!(o.planned_review.is_some(), lap == 4);
+        let view = session
+            .pending_strategy_observation(execution())
+            .unwrap()
+            .unwrap();
+        assert!(
+            !view
+                .payload()
+                .options
+                .iter()
+                .any(|o| matches!(o.action, Action::AdvanceNextStop { .. }))
+        );
+        let data = serde_json::json!(view.payload());
+        assert_eq!(data["trend"].is_null(), !matches!(lap, 4 | 5));
+        if lap == 6 {
+            assert_eq!(data["current_set"]["tire_id"], "soft");
+            assert_eq!(data["current_set"]["laps_completed"], 0);
+        }
+        session
+            .propose(reference_proposal(&o, 0, "hard").unwrap())
+            .unwrap();
+    }
+}

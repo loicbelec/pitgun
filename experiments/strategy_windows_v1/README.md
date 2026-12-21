@@ -8,6 +8,10 @@ time to change the player's plan? This experiment separates three questions.
 3. Would a particular decision improve the result? The [intervention experiment](INTERVENTIONS.md)
    measures this separately. The initial sweep always keeps the plan.
 
+The [decision context experiment](DECISION_CONTEXT.md) freezes the Monza
+crossing and checks three presentations with a local model. Install the
+framework's Python development requirements before running the offline tests.
+
 ## Two policies, one observation stream
 
 The [native filter](../../crates/pitgun-racing-simulator/src/control_prototype/relevance.rs)

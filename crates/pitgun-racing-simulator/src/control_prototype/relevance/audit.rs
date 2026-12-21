@@ -192,3 +192,59 @@ fn record() {
         );
     }
 }
+
+/// Reproduce only the first actionable crossing. Never read a final race result.
+#[test]
+#[ignore = "explicit offline Monza strategy brief, see experiments/strategy_windows_v1"]
+fn monza_brief() {
+    let cases: Vec<Value> =
+        serde_json::from_slice(&fs::read(env::var("PITGUN_STRATEGY_CASES").unwrap()).unwrap())
+            .unwrap();
+    let case = cases
+        .iter()
+        .find(|c| c["name"] == "MONZA-3-later6")
+        .unwrap();
+    let catalog = RacingCatalogSnapshot::from_release_dir(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../catalogs/racing/v1.10.7"
+    ))
+    .unwrap();
+    let request = crate::parse_run_race_request(&case["request"].to_string()).unwrap();
+    let request = qualified_career::prepare_request(request, &catalog).unwrap();
+    let mut template = service_control::policy_template();
+    template["physics"] = json!(CareerControlPhysics::QualifiedCareerV1);
+    template["execution_id"] = json!("019b0000-0000-7000-8000-000000000001");
+    template["runtime_digest"] = json!(Digest::from_bytes(b"local strategy brief probe"));
+    template["allowed_tire_ids"] = json!(["soft", "medium", "hard"]);
+    template["event_policy"]["schema_version"] = json!(RivalPitPolicyVersion::V2);
+    template["event_policy"]["planned_stop_within_laps"] = json!(6);
+    template["advance_next_stop"] = json!(AdvanceNextStopVersion::V1);
+    template["controller_context"] = json!(ControllerContextPolicy {
+        schema_version: ControllerContextPolicyVersion::V1,
+        history_laps: 5,
+    });
+    let execution = template["execution_id"].as_str().unwrap().parse().unwrap();
+    let mut session = LocalControlledRacingSession::start(
+        request,
+        &catalog,
+        service_control::empty_timeline(),
+        serde_json::from_value(template).unwrap(),
+    )
+    .unwrap();
+    let o = crate::control_prototype::tests::observe(&mut session);
+    assert_eq!(o.completed_laps, 18);
+    let brief = session
+        .pending_strategy_observation(execution)
+        .unwrap()
+        .unwrap();
+    let payload = json!(brief.payload());
+    assert_eq!(payload["reasons"], json!(["rival_stop_episode"]));
+    let durations: Vec<_> = payload["options"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["next_set"]["laps"].as_u64().unwrap())
+        .collect();
+    assert_eq!(durations, [17, 21, 34, 34, 34]);
+    println!("BRIEF {}", json!(brief));
+}

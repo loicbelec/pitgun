@@ -114,6 +114,9 @@ impl ControllerContext {
 #[derive(Default)]
 pub(super) struct ContextHistory {
     laps: VecDeque<ControllerLapFact>,
+    /// Last committed solver service, including same-compound changes that
+    /// have since fallen out of the bounded history.
+    pub(super) last_service_lap: u16,
 }
 
 impl LocalControlledRacingSession {
@@ -191,6 +194,9 @@ impl LocalControlledRacingSession {
         } else {
             (ControllerStatePhase::AfterLap, used.clone())
         };
+        if lap.pit_stop_completed {
+            self.context_history.last_service_lap = lap.lap_index;
+        }
         self.context_history.laps.push_back(ControllerLapFact {
             lap: lap.lap_index,
             end_at_us: crate::physical_time_us(lap.cumulative_time_s),

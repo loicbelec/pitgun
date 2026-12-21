@@ -1,0 +1,196 @@
+{
+  "metadata": {
+    "clock": {
+      "epoch": 0,
+      "kind": "logical-fixed-step",
+      "tick_denominator": 1,
+      "tick_numerator_us": 1
+    },
+    "coverage": {
+      "end_tick": 1901008685,
+      "start_tick": 1481024452
+    },
+    "execution_id": "019b0000-0000-7000-8000-000000000001",
+    "observed_through_tick": 1901008685,
+    "payload_schema": {
+      "digest": "sha256:f9eb21471511f75f22c32ba9450cb8feb745abf2ffb8560451c976f80fe480f2",
+      "id": "racing-strategy-brief",
+      "version": "1.0.0"
+    },
+    "run_digest": "sha256:2ce75d79072139b5021addbac4b5fe9a3118bb05a9f25c78dd4cc44b4567e640",
+    "sequence": 0,
+    "source_records": [
+      "sha256:f4a11692cd8fda617bd9e349728a750a03a292afe46be6236fbfc82f59d2bd71",
+      "sha256:7706ede564a6d1df5a86b18b39b96e1da5dcf5b9491978e5f9874c8eace535f3"
+    ],
+    "stream_id": "racing.player.strategy"
+  },
+  "payload": {
+    "comparable_laps": [
+      {
+        "lap": 14,
+        "time_ms": 105067,
+        "wear_bp": 3466
+      },
+      {
+        "lap": 15,
+        "time_ms": 105034,
+        "wear_bp": 3709
+      },
+      {
+        "lap": 16,
+        "time_ms": 105003,
+        "wear_bp": 3952
+      },
+      {
+        "lap": 17,
+        "time_ms": 104973,
+        "wear_bp": 4195
+      },
+      {
+        "lap": 18,
+        "time_ms": 104974,
+        "wear_bp": 4437
+      }
+    ],
+    "completed_laps": 18,
+    "configured_loss_per_stop_ms": 22000,
+    "current_set": {
+      "carcass_c": 150,
+      "engine_c": 91,
+      "fuel_g": 130476,
+      "laps_completed": 18,
+      "last_lap_ms": 104974,
+      "last_lap_phase": "after_lap",
+      "last_lap_tire_id": "hard",
+      "surface_c": 119,
+      "tire_id": "hard",
+      "wear_bp": 4437
+    },
+    "options": [
+      {
+        "action": {
+          "kind": "keep_plan"
+        },
+        "more_laps_on_current_set": 5,
+        "next_set": {
+          "laps": 17,
+          "tire_id": "medium"
+        },
+        "remaining_stops": [
+          23,
+          40
+        ]
+      },
+      {
+        "action": {
+          "kind": "advance_next_stop",
+          "planned_pit_lap": 23
+        },
+        "more_laps_on_current_set": 1,
+        "next_set": {
+          "laps": 21,
+          "tire_id": "medium"
+        },
+        "remaining_stops": [
+          19,
+          40
+        ]
+      },
+      {
+        "action": {
+          "kind": "pit_next_lap",
+          "tire_id": "hard"
+        },
+        "more_laps_on_current_set": 1,
+        "next_set": {
+          "laps": 34,
+          "tire_id": "hard"
+        },
+        "remaining_stops": [
+          19
+        ]
+      },
+      {
+        "action": {
+          "kind": "pit_next_lap",
+          "tire_id": "medium"
+        },
+        "more_laps_on_current_set": 1,
+        "next_set": {
+          "laps": 34,
+          "tire_id": "medium"
+        },
+        "remaining_stops": [
+          19
+        ]
+      },
+      {
+        "action": {
+          "kind": "pit_next_lap",
+          "tire_id": "soft"
+        },
+        "more_laps_on_current_set": 1,
+        "next_set": {
+          "laps": 34,
+          "tire_id": "soft"
+        },
+        "remaining_stops": [
+          19
+        ]
+      }
+    ],
+    "reasons": [
+      "rival_stop_episode"
+    ],
+    "remaining_plan": [
+      {
+        "from_lap": 19,
+        "through_lap": 23,
+        "tire_id": "hard"
+      },
+      {
+        "from_lap": 24,
+        "through_lap": 40,
+        "tire_id": "medium"
+      },
+      {
+        "from_lap": 41,
+        "through_lap": 53,
+        "tire_id": "hard"
+      }
+    ],
+    "rival_stops": [
+      {
+        "abs_pre_stop_crossing_gap_ms": 102,
+        "lap": 17
+      },
+      {
+        "abs_pre_stop_crossing_gap_ms": 117,
+        "lap": 17
+      },
+      {
+        "abs_pre_stop_crossing_gap_ms": 1842,
+        "lap": 17
+      },
+      {
+        "abs_pre_stop_crossing_gap_ms": 6533,
+        "lap": 17
+      },
+      {
+        "abs_pre_stop_crossing_gap_ms": 7394,
+        "lap": 17
+      }
+    ],
+    "total_laps": 53,
+    "trend": {
+      "every_lap_slower": false,
+      "from_lap": 14,
+      "last_minus_first_ms": -93,
+      "mean_wear_increase_bp_per_lap": 243,
+      "through_lap": 18
+    }
+  },
+  "payload_digest": "sha256:e22b4897e16d00107e774722b0f5d009b0a39cfd991b942c0967b6f671124bf0",
+  "schema_version": "pitgun.simulation-observation/v1"
+}
