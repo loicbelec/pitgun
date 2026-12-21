@@ -1,0 +1,389 @@
+[
+  {
+    "version": "pitgun.racing-session-advice/v2",
+    "payload": {
+      "performance": {
+        "era": 3,
+        "installed": "v8_1970",
+        "peak_loss_bp": [
+          325,
+          0
+        ],
+        "straight": {
+          "start_m": 200,
+          "end_m": 800,
+          "times": [
+            {
+              "player_ms": 13935,
+              "rival_ms": 9114
+            },
+            {
+              "player_ms": 13935,
+              "rival_ms": 9114
+            }
+          ]
+        },
+        "hq_check": "e3_turbocharger"
+      },
+      "track": "MONTREAL_FIXTURE",
+      "session": "FP1",
+      "laps": [
+        {
+          "lap": 2,
+          "time_ms": 23226,
+          "max_speed_kph": 155,
+          "end_wear_bp": 2000
+        },
+        {
+          "lap": 3,
+          "time_ms": 23226,
+          "max_speed_kph": 155,
+          "end_wear_bp": 3000
+        }
+      ],
+      "setup": {
+        "aero_points": 2,
+        "engine_points": 8,
+        "chassis_points": 9,
+        "cooling_points": 1,
+        "downforce_permille": 500,
+        "gear_ratio_permille": 740
+      }
+    },
+    "context": {
+      "track": "MONTREAL_FIXTURE",
+      "session": "FP1",
+      "laps": [
+        {
+          "lap": 2,
+          "seconds": 23.226,
+          "max_speed_kph": 155,
+          "end_wear_percent": 20.0
+        },
+        {
+          "lap": 3,
+          "seconds": 23.226,
+          "max_speed_kph": 155,
+          "end_wear_percent": 30.0
+        }
+      ],
+      "setup": {
+        "aero_points": 2,
+        "engine_points": 8,
+        "chassis_points": 9,
+        "cooling_points": 1,
+        "downforce_slider": 0.5,
+        "gear_ratio_slider": 0.74
+      },
+      "performance": {
+        "era": 3,
+        "installed_engine": "1970 V8",
+        "peak_thermal_power_loss_pct_by_lap": [
+          3.25,
+          0.0
+        ],
+        "straight": {
+          "start_m": 200,
+          "end_m": 800,
+          "times": [
+            {
+              "lap": 2,
+              "player_s": 13.935,
+              "estimated_rival_s": 9.114,
+              "player_relative_to_estimate": "slower",
+              "gap_s": 4.821
+            },
+            {
+              "lap": 3,
+              "player_s": 13.935,
+              "estimated_rival_s": 9.114,
+              "player_relative_to_estimate": "slower",
+              "gap_s": 4.821
+            }
+          ]
+        },
+        "player_uninstalled_HQ_option": "Turbocharger"
+      }
+    },
+    "instructions": "You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. Both laps compare the player against one estimated trajectory on the same straight. The display supplies the measured gaps. Use no numbers in the interpretation. Discuss only the player’s setup. The player has NOT installed the listed HQ option. In hypothesis explain why the player might check this option on their own car. Do not attribute equipment to anyone else. Peak thermal loss is a lap maximum. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation."
+  },
+  {
+    "version": "pitgun.racing-session-advice/v2",
+    "payload": {
+      "performance": {
+        "era": 3,
+        "installed": null,
+        "peak_loss_bp": [
+          null
+        ],
+        "straight": null,
+        "hq_check": null
+      },
+      "track": "MONTREAL_FIXTURE",
+      "session": "RACE",
+      "laps": [
+        {
+          "lap": 3,
+          "time_ms": 23226,
+          "max_speed_kph": 155,
+          "end_wear_bp": null
+        }
+      ],
+      "setup": {
+        "aero_points": 2,
+        "engine_points": 8,
+        "chassis_points": 9,
+        "cooling_points": 1,
+        "downforce_permille": 500,
+        "gear_ratio_permille": 740
+      }
+    },
+    "context": {
+      "track": "MONTREAL_FIXTURE",
+      "session": "RACE",
+      "laps": [
+        {
+          "lap": 3,
+          "seconds": 23.226,
+          "max_speed_kph": 155,
+          "end_wear_percent": null
+        }
+      ],
+      "setup": {
+        "aero_points": 2,
+        "engine_points": 8,
+        "chassis_points": 9,
+        "cooling_points": 1,
+        "downforce_slider": 0.5,
+        "gear_ratio_slider": 0.74
+      },
+      "performance": {
+        "era": 3,
+        "installed_engine": null,
+        "peak_thermal_power_loss_pct_by_lap": [
+          null
+        ]
+      }
+    },
+    "instructions": "You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. Quote only the available lap times in seconds. Equal times do not isolate a cause. Give one tentative hypothesis about the player's own setup. Mention no development. Peak thermal loss is a lap maximum. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation."
+  },
+  {
+    "version": "pitgun.racing-session-advice/v2",
+    "payload": {
+      "performance": {
+        "era": 3,
+        "installed": "v6t",
+        "peak_loss_bp": [
+          325,
+          0
+        ],
+        "straight": {
+          "start_m": 200,
+          "end_m": 800,
+          "times": [
+            {
+              "player_ms": 13935,
+              "rival_ms": 9114
+            },
+            {
+              "player_ms": 13935,
+              "rival_ms": 9114
+            }
+          ]
+        },
+        "hq_check": null
+      },
+      "track": "MONTREAL_FIXTURE",
+      "session": "FP3",
+      "laps": [
+        {
+          "lap": 2,
+          "time_ms": 23226,
+          "max_speed_kph": 155,
+          "end_wear_bp": 2000
+        },
+        {
+          "lap": 3,
+          "time_ms": 23226,
+          "max_speed_kph": 155,
+          "end_wear_bp": 3000
+        }
+      ],
+      "setup": {
+        "aero_points": 2,
+        "engine_points": 8,
+        "chassis_points": 9,
+        "cooling_points": 1,
+        "downforce_permille": 500,
+        "gear_ratio_permille": 740
+      }
+    },
+    "context": {
+      "track": "MONTREAL_FIXTURE",
+      "session": "FP3",
+      "laps": [
+        {
+          "lap": 2,
+          "seconds": 23.226,
+          "max_speed_kph": 155,
+          "end_wear_percent": 20.0
+        },
+        {
+          "lap": 3,
+          "seconds": 23.226,
+          "max_speed_kph": 155,
+          "end_wear_percent": 30.0
+        }
+      ],
+      "setup": {
+        "aero_points": 2,
+        "engine_points": 8,
+        "chassis_points": 9,
+        "cooling_points": 1,
+        "downforce_slider": 0.5,
+        "gear_ratio_slider": 0.74
+      },
+      "performance": {
+        "era": 3,
+        "installed_engine": "V6 turbo",
+        "peak_thermal_power_loss_pct_by_lap": [
+          3.25,
+          0.0
+        ],
+        "straight": {
+          "start_m": 200,
+          "end_m": 800,
+          "times": [
+            {
+              "lap": 2,
+              "player_s": 13.935,
+              "estimated_rival_s": 9.114,
+              "player_relative_to_estimate": "slower",
+              "gap_s": 4.821
+            },
+            {
+              "lap": 3,
+              "player_s": 13.935,
+              "estimated_rival_s": 9.114,
+              "player_relative_to_estimate": "slower",
+              "gap_s": 4.821
+            }
+          ]
+        }
+      }
+    },
+    "instructions": "You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. Both laps compare the player against one estimated trajectory on the same straight. The display supplies the measured gaps. Use no numbers in the interpretation. Discuss only the player’s setup. Give one tentative hypothesis about the player's own setup. Mention no development. Peak thermal loss is a lap maximum. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation."
+  },
+  {
+    "version": "pitgun.racing-trackside-advice/v1",
+    "payload": {
+      "track": "MONTREAL_FIXTURE",
+      "session": "FP2",
+      "laps": [
+        {
+          "lap": 2,
+          "time_ms": 23226,
+          "max_speed_kph": 155,
+          "end_wear_bp": 2000
+        },
+        {
+          "lap": 3,
+          "time_ms": 23226,
+          "max_speed_kph": 155,
+          "end_wear_bp": 3000
+        }
+      ],
+      "setup": {
+        "aero_points": 2,
+        "engine_points": 8,
+        "chassis_points": 9,
+        "cooling_points": 1,
+        "downforce_permille": 500,
+        "gear_ratio_permille": 740
+      }
+    },
+    "context": {
+      "track": "MONTREAL_FIXTURE",
+      "session": "FP2",
+      "laps": [
+        {
+          "lap": 2,
+          "seconds": 23.226,
+          "max_speed_kph": 155,
+          "end_wear_percent": 20.0
+        },
+        {
+          "lap": 3,
+          "seconds": 23.226,
+          "max_speed_kph": 155,
+          "end_wear_percent": 30.0
+        }
+      ],
+      "setup": {
+        "aero_points": 2,
+        "engine_points": 8,
+        "chassis_points": 9,
+        "cooling_points": 1,
+        "downforce_slider": 0.5,
+        "gear_ratio_slider": 0.74
+      }
+    },
+    "instructions": "You are the Trackside Engineer during an ongoing session. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON."
+  },
+  {
+    "version": "pitgun.racing-trackside-advice/v1",
+    "payload": {
+      "track": "MONTREAL_FIXTURE",
+      "session": "FP2",
+      "laps": [
+        {
+          "lap": 2,
+          "time_ms": 23226,
+          "max_speed_kph": 155,
+          "end_wear_bp": 2000
+        },
+        {
+          "lap": 3,
+          "time_ms": 23226,
+          "max_speed_kph": 155,
+          "end_wear_bp": null
+        }
+      ],
+      "setup": {
+        "aero_points": 2,
+        "engine_points": 8,
+        "chassis_points": 9,
+        "cooling_points": 1,
+        "downforce_permille": 500,
+        "gear_ratio_permille": 740
+      }
+    },
+    "context": {
+      "track": "MONTREAL_FIXTURE",
+      "session": "FP2",
+      "laps": [
+        {
+          "lap": 2,
+          "seconds": 23.226,
+          "max_speed_kph": 155,
+          "end_wear_percent": 20.0
+        },
+        {
+          "lap": 3,
+          "seconds": 23.226,
+          "max_speed_kph": 155,
+          "end_wear_percent": null
+        }
+      ],
+      "setup": {
+        "aero_points": 2,
+        "engine_points": 8,
+        "chassis_points": 9,
+        "cooling_points": 1,
+        "downforce_slider": 0.5,
+        "gear_ratio_slider": 0.74
+      }
+    },
+    "instructions": "You are the Trackside Engineer during an ongoing session. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON."
+  }
+]

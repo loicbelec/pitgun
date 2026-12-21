@@ -294,6 +294,45 @@ mod tests {
     }
 
     #[test]
+    fn published_examples_match_the_model_input() {
+        let examples: Vec<Value> =
+            serde_json::from_str(include_str!("analyst/session.examples.json")).unwrap();
+        assert_eq!(examples.len(), 5);
+        for case in examples {
+            let live = case["version"] == "pitgun.racing-trackside-advice/v1";
+            let stream = if live { "trackside" } else { "post-session" };
+            let base = sample(stream, 3, 0);
+            let base: SimulationObservationV1<Value> = serde_json::from_str(base.get()).unwrap();
+            let mut meta = base.metadata().clone();
+            let mut format: Value =
+                serde_json::from_str(if live { LIVE_OUTPUT } else { OUTPUT }).unwrap();
+            if !live {
+                meta.payload_schema = performance_input().unwrap();
+            } else if case["context"]["laps"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|lap| lap["end_wear_percent"].is_null())
+            {
+                format["properties"]["focus"]["enum"] = json!(["pace", "speed"]);
+            }
+            let observation = SimulationObservationV1::new(meta, case["payload"].clone()).unwrap();
+            let raw = serde_json::value::to_raw_value(&observation).unwrap();
+            let projection = if live {
+                project_live(&raw)
+            } else {
+                project_performance(&raw)
+            }
+            .unwrap();
+            let context: Value = serde_json::from_str(&projection.context).unwrap();
+            assert_eq!(context, case["context"]);
+            assert_eq!(projection.instructions, case["instructions"]);
+            assert_eq!(projection.prompt_version, case["version"]);
+            assert_eq!(projection.format, format);
+        }
+    }
+
+    #[test]
     fn enrichment_is_versioned_bounded_and_advisory() {
         let old = sample("post-session", 3, 0);
         assert!(project(&old).is_ok());

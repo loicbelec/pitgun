@@ -123,7 +123,10 @@ optimal control nor a general hosted verification service.
    evidence horizon, field names, units, missingness, rounding, precision and
    allowed outputs. Inspect the final provider input after projection. Keep
    prompts and grants separate. A model allowlist is local configuration.
-   A versioned context profile remains a design proposal.
+   The [five Racing examples](../apps/pitgun-cli/CONNECT.md#what-the-model-sees)
+   cover live and final advice. The test checks parsed values, instructions,
+   prompt versions and response schemas before inference. Practice and strategy
+   need their own checks. A generic context profile remains a design proposal.
 2. **Cost.** Compare an unchanged weekend with analysis disabled, enabled
    and enabled with candidate reducers. Hold the physics step, sample cadence,
    inputs and applied action log fixed. Record WASM capacity, browser peak

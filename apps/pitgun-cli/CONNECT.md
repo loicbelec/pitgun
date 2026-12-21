@@ -44,6 +44,35 @@ has its own input, output and permission checks. The on-disk model profile
 controls which weights you allow on this computer. It does not define what
 the model sees.
 
+## What the model sees
+
+Open the [five synthetic examples](src/connect/analyst/session.examples.json).
+Each example pairs a Racing observation payload with the JSON context and
+instructions that Connect prepares for inference. You can reproduce this
+check from the repository root without Ollama, credentials or a running game.
+
+```sh
+cargo test --locked -p pitgun-cli --bin pitgun connect::analyst::tests::published_examples_match_the_model_input
+```
+
+In the first example, lap 2 takes 23,226 milliseconds. The model sees
+23.226 seconds. The peak thermal power loss of 325 basis points becomes
+3.25%. That peak is measured over the whole lap. It cannot establish why
+the car lost time on the straight. The rival time is an estimate. A possible
+HQ check concerns only the player's own equipment.
+
+| Mission | Input to the model | Allowed reply |
+|---|---|---|
+| Performance Analyst after a session | One or two completed laps, setup, available power loss and an optional matched section | [One hypothesis and a test](src/connect/analyst-output.json) |
+| Trackside Engineer during a session | Two revealed laps and setup | [One focus and what to monitor](src/connect/trackside-output.json) |
+
+The final example omits a wear reading. Connect removes wear from the allowed
+choices. The host supplies evidence links and measured live deltas. Neither
+mission grants permission to change a setup or request a stop. The
+[Racing adapter](src/connect/analyst.rs) handles these units and limits.
+The generic participant transports the observation and enforces the assigned
+mission. Keep domain-specific fields in the adapter when adding a new domain.
+
 ## Connection modes
 
 The default mode pairs with the local HQ. All other modes are explicit. File-based modes require an owner-only

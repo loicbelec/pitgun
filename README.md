@@ -403,6 +403,10 @@ APIs and optional observability services.
 
 ## Roadmap
 
+See [what a model receives](apps/pitgun-cli/CONNECT.md#what-the-model-sees)
+in five executable Racing examples. They show how an observation becomes a
+bounded request and what the model can return.
+
 The next cross-domain qualification follows measurements through the
 [observation and context audit](docs/OBSERVATIONS_AND_CONTEXT.md). Compare the
 facts available to each provider before expanding hosted access. Exercise
