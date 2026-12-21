@@ -39,6 +39,11 @@ between two samples. Similarly, a peak power loss over a lap cannot tell us
 whether that loss occurred on a particular straight. The interval and units
 are part of the meaning of a statistic.
 
+For an example with two batches and a missing reading, try
+[online power statistics](STATISTICS.md). The same eligibility rule feeds
+the V1 maximum and the optional in-memory summary. The other statistics
+remain outside the versioned V1 artifact.
+
 ## 2. Inspect an interactive request
 
 The standalone demo ends at verification. Interactive applications add

@@ -4,6 +4,7 @@
 
 - [Repository overview](../README.md)
 - [From measurements to model context](OBSERVATIONS_AND_CONTEXT.md)
+- [Streaming statistics, audit and benchmark](STATISTICS.md)
 - [Inspect Pitgun Connect before pairing](../apps/pitgun-cli/CONNECT.md#before-you-pair)
 - [Public schema catalog](https://schemas.pitgun.io)
 - [Resource Catalog publication](CATALOG_PUBLISHING.md)

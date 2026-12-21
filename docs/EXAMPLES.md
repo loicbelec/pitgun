@@ -34,6 +34,17 @@ preserves a useful data-engineering capability for a future workflow that
 aligns simulated and observed telemetry, without claiming that live input is
 deterministic.
 
+## Typed power measurements
+
+```sh
+cargo run --locked -p pitgun-core --example observed_power_windows
+```
+
+The [power example](../crates/pitgun-core/examples/observed_power_windows.rs)
+resumes an in-memory calculation across batches. It checks that a missing
+window produces no mean. See [statistics and their limits](STATISTICS.md)
+for the numerical rules and the native/WASM parity check.
+
 ## Manifest status
 
 The former Pipeline, Analysis, Bolt, and Bundle YAML files were research

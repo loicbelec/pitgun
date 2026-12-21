@@ -145,8 +145,8 @@ jobs:
       - name: Verify deterministic contract primitives in Node/WASM
         run: wasm-pack test --node crates/pitgun-contract
 
-      - name: Check the telemetry library for WASM
-        run: cargo check --locked -p pitgun-core --lib --target wasm32-unknown-unknown
+      - name: Compare native and WASM statistics on the same windows
+        run: bash scripts/check-statistics-parity.sh
 
       - name: Verify Racing contract compatibility in Node/WASM
         run: wasm-pack test --node crates/pitgun-racing-contract
