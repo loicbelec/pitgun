@@ -199,10 +199,20 @@ fn poll(
     let Some(job) = pending.jobs.first() else {
         return Ok("Ready. No pending job.");
     };
-    // Only a locally paired participant can accept a scoped assignment
-    // during discovery. File grants and staging never inherit these routes.
+    // The separate staging team accepts only explicitly scoped jobs.
+    // No legacy strategy job or private file can widen this grant.
+    if config.schema == super::TEAM {
+        ensure!(
+            job.grant.is_some()
+                && matches!(
+                    source.source,
+                    Source::Paired(_, super::pair::AdvicePolicy::Selectable { .. })
+                ),
+            "Missing team assignment"
+        );
+    }
     if let Source::Paired(_, advice) = &source.source {
-        if config.schema == super::LOCAL && job.grant.is_some() {
+        if matches!(config.schema.as_str(), super::LOCAL | super::TEAM) && job.grant.is_some() {
             // Only an explicitly offered, confirmed mission may carry proposal rights.
             let authorized = match (advice, job.grant.as_ref()) {
                 (super::pair::AdvicePolicy::Selectable { missions, .. }, Some(grant)) => {

@@ -76,6 +76,9 @@ fn redeem(
     model: &str,
     digest: Option<&str>,
 ) -> Result<Connection> {
+    assigned(&exchange_bytes(request)?, now()?, model, digest)
+}
+fn exchange_bytes(request: reqwest::blocking::RequestBuilder) -> Result<Vec<u8>> {
     let reply = request
         .send()
         .map_err(|_| anyhow!("Pairing service unavailable. Check HQ."))?;
@@ -86,7 +89,7 @@ fn redeem(
     let mut raw = Vec::new();
     reply.take(LIMIT + 1).read_to_end(&mut raw)?;
     ensure!(raw.len() as u64 <= LIMIT, "Invalid pairing response");
-    assigned(&raw, now()?, model, digest)
+    Ok(raw)
 }
 
 // Discovery contains neither connection credentials nor a destination. Only the
@@ -379,6 +382,31 @@ pub(super) fn inspect(
 }
 
 #[cfg(unix)]
+pub(super) fn run_team(adapters: &[Adapter], verbose: bool) -> Result<()> {
+    let profile = Profile::load()?;
+    let client = client()?;
+    let missions = match discover(&client, super::TEAM_URL, adapters)? {
+        Discovery::Selectable(m) if m.iter().any(|x| x.access == Access::Propose) => m,
+        Discovery::Paired => {
+            anyhow::bail!("A participant is paired. Disconnect in the staging HQ first.")
+        }
+        _ => anyhow::bail!("The staging team is unavailable."),
+    };
+    pair_models(
+        &client,
+        &format!("{}/redeem", super::TEAM_URL),
+        &profile,
+        missions,
+        adapters,
+        verbose,
+    )
+}
+#[cfg(not(unix))]
+pub(super) fn run_team(_: &[Adapter], _: bool) -> Result<()> {
+    anyhow::bail!("Pairing requires Unix")
+}
+
+#[cfg(unix)]
 fn pair_models(
     client: &Client,
     endpoint: &str,
@@ -388,7 +416,13 @@ fn pair_models(
     verbose: bool,
 ) -> Result<()> {
     let models = profile.enabled(&ollama::Inventory::load()?)?;
-    println!("Share the following models for decisions and advice with this local host:");
+    let staging = endpoint == format!("{}/redeem", super::TEAM_URL);
+    let host = if staging {
+        "api.staging.pitgun.io (unranked, up to two hours)"
+    } else {
+        "this local host"
+    };
+    println!("Share the following models for decisions and advice with {host}:");
     for identity in &models {
         if let Identity::Ollama {
             label,
@@ -424,11 +458,20 @@ fn pair_models(
     let request = client.post(endpoint).json(&selection);
     // The connection identity is the first tag for wire compatibility.
     // Every job must explicitly identify its own model, even for a single tag.
-    let config = redeem(request, label, None)?;
+    let config = if staging {
+        let (config, _) = parse(&exchange_bytes(request)?, now()?)?;
+        ensure!(
+            config.schema == super::TEAM,
+            "Unexpected staging team assignment"
+        );
+        config
+    } else {
+        redeem(request, label, None)?
+    };
     ensure!(config.identity == models[0], "Unexpected model assignment");
     profile.unchanged()?;
     let policy = AdvicePolicy::Selectable { models, missions };
-    println!("Connected. Select a model per role in the local host. Keep this terminal open.");
+    println!("Connected. Select a model per role in HQ. Keep this terminal open.");
     participant::run(
         config,
         false,

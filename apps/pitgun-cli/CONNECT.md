@@ -108,6 +108,7 @@ on the command line. Never put a grant in a command, ticket or log.
 | `connect` | Private loopback playtest and Ollama | Checks the requested tag and weights locally, then waits for a one-time HQ code |
 | `connect --list-models` | Local Ollama inventory | Lists eligible tags without a grant or a model call |
 | `connect --pair MODEL` | Private loopback playtest and Ollama | Reads a short code from stdin and participates until revoked or expired |
+| `connect --staging-team` | Unranked team pilot and local Ollama | Review enabled models and missions before using the temporary HQ code |
 | `connect --pair-staging mistral:7b` | Assigned staging strategy pilot and local Ollama | Exchanges the HQ code in memory for a single controller grant |
 | `connect --ollama` | Local MCP gateway and Ollama | Executes an assigned local job using a private file |
 | `connect --check` | None | Checks the file, endpoint, identity and expiry |
@@ -337,6 +338,30 @@ Only the primary model is preloaded. Additional models load on demand.
 This tests sequential routing and cancellation on loopback. It does not
 enable parallel inference, remote providers or dynamic editing from HQ.
 
+## Pair with the unranked staging team
+
+For invited operators during an open test window. Use an existing Connect
+profile and start Ollama on the same computer. Check the models first.
+
+```sh
+target/debug/pitgun connect mechanic
+target/debug/pitgun connect --staging-team --verbose
+```
+
+Open the protected BYOE staging entrance. A developed Era III test career
+offers all three roles. In HQ, open **Engineering Team → Pitgun Connect**,
+request a code and review the advertised model names, fingerprints and
+missions in the terminal. Enter the code within 90 seconds only if you agree.
+Choose the model for each role in HQ. Confirm the strategist in Run plan.
+
+Connect makes outbound HTTPS requests to `https://api.staging.pitgun.io/v1/team`.
+The relay handles model identities, selected observations, advice and decisions
+in memory. Ollama runs inference on your machine. One operator can pair for up
+to two hours, ending sooner if the deployment expires. A fresh pairing is
+required after changing test career. Disconnect in HQ before closing the
+terminal. Stopping the process alone leaves the slot reserved until revoked
+or expired. The test career is separate and scores are excluded from rankings.
+
 ## Pair with an assigned staging weekend
 
 This mode needs a matching gateway, private browser relay and weekend
@@ -447,7 +472,7 @@ The participant uses the existing loopback URL and bearer with the assigned mode
 `X-Pitgun-Advice` job selector is confined to this mission. It disambiguates
 tools for the same execution and grants no authority on its own.
 Only `record_advice` can complete this mission. The next discovery cycle
-has no selector. A staging pairing or an ordinary file cannot gain this
+has no selector. A legacy assigned-weekend pairing or an ordinary file cannot gain this
 permission by receiving a new grant in discovery.
 
 Paired advice retains the same eight-second inference cap, including loading.

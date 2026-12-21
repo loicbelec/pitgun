@@ -35,6 +35,9 @@ pub struct ConnectArgs {
     /// Pair Mistral for one assigned staging execution using a code from HQ
     #[arg(long, conflicts_with="config", value_parser = ["mistral:7b"], value_name = "MODEL")]
     pair_staging: Option<String>,
+    /// Pair enabled models with the isolated, unranked staging team
+    #[arg(long, conflicts_with_all=["config","pair","pair_staging"])]
+    staging_team: bool,
     /// Validate without connecting or claiming a job
     #[arg(long)]
     check: bool,
@@ -58,6 +61,8 @@ pub struct ConnectArgs {
 const LOCAL: &str = "pitgun.local-mcp-runner-connection/v1";
 const SCOPED: &str = "pitgun.local-mcp-runner-connection/v2";
 const REMOTE: &str = "pitgun.staging-mcp-runner-connection/v1";
+const TEAM: &str = "pitgun.staging-team-connection/v1";
+const TEAM_URL: &str = "https://api.staging.pitgun.io/v1/team";
 const STAGING_URL: &str = "https://api.staging.pitgun.io/v1/mcp";
 const LIMIT: u64 = 4096;
 
@@ -144,7 +149,7 @@ fn local_url(url: &str) -> bool {
 }
 
 fn parse(bytes: &[u8], now: u64) -> Result<(Connection, &'static str)> {
-    let c: Connection = serde_json::from_slice(bytes)
+    let mut c: Connection = serde_json::from_slice(bytes)
         .map_err(|_| anyhow::anyhow!("Invalid runner configuration"))?;
     ensure!(
         (32..=256).contains(&c.token.len())
@@ -189,6 +194,19 @@ fn parse(bytes: &[u8], now: u64) -> Result<(Connection, &'static str)> {
         SCOPED if local_url(&c.url) && c.grant.is_some() && c.expires_at_ms.is_some() => {
             "scoped loopback"
         }
+        TEAM if c.url == TEAM_URL
+            && c.grant.is_none()
+            && c.expires_at_ms
+                .is_some_and(|t| t <= now.saturating_add(7_205_000))
+            && matches!(c.identity, Identity::Ollama { .. }) =>
+        {
+            // Allow five seconds of clock skew in the offer. Never extend
+            // either the advertised deadline or the two-hour local grant.
+            c.expires_at_ms = c
+                .expires_at_ms
+                .map(|t| t.min(now.saturating_add(7_200_000)));
+            "unranked staging team"
+        }
         REMOTE
             if c.grant.is_none()
                 && c.url == STAGING_URL
@@ -215,6 +233,9 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
         }
         return Ok(());
     }
+    if args.staging_team {
+        return pair::run_team(adapters, args.verbose);
+    }
     if let Some(model) = args.pair {
         return pair::run(Some(model), false, adapters, args.verbose);
     }
@@ -229,6 +250,10 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
         &bytes,
         SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis() as u64,
     )?;
+    ensure!(
+        config.schema != TEAM,
+        "A staging team requires interactive pairing"
+    );
     if let Some(grant) = &config.grant {
         contract::scoped_adapter(
             adapters,
@@ -285,6 +310,31 @@ mod tests {
     }
     fn run(v: &Value) -> Result<&'static str> {
         parse(&serde_json::to_vec(v).unwrap(), 100).map(|(_, mode)| mode)
+    }
+    #[test]
+    fn team_grant_is_short_lived_and_distinct_from_the_pilot() {
+        let mut c = staging();
+        c["schema"] = json!(TEAM);
+        assert!(run(&c).is_err());
+        c["url"] = json!(TEAM_URL);
+        c["identity"]["label"] = json!("qwen3.5:9b-q4_K_M");
+        c["expires_at_ms"] = json!(7_200_100);
+        assert_eq!(run(&c).unwrap(), "unranked staging team");
+        c["expires_at_ms"] = json!(7_200_450);
+        let (team, _) = parse(&serde_json::to_vec(&c).unwrap(), 100).unwrap();
+        assert_eq!(team.expires_at_ms, Some(7_200_100));
+        for (k, v) in [
+            ("expires_at_ms", json!(7_205_101)),
+            ("expires_at_ms", json!(100)),
+            ("expires_at_ms", Value::Null),
+            ("schema", json!(REMOTE)),
+            ("url", json!(format!("{TEAM_URL}?host=other"))),
+            ("url", json!("http://127.0.0.1:5399/mcp")),
+        ] {
+            let mut invalid = c.clone();
+            invalid[k] = v;
+            assert!(run(&invalid).is_err());
+        }
     }
     #[test]
     fn remote_is_pinned_and_unexpired() {
