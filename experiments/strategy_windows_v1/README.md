@@ -14,6 +14,8 @@ crossing and checks three presentations with a local model. The
 without seeing the GP results and measures the time cost of their choices.
 The [context comparison](CONTEXT.md) reuses those same observations with
 Qwen and Ministral to measure the effect of extra summaries.
+The [new crossing study](HOLDOUT.md) freezes six further scenarios and scores
+all five actions per scenario before comparing three local models.
 Install the framework's Python development requirements before running the
 offline tests.
 

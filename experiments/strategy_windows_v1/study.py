@@ -33,13 +33,13 @@ def read_rows(path):
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
-def read_views(path):
+def read_views(path, cases=CASES):
     rows = read_rows(path)
-    check([r["name"] for r in rows] == list(CASES["keep"]), "Missing, reordered or duplicate observations")
+    check([r["name"] for r in rows] == list(cases["keep"]), "Missing, reordered or duplicate observations")
     views = {}
     for row in rows:
         name, view = row["name"], row["view"]
-        case = CASES["keep"][name]
+        case = cases["keep"][name]
         p = validate_envelope(view)
         check(view["metadata"]["execution_id"] == case["execution"] and p["completed_laps"] == case["at"]
               and p["total_laps"] == case["request"]["input"]["laps"], f"Wrong observation for {name}")
@@ -74,13 +74,13 @@ def extra_cases(views, trials):
     return list(missing.values())
 
 
-def outcomes(views, rows):
+def outcomes(views, rows, cases=CASES):
     groups = {name: {} for name in views}
     for row in rows:
         name = row["name"]
         view = views[name]
         p = view["payload"]
-        matched = [a for a in ARMS if CASES[a][name]["action"] == row["action"]]
+        matched = [a for a in cases if cases[a][name]["action"] == row["action"]]
         if matched:
             arm = matched[0]
         else:
@@ -94,7 +94,7 @@ def outcomes(views, rows):
                   for o in p["options"]), "Action did not produce the declared stops")
         groups[name][arm] = row
     for name, group in groups.items():
-        check(set(group) >= set(ARMS), f"Missing outcome for {name}")
+        check(set(group) >= set(cases), f"Missing outcome for {name}")
         check(len({(r["prefix"], r["rivals"]) for r in group.values()}) == 1,
               f"Different prior laps or rival times for {name}")
     return groups
@@ -115,9 +115,9 @@ def validate_trial(view, trial):
     return selected["action"]
 
 
-def score(views, results, trials, models=MODELS, profile="evidence"):
-    groups = outcomes(views, results)
-    policies = {**{a: dict.fromkeys(views, a) for a in ARMS},
+def score(views, results, trials, models=MODELS, profile="evidence", *, cases=CASES):
+    groups = outcomes(views, results, cases)
+    policies = {**{a: dict.fromkeys(views, a) for a in cases},
                 "trend": {name: trend_policy(v["payload"]) for name, v in views.items()},
                 **{model: {} for model in models}}
     for trial in trials:
