@@ -3,23 +3,25 @@ use crate::{CompetitorStintStrategy, run_race_with_catalog_and_v3_fuel_contract_
 use pitgun_contract::canonical_json_bytes;
 use pitgun_racing_contract::RacingDriverInstructionTimelineVersion;
 
-fn request() -> RunRaceRequest {
+pub(super) fn request() -> RunRaceRequest {
     serde_json::from_str(include_str!("../../fixtures/control/monza-five-laps.json")).unwrap()
 }
 
-fn timeline() -> RacingDriverInstructionTimelineV1 {
+pub(super) fn timeline() -> RacingDriverInstructionTimelineV1 {
     RacingDriverInstructionTimelineV1 {
         schema_version: RacingDriverInstructionTimelineVersion::V1,
         events: vec![],
     }
 }
 
-fn config() -> LocalControlConfig {
+pub(super) fn config() -> LocalControlConfig {
     LocalControlConfig {
         physics: None,
         planned_stop_reviews: None,
         strategy_observation: None,
         advance_next_stop: None,
+        controller_context: None,
+        consultation: None,
         execution_id: "local-control-fixture-1".into(),
         runtime_digest: Digest::from_bytes(b"test runtime, not a distributed attestation"),
         decision_laps: vec![1, 3, 4],
@@ -130,7 +132,7 @@ fn richer_observations_do_not_change_keep_plan_physics() {
     );
 }
 
-fn observe(session: &mut LocalControlledRacingSession) -> PlayerObservation {
+pub(super) fn observe(session: &mut LocalControlledRacingSession) -> PlayerObservation {
     loop {
         match session.advance().unwrap() {
             ControlStep::AwaitingDecision(observation) => return *observation,
@@ -142,7 +144,7 @@ fn observe(session: &mut LocalControlledRacingSession) -> PlayerObservation {
     }
 }
 
-fn finish(session: &mut LocalControlledRacingSession, pit: bool) -> RaceOutput {
+pub(super) fn finish(session: &mut LocalControlledRacingSession, pit: bool) -> RaceOutput {
     loop {
         match session.advance().unwrap() {
             ControlStep::AwaitingDecision(observation) => {
@@ -161,7 +163,7 @@ fn finish(session: &mut LocalControlledRacingSession, pit: bool) -> RaceOutput {
     }
 }
 
-fn applied(session: &LocalControlledRacingSession) -> Vec<AppliedDecision> {
+pub(super) fn applied(session: &LocalControlledRacingSession) -> Vec<AppliedDecision> {
     session
         .journal()
         .iter()

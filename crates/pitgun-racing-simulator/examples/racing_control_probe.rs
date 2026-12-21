@@ -40,6 +40,8 @@ fn main() -> Result<(), String> {
         planned_stop_reviews: None,
         strategy_observation: None,
         advance_next_stop: None,
+        controller_context: None,
+        consultation: None,
         execution_id: "native-local-control-probe".into(),
         runtime_digest,
         service_windows: None,

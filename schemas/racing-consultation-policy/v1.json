@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.pitgun.io/racing-consultation-policy/v1.json",
+  "title": "Racing controller consultation cadence v1",
+  "description": "Experimental opt-in local Racing candidate. No hosted permission, generic schema stability or industrial validation implied.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pitgun.racing-consultation-policy/v1"
+    },
+    "cadence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "events_only"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "every_laps"
+            },
+            "interval": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
+            }
+          },
+          "required": [
+            "kind",
+            "interval"
+          ]
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "cadence"
+  ]
+}

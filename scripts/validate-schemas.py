@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 
 import jsonschema
+from referencing import Registry, Resource
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -221,6 +222,35 @@ def validate_racing_engineer_examples() -> None:
         print(f"OK Engineer example {case['id']}")
 
 
+def validate_simulation_observation_examples() -> None:
+    """Pinned local references only. Cryptographic/semantic checks live in Rust."""
+    import copy
+
+    resources = [load_json(path) for path in artifact_files()]
+    registry = Registry().with_resources(
+        (document["$id"], Resource.from_contents(document))
+        for document in resources if "$schema" in document and "$id" in document
+    )
+    validator = jsonschema.Draft202012Validator(
+        load_json(SCHEMAS_DIR / "racing-controller-observation/v1.json"), registry=registry
+    )
+    fixture = load_json(ROOT / "tests/fixtures/simulation-observation/racing.json")
+    for case in fixture["cases"]:
+        observation = case["context"]["observation"]
+        validator.validate(observation)
+        assert observation["payload"] == case["native_parent"]["context"]
+        assert observation["metadata"]["source_records"] == [case["native_parent_digest"]]
+        corrupt = copy.deepcopy(observation)
+        corrupt["payload"]["future_result"] = "win"
+        if validator.is_valid(corrupt):
+            raise SystemExit("FAIL typed observation schema permits domain-field injection")
+        corrupt = copy.deepcopy(observation)
+        corrupt["provider"] = "remote"
+        if validator.is_valid(corrupt):
+            raise SystemExit("FAIL generic observation schema permits provider-field injection")
+        print(f"OK typed simulation observation {case['id']}")
+
+
 def main() -> int:
     entries = validate_catalog()
     validate_artifacts(entries)
@@ -228,6 +258,7 @@ def main() -> int:
     validate_racing_opponent_policies()
     validate_racing_model_parameters()
     validate_racing_engineer_examples()
+    validate_simulation_observation_examples()
     for name,schema in [("authorization","racing-service-authorization"),("completed","racing-completed-service-input")]:
         validator=jsonschema.Draft202012Validator(load_json(SCHEMAS_DIR / schema / "v1.json"))
         example=load_json(ROOT / "tests/fixtures/racing-service" / f"{name}.json")

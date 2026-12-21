@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.pitgun.io/racing-controller-context/v1.json",
+  "title": "Racing completed-lap context v1",
+  "description": "Experimental opt-in local Racing candidate. No hosted permission, generic schema stability or industrial validation implied. Completed history is ordered, unique, bounded and ends at measurement. Semantic consistency/timing checks are mandatory beyond JSON Schema. Review reasons identify consultation, never an instruction to pit.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pitgun.racing-controller-context/v1"
+    },
+    "policy_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "observed_at_us": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "measurement": {
+      "$ref": "#/$defs/lap"
+    },
+    "recent_laps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/lap"
+      }
+    },
+    "consultation_policy_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "review_reasons": {
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "scheduled_cadence",
+          "planned_stop_review",
+          "rival_stop_episode",
+          "fixed_decision_lap"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "policy_digest",
+    "observed_at_us",
+    "measurement",
+    "recent_laps",
+    "consultation_policy_digest",
+    "review_reasons"
+  ],
+  "$defs": {
+    "lap": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lap": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "end_at_us": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Past native cumulative boundary, microseconds; includes completed service time where applicable."
+        },
+        "lap_time_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Existing native lap-time semantics, not a new estimate of clean or net pace."
+        },
+        "completed_lap_tire_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{1,32}$"
+        },
+        "state_tire_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{1,32}$"
+        },
+        "state_phase": {
+          "enum": [
+            "after_lap",
+            "after_lap_and_service"
+          ]
+        },
+        "fuel_mass_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tire_wear_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "tire_surface_temperature_c": {
+          "type": "number"
+        },
+        "tire_carcass_temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "engine_temperature_c": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "lap",
+        "end_at_us",
+        "lap_time_ms",
+        "completed_lap_tire_id",
+        "state_tire_id",
+        "state_phase",
+        "fuel_mass_kg",
+        "tire_wear_fraction",
+        "tire_surface_temperature_c",
+        "tire_carcass_temperature_c",
+        "engine_temperature_c"
+      ]
+    }
+  }
+}
