@@ -332,6 +332,36 @@ mod tests {
         )
     }
     #[test]
+    fn strategy_examples_respect_the_available_actions() {
+        let cases: Vec<Value> =
+            serde_json::from_str(include_str!("strategy.examples.json")).unwrap();
+        assert_eq!(cases.len(), 2);
+        for case in cases {
+            let p = observe(&case["payload"]).unwrap();
+            let context: Value = serde_json::from_str(&p.context).unwrap();
+            assert_eq!(context, case["context"]);
+            assert_eq!(p.prompt_version, case["version"]);
+            assert_eq!(
+                Digest::from_bytes(p.instructions.as_bytes()).to_string(),
+                case["instructions_digest"]
+            );
+            assert_eq!(
+                pitgun_contract::canonical_json_digest(&p.format)
+                    .unwrap()
+                    .to_string(),
+                case["format_digest"]
+            );
+            let pit = p.output(
+                r#"{"action":"pit_next_lap","tire_id":"hard","rationale":"Move lap 38 service."}"#,
+            );
+            assert_eq!(
+                pit.is_ok(),
+                case["payload"]["allowed"]["can_pit"].as_bool().unwrap()
+            );
+        }
+    }
+
+    #[test]
     fn rejects_unrevealed_fields_changed_observations_and_invalid_stints() {
         let mut v: Value =
             serde_json::from_str(include_str!("../../tests/racing-observation.json")).unwrap();

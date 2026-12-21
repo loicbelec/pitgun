@@ -1,0 +1,688 @@
+[
+  {
+    "payload": {
+      "track": "BARCELONA",
+      "session": "FP1",
+      "draft": [
+        {
+          "compound": "MEDIUM",
+          "laps": 5
+        }
+      ],
+      "previous": [],
+      "car": {
+        "era": 2,
+        "budget": 8,
+        "settings": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 4,
+          "cooling": 0,
+          "downforce": 50,
+          "gearRatio": 50
+        },
+        "bonus": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 1,
+          "cooling": 1
+        },
+        "adjustable": {
+          "downforce": false,
+          "gearRatio": false
+        }
+      },
+      "options": [
+        {
+          "id": "keep",
+          "settings": {
+            "aero": 0,
+            "chassis": 0,
+            "engine": 4,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        },
+        {
+          "id": "balanced",
+          "settings": {
+            "aero": 2,
+            "chassis": 2,
+            "engine": 4,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        },
+        {
+          "id": "focus_aero",
+          "settings": {
+            "aero": 3,
+            "chassis": 1,
+            "engine": 4,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        },
+        {
+          "id": "focus_cooling",
+          "settings": {
+            "aero": 2,
+            "chassis": 1,
+            "engine": 4,
+            "cooling": 1,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        }
+      ]
+    },
+    "version": "pitgun.racing-practice-advice/v2",
+    "context": {
+      "track": "BARCELONA",
+      "session": "FP1",
+      "draft": [
+        {
+          "compound": "MEDIUM",
+          "laps": 5
+        }
+      ],
+      "car": {
+        "era": 2,
+        "budget": 8,
+        "settings": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 4,
+          "cooling": 0,
+          "downforce": 50,
+          "gearRatio": 50
+        },
+        "bonus": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 1,
+          "cooling": 1
+        },
+        "adjustable": {
+          "downforce": false,
+          "gearRatio": false
+        }
+      },
+      "adjustments": {
+        "keep": {},
+        "balanced": {
+          "aero": 2,
+          "chassis": 2
+        },
+        "focus_aero": {
+          "aero": 3,
+          "chassis": 1
+        },
+        "focus_cooling": {
+          "aero": 2,
+          "chassis": 1,
+          "cooling": 1
+        }
+      },
+      "previous": [],
+      "experiments": {
+        "baseline": [
+          {
+            "compound": "MEDIUM",
+            "laps": 5
+          }
+        ],
+        "compare": [
+          {
+            "compound": "MEDIUM",
+            "laps": 2
+          },
+          {
+            "compound": "SOFT",
+            "laps": 3
+          }
+        ],
+        "endurance": [
+          {
+            "compound": "HARD",
+            "laps": 5
+          }
+        ],
+        "degradation": [
+          {
+            "compound": "SOFT",
+            "laps": 5
+          }
+        ],
+        "pace": [
+          {
+            "compound": "SOFT",
+            "laps": 3
+          }
+        ]
+      }
+    },
+    "instructions_digest": "sha256:9e14b7eb15811894b969db8b1bc049857acbc336fddb069afa76a9b6e86a82b6",
+    "format_digest": "sha256:75d7bf9c866f5f53c676b9453b8a151b80b02f813f3fa138cd4a18a7ca6347b8"
+  },
+  {
+    "payload": {
+      "track": "BARCELONA",
+      "session": "FP2",
+      "draft": [
+        {
+          "compound": "MEDIUM",
+          "laps": 5
+        }
+      ],
+      "previous": [
+        {
+          "session": "FP1",
+          "stints": [
+            {
+              "compound": "MEDIUM",
+              "laps": 5
+            }
+          ],
+          "settings": null,
+          "measured": [
+            {
+              "lap": 3,
+              "time_ms": 96080,
+              "peakEngineC": null,
+              "peakPowerLossPct": 0,
+              "topKph": null,
+              "comparison": null,
+              "end_wear_bp": 720
+            }
+          ]
+        }
+      ],
+      "car": {
+        "era": 2,
+        "budget": 8,
+        "settings": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 4,
+          "cooling": 0,
+          "downforce": 50,
+          "gearRatio": 50
+        },
+        "bonus": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 1,
+          "cooling": 1
+        },
+        "adjustable": {
+          "downforce": false,
+          "gearRatio": false
+        }
+      },
+      "options": [
+        {
+          "id": "keep",
+          "settings": {
+            "aero": 0,
+            "chassis": 0,
+            "engine": 4,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        },
+        {
+          "id": "balanced",
+          "settings": {
+            "aero": 2,
+            "chassis": 2,
+            "engine": 4,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        },
+        {
+          "id": "focus_aero",
+          "settings": {
+            "aero": 3,
+            "chassis": 1,
+            "engine": 4,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        },
+        {
+          "id": "focus_cooling",
+          "settings": {
+            "aero": 2,
+            "chassis": 1,
+            "engine": 4,
+            "cooling": 1,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        }
+      ]
+    },
+    "version": "pitgun.racing-practice-advice/v2",
+    "context": {
+      "track": "BARCELONA",
+      "session": "FP2",
+      "draft": [
+        {
+          "compound": "MEDIUM",
+          "laps": 5
+        }
+      ],
+      "car": {
+        "era": 2,
+        "budget": 8,
+        "settings": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 4,
+          "cooling": 0,
+          "downforce": 50,
+          "gearRatio": 50
+        },
+        "bonus": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 1,
+          "cooling": 1
+        },
+        "adjustable": {
+          "downforce": false,
+          "gearRatio": false
+        }
+      },
+      "adjustments": {
+        "keep": {},
+        "balanced": {
+          "aero": 2,
+          "chassis": 2
+        },
+        "focus_aero": {
+          "aero": 3,
+          "chassis": 1
+        },
+        "focus_cooling": {
+          "aero": 2,
+          "chassis": 1,
+          "cooling": 1
+        }
+      },
+      "previous": [
+        {
+          "session": "FP1",
+          "stints": [
+            {
+              "compound": "MEDIUM",
+              "laps": 5
+            }
+          ],
+          "settings": null,
+          "measured": [
+            {
+              "lap": 3,
+              "peakEngineC": null,
+              "peakPowerLossPct": 0,
+              "topKph": null,
+              "comparison": null,
+              "seconds": 96.08,
+              "end_wear_percent": 7.2
+            }
+          ]
+        }
+      ],
+      "experiments": {
+        "baseline": [
+          {
+            "compound": "MEDIUM",
+            "laps": 5
+          }
+        ],
+        "compare": [
+          {
+            "compound": "MEDIUM",
+            "laps": 2
+          },
+          {
+            "compound": "SOFT",
+            "laps": 3
+          }
+        ],
+        "endurance": [
+          {
+            "compound": "HARD",
+            "laps": 5
+          }
+        ],
+        "degradation": [
+          {
+            "compound": "SOFT",
+            "laps": 5
+          }
+        ],
+        "pace": [
+          {
+            "compound": "SOFT",
+            "laps": 3
+          }
+        ]
+      }
+    },
+    "instructions_digest": "sha256:9e14b7eb15811894b969db8b1bc049857acbc336fddb069afa76a9b6e86a82b6",
+    "format_digest": "sha256:75d7bf9c866f5f53c676b9453b8a151b80b02f813f3fa138cd4a18a7ca6347b8"
+  },
+  {
+    "payload": {
+      "track": "BARCELONA",
+      "session": "FP3",
+      "draft": [
+        {
+          "compound": "MEDIUM",
+          "laps": 5
+        }
+      ],
+      "previous": [
+        {
+          "session": "FP1",
+          "stints": [
+            {
+              "compound": "MEDIUM",
+              "laps": 5
+            }
+          ],
+          "settings": null,
+          "measured": [
+            {
+              "lap": 3,
+              "time_ms": 96080,
+              "peakEngineC": null,
+              "peakPowerLossPct": 0,
+              "topKph": null,
+              "comparison": null,
+              "end_wear_bp": 720
+            }
+          ]
+        },
+        {
+          "session": "FP2",
+          "stints": [
+            {
+              "compound": "MEDIUM",
+              "laps": 5
+            }
+          ],
+          "settings": {
+            "aero": 0,
+            "chassis": 0,
+            "engine": 8,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 50
+          },
+          "measured": [
+            {
+              "lap": 4,
+              "time_ms": 95123,
+              "peakEngineC": 114,
+              "peakPowerLossPct": 6,
+              "topKph": 291,
+              "comparison": {
+                "startM": 200,
+                "endM": 800,
+                "deltaMs": 230
+              },
+              "end_wear_bp": null
+            }
+          ]
+        }
+      ],
+      "car": {
+        "era": 2,
+        "budget": 8,
+        "settings": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 8,
+          "cooling": 0,
+          "downforce": 50,
+          "gearRatio": 50
+        },
+        "bonus": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 1,
+          "cooling": 1
+        },
+        "adjustable": {
+          "downforce": false,
+          "gearRatio": true
+        }
+      },
+      "options": [
+        {
+          "id": "keep",
+          "settings": {
+            "aero": 0,
+            "chassis": 0,
+            "engine": 8,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        },
+        {
+          "id": "engine_to_aero",
+          "settings": {
+            "aero": 1,
+            "chassis": 0,
+            "engine": 7,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        },
+        {
+          "id": "engine_to_chassis",
+          "settings": {
+            "aero": 0,
+            "chassis": 1,
+            "engine": 7,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        },
+        {
+          "id": "engine_to_cooling",
+          "settings": {
+            "aero": 0,
+            "chassis": 0,
+            "engine": 7,
+            "cooling": 1,
+            "downforce": 50,
+            "gearRatio": 50
+          }
+        },
+        {
+          "id": "gearRatio_down",
+          "settings": {
+            "aero": 0,
+            "chassis": 0,
+            "engine": 8,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 45
+          }
+        },
+        {
+          "id": "gearRatio_up",
+          "settings": {
+            "aero": 0,
+            "chassis": 0,
+            "engine": 8,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 55
+          }
+        }
+      ]
+    },
+    "version": "pitgun.racing-practice-advice/v2",
+    "context": {
+      "track": "BARCELONA",
+      "session": "FP3",
+      "draft": [
+        {
+          "compound": "MEDIUM",
+          "laps": 5
+        }
+      ],
+      "car": {
+        "era": 2,
+        "budget": 8,
+        "settings": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 8,
+          "cooling": 0,
+          "downforce": 50,
+          "gearRatio": 50
+        },
+        "bonus": {
+          "aero": 0,
+          "chassis": 0,
+          "engine": 1,
+          "cooling": 1
+        },
+        "adjustable": {
+          "downforce": false,
+          "gearRatio": true
+        }
+      },
+      "adjustments": {
+        "keep": {},
+        "engine_to_aero": {
+          "aero": 1,
+          "engine": 7
+        },
+        "engine_to_chassis": {
+          "chassis": 1,
+          "engine": 7
+        },
+        "engine_to_cooling": {
+          "engine": 7,
+          "cooling": 1
+        },
+        "gearRatio_down": {
+          "gearRatio": 45
+        },
+        "gearRatio_up": {
+          "gearRatio": 55
+        }
+      },
+      "previous": [
+        {
+          "session": "FP1",
+          "stints": [
+            {
+              "compound": "MEDIUM",
+              "laps": 5
+            }
+          ],
+          "settings": null,
+          "measured": [
+            {
+              "lap": 3,
+              "peakEngineC": null,
+              "peakPowerLossPct": 0,
+              "topKph": null,
+              "comparison": null,
+              "seconds": 96.08,
+              "end_wear_percent": 7.2
+            }
+          ]
+        },
+        {
+          "session": "FP2",
+          "stints": [
+            {
+              "compound": "MEDIUM",
+              "laps": 5
+            }
+          ],
+          "settings": {
+            "aero": 0,
+            "chassis": 0,
+            "engine": 8,
+            "cooling": 0,
+            "downforce": 50,
+            "gearRatio": 50
+          },
+          "measured": [
+            {
+              "lap": 4,
+              "peakEngineC": 114,
+              "peakPowerLossPct": 6,
+              "topKph": 291,
+              "comparison": {
+                "startM": 200,
+                "endM": 800,
+                "deltaMs": 230
+              },
+              "seconds": 95.123,
+              "end_wear_percent": null
+            }
+          ]
+        }
+      ],
+      "experiments": {
+        "baseline": [
+          {
+            "compound": "MEDIUM",
+            "laps": 5
+          }
+        ],
+        "compare": [
+          {
+            "compound": "MEDIUM",
+            "laps": 2
+          },
+          {
+            "compound": "SOFT",
+            "laps": 3
+          }
+        ],
+        "endurance": [
+          {
+            "compound": "HARD",
+            "laps": 5
+          }
+        ],
+        "degradation": [
+          {
+            "compound": "SOFT",
+            "laps": 5
+          }
+        ],
+        "pace": [
+          {
+            "compound": "SOFT",
+            "laps": 3
+          }
+        ]
+      }
+    },
+    "instructions_digest": "sha256:9e14b7eb15811894b969db8b1bc049857acbc336fddb069afa76a9b6e86a82b6",
+    "format_digest": "sha256:040bf3fe8e6da51c61596ad655128896716fcc8517ff3246d6ae487c955796d3"
+  }
+]

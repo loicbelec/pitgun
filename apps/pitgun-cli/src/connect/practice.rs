@@ -280,10 +280,42 @@ mod tests {
                 end_tick: 0,
             },
             payload_schema: practice_artifact("experiment.racing.practice-context", INPUT).unwrap(),
-            source_records: vec![pitgun_contract::Digest::from_bytes(b"FP1")],
+            source_records: payload["previous"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|prior| {
+                    pitgun_contract::Digest::from_bytes(
+                        prior["session"].as_str().unwrap().as_bytes(),
+                    )
+                })
+                .collect(),
         };
         serde_json::value::to_raw_value(&SimulationObservationV1::new(meta, payload).unwrap())
             .unwrap()
+    }
+
+    #[test]
+    fn practice_examples_preserve_measurements_and_choices() {
+        let cases: Vec<Value> =
+            serde_json::from_str(include_str!("practice.examples.json")).unwrap();
+        assert_eq!(cases.len(), 3);
+        for case in cases {
+            let p = project(&sample(case["payload"].clone())).unwrap();
+            let context: Value = serde_json::from_str(&p.context).unwrap();
+            assert_eq!(context, case["context"]);
+            assert_eq!(p.prompt_version, case["version"]);
+            assert_eq!(
+                pitgun_contract::Digest::from_bytes(p.instructions.as_bytes()).to_string(),
+                case["instructions_digest"]
+            );
+            assert_eq!(
+                pitgun_contract::canonical_json_digest(&p.format)
+                    .unwrap()
+                    .to_string(),
+                case["format_digest"]
+            );
+        }
     }
 
     #[test]

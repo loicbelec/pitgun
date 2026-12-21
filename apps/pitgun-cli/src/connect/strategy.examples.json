@@ -1,0 +1,220 @@
+[
+  {
+    "payload": {
+      "version": "pitgun.racing-engineer/v2",
+      "observation_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "decision_sequence": 1,
+      "observed_at_us": 3600000000,
+      "race": {
+        "completed_laps": 36,
+        "total_laps": 53
+      },
+      "player": {
+        "last_lap_time_ms": 93125,
+        "fuel_mass_kg": 29.5,
+        "tire_wear_fraction": 0.25,
+        "tire_temperature_c": 91,
+        "engine_temperature_c": 102,
+        "completed_lap_tire_id": "soft",
+        "planned_next_lap_tire_id": "medium"
+      },
+      "plan": {
+        "remaining_pit_laps": [
+          38
+        ],
+        "pit_replaces_remaining_plan": true,
+        "remaining_stints": [
+          {
+            "from_lap": 37,
+            "through_lap": 38,
+            "tire_id": "medium"
+          },
+          {
+            "from_lap": 39,
+            "through_lap": 53,
+            "tire_id": "hard"
+          }
+        ]
+      },
+      "allowed": {
+        "can_pit": true,
+        "tire_ids": [
+          "medium",
+          "hard"
+        ]
+      },
+      "rival_stops": [
+        {
+          "competitor_id": "synthetic-rival",
+          "lap": 35,
+          "occurred_at_us": 3500000000,
+          "absolute_pre_stop_crossing_gap_us": 500000
+        }
+      ]
+    },
+    "version": "pitgun.racing-provider-context/v2",
+    "context": {
+      "version": "pitgun.racing-provider-context/v2",
+      "race": {
+        "completed_laps": 36,
+        "total_laps": 53
+      },
+      "player": {
+        "last_lap_time_ms": 93125,
+        "fuel_mass_kg": 29.5,
+        "tire_wear_fraction": 0.25,
+        "tire_temperature_c": 91,
+        "engine_temperature_c": 102,
+        "completed_lap_tire_id": "soft",
+        "planned_next_lap_tire_id": "medium"
+      },
+      "plan": {
+        "remaining_pit_laps": [
+          38
+        ],
+        "pit_replaces_remaining_plan": true,
+        "remaining_stints": [
+          {
+            "from_lap": 37,
+            "through_lap": 38,
+            "tire_id": "medium"
+          },
+          {
+            "from_lap": 39,
+            "through_lap": 53,
+            "tire_id": "hard"
+          }
+        ]
+      },
+      "allowed": {
+        "can_pit": true,
+        "tire_ids": [
+          "medium",
+          "hard"
+        ]
+      },
+      "rival_stops": [
+        {
+          "lap": 35,
+          "occurred_at_us": 3500000000,
+          "absolute_pre_stop_crossing_gap_us": 500000
+        }
+      ],
+      "unavailable": [
+        "measured pace history",
+        "current rival gaps",
+        "predicted strategy gains",
+        "calibrated tyre life",
+        "configured pit loss"
+      ]
+    },
+    "instructions_digest": "sha256:f60277b82032a43193fd3f57b200ce4fb2a966160acc726a3c74067b8985bd94",
+    "format_digest": "sha256:5db27af8829d1a13ef19b1115cb9ffc05e9e29ab7cf37844b8580cc6f915f4f8"
+  },
+  {
+    "payload": {
+      "version": "pitgun.racing-engineer/v2",
+      "observation_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "decision_sequence": 1,
+      "observed_at_us": 3600000000,
+      "race": {
+        "completed_laps": 36,
+        "total_laps": 53
+      },
+      "player": {
+        "last_lap_time_ms": 93125,
+        "fuel_mass_kg": 29.5,
+        "tire_wear_fraction": 0.25,
+        "tire_temperature_c": 91,
+        "engine_temperature_c": 102,
+        "completed_lap_tire_id": "soft",
+        "planned_next_lap_tire_id": "medium"
+      },
+      "plan": {
+        "remaining_pit_laps": [
+          38
+        ],
+        "pit_replaces_remaining_plan": true,
+        "remaining_stints": [
+          {
+            "from_lap": 37,
+            "through_lap": 38,
+            "tire_id": "medium"
+          },
+          {
+            "from_lap": 39,
+            "through_lap": 53,
+            "tire_id": "hard"
+          }
+        ]
+      },
+      "allowed": {
+        "can_pit": false,
+        "tire_ids": []
+      },
+      "rival_stops": [
+        {
+          "competitor_id": "synthetic-rival",
+          "lap": 35,
+          "occurred_at_us": 3500000000,
+          "absolute_pre_stop_crossing_gap_us": 500000
+        }
+      ]
+    },
+    "version": "pitgun.racing-provider-context/v2",
+    "context": {
+      "version": "pitgun.racing-provider-context/v2",
+      "race": {
+        "completed_laps": 36,
+        "total_laps": 53
+      },
+      "player": {
+        "last_lap_time_ms": 93125,
+        "fuel_mass_kg": 29.5,
+        "tire_wear_fraction": 0.25,
+        "tire_temperature_c": 91,
+        "engine_temperature_c": 102,
+        "completed_lap_tire_id": "soft",
+        "planned_next_lap_tire_id": "medium"
+      },
+      "plan": {
+        "remaining_pit_laps": [
+          38
+        ],
+        "pit_replaces_remaining_plan": true,
+        "remaining_stints": [
+          {
+            "from_lap": 37,
+            "through_lap": 38,
+            "tire_id": "medium"
+          },
+          {
+            "from_lap": 39,
+            "through_lap": 53,
+            "tire_id": "hard"
+          }
+        ]
+      },
+      "allowed": {
+        "can_pit": false,
+        "tire_ids": []
+      },
+      "rival_stops": [
+        {
+          "lap": 35,
+          "occurred_at_us": 3500000000,
+          "absolute_pre_stop_crossing_gap_us": 500000
+        }
+      ],
+      "unavailable": [
+        "measured pace history",
+        "current rival gaps",
+        "predicted strategy gains",
+        "calibrated tyre life",
+        "configured pit loss"
+      ]
+    },
+    "instructions_digest": "sha256:f60277b82032a43193fd3f57b200ce4fb2a966160acc726a3c74067b8985bd94",
+    "format_digest": "sha256:4fba336a0009b53346bf9709cf49ce6ad3fef2a621b557805ea2ff270fb175d1"
+  }
+]

@@ -46,13 +46,14 @@ the model sees.
 
 ## What the model sees
 
-Open the [five synthetic examples](src/connect/analyst/session.examples.json).
-Each example pairs a Racing observation payload with the JSON context and
-instructions that Connect prepares for inference. You can reproduce this
-check from the repository root without Ollama, credentials or a running game.
+Start with the [five live and final advice examples](src/connect/analyst/session.examples.json).
+Each example pairs a synthetic observation payload with the JSON context and
+instructions that Connect prepares for inference. The practice and strategy
+examples below cover five more cases. Run all the adapter checks from the
+repository root without Ollama, credentials or a running game.
 
 ```sh
-cargo test --locked -p pitgun-cli --bin pitgun connect::analyst::tests::published_examples_match_the_model_input
+cargo test --locked -p pitgun-cli --bin pitgun connect::
 ```
 
 In the first example, lap 2 takes 23,226 milliseconds. The model sees
@@ -72,6 +73,29 @@ mission grants permission to change a setup or request a stop. The
 [Racing adapter](src/connect/analyst.rs) handles these units and limits.
 The generic participant transports the observation and enforces the assigned
 mission. Keep domain-specific fields in the adapter when adding a new domain.
+
+### How practice differs from a race decision
+
+The [practice examples](src/connect/practice.examples.json) start with FP1
+and no previous runs. FP2 and FP3 add earlier evidence. The host supplies
+the legal setups. The model sees only changed values under each adjustment
+ID. An empty `keep` preserves the setup. The `current` tyre choice preserves
+the draft. Bonuses are fixed. The participant cannot apply a setup or
+start a session. The player reviews the draft.
+
+In the [strategy examples](src/connect/strategy.examples.json), lap 36
+ended on soft tyres. Medium is planned for laps 37–38 and hard for laps
+39–53. The historical rival stop is visible without a driver ID. With
+permission to pit, the strategist may propose an earlier stop on an
+offered tyre. This replaces the remaining stops. In the second case only
+`keep_plan` with a null tyre is legal. The host checks proposals against
+the actual decision window.
+
+Each of these files includes the input, expected model context, version
+and digests of the instructions and output schema. The tests reconstruct
+the projections using the [practice](src/connect/practice.rs) and
+[strategy](src/connect/racing.rs) adapters. These checks measure agreement
+on the request. Evaluating a model's choices requires a separate benchmark.
 
 ## Connection modes
 
