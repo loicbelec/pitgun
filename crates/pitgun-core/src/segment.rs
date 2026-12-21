@@ -1,6 +1,6 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
-use crate::{EventBatch, Processor, SegmentAggregateRecord, SegmentTargetMetrics};
+use crate::{EventBatch, OnlineStats, Processor, SegmentAggregateRecord, SegmentTargetMetrics};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum SegmentMetric {
@@ -32,71 +32,60 @@ pub struct SegmentTarget {
     pub metrics: Vec<SegmentMetric>,
 }
 
-#[derive(Default, Clone, Debug)]
-struct RunningStats {
-    count: u64,
-    mean: f64,
-    m2: f64,
-    min: Option<f64>,
-    max: Option<f64>,
-    sum: f64,
+struct Segment {
+    key: f64,
+    start: u64,
+    end: u64,
 }
 
-impl RunningStats {
-    fn update(&mut self, value: f64) {
-        let count = self.count + 1;
-        let delta = value - self.mean;
-        self.mean += delta / count as f64;
-        let delta2 = value - self.mean;
-        self.m2 += delta * delta2;
-        self.count = count;
-        self.sum += value;
-        self.min = Some(self.min.map_or(value, |v| v.min(value)));
-        self.max = Some(self.max.map_or(value, |v| v.max(value)));
+impl Segment {
+    fn touch(&mut self, ts: u64) {
+        self.start = self.start.min(ts);
+        self.end = self.end.max(ts);
     }
+}
 
-    fn stddev_population(&self) -> Option<f64> {
-        if self.count == 0 {
-            None
-        } else {
-            Some((self.m2 / self.count as f64).sqrt())
+struct Channel {
+    metrics: Vec<SegmentMetric>,
+    stats: OnlineStats,
+    warned_invalid: bool,
+}
+
+impl Channel {
+    fn report(&self, name: &str) -> SegmentTargetMetrics {
+        let mut out = SegmentTargetMetrics {
+            channel: name.into(),
+            ..Default::default()
+        };
+        for metric in &self.metrics {
+            match metric {
+                SegmentMetric::Count => out.count = Some(self.stats.count()),
+                SegmentMetric::Min => out.min = self.stats.min(),
+                SegmentMetric::Max => out.max = self.stats.max(),
+                SegmentMetric::Sum => out.sum = Some(self.stats.sum()),
+                SegmentMetric::Mean => out.mean = self.stats.mean(),
+                SegmentMetric::Stddev => out.stddev = self.stats.population_stddev(),
+            }
         }
+        out
     }
 }
 
-#[derive(Default, Clone, Debug)]
-struct SegmentState {
-    key_value: f64,
-    start_ts: Option<u64>,
-    end_ts: Option<u64>,
-    per_channel: HashMap<String, RunningStats>,
-}
-
-impl SegmentState {
-    fn new(key_value: f64, ts_ns: u64) -> Self {
-        Self {
-            key_value,
-            start_ts: Some(ts_ns),
-            end_ts: Some(ts_ns),
-            per_channel: HashMap::new(),
-        }
-    }
-
-    fn touch_ts(&mut self, ts_ns: u64) {
-        self.start_ts = Some(self.start_ts.map_or(ts_ns, |v| v.min(ts_ns)));
-        self.end_ts = Some(self.end_ts.map_or(ts_ns, |v| v.max(ts_ns)));
-    }
-}
-
+/// Group consecutive events by a finite key, across any number of batches.
+///
+/// The most recent key applies until the next change. Non-key events contribute
+/// to the timestamp range even when their channel or value is excluded.
+/// Output follows configuration order. Repeated targets retain their slots
+/// and use the last metric selection for that channel.
 pub struct SegmentAggregateProcessor {
     segment_key: String,
-    targets: Vec<SegmentTarget>,
-    target_lookup: HashMap<String, HashSet<SegmentMetric>>,
+    order: Vec<String>,
+    channels: HashMap<String, Channel>,
     emit_on_change: bool,
     emit_last_segment_on_eof: bool,
-    current: Option<SegmentState>,
+    current: Option<Segment>,
     warned_missing_key: bool,
-    warned_non_numeric: HashSet<String>,
+    warned_invalid_key: bool,
 }
 
 impl SegmentAggregateProcessor {
@@ -106,163 +95,108 @@ impl SegmentAggregateProcessor {
         emit_on_change: bool,
         emit_last_segment_on_eof: bool,
     ) -> Self {
-        let mut lookup = HashMap::new();
-        for t in &targets {
-            lookup.insert(t.channel.clone(), t.metrics.iter().copied().collect());
+        let mut channels = HashMap::with_capacity(targets.len());
+        let mut order = Vec::with_capacity(targets.len());
+        for target in targets {
+            order.push(target.channel.clone());
+            channels.insert(
+                target.channel,
+                Channel {
+                    metrics: target.metrics,
+                    stats: OnlineStats::default(),
+                    warned_invalid: false,
+                },
+            );
         }
         Self {
             segment_key,
-            targets,
-            target_lookup: lookup,
+            order,
+            channels,
             emit_on_change,
             emit_last_segment_on_eof,
             current: None,
             warned_missing_key: false,
-            warned_non_numeric: HashSet::new(),
+            warned_invalid_key: false,
         }
     }
 
-    fn start_new_segment(&mut self, value: f64, ts: u64, batch: &mut EventBatch) {
-        if self.emit_on_change {
-            self.flush_current(batch);
-        } else {
-            self.current.take();
+    fn finish_segment(&mut self, output: &mut Vec<SegmentAggregateRecord>, emit: bool) {
+        let Some(segment) = self.current.take() else {
+            return;
+        };
+        if emit {
+            output.push(SegmentAggregateRecord {
+                segment_key_channel: self.segment_key.clone(),
+                segment_value: segment.key,
+                start_ts_ns: Some(segment.start),
+                end_ts_ns: Some(segment.end),
+                targets: self
+                    .order
+                    .iter()
+                    .map(|name| self.channels[name].report(name))
+                    .collect(),
+            });
         }
-        self.current = Some(SegmentState::new(value, ts));
+        for channel in self.channels.values_mut() {
+            channel.stats = OnlineStats::default();
+        }
     }
 
-    fn handle_segment_key(&mut self, value: f64, ts: u64, batch: &mut EventBatch) {
-        if !value.is_finite() {
-            if self
-                .warned_non_numeric
-                .insert(format!("segment_key:{}", self.segment_key))
-            {
+    fn handle_key(&mut self, key: f64, ts: u64, output: &mut Vec<SegmentAggregateRecord>) {
+        if !key.is_finite() {
+            if !self.warned_invalid_key {
                 eprintln!(
-                    "pitgun-core: segment_aggregate skipping non-numeric segment key '{:.3}'",
-                    value
+                    "pitgun-core: segment_aggregate skipping non-numeric segment key '{key:.3}'"
                 );
+                self.warned_invalid_key = true;
             }
             return;
         }
-
-        #[allow(clippy::collapsible_if)]
-        if let Some(state) = &self.current {
-            if value != state.key_value {
-                self.start_new_segment(value, ts, batch);
+        if let Some(segment) = &mut self.current {
+            if segment.key == key {
+                segment.touch(ts);
                 return;
             }
+            self.finish_segment(output, self.emit_on_change);
         }
-
-        match self.current.as_mut() {
-            Some(state) => state.touch_ts(ts),
-            None => self.current = Some(SegmentState::new(value, ts)),
-        }
+        self.current = Some(Segment {
+            key,
+            start: ts,
+            end: ts,
+        });
     }
 
-    fn handle_value(&mut self, channel: &str, value: f64, ts: u64) {
-        let Some(state) = self.current.as_mut() else {
+    fn handle_value(&mut self, name: &str, value: f64, ts: u64) {
+        let Some(segment) = &mut self.current else {
             if !self.warned_missing_key {
                 eprintln!(
-                    "pitgun-core: segment_aggregate received data for '{}' before any segment key; dropping until first key",
-                    channel
+                    "pitgun-core: segment_aggregate received data for '{name}' before any segment key; dropping until first key"
                 );
                 self.warned_missing_key = true;
             }
             return;
         };
-
-        state.touch_ts(ts);
-
-        let Some(_metrics) = self.target_lookup.get(channel) else {
-            return;
-        };
-
-        if !value.is_finite() {
-            if self.warned_non_numeric.insert(channel.to_string()) {
-                eprintln!(
-                    "pitgun-core: segment_aggregate skipping non-numeric value on '{}'",
-                    channel
-                );
+        segment.touch(ts);
+        if let Some(channel) = self.channels.get_mut(name) {
+            if !channel.stats.push(value) && !channel.warned_invalid {
+                eprintln!("pitgun-core: segment_aggregate skipping unusable value on '{name}'");
+                channel.warned_invalid = true;
             }
-            return;
         }
-
-        let stats = state.per_channel.entry(channel.to_string()).or_default();
-        stats.update(value);
-    }
-
-    fn flush_current(&mut self, batch: &mut EventBatch) {
-        let Some(state) = self.current.take() else {
-            return;
-        };
-
-        let mut targets_out = Vec::new();
-        for target in &self.targets {
-            let requested = self
-                .target_lookup
-                .get(&target.channel)
-                .cloned()
-                .unwrap_or_default();
-            let stats = state
-                .per_channel
-                .get(&target.channel)
-                .cloned()
-                .unwrap_or_default();
-            let mut out = SegmentTargetMetrics {
-                channel: target.channel.clone(),
-                ..Default::default()
-            };
-            if requested.contains(&SegmentMetric::Count) {
-                out.count = Some(stats.count);
-            }
-            if requested.contains(&SegmentMetric::Min) {
-                out.min = stats.min;
-            }
-            if requested.contains(&SegmentMetric::Max) {
-                out.max = stats.max;
-            }
-            if requested.contains(&SegmentMetric::Sum) {
-                out.sum = Some(stats.sum);
-            }
-            if requested.contains(&SegmentMetric::Mean) {
-                out.mean = (stats.count > 0).then_some(stats.mean);
-            }
-            if requested.contains(&SegmentMetric::Stddev) {
-                out.stddev = stats.stddev_population();
-            }
-            targets_out.push(out);
-        }
-
-        batch.aggregates.push(SegmentAggregateRecord {
-            segment_key_channel: self.segment_key.clone(),
-            segment_value: state.key_value,
-            start_ts_ns: state.start_ts,
-            end_ts_ns: state.end_ts,
-            targets: targets_out,
-        });
     }
 }
 
 impl Processor for SegmentAggregateProcessor {
     fn process(&mut self, batch: &mut EventBatch) {
-        if batch.events.is_empty() && !batch.end_of_stream {
-            return;
-        }
-
-        for idx in 0..batch.events.len() {
-            let (channel, ts_ns, value) = {
-                let event = &batch.events[idx];
-                (event.channel.clone(), event.ts_ns, event.value)
-            };
-            if channel == self.segment_key {
-                self.handle_segment_key(value, ts_ns, batch);
+        for event in &batch.events {
+            if event.channel == self.segment_key {
+                self.handle_key(event.value, event.ts_ns, &mut batch.aggregates);
             } else {
-                self.handle_value(&channel, value, ts_ns);
+                self.handle_value(&event.channel, event.value, event.ts_ns);
             }
         }
-
         if batch.end_of_stream && self.emit_last_segment_on_eof {
-            self.flush_current(batch);
+            self.finish_segment(&mut batch.aggregates, true);
         }
     }
 }

@@ -7,6 +7,7 @@ use pitgun_core::{
     Event, EventBatch, Processor, SegmentAggregateProcessor, SegmentMetric, SegmentTarget,
     TelemetryAggregateConfig, TelemetryAggregateKind, aggregate_telemetry_parameter,
 };
+use pitgun_core::{OnlineStats, usable_parameter_values};
 
 const WINDOWS: usize = 53;
 const WIDTH: usize = 704;
@@ -82,6 +83,14 @@ fn statistics(c: &mut Criterion) {
             let reference = aggregate_telemetry_parameter(window, config).unwrap();
             assert_eq!(record.targets[0].max, Some(reference.value));
             assert_eq!(record.targets[0].count, Some(reference.sample_count));
+            let mut summary = OnlineStats::default();
+            summary.extend(usable_parameter_values(window, config.parameter_id));
+            assert_eq!(record.targets[0].mean, summary.mean());
+            assert_eq!(record.targets[0].stddev, summary.population_stddev());
+            assert_eq!(record.targets[0].min, summary.min());
+            assert_eq!(record.targets[0].sum, Some(summary.sum()));
+            assert_eq!(summary.max(), Some(reference.value));
+            assert_eq!(summary.count(), reference.sample_count);
         }
         c.bench_function(&format!("events-{count}-targets"), |b| {
             b.iter(|| {
@@ -95,6 +104,15 @@ fn statistics(c: &mut Criterion) {
         b.iter(|| {
             for window in black_box(&frames).chunks_exact(WIDTH) {
                 black_box(aggregate_telemetry_parameter(window, config).unwrap());
+            }
+        })
+    });
+    c.bench_function("typed-online-six", |b| {
+        b.iter(|| {
+            for window in black_box(&frames).chunks_exact(WIDTH) {
+                let mut stats = OnlineStats::default();
+                stats.extend(usable_parameter_values(window, config.parameter_id));
+                black_box((stats, stats.population_stddev()));
             }
         })
     });

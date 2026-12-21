@@ -5,6 +5,7 @@ use pitgun_core::{
     TelemetryAggregateConfig, TelemetryAggregateError, TelemetryAggregateKind,
     aggregate_telemetry_parameter,
 };
+use pitgun_core::{OnlineStats, usable_parameter_values};
 use serde_json::{Value, json};
 
 fn event(channel: &str, ts_ns: u64, value: f64) -> Event {
@@ -142,9 +143,62 @@ fn typed_v1_preserves_conversion_quality_and_empty_input_rules() {
         kind: TelemetryAggregateKind::Maximum,
     };
     let result = aggregate_telemetry_parameter([&frame], config).unwrap();
+    let mut stats = OnlineStats::default();
+    stats.extend(usable_parameter_values([&frame], config.parameter_id));
+    assert_eq!(stats.count(), result.sample_count);
+    assert_eq!(stats.max(), Some(result.value));
+    assert_eq!(stats.sum(), -6.5);
     assert_eq!((result.sample_count, result.value), (3, 2.5));
     assert_eq!(
         aggregate_telemetry_parameter([], config),
         Err(TelemetryAggregateError::NoUsableSamples(7))
     );
+}
+
+#[test]
+fn pause_and_resume_preserve_all_six_statistics_at_every_sample() {
+    // The large offset exposes cancellation in a naive E[x^2] - E[x]^2 implementation.
+    let readings = [
+        1e12 + 2.,
+        f64::NAN,
+        1e12 + 4.,
+        1e12 + 4.,
+        1e12 + 4.,
+        f64::INFINITY,
+        1e12 + 5.,
+        1e12 + 5.,
+        1e12 + 7.,
+        1e12 + 9.,
+    ];
+    let mut full = OnlineStats::default();
+    full.extend(readings);
+    assert_eq!(full.count(), 8);
+    assert_eq!(full.mean(), Some(1e12 + 5.));
+    assert_eq!(full.sum(), 8e12 + 40.);
+    assert_eq!(full.min(), Some(1e12 + 2.));
+    assert_eq!(full.max(), Some(1e12 + 9.));
+    assert!((full.population_stddev().unwrap() - 2.).abs() < 0.0001);
+    for split in 0..=readings.len() {
+        let mut first = OnlineStats::default();
+        first.extend(readings[..split].iter().copied());
+        let mut resumed = first;
+        resumed.extend(readings[split..].iter().copied());
+        assert_eq!(resumed, full);
+    }
+}
+
+#[test]
+fn empty_stream_and_measured_zero_are_distinct() {
+    let mut stats = OnlineStats::default();
+    stats.extend([f64::NAN, f64::NEG_INFINITY, f64::INFINITY]);
+    assert_eq!(stats.count(), 0);
+    assert_eq!(stats.sum(), 0.);
+    assert_eq!(stats.max(), None);
+    assert_eq!(stats.min(), None);
+    assert_eq!(stats.mean(), None);
+    assert_eq!(stats.population_stddev(), None);
+    assert!(stats.push(0.));
+    assert_eq!(stats.count(), 1);
+    assert_eq!(stats.mean(), Some(0.));
+    assert_eq!(stats.population_stddev(), Some(0.));
 }
