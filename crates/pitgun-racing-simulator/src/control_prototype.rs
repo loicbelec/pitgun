@@ -6,7 +6,9 @@
 
 mod context;
 mod decision;
-pub use decision::{StrategyBrief, StrategyOption};
+pub use decision::{
+    StrategyBrief, StrategyOption, provider::StrategyProjection, strategy_brief_identity,
+};
 mod observation;
 mod relevance;
 use context::ContextHistory;

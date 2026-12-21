@@ -118,6 +118,47 @@ pub fn read_experimental_controlled_racing_consultation_json(
     })
 }
 
+/// Local-only view of the pending window. The host must keep the digest with
+/// the answer. A second read checks freshness without moving the simulation.
+fn strategy_window(
+    handle: u32,
+    answer: Option<(String, String)>,
+) -> Result<serde_json::Value, String> {
+    SESSIONS.with(|sessions| {
+        let sessions=sessions.borrow();
+        let session=sessions.get(&handle).ok_or("unknown control handle")?;
+        if session.signed_service.is_some() {return Err("Strategy pilot requires an unsigned session".into());}
+        let Some(observation)=session.engine.local_strategy_window()? else {
+            return if answer.is_none(){Ok(serde_json::Value::Null)}else{Err("Closed strategy window".into())};
+        };
+        let digest=observation.digest().map_err(|e|e.to_string())?;
+        let projection=crate::control_prototype::StrategyProjection::new(&observation)?;
+        if let Some((expected,raw))=answer {
+            if digest.to_string()!=expected {return Err("Stale strategy response".into());}
+            let (output,action)=projection.resolve(&raw)?;
+            return Ok(serde_json::json!({"output":output,"action":action,"observation_digest":digest}));
+        }
+        Ok(serde_json::json!({"observation":observation,"observation_digest":digest,"projection":projection}))
+    })
+}
+
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn read_experimental_controlled_racing_strategy_json(handle: u32) -> String {
+    strategy_window(handle, None).map_or_else(|e| json_error(&e), |v| v.to_string())
+}
+
+/// Resolves keys only. Submission, deadlines, idempotency and replay remain
+/// the responsibility of the existing native proposal path.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn resolve_experimental_controlled_racing_strategy_json(
+    handle: u32,
+    expected: String,
+    raw: String,
+) -> String {
+    strategy_window(handle, Some((expected, raw)))
+        .map_or_else(|e| json_error(&e), |v| v.to_string())
+}
+
 /// Serialize the borrowed native batch directly. A serde_json::Value would
 /// materialize every telemetry scalar again before encoding the same JSON.
 #[derive(Serialize)]

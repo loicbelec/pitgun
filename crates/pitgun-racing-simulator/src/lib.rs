@@ -40,7 +40,9 @@ pub use controlled_stream::{
     read_experimental_controlled_racing_consultation_json,
     read_experimental_controlled_racing_context_json,
     read_experimental_controlled_racing_observation_json,
+    read_experimental_controlled_racing_strategy_json,
     release_experimental_controlled_racing_session_json,
+    resolve_experimental_controlled_racing_strategy_json,
     start_experimental_controlled_racing_session_json,
 };
 

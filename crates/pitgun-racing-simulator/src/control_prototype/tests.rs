@@ -1745,6 +1745,14 @@ fn strategy_brief_merges_three_reasons_and_keeps_the_second_review_after_service
                 .digest()
                 .unwrap()
         );
+        let projection = StrategyProjection::new(&view).unwrap();
+        if lap < 2 {
+            assert!(
+                projection
+                    .resolve(r#"{"choice":"keep_plan","evidence":"rival_stops"}"#)
+                    .is_err()
+            );
+        }
         let data = json!(view.payload());
         assert_eq!(data["completed_laps"], lap);
         assert_eq!(data["options"][0]["action"]["kind"], "keep_plan");
@@ -1777,7 +1785,10 @@ fn strategy_brief_merges_three_reasons_and_keeps_the_second_review_after_service
                 assert!(!data.to_string().contains(forbidden));
             }
             let mut p = advance_proposal(&o, 4);
-            p.action = view.payload().options[1].action.clone();
+            p.action = projection
+                .resolve(r#"{"choice":"advance_4_to_3","evidence":"rival_stops"}"#)
+                .unwrap()
+                .1;
             session.propose(p).unwrap();
             continue;
         }

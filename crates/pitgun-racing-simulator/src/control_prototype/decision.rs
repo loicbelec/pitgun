@@ -5,7 +5,8 @@ use super::*;
 use pitgun_contract::{ArtifactIdentity, ExecutionId, SimulationObservationV1};
 use std::sync::OnceLock;
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct StrategyBrief {
     completed_laps: u16,
     total_laps: u16,
@@ -19,7 +20,8 @@ pub struct StrategyBrief {
     pub options: Vec<StrategyOption>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct CurrentSet {
     tire_id: String,
     laps_completed: u16,
@@ -33,14 +35,16 @@ struct CurrentSet {
     last_lap_phase: ControllerStatePhase,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Sample {
     lap: u16,
     time_ms: u64,
     wear_bp: u16,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Trend {
     from_lap: u16,
     through_lap: u16,
@@ -49,13 +53,15 @@ struct Trend {
     every_lap_slower: bool,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct HistoricalStop {
     lap: u16,
     abs_pre_stop_crossing_gap_ms: u64,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct StrategyOption {
     pub action: Action,
     remaining_stops: Vec<u16>,
@@ -63,11 +69,14 @@ pub struct StrategyOption {
     next_set: Option<NextSet>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct NextSet {
     tire_id: String,
     laps: u16,
 }
+
+pub mod provider;
 
 fn samples(rows: &[ControllerLapFact], last_stop: u16) -> Vec<Sample> {
     // Skip start, service and first lap on a fresh set. Also stop on an
@@ -117,34 +126,55 @@ fn options(
     plan: &[DeclaredRemainingStint],
     advance: bool,
 ) -> Vec<StrategyOption> {
-    let stops = &o.remaining_planned_pit_laps;
-    let service = o.completed_laps + 1;
+    menu(
+        o.completed_laps,
+        o.total_laps,
+        &o.remaining_planned_pit_laps,
+        plan,
+        advance,
+        if o.can_pit_next_lap {
+            &o.allowed_tire_ids
+        } else {
+            &[]
+        },
+    )
+}
+
+fn menu(
+    completed: u16,
+    total: u16,
+    stops: &[u16],
+    plan: &[DeclaredRemainingStint],
+    advance: bool,
+    tires: &[String],
+) -> Vec<StrategyOption> {
+    let service = completed + 1;
     let choice = |action, stops: Vec<u16>, tire: Option<&String>| {
-        let end = stops.first().copied().unwrap_or(o.total_laps);
+        let end = stops.first().copied().unwrap_or(total);
         StrategyOption {
             action,
-            more_laps_on_current_set: end - o.completed_laps,
+            more_laps_on_current_set: end - completed,
             next_set: tire.map(|id| NextSet {
                 tire_id: id.clone(),
-                laps: stops.get(1).copied().unwrap_or(o.total_laps) - end,
+                laps: stops.get(1).copied().unwrap_or(total) - end,
             }),
             remaining_stops: stops,
         }
     };
     let mut out = vec![choice(
         Action::KeepPlan,
-        stops.clone(),
+        stops.to_vec(),
         plan.get(1).map(|s| &s.tire_id),
     )];
-    if !o.can_pit_next_lap {
+    if tires.is_empty() {
         return out;
     }
     if advance
         && let (Some(&target), Some(next)) = (stops.first(), plan.get(1))
         && target > service
-        && o.allowed_tire_ids.contains(&next.tire_id)
+        && tires.contains(&next.tire_id)
     {
-        let mut moved = stops.clone();
+        let mut moved = stops.to_vec();
         moved[0] = service;
         out.push(choice(
             Action::AdvanceNextStop {
@@ -154,7 +184,7 @@ fn options(
             Some(&next.tire_id),
         ));
     }
-    for id in &o.allowed_tire_ids {
+    for id in tires {
         out.push(choice(
             Action::PitNextLap {
                 tire_id: id.clone(),
@@ -166,7 +196,7 @@ fn options(
     out
 }
 
-fn identity() -> ArtifactIdentity {
+pub fn strategy_brief_identity() -> ArtifactIdentity {
     static SCHEMA: OnceLock<ArtifactIdentity> = OnceLock::new();
     SCHEMA
         .get_or_init(|| {
@@ -184,6 +214,17 @@ fn identity() -> ArtifactIdentity {
 }
 
 impl LocalControlledRacingSession {
+    pub(crate) fn local_strategy_window(
+        &self,
+    ) -> Result<Option<SimulationObservationV1<StrategyBrief>>, String> {
+        self.pending_strategy_observation(
+            self.config
+                .execution_id
+                .parse()
+                .map_err(|_| "Expected a local execution UUID")?,
+        )
+    }
+
     /// Local pilot only. No implicit model request, clock advance or new grant.
     pub fn pending_strategy_observation(
         &self,
@@ -242,7 +283,7 @@ impl LocalControlledRacingSession {
         }
         let mut metadata = source.metadata().clone();
         metadata.stream_id = "racing.player.strategy".parse().unwrap();
-        metadata.payload_schema = identity();
+        metadata.payload_schema = strategy_brief_identity();
         metadata
             .source_records
             .push(source.digest().map_err(|e| e.to_string())?);

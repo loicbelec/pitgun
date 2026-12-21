@@ -21,6 +21,8 @@ often an intervention actually improves the player's plan.
 Install the framework's Python development requirements before running the
 offline tests.
 
+The [Connect pilot](CONNECT.md) takes the enriched context into an unsigned WASM session and checks native decisions and replay.
+
 ## Two policies, one observation stream
 
 The [native filter](../../crates/pitgun-racing-simulator/src/control_prototype/relevance.rs)
