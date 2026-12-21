@@ -50,6 +50,15 @@ pub struct LocalControlConfig {
     /// Opt-in own-plan detail only. Omission preserves historical observations/digests.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub strategy_observation: Option<StrategyObservationPolicy>,
+    /// Native experiment only. Omission preserves existing run identities.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advance_next_stop: Option<AdvanceNextStopVersion>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AdvanceNextStopVersion {
+    #[serde(rename = "pitgun.racing-advance-next-stop/v1")]
+    V1,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -176,6 +185,11 @@ pub enum Action {
     /// remaining stint plan from the following lap through to the finish.
     PitNextLap {
         tire_id: String,
+    },
+    /// Move the named next stop to the open service lap, keeping all tires
+    /// and subsequent stops. The target is the original one-based pit lap.
+    AdvanceNextStop {
+        planned_pit_lap: u16,
     },
 }
 
@@ -304,6 +318,13 @@ impl LocalControlledRacingSession {
             return Err(
                 "planned reviews require service windows and no fixed decision laps".into(),
             );
+        }
+        if config.advance_next_stop.is_some()
+            && (config.strategy_observation.is_none()
+                || config.event_policy.as_ref().map(|p| p.schema_version)
+                    != Some(RivalPitPolicyVersion::V2))
+        {
+            return Err("advancing a stop requires plan detail and v2 service reviews".into());
         }
         let laps = request.input.race.laps;
         if config
@@ -769,6 +790,57 @@ impl LocalControlledRacingSession {
                         .resolve_service_boundary(None)?;
                 }
                 None
+            }
+            Action::AdvanceNextStop { planned_pit_lap } => {
+                if self.config.advance_next_stop.is_none() || !observation.can_pit_next_lap {
+                    return Err("advancing a stop is unavailable at this boundary".into());
+                }
+                let lap = observation
+                    .window
+                    .as_ref()
+                    .ok_or("expected service window")?
+                    .service_lap;
+                let target = *planned_pit_lap;
+                if observation.remaining_planned_pit_laps.first() != Some(&target)
+                    || target <= lap
+                    || target >= self.session.laps
+                {
+                    return Err("expected the next planned stop after the service lap".into());
+                }
+                let player = self
+                    .session
+                    .competitors
+                    .iter_mut()
+                    .find(|c| c.is_player)
+                    .ok_or("missing player")?;
+                if player.latest_lap.as_ref().map(|p| p.lap_index) != Some(lap) {
+                    return Err("service frontier mismatch".into());
+                }
+                let plan = &mut player.stint_plan;
+                let index = plan
+                    .pit_laps
+                    .iter()
+                    .position(|n| *n == target)
+                    .ok_or("missing planned stop")?;
+                let stop = player
+                    .request
+                    .pit_plan
+                    .stops
+                    .get_mut(index)
+                    .filter(|s| s.lap == target)
+                    .ok_or("inconsistent planned stop")?;
+                let tire_id = plan.tire_by_lap[usize::from(target)].clone();
+                if !self.tires.contains_key(&tire_id) {
+                    return Err("planned tire is not delegated".into());
+                }
+                // All checks precede the commit. The service lap itself still
+                // uses the old tire. The next set starts on lap + 1.
+                let applied = player.solver.advance_planned_service(target)?;
+                stop.lap = applied;
+                plan.pit_laps[index] = applied;
+                plan.tire_by_lap[usize::from(applied)..usize::from(target)].fill(tire_id);
+                self.session.player_pit_laps = plan.pit_laps.clone();
+                Some(applied)
             }
             Action::PitNextLap { tire_id } => {
                 if !observation.can_pit_next_lap {

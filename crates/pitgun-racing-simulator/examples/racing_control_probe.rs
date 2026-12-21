@@ -39,6 +39,7 @@ fn main() -> Result<(), String> {
         physics: None,
         planned_stop_reviews: None,
         strategy_observation: None,
+        advance_next_stop: None,
         execution_id: "native-local-control-probe".into(),
         runtime_digest,
         service_windows: None,

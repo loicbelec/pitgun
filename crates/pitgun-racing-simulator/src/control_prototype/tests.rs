@@ -19,6 +19,7 @@ fn config() -> LocalControlConfig {
         physics: None,
         planned_stop_reviews: None,
         strategy_observation: None,
+        advance_next_stop: None,
         execution_id: "local-control-fixture-1".into(),
         runtime_digest: Digest::from_bytes(b"test runtime, not a distributed attestation"),
         decision_laps: vec![1, 3, 4],
@@ -54,6 +55,10 @@ fn strategy_details_are_opt_in_and_legacy_observation_bytes_stay_unchanged() {
             .unwrap()
             .contains_key("strategy_observation")
     );
+    assert!(cfg.get("advance_next_stop").is_none());
+    let mut future = cfg.clone();
+    future["advance_next_stop"] = serde_json::json!("pitgun.racing-advance-next-stop/v2");
+    assert!(serde_json::from_value::<LocalControlConfig>(future).is_err());
     let mut unknown = cfg;
     unknown["strategy_observation"] = serde_json::json!({"schema_version":"unknown"});
     assert!(serde_json::from_value::<LocalControlConfig>(unknown).is_err());
@@ -1505,4 +1510,170 @@ fn early_keep_preserves_the_planned_review_only_on_v2_and_replays_both() {
     );
     cfg.planned_stop_reviews = None;
     assert!(LocalControlledRacingSession::start(r, &snapshot, timeline(), cfg).is_err());
+}
+
+fn advance_config() -> LocalControlConfig {
+    let mut cfg = planned_config();
+    let p = cfg.event_policy.as_mut().unwrap();
+    p.schema_version = RivalPitPolicyVersion::V2;
+    p.planned_stop_within_laps = 6;
+    cfg.strategy_observation = Some(StrategyObservationPolicy {
+        schema_version: StrategyObservationVersion::V1,
+    });
+    cfg.advance_next_stop = Some(AdvanceNextStopVersion::V1);
+    cfg.allowed_tire_ids.push("medium".into());
+    cfg
+}
+
+fn two_stop_request(first: u16) -> RunRaceRequest {
+    let mut r = event_request();
+    r.input.race.competitors[0].stint_strategy = Some(
+        serde_json::from_value(
+            serde_json::json!({"stints":[{"tire_id":"soft","laps":first},
+            {"tire_id":"medium","laps":6-first},{"tire_id":"hard","laps":1}],
+            "pit_laps":[first,6]}),
+        )
+        .unwrap(),
+    );
+    r
+}
+
+fn advance_proposal(o: &PlayerObservation, planned_pit_lap: u16) -> Proposal {
+    Proposal::for_observation(
+        o,
+        format!("advance-{}", o.completed_laps),
+        ProposalSource::Manual,
+        Action::AdvanceNextStop { planned_pit_lap },
+    )
+    .unwrap()
+}
+
+#[test]
+fn advancing_one_stop_preserves_the_next_review_and_matches_the_equivalent_fixed_plan() {
+    let snapshot = RacingCatalogSnapshot::embedded_model_v3_timeline().unwrap();
+    let cfg = advance_config();
+    let mut run = LocalControlledRacingSession::start(
+        two_stop_request(4),
+        &snapshot,
+        timeline(),
+        cfg.clone(),
+    )
+    .unwrap();
+    let o = observe(&mut run);
+    assert_eq!(o.completed_laps, 2);
+    assert_eq!(o.remaining_planned_pit_laps, [4, 6]);
+    let prefix = run.session.competitors[0].latest_lap.clone();
+    let p = advance_proposal(&o, 4);
+    assert_eq!(
+        serde_json::to_value(&p.action).unwrap(),
+        serde_json::json!({"kind":"advance_next_stop","planned_pit_lap":4})
+    );
+    let receipt = run.propose(p.clone()).unwrap();
+    assert_eq!(receipt.pit_after_lap, Some(3));
+    assert_eq!(run.propose(p).unwrap(), receipt);
+    assert_eq!(run.session.competitors[0].latest_lap, prefix);
+    let second = observe(&mut run);
+    assert_eq!(second.completed_laps, 4);
+    assert_eq!(second.planned_review.as_ref().unwrap().planned_pit_lap, 6);
+    assert_eq!(second.remaining_planned_pit_laps, [6]);
+    let detail = second.strategy.unwrap();
+    assert_eq!(detail.completed_lap_tire_id, "medium");
+    assert_eq!(detail.remaining_stints[1].tire_id, "hard");
+    let output = finish(&mut run, false);
+    assert_eq!(output.player_pit_laps, [3, 6]);
+    let decisions = applied(&run);
+    assert_eq!(decisions.len(), 2);
+    let reproduced = replay(two_stop_request(4), &snapshot, timeline(), cfg, &decisions).unwrap();
+    let fixed = crate::run_race_with_catalog_and_v3_power_unit_thermal_profile(
+        two_stop_request(3),
+        &snapshot,
+        snapshot.power_unit_thermal_profile().unwrap(),
+    )
+    .unwrap();
+    for expected in [reproduced, fixed] {
+        assert_eq!(
+            canonical_json_digest(&output).unwrap(),
+            canonical_json_digest(&expected).unwrap()
+        );
+    }
+}
+
+#[test]
+fn advancing_stop_is_explicit_bound_and_retryable_after_invalid_requests() {
+    let snapshot = RacingCatalogSnapshot::embedded_model_v3_timeline().unwrap();
+    let start =
+        |c| LocalControlledRacingSession::start(two_stop_request(4), &snapshot, timeline(), c);
+    let mut cfg = advance_config();
+    cfg.strategy_observation = None;
+    assert!(start(cfg).is_err());
+    let mut cfg = advance_config();
+    cfg.event_policy.as_mut().unwrap().schema_version = RivalPitPolicyVersion::V1;
+    assert!(start(cfg).is_err());
+    let mut cfg = advance_config();
+    cfg.advance_next_stop = None;
+    let mut old = start(cfg).unwrap();
+    let old_o = observe(&mut old);
+    assert!(old.propose(advance_proposal(&old_o, 4)).is_err());
+    let mut cfg = advance_config();
+    cfg.allowed_tire_ids.retain(|id| id != "medium");
+    let mut limited = start(cfg).unwrap();
+    let limited_o = observe(&mut limited);
+    assert!(
+        limited
+            .propose(advance_proposal(&limited_o, 4))
+            .unwrap_err()
+            .contains("not delegated")
+    );
+    let mut run = start(advance_config()).unwrap();
+    let o = observe(&mut run);
+    assert_ne!(o.run_digest, old_o.run_digest);
+    assert!(run.propose(advance_proposal(&old_o, 4)).is_err());
+    for target in [3, 5, 6, 7] {
+        assert!(run.propose(advance_proposal(&o, target)).is_err());
+    }
+    let mut late = advance_proposal(&o, 4);
+    late.decision_at_us = Some(o.window.as_ref().unwrap().deadline_at_us);
+    assert!(run.propose(late.clone()).is_err());
+    late.source = ProposalSource::Fallback {
+        reason: FallbackReason::Timeout,
+    };
+    assert!(run.propose(late).unwrap_err().contains("fallback"));
+    assert_eq!(observe(&mut run), o);
+    assert!(applied(&run).is_empty());
+    assert_eq!(
+        run.propose(advance_proposal(&o, 4)).unwrap().pit_after_lap,
+        Some(3)
+    );
+    assert!(
+        serde_json::from_value::<Action>(serde_json::json!({
+        "kind":"advance_next_stop","planned_pit_lap":4,"tire_id":"soft"}))
+        .is_err()
+    );
+}
+
+#[test]
+fn advancing_the_last_stop_is_equivalent_to_replacing_with_the_same_tire() {
+    let snapshot = RacingCatalogSnapshot::embedded_model_v3_timeline().unwrap();
+    let mut outputs = vec![];
+    for advance in [false, true] {
+        let mut run = LocalControlledRacingSession::start(
+            event_request(),
+            &snapshot,
+            timeline(),
+            advance_config(),
+        )
+        .unwrap();
+        let o = observe(&mut run);
+        let mut p = advance_proposal(&o, 4);
+        if !advance {
+            p.action = Action::PitNextLap {
+                tire_id: "medium".into(),
+            };
+        }
+        run.propose(p).unwrap();
+        let output = finish(&mut run, false);
+        assert_eq!(output.player_pit_laps, [3]);
+        outputs.push(canonical_json_digest(&output).unwrap());
+    }
+    assert_eq!(outputs[0], outputs[1]);
 }
