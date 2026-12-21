@@ -1,4 +1,4 @@
-"""Offline Racing fixture. --mistral sends its payload to local Ollama once.
+"""Offline Racing fixture. --mistral or --ministral sends its payload to local Ollama once.
 No MCP pairing, live window, simulator write, download or fallback.
 """
 import argparse
@@ -12,6 +12,7 @@ import jsonschema
 
 HERE = Path(__file__).resolve().parent
 MODEL = "mistral:7b"
+MINISTRAL = "ministral-3:14b"
 PROMPT = """Minimize total race time. You have one frozen observation, no forecasts.
 Select one exact action from options. A rival stop is evidence to review, not an order.
 Compare how long the next set must last and which later stops survive. The configured
@@ -55,6 +56,10 @@ def digest(value):
 
 def load_payload():
     envelope = json.loads((HERE / "monza-brief.json").read_text())
+    return validate_envelope(envelope)
+
+
+def validate_envelope(envelope):
     schema = json.loads((HERE.parents[1] / "schemas/racing-strategy-brief/v1.json").read_text())
     metadata, payload = envelope["metadata"], envelope["payload"]
     if (metadata["stream_id"] != "racing.player.strategy"
@@ -153,18 +158,25 @@ def local(path, body=None):
         conn.close()
 
 
-def infer(profile):
-    payload = load_payload()
-    wire = projection(profile, payload)
-    choices = menu(payload) if profile != "actions" else {}
-    matches = [m for m in local("tags")["models"] if m["name"] == MODEL]
+def installed_digest(model):
+    matches = [m for m in local("tags")["models"] if m["name"] == model]
     if len(matches) != 1 or any(matches[0].get(k) for k in ("remote_model", "remote_host")):
         raise ValueError("Expected exactly one installed local model")
+    return matches[0]["digest"]
+
+
+def infer(profile, payload=None, model=MODEL):
+    if payload is None:
+        payload = load_payload()
+    wire = projection(profile, payload)
+    wire["model"] = model
+    choices = menu(payload) if profile != "actions" else {}
+    installed = installed_digest(model)
     start = monotonic()
     result = local("chat", wire)
     elapsed = round((monotonic() - start) * 1000)
     message = result["message"]
-    if (result["model"] != MODEL or not result["done"] or result["done_reason"] != "stop"
+    if (result["model"] != model or not result["done"] or result["done_reason"] != "stop"
             or message["role"] != "assistant" or message.get("tool_calls")):
         raise ValueError("Incomplete or unsupported model response")
     proposal = json.loads(message["content"])
@@ -176,14 +188,16 @@ def infer(profile):
     if profile == "evidence":
         grounded = dict(cited_measurement=facts(payload)[proposal["evidence"]],
                         resulting_plan=choices[proposal["choice"]])
-    return dict(model=MODEL, profile=profile, resolved_action=action, **grounded, installed_digest=matches[0]["digest"], request_digest=digest(wire),
+    return dict(model=model, profile=profile, resolved_action=action, **grounded, installed_digest=installed, request_digest=digest(wire),
                 elapsed_ms=elapsed, prompt_tokens=result.get("prompt_eval_count"),
                 proposal=proposal, applied=False)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mistral", action="store_true")
+    models = parser.add_mutually_exclusive_group()
+    models.add_argument("--mistral", dest="model", action="store_const", const=MODEL)
+    models.add_argument("--ministral", dest="model", action="store_const", const=MINISTRAL)
     parser.add_argument("--profile", choices=["actions", "choices", "evidence"], default="evidence")
     args = parser.parse_args()
-    print(json.dumps(infer(args.profile) if args.mistral else projection(args.profile), indent=2))
+    print(json.dumps(infer(args.profile, model=args.model) if args.model else projection(args.profile), indent=2))

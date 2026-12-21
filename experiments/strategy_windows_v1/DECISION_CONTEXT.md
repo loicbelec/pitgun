@@ -90,7 +90,9 @@ resolved choice and evidence for replay rather than calling a model again.
 
 Use Python with the framework's requirements-dev.txt installed. From the
 framework root the default command prints the request without any network
-access. The explicit model flag requires a locally installed mistral:7b.
+access. Use `--mistral` for a locally installed mistral:7b or `--ministral`
+for ministral-3:14b. The [paired model study](PAIRED.md) preserves this
+prompt and reports the Monza control separately from six new cases.
 
 ```sh
 dir=experiments/strategy_windows_v1

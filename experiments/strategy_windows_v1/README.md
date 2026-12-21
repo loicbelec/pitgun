@@ -9,8 +9,11 @@ time to change the player's plan? This experiment separates three questions.
    measures this separately. The initial sweep always keeps the plan.
 
 The [decision context experiment](DECISION_CONTEXT.md) freezes the Monza
-crossing and checks three presentations with a local model. Install the
-framework's Python development requirements before running the offline tests.
+crossing and checks three presentations with a local model. The
+[paired model study](PAIRED.md) then asks two models to select an action
+without seeing the GP results and measures the time cost of their choices.
+Install the framework's Python development requirements before running the
+offline tests.
 
 ## Two policies, one observation stream
 
