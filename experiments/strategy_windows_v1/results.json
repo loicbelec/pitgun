@@ -1,0 +1,892 @@
+{
+  "baseline": {
+    "early": 0,
+    "horizon": 2,
+    "hosted_requests": 36,
+    "local_requests": 36,
+    "lost_reviews": 0,
+    "merged": 0,
+    "planned": 36,
+    "races_with_early": 0
+  },
+  "cases": [
+    {
+      "baseline": [
+        {
+          "lap": 24,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 53,
+      "name": "MONZA-1-reference",
+      "outcome": "sha256:c8c9590a8c4e8c60d9846e0364da9741affb786a2f2004c4011186ad66476e2d",
+      "request": "sha256:849a19687b0c8785fea92aba6434a18e4ec1aa96f0d0f06b3345e1d2535b0f0a",
+      "stops": {
+        "no_actionable_target": 9
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 24,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 53,
+      "name": "MONZA-1-power",
+      "outcome": "sha256:08fca493a52d63ef3ecdd27d5876928dca61200622ae03ebb2646a349731a635",
+      "request": "sha256:8fa421cd8c400256e2c5f0afe6eaa99def5730f54fe35855f62e97db2dd10e8d",
+      "stops": {
+        "no_actionable_target": 9
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 28,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [
+        {
+          "gap_us": 153560,
+          "lap": 27,
+          "pace_ms": 136132,
+          "pressure": true,
+          "rivals": 5,
+          "stop": 30,
+          "wear_bp": 7187
+        }
+      ],
+      "laps": 53,
+      "name": "MONZA-1-later4",
+      "outcome": "sha256:054909d8abffb6a9851dc4c55da574cff564419ea87bdb39bd21456a641f4b1b",
+      "request": "sha256:c00e4dffcb54d9773f4e506a4c6be5b69ad0afce45fb9d122e3100832727aac9",
+      "stops": {
+        "candidate": 5,
+        "distant": 1,
+        "expired": 3
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 30,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [
+        {
+          "gap_us": 153560,
+          "lap": 27,
+          "pace_ms": 136132,
+          "pressure": true,
+          "rivals": 5,
+          "stop": 32,
+          "wear_bp": 7187
+        }
+      ],
+      "laps": 53,
+      "name": "MONZA-1-later6",
+      "outcome": "sha256:1bdb0b6e1414025bce13c8ab60977defefe5a0061869ffbcdad03602e27d0993",
+      "request": "sha256:3c36e8dee9aa02703c280492e759588b6edf6a097d5bc568a0c9e75fa226e2f9",
+      "stops": {
+        "candidate": 5,
+        "distant": 1,
+        "expired": 3
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 22,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 70,
+      "name": "MONTREAL-2-reference",
+      "outcome": "sha256:f1ee3a15e0bec0147e4c90ef5b87f3ab48d76b5a53df1263842e774f7df91e0e",
+      "request": "sha256:06038316b9fbc814f40f2371bd4bb5396dc270e281d7f87456b6496e7ba14a10",
+      "stops": {
+        "no_actionable_target": 9
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 22,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 70,
+      "name": "MONTREAL-2-power",
+      "outcome": "sha256:e29de9d3961014fddd49b1b5a72075ba312cc2286fd67ad6c22983ecc1426ced",
+      "request": "sha256:2d5462e511c65c35363e354551e27c679bf241c2add50bee4e426ae444edb0f7",
+      "stops": {
+        "no_actionable_target": 9
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 26,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 70,
+      "name": "MONTREAL-2-later4",
+      "outcome": "sha256:ddb211f080f452903136becc1d07bb286ff58cf7e269d534bd8116705a1cdf59",
+      "request": "sha256:bb9d76d3ca367fb29c1a3a33dd371efafb218c1889b5353f9719c02ff1c12517",
+      "stops": {
+        "no_actionable_target": 9
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 28,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 70,
+      "name": "MONTREAL-2-later6",
+      "outcome": "sha256:dfb590340c6510efa2b2c47bd26261e1253fcedb54506bbcd7e0bf8f33dca0b0",
+      "request": "sha256:9806e48bfba259351221d10ecd64eac82e3115fd3d375f181143cda1d2ed3b2f",
+      "stops": {
+        "no_actionable_target": 9
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 15,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 32,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 53,
+      "name": "MONZA-3-reference",
+      "outcome": "sha256:ef9dd0b4e01987d2553b7af6dd602c6eb40a306e1cee53d70a7c67c6f8a56e76",
+      "request": "sha256:6c5b7c1a8d494af583f1236bfd5222a1371ce572a6f89d494b4a9c83ad2fdd85",
+      "stops": {
+        "beyond_max_horizon": 6,
+        "distant": 3,
+        "no_actionable_target": 6
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 15,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 32,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 53,
+      "name": "MONZA-3-power",
+      "outcome": "sha256:dc2fbc05230f4b4609579809708d5eff1ec69a54d8687ac4d0d1ba224ff1ca11",
+      "request": "sha256:1c7f522fe08f55d88c5068117a804cb75b56fe6db193f539f07c828e67af7529",
+      "stops": {
+        "beyond_max_horizon": 6,
+        "distant": 3,
+        "no_actionable_target": 6
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 19,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 36,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [
+        {
+          "gap_us": 102813,
+          "lap": 18,
+          "pace_ms": 104974,
+          "pressure": false,
+          "rivals": 5,
+          "stop": 21,
+          "wear_bp": 4437
+        },
+        {
+          "gap_us": 817094,
+          "lap": 35,
+          "pace_ms": 104713,
+          "pressure": true,
+          "rivals": 3,
+          "stop": 38,
+          "wear_bp": 4964
+        }
+      ],
+      "laps": 53,
+      "name": "MONZA-3-later4",
+      "outcome": "sha256:0583e34b93a784e72ba3e61db41302e4c532a9380d7b9d000b60ee035088990a",
+      "request": "sha256:a1a5772f6345cbb2ae476f5e1adcbe4d95b8e30db10edcd5262fcc64bfac9b6b",
+      "stops": {
+        "beyond_max_horizon": 3,
+        "candidate": 8,
+        "distant": 4
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 21,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 38,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [
+        {
+          "gap_us": 102813,
+          "lap": 18,
+          "pace_ms": 104974,
+          "pressure": false,
+          "rivals": 5,
+          "stop": 23,
+          "wear_bp": 4437
+        },
+        {
+          "gap_us": 1839280,
+          "lap": 35,
+          "pace_ms": 104474,
+          "pressure": false,
+          "rivals": 3,
+          "stop": 40,
+          "wear_bp": 4244
+        }
+      ],
+      "laps": 53,
+      "name": "MONZA-3-later6",
+      "outcome": "sha256:8153d7659d0f3d35a93e158e22e4448d966c0e3a451fad299333c0f146bc0c1b",
+      "request": "sha256:df3394432c12c4c95cde644b8d993b5531e8e3a1a40ae6a04a55785e0d026381",
+      "stops": {
+        "beyond_max_horizon": 3,
+        "candidate": 8,
+        "distant": 4
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 17,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 36,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 57,
+      "name": "SAKHIR-4-reference",
+      "outcome": "sha256:38daf95d8f8aeca643583d68f51ed926c8402920d1bc8860e6cd9d830440c549",
+      "request": "sha256:d0c706786723013879b0e248b0e40c9343de7fffbd0ce37da4999e7e8525e334",
+      "stops": {
+        "beyond_max_horizon": 9,
+        "no_actionable_target": 6
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 17,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 36,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 57,
+      "name": "SAKHIR-4-power",
+      "outcome": "sha256:d873f8c71e281ccb1398fb4ecdaab32c512a36fd25eb2a3ed734497d6d9df8d3",
+      "request": "sha256:c979b5162e1fca4da29c18c1b3313167cd69ff9781ca84e82f0a95992a461d46",
+      "stops": {
+        "beyond_max_horizon": 9,
+        "no_actionable_target": 6
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 21,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 40,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [
+        {
+          "gap_us": 1155349,
+          "lap": 20,
+          "pace_ms": 116921,
+          "pressure": true,
+          "rivals": 3,
+          "stop": 23,
+          "wear_bp": 5719
+        },
+        {
+          "gap_us": 1612235,
+          "lap": 39,
+          "pace_ms": 116202,
+          "pressure": true,
+          "rivals": 1,
+          "stop": 42,
+          "wear_bp": 6374
+        }
+      ],
+      "laps": 57,
+      "name": "SAKHIR-4-later4",
+      "outcome": "sha256:dd8b13da5ece7d03822807235e9dd14daa9de3505be1c99dc07584b40d7b8b9c",
+      "request": "sha256:cda4c9ff54862746e4a240c7a55fd988b6af4c4a249c432f8c5dab6d580aa86e",
+      "stops": {
+        "beyond_max_horizon": 3,
+        "candidate": 4,
+        "distant": 8
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 23,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 42,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [
+        {
+          "gap_us": 1155349,
+          "lap": 20,
+          "pace_ms": 116921,
+          "pressure": true,
+          "rivals": 3,
+          "stop": 25,
+          "wear_bp": 5719
+        },
+        {
+          "gap_us": 1175949,
+          "lap": 39,
+          "pace_ms": 115483,
+          "pressure": true,
+          "rivals": 2,
+          "stop": 44,
+          "wear_bp": 5557
+        }
+      ],
+      "laps": 57,
+      "name": "SAKHIR-4-later6",
+      "outcome": "sha256:ca73c203641a2f31774789df26cf220794cbce8e18d2cd1dff77754bfcb52764",
+      "request": "sha256:876518fefadd157a43669e6419743d3cdc989139ea938ad010df636ddeb94519",
+      "stops": {
+        "beyond_max_horizon": 3,
+        "candidate": 5,
+        "distant": 7
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 14,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 30,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [
+        {
+          "gap_us": 2303819,
+          "lap": 26,
+          "pace_ms": 119623,
+          "pressure": true,
+          "rivals": 2,
+          "stop": 32,
+          "wear_bp": 3437
+        }
+      ],
+      "laps": 50,
+      "name": "JEDDAH-5-reference",
+      "outcome": "sha256:3d1920123e8ca41e9d56c0ddca42acb04e00b33c83b3b7714ce5b030e5238944",
+      "request": "sha256:166e2eb60f5c02ec9efb3c1ca940a58261170e4212e1dc441920e362700633a3",
+      "stops": {
+        "beyond_max_horizon": 6,
+        "candidate": 2,
+        "distant": 1,
+        "no_actionable_target": 6
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 14,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 30,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [
+        {
+          "gap_us": 4542434,
+          "lap": 26,
+          "pace_ms": 119337,
+          "pressure": true,
+          "rivals": 2,
+          "stop": 32,
+          "wear_bp": 3464
+        }
+      ],
+      "laps": 50,
+      "name": "JEDDAH-5-power",
+      "outcome": "sha256:41096e8c6bf4b67a420ecf0978e8e51bcbd1a08d2000a99f930876dc70fafd50",
+      "request": "sha256:a6c48bda47a3fbe065a4a54c16fc4bfb81b2f7ee2409c1a487f90f2f93da1655",
+      "stops": {
+        "beyond_max_horizon": 6,
+        "candidate": 2,
+        "distant": 1,
+        "no_actionable_target": 6
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 18,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 34,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [
+        {
+          "gap_us": 403935,
+          "lap": 17,
+          "pace_ms": 120255,
+          "pressure": true,
+          "rivals": 5,
+          "stop": 20,
+          "wear_bp": 4174
+        },
+        {
+          "gap_us": 692549,
+          "lap": 33,
+          "pace_ms": 119546,
+          "pressure": true,
+          "rivals": 4,
+          "stop": 36,
+          "wear_bp": 4418
+        }
+      ],
+      "laps": 50,
+      "name": "JEDDAH-5-later4",
+      "outcome": "sha256:dd8042bbd81fb3e3df1827ba9d4c39894633c6f109cf15e2b9e3af7a30884476",
+      "request": "sha256:b7f23b327a92ea08cc2cb49287983dc673d83b07a404727507b9fdae6c08f806",
+      "stops": {
+        "beyond_max_horizon": 3,
+        "candidate": 9,
+        "distant": 3
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 20,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 36,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [
+        {
+          "gap_us": 403935,
+          "lap": 17,
+          "pace_ms": 120255,
+          "pressure": true,
+          "rivals": 5,
+          "stop": 22,
+          "wear_bp": 4174
+        },
+        {
+          "gap_us": 565415,
+          "lap": 33,
+          "pace_ms": 119349,
+          "pressure": false,
+          "rivals": 4,
+          "stop": 38,
+          "wear_bp": 3740
+        }
+      ],
+      "laps": 50,
+      "name": "JEDDAH-5-later6",
+      "outcome": "sha256:c83ac7083263ca3e4c0fe20b2c17c34cf41fbae03026dd8e1f94fbaaaefb8946",
+      "request": "sha256:3d155131d3ef7c853804a40ff40043c11250a431eba88d6f6151b9c93bd011d0",
+      "stops": {
+        "beyond_max_horizon": 3,
+        "candidate": 9,
+        "distant": 3
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 31,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 66,
+      "name": "BARCELONA-3-reference",
+      "outcome": "sha256:b5f818ff13bb38393c0227859ea20d455ab015681e1f3ba5cf94fcef244de38b",
+      "request": "sha256:d52f16f7bfe8ad0e0c74c41c47c80f74362f7470399f75f4dcbc21044bf35551",
+      "stops": {
+        "beyond_max_horizon": 6,
+        "no_actionable_target": 9
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 31,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 66,
+      "name": "BARCELONA-3-power",
+      "outcome": "sha256:8e95336f90fd8b6d8dd4836aa4102e88ac70be6db09e9d1284b6f8d81a84fa9b",
+      "request": "sha256:d61a4c352dae1e32b7d1f1be35b63e4e96d06d1a1f0503593da06297e135e6cd",
+      "stops": {
+        "beyond_max_horizon": 6,
+        "no_actionable_target": 9
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 35,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 66,
+      "name": "BARCELONA-3-later4",
+      "outcome": "sha256:dd3aa4657b941fb6a1f3dfb9f1fa65452f98d6f4536b9ab1e8b49138395f499e",
+      "request": "sha256:0a553a955b946201475e417311d777e45c14d66678f9df4f6f90e9a3fad6264a",
+      "stops": {
+        "beyond_max_horizon": 6,
+        "distant": 3,
+        "no_actionable_target": 6
+      }
+    },
+    {
+      "baseline": [
+        {
+          "lap": 37,
+          "planned": true,
+          "rival": false
+        }
+      ],
+      "evidence": [],
+      "laps": 66,
+      "name": "BARCELONA-3-later6",
+      "outcome": "sha256:91851ef169e4059ae934c61de8d30e65e116afb43ae180e351885580b5f1ef36",
+      "request": "sha256:8729ef4a9687b3878deb39309821ab44af31b8bf9e0c49167f4a66686a1702a7",
+      "stops": {
+        "beyond_max_horizon": 6,
+        "distant": 3,
+        "no_actionable_target": 6
+      }
+    }
+  ],
+  "catalog": "v1.10.7",
+  "confirmation": [
+    {
+      "horizon": 5,
+      "name": "MONZA-1-later6",
+      "windows": [
+        {
+          "lap": 27,
+          "planned": false,
+          "rival": true
+        },
+        {
+          "lap": 30,
+          "planned": true,
+          "rival": false
+        }
+      ]
+    },
+    {
+      "horizon": 6,
+      "name": "JEDDAH-5-reference",
+      "windows": [
+        {
+          "lap": 14,
+          "planned": true,
+          "rival": false
+        },
+        {
+          "lap": 26,
+          "planned": false,
+          "rival": true
+        },
+        {
+          "lap": 30,
+          "planned": true,
+          "rival": false
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "cooldown_laps": 2,
+    "max_event_age_us": 120000000,
+    "max_pre_stop_gap_us": 8000000,
+    "max_windows": 3,
+    "planned_stop_within_laps": 2,
+    "schema_version": "pitgun.racing-rival-pit-policy/v1"
+  },
+  "protected": [
+    {
+      "early": 0,
+      "horizon": 4,
+      "hosted_requests": 36,
+      "local_requests": 36,
+      "lost_reviews": 0,
+      "merged": 0,
+      "planned": 36,
+      "races_with_early": 0
+    },
+    {
+      "early": 7,
+      "horizon": 5,
+      "hosted_requests": 36,
+      "local_requests": 43,
+      "lost_reviews": 0,
+      "merged": 0,
+      "planned": 36,
+      "races_with_early": 4
+    },
+    {
+      "early": 9,
+      "horizon": 6,
+      "hosted_requests": 36,
+      "local_requests": 45,
+      "lost_reviews": 0,
+      "merged": 0,
+      "planned": 36,
+      "races_with_early": 6
+    },
+    {
+      "early": 9,
+      "horizon": 7,
+      "hosted_requests": 36,
+      "local_requests": 45,
+      "lost_reviews": 0,
+      "merged": 0,
+      "planned": 36,
+      "races_with_early": 6
+    },
+    {
+      "early": 9,
+      "horizon": 8,
+      "hosted_requests": 36,
+      "local_requests": 45,
+      "lost_reviews": 0,
+      "merged": 0,
+      "planned": 36,
+      "races_with_early": 6
+    }
+  ],
+  "schema": "experiment.racing-strategy-windows/v1",
+  "stops": {
+    "beyond_max_horizon": 84,
+    "candidate": 57,
+    "distant": 45,
+    "expired": 6,
+    "no_actionable_target": 120
+  },
+  "wider": [
+    {
+      "early": 7,
+      "horizon": 3,
+      "hosted_requests": 36,
+      "local_requests": 36,
+      "lost_reviews": 7,
+      "merged": 0,
+      "planned": 29,
+      "races_with_early": 4
+    },
+    {
+      "early": 7,
+      "horizon": 4,
+      "hosted_requests": 36,
+      "local_requests": 36,
+      "lost_reviews": 7,
+      "merged": 0,
+      "planned": 29,
+      "races_with_early": 4
+    },
+    {
+      "early": 14,
+      "horizon": 5,
+      "hosted_requests": 36,
+      "local_requests": 36,
+      "lost_reviews": 14,
+      "merged": 0,
+      "planned": 22,
+      "races_with_early": 8
+    },
+    {
+      "early": 16,
+      "horizon": 6,
+      "hosted_requests": 36,
+      "local_requests": 36,
+      "lost_reviews": 16,
+      "merged": 0,
+      "planned": 20,
+      "races_with_early": 10
+    },
+    {
+      "early": 16,
+      "horizon": 7,
+      "hosted_requests": 36,
+      "local_requests": 36,
+      "lost_reviews": 16,
+      "merged": 0,
+      "planned": 20,
+      "races_with_early": 10
+    },
+    {
+      "early": 16,
+      "horizon": 8,
+      "hosted_requests": 36,
+      "local_requests": 36,
+      "lost_reviews": 16,
+      "merged": 0,
+      "planned": 20,
+      "races_with_early": 10
+    }
+  ],
+  "with_pressure": [
+    {
+      "early": 0,
+      "horizon": 4,
+      "hosted_requests": 36,
+      "local_requests": 36,
+      "lost_reviews": 0,
+      "merged": 0,
+      "planned": 36,
+      "races_with_early": 0
+    },
+    {
+      "early": 4,
+      "horizon": 5,
+      "hosted_requests": 36,
+      "local_requests": 40,
+      "lost_reviews": 0,
+      "merged": 0,
+      "planned": 36,
+      "races_with_early": 3
+    },
+    {
+      "early": 6,
+      "horizon": 6,
+      "hosted_requests": 36,
+      "local_requests": 42,
+      "lost_reviews": 0,
+      "merged": 0,
+      "planned": 36,
+      "races_with_early": 5
+    },
+    {
+      "early": 6,
+      "horizon": 7,
+      "hosted_requests": 36,
+      "local_requests": 42,
+      "lost_reviews": 0,
+      "merged": 0,
+      "planned": 36,
+      "races_with_early": 5
+    },
+    {
+      "early": 6,
+      "horizon": 8,
+      "hosted_requests": 36,
+      "local_requests": 42,
+      "lost_reviews": 0,
+      "merged": 0,
+      "planned": 36,
+      "races_with_early": 5
+    }
+  ]
+}

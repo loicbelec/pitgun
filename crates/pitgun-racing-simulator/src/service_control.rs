@@ -57,7 +57,7 @@ pub struct RacingServiceVerificationSubmissionV1 {
 
 /// This exact template is the content-addressed policy. Run-specific fields
 /// (execution/runtime/tyres) are separately bound in the signed envelope.
-fn policy_template() -> serde_json::Value {
+pub(crate) fn policy_template() -> serde_json::Value {
     serde_json::json!({
         "physics":"pitgun.local-career-power-unit-thermal/v1",
         "decision_laps":[],

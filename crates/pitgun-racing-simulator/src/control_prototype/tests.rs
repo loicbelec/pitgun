@@ -1408,3 +1408,101 @@ fn five_era_live_pit_compounds_match_initial_thermal_resolution_and_replay() {
         );
     }
 }
+
+#[test]
+fn early_keep_preserves_the_planned_review_only_on_v2_and_replays_both() {
+    let snapshot = RacingCatalogSnapshot::embedded_model_v3_timeline().unwrap();
+    let mut r = event_request();
+    r.input.race.competitors[0].stint_strategy = Some(
+        serde_json::from_value(serde_json::json!({
+            "stints":[{"tire_id":"soft","laps":6},{"tire_id":"medium","laps":1}],"pit_laps":[6]
+        }))
+        .unwrap(),
+    );
+    let mut cfg = planned_config();
+    cfg.event_policy.as_mut().unwrap().planned_stop_within_laps = 4;
+    cfg.event_policy.as_mut().unwrap().max_windows = 1;
+    let mut baseline = None;
+    for version in [RivalPitPolicyVersion::V1, RivalPitPolicyVersion::V2] {
+        cfg.event_policy.as_mut().unwrap().schema_version = version;
+        let mut session =
+            LocalControlledRacingSession::start(r.clone(), &snapshot, timeline(), cfg.clone())
+                .unwrap();
+        let first = observe(&mut session);
+        assert_eq!(first.completed_laps, 2);
+        assert_eq!(first.trigger.as_ref().unwrap().schema_version, version);
+        assert!(first.planned_review.is_none());
+        session
+            .propose(reference_proposal(&first, 0, "hard").unwrap())
+            .unwrap();
+        if version == RivalPitPolicyVersion::V2 {
+            let next = observe(&mut session);
+            assert_eq!(next.completed_laps, 4);
+            assert_eq!(next.planned_review.as_ref().unwrap().planned_pit_lap, 6);
+            assert!(next.trigger.is_none());
+            // --nocapture emits a small interoperability vector for the host reader.
+            println!(
+                "EARLY_REVIEW {}",
+                serde_json::json!({
+                    "policy":cfg.event_policy,
+                    "boundaries":[
+                        {"observation":first,"observation_digest":first.digest().unwrap()},
+                        {"observation":next,"observation_digest":next.digest().unwrap()}
+                    ]
+                })
+            );
+        }
+        let out = finish(&mut session, false);
+        let actions = applied(&session);
+        let bytes = canonical_json_bytes(&out).unwrap();
+        assert_eq!(
+            actions.len(),
+            if version == RivalPitPolicyVersion::V1 {
+                1
+            } else {
+                2
+            }
+        );
+        assert_eq!(
+            bytes,
+            canonical_json_bytes(
+                &replay(r.clone(), &snapshot, timeline(), cfg.clone(), &actions).unwrap()
+            )
+            .unwrap()
+        );
+        assert_eq!(&bytes, baseline.get_or_insert(bytes.clone()));
+        let mut other = cfg.clone();
+        other.event_policy.as_mut().unwrap().schema_version =
+            if version == RivalPitPolicyVersion::V2 {
+                RivalPitPolicyVersion::V1
+            } else {
+                RivalPitPolicyVersion::V2
+            };
+        assert!(replay(r.clone(), &snapshot, timeline(), other, &actions).is_err());
+    }
+    let mut early =
+        LocalControlledRacingSession::start(r.clone(), &snapshot, timeline(), cfg.clone()).unwrap();
+    let first = observe(&mut early);
+    early
+        .propose(reference_proposal(&first, 2, "hard").unwrap())
+        .unwrap();
+    let changed = finish(&mut early, false);
+    assert_eq!(changed.player_pit_laps, vec![3]);
+    assert_eq!(applied(&early).len(), 1);
+    assert_eq!(
+        canonical_json_bytes(&changed).unwrap(),
+        canonical_json_bytes(
+            &replay(
+                r.clone(),
+                &snapshot,
+                timeline(),
+                cfg.clone(),
+                &applied(&early)
+            )
+            .unwrap()
+        )
+        .unwrap()
+    );
+    cfg.planned_stop_reviews = None;
+    assert!(LocalControlledRacingSession::start(r, &snapshot, timeline(), cfg).is_err());
+}

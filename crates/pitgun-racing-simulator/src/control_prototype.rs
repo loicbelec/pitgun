@@ -287,6 +287,11 @@ impl LocalControlledRacingSession {
         }
         if let Some(policy) = &config.event_policy {
             policy.validate()?;
+            if policy.schema_version == RivalPitPolicyVersion::V2
+                && config.planned_stop_reviews.is_none()
+            {
+                return Err("early rival alerts require planned reviews".into());
+            }
             if config.service_windows.is_none() || !config.decision_laps.is_empty() {
                 return Err(
                     "event policy requires service windows and no scheduled decision laps".into(),
@@ -632,7 +637,7 @@ impl LocalControlledRacingSession {
                 if let Some(policy) = &self.config.planned_stop_reviews
                     && let Some(stop) = next_stop
                     && observation.can_pit_next_lap
-                    && stop == observation.completed_laps + 2
+                    && stop == observation.completed_laps + relevance::PLANNED_LEAD
                 {
                     let policy_digest =
                         canonical_json_digest(policy).map_err(|error| error.to_string())?;
@@ -658,7 +663,15 @@ impl LocalControlledRacingSession {
                 }
             };
             if selected {
-                if self.config.planned_stop_reviews.is_some()
+                // v1 closed an entire stop episode on either signal. In v2
+                // only the planned review closes it. Service updates the plan.
+                let closes = observation.planned_review.is_some()
+                    || observation
+                        .trigger
+                        .as_ref()
+                        .is_some_and(|t| t.schema_version == RivalPitPolicyVersion::V1);
+                if closes
+                    && self.config.planned_stop_reviews.is_some()
                     && let Some(stop) = next_stop
                 {
                     self.reviewed_stops.insert(stop);

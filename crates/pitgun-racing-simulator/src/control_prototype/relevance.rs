@@ -7,7 +7,13 @@ use std::collections::BTreeSet;
 pub enum RivalPitPolicyVersion {
     #[serde(rename = "pitgun.racing-rival-pit-policy/v1")]
     V1,
+    /// Experimental local policy. One early alert can precede the planned review.
+    #[serde(rename = "pitgun.racing-rival-pit-policy/v2")]
+    V2,
 }
+
+/// Lead time specified by pitgun.racing-planned-stop-review/v1.
+pub(super) const PLANNED_LEAD: u16 = 2;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -28,6 +34,11 @@ impl RivalPitPolicy {
             || !(1..=16).contains(&self.max_windows)
         {
             return Err("rival-pit policy thresholds exceed local bounds".into());
+        }
+        if self.schema_version == RivalPitPolicyVersion::V2
+            && self.planned_stop_within_laps < PLANNED_LEAD + self.cooldown_laps
+        {
+            return Err("early window must leave room for the planned review".into());
         }
         Ok(())
     }
@@ -61,6 +72,7 @@ pub(super) struct RivalPitFilter {
     seen: BTreeSet<String>,
     stops: Vec<(String, u16, crate::RacingEventTimingV1)>,
     last_window_lap: Option<u16>,
+    last_early_stop: Option<u16>,
     windows: u16,
 }
 impl RivalPitFilter {
@@ -110,6 +122,16 @@ impl RivalPitFilter {
         {
             return Ok(None);
         }
+        // A single early call per target, with room to react again at the
+        // planned review. Fresh evidence at that review can still be merged.
+        let early = policy.schema_version == RivalPitPolicyVersion::V2
+            && next_stop > o.completed_laps + PLANNED_LEAD;
+        if early
+            && (self.last_early_stop == Some(next_stop)
+                || next_stop - o.completed_laps < PLANNED_LEAD + policy.cooldown_laps)
+        {
+            return Ok(None);
+        }
         let mut evidence = Vec::new();
         for (id, lap, t) in stops {
             if id == o.player_id
@@ -152,6 +174,9 @@ impl RivalPitFilter {
         let episode_id =
             canonical_json_digest(&(o.run_digest, policy_digest, horizon, next_stop, &evidence))
                 .map_err(|e| e.to_string())?;
+        if early {
+            self.last_early_stop = Some(next_stop);
+        }
         self.last_window_lap = Some(o.completed_laps);
         self.windows += 1;
         Ok(Some(RivalPitEpisode {
@@ -314,6 +339,35 @@ mod tests {
         );
     }
     #[test]
+    fn early_episodes_are_spaced_unique_and_allow_fresh_evidence_at_review() {
+        let mut p = policy();
+        p.schema_version = RivalPitPolicyVersion::V2;
+        assert!(p.validate().is_err());
+        p.planned_stop_within_laps = 6;
+        p.validate().unwrap();
+        let mut f = RivalPitFilter::default();
+        for (lap, target, expected) in [
+            (2, 8, true),
+            (4, 8, false),
+            (6, 8, true),
+            (8, 11, false),
+            (9, 11, true),
+        ] {
+            let mut o = observation(lap);
+            o.remaining_planned_pit_laps = vec![target];
+            let at = u64::from(lap) * 100_000_000;
+            stop(&mut f, &format!("rival-{lap}"), lap - 1, 1, at - 20_000_000);
+            let episode = f.review(&p, &o, at).unwrap();
+            assert_eq!(episode.is_some(), expected);
+            if let Some(episode) = episode {
+                assert_eq!(episode.schema_version, RivalPitPolicyVersion::V2);
+                assert_eq!(episode.evidence.len(), 1);
+                assert_eq!(episode.evidence[0].lap, lap - 1);
+            }
+        }
+    }
+
+    #[test]
     fn missing_same_lap_crossings_never_invent_a_proximity_gap() {
         let mut f = RivalPitFilter::default();
         f.ingest(
@@ -332,3 +386,6 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod audit;
