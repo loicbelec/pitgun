@@ -25,9 +25,9 @@ def trend_policy(payload):
     return "keep"
 
 
-def inputs(arm):
+def inputs(arm, scenarios=SCENARIOS, *, first_id=1):
     sources = {c["name"]: c["request"] for c in build()}
-    for i, (name, source, seed, at, stops, tires) in enumerate(SCENARIOS, 1):
+    for i, (name, source, seed, at, stops, tires) in enumerate(scenarios, first_id):
         request = copy.deepcopy(sources[source + "-reference"])
         request["seed"] = seed
         data = request["input"]
