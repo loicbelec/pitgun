@@ -68,6 +68,7 @@ pitgun/
 
     # Deterministic runtime
     pitgun-runtime/       # RNG V1, linked execution and evidence verification
+    pitgun-connect/       # Scoped MCP participant and local model execution
 
     # Racing domain family (migration in progress)
     pitgun-racing-contract/   # Racing wire and evidence schemas
@@ -195,6 +196,17 @@ Responsibilities:
 - Persist and verify portable deterministic Run Bundles.
 - Replay an existing bundle in a fresh process.
 - Expose optional telemetry subscription tooling while it remains supported.
+- Register the Racing adapters for the experimental Connect participant.
+
+### Pitgun Connect and observation ownership
+
+[`pitgun-connect`](crates/pitgun-connect/src/lib.rs) depends on
+`pitgun-contract` within the workspace. It matches requests to compiled
+adapters, checks assignments and manages attempts. The embedding application
+defines the domain inputs, model projection and output checks. The host owns
+the simulation clock and applies accepted actions. A measurement alone grants
+no permission. See [the worked example](docs/OBSERVATIONS_AND_CONTEXT.md)
+and [the pairing guide](apps/pitgun-cli/CONNECT.md).
 
 ### 2.8 Services (reference implementations)
 

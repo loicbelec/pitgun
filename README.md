@@ -26,7 +26,8 @@
 
 <p align="center">
   <a href="https://pitgun.com">Website</a> ·
-  <a href="https://pitgun.dev">Developer blueprints</a> ·
+  <a href="docs/index.md">Developer documentation</a> ·
+  <a href="apps/pitgun-cli/CONNECT.md">Pitgun Connect</a> ·
   <a href="https://play.pitgun.com">Play Racing</a>
 </p>
 
@@ -41,6 +42,15 @@ event streams, and auditable results matter.
 > [!IMPORTANT]
 > Pitgun is an alpha-stage personal R&D project. Its deterministic contracts are
 > being stabilized, but APIs and crate boundaries may still change.
+
+## Start with a question
+
+| What do you want to check? | Start here |
+|---|---|
+| Can I reproduce a result on my computer? | [Run and verify the seed-42 demo](docs/QUICKSTART.md). No model or account required. |
+| How does a stream of measurements become a decision? | [Follow a measurement through the framework](docs/OBSERVATIONS_AND_CONTEXT.md), from an incremental statistic to a recorded action. |
+| What does Pitgun Connect let a model do? | [Inspect the participant before pairing](apps/pitgun-cli/CONNECT.md#before-you-pair). Run the contract tests without the game or an LLM. |
+| What carries over to another domain? | [Compare two permissions on the same synthetic grid observation](experiments/grid_connect/README.md#one-observation-two-permissions). |
 
 ## Run a Verified Simulation
 
@@ -71,6 +81,7 @@ account, or external database is required.
 | **Model** | Define versioned domain inputs, contracts, registries, and physical parameters. |
 | **Simulate** | Execute seeded logic consistently across native Rust and WebAssembly. |
 | **Observe** | Emit typed events and telemetry through reusable ingestion and processing components. |
+| **Decide (optional, experimental)** | A host can request advice or a bounded proposal. The host validates the reply and records what took effect. |
 | **Replay and verify** | Preserve run identity and artifacts so results can be reproduced and compared. |
 
 The long-term objective is not a universal physics engine. Pitgun provides the
@@ -153,8 +164,6 @@ For the entire Rust workspace:
 ```bash
 cargo test --all
 ```
-
-The experimental [Pitgun Connect participant](apps/pitgun-cli/CONNECT.md) runs local models or a deterministic controller through MCP. Use `pitgun connect init` to select permitted Ollama models and `pitgun connect mechanic` to check the setup without running inference.
 
 The CLI executes the versioned Racing scenario, collects typed telemetry, and
 persists a validated deterministic run bundle locally:
@@ -388,7 +397,11 @@ APIs and optional observability services.
 
 ## Roadmap
 
-The current sequence remains proof-driven:
+The next cross-domain qualification follows measurements through the
+[observation and context audit](docs/OBSERVATIONS_AND_CONTEXT.md). Compare the
+facts available to each provider before expanding hosted access. Exercise
+multiple steps and recovery on a second domain before publishing stable
+contracts. The ongoing simulation work includes these tracks.
 
 1. Preserve the stable V1 CLI and native/WASM verification boundary while the
    Racing application evolves through immutable catalogs.
@@ -401,8 +414,8 @@ The current sequence remains proof-driven:
    [#117](https://github.com/loicbelec/pitgun/issues/117).
 4. Introduce staged combustion and hybrid-energy accounting through versioned
    model capabilities — [#246](https://github.com/loicbelec/pitgun/issues/246).
-5. Reuse the proven fixed-path energy concepts for the Era 7 Pod/Drone bridge,
-   then validate the framework with a genuinely distinct simulation domain —
+5. Evaluate the synthetic electricity grid independently of the longer-term
+   Era 7 Pod/Drone bridge — [#416](https://github.com/loicbelec/pitgun/issues/416) and
    [#247](https://github.com/loicbelec/pitgun/issues/247).
 6. Measure native, WASM, browser, and hosted replay costs after the physical
    model work stabilizes — [#279](https://github.com/loicbelec/pitgun/issues/279).
@@ -444,8 +457,8 @@ The current sequence remains proof-driven:
 - [Command reference](docs/commands.md) — current CLI usage
 - [Documentation index](docs/index.md) — complete technical map
 
-The visual architecture blueprints at [pitgun.dev](https://pitgun.dev) complement
-these repository-level contracts.
+The [editable architecture diagrams](docs/img/framework.drawio) complement
+the [framework review](docs/FRAMEWORK_AUDIT_2026-12-19.md).
 
 ## Contributing
 

@@ -1,5 +1,51 @@
 # Connecting a Pitgun participant
 
+## Before you pair
+
+Pitgun Connect is an experimental command in the Rust CLI. A participant
+asks a Model Context Protocol (MCP) host for work, checks the assignment,
+calls a local model through Ollama and returns a bounded reply. The host
+owns the simulation. The [standalone demo](../../docs/QUICKSTART.md) works
+without pairing. The local HQ requires a separate game checkout. Staging
+requires an assigned slot and currently supports race strategy only.
+
+**Inspect the source checkout without a game, pairing code or running model.**
+Cargo may download dependencies on the first run. These tests use synthetic
+inputs. They reject an unlisted adjustment, a race submitted as practice,
+and an action attached to advice.
+
+```sh
+cargo test --locked -p pitgun-cli --bin pitgun connect::practice::tests
+cargo test --locked -p pitgun-cli --bin pitgun connect::analyst::tests
+cargo run --locked -p pitgun-cli -- connect --help
+```
+
+| Question | What to check |
+|---|---|
+| Who initiates the connection? | The CLI contacts the local playtest by default. The explicit [staging mode](#pair-with-an-assigned-staging-weekend) contacts a fixed HTTPS gateway. Neither mode requires an inbound port on your router. |
+| What gets shared? | In local team selection, review the enabled model tags, digests and missions before entering the code. The host receives those identities and submitted replies. Ollama gets the adapter's model input. [Inspect the data path](../../docs/OBSERVATIONS_AND_CONTEXT.md). |
+| Can the host install a tool? | [Adapter selection](../../crates/pitgun-connect/src/contract.rs) is limited to compiled contracts. The offer cannot provide executable code or a model URL. |
+| What stays on disk? | The optional [permissions profile](#profile-v1) and local attempt markers have different purposes. The host keeps its own job records. Model runtimes and host logging are separate from Connect. |
+| How do I stop? | Stop the CLI with Ctrl-C and disconnect the participant in HQ. Disconnect ends the pairing. Previously accepted decisions remain recorded. |
+| What does verification establish? | A run can replay accepted actions. Matching local weight digests does not prove which model produced an answer or guarantee repeatable inference. |
+
+### Three Racing roles, four operations
+
+| Assigned role | Operation | Effect |
+|---|---|---|
+| Performance Analyst | [Practice plan](src/connect/practice.rs) | Suggest a tyre programme and an offered setup for FP1–FP3. The player may apply the draft and starts the session separately. |
+| Performance Analyst | [Post-session report](src/connect/analyst.rs) | Explain measured performance after a session. Advice only. |
+| Trackside Engineer | [Live review](src/connect/analyst.rs) | Highlight what to watch during a session. Advice only. |
+| Race Strategist | [Strategy decision](src/connect/racing.rs) | Propose a permitted change or keep the plan within a decision window. The host resolves it. |
+
+The local HQ assigns one model to the Performance Analyst. Planning uses a
+draft and earlier evidence. Reporting uses completed laps. Each operation
+has its own input, output and permission checks. The on-disk model profile
+controls which weights you allow on this computer. It does not define what
+the model sees.
+
+## Connection modes
+
 The default mode pairs with the local HQ. All other modes are explicit. File-based modes require an owner-only
 regular file on macOS or Linux (maximum 4096 bytes, no symlink). Pass the path
 on the command line. Never put a grant in a command, ticket or log.
@@ -158,9 +204,9 @@ target/debug/pitgun connect mechanic
 target/debug/pitgun connect --verbose
 ```
 
-Pair once and keep the process running. In HQ open Engineering Team, choose
-Local AI at each unlocked seat, then choose a model below the role name.
-The selector appears with two or more eligible models. Change roles between
+Pair once and keep the process running. In HQ open Engineering Team and
+select an enabled model at each unlocked seat. Use the tooltip to tell
+models from the same provider apart. Change assignments between
 weekends without restarting Connect. A change to local permissions still
 requires a fresh pairing.
 
