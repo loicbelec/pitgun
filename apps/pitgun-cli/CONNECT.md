@@ -441,7 +441,7 @@ Leave that variable unset when using `--paired-advice`.
 
 The Racing composition root accepts the [original lap summary](src/connect/analyst-input.json)
 at 0.1.0. Local post-session advice also accepts the
-[enriched summary](src/connect/performance-input.json) at 0.2.0.
+[enriched summary](src/connect/performance-input.json) at 0.3.0.
 Both use the [same reply](src/connect/analyst-output.json) at 0.1.0.
 Keep the game gateway copies identical. A mismatch fails before
 model preparation. The generic participant knows no Racing fields.
@@ -449,7 +449,7 @@ Times, tyre wear and sliders cross the boundary as integer milliseconds,
 basis points and thousandths. The prompt restores seconds, percent and
 unit sliders. IDs and credentials stay out of the projection.
 
-Only the 0.2.0 final report includes player era and installed engine,
+Only the 0.3.0 final report includes player era and installed engine,
 peak observed power loss per lap, and optionally a matched straight on two
 successive laps against one estimated trajectory. Missing readings are null.
 The Racing host checks whether the player could investigate a specific engine
@@ -457,8 +457,14 @@ development, without sending inventory, prices, a balance or a rival identity.
 The adapter restores seconds and percentages, and spells out the direction of
 the gap. The host displays the delta from the evidence even if the model
 misreads it. The hypothesis remains advisory. The prompt version is
-`pitgun.racing-session-advice/v2`. Rebuild the CLI before restarting the
+`pitgun.racing-session-advice/v3`. Rebuild the CLI before restarting the
 local host. Existing 0.1.0 post-session jobs still use the earlier prompt.
+
+Both current profiles send `wear_used_pp`, the percentage points consumed
+within each lap. For example, 12.1% at entry and 15.34% at exit give 3.24 pp.
+If either endpoint is missing or the counter drops, the model sees null.
+The observation retains the final counter for validation. A measured zero
+stays zero. Rebuild both sides together when moving from summary 0.2.0.
 
 A completed lap is an observation. The game asks the Trackside Engineer for
 advice only when the player has a new thermal event and two comparable laps.
@@ -467,10 +473,13 @@ a tyre leaving its operating window, then discard the candidate if the tyre
 returns to that window before the line.
 
 The [Racing input](src/connect/trackside-input.json) identifies the event as
-`engine_derating`, `tyres_hot` or `tyres_cold` on the second lap of the pair.
+`engine_derating`, `tyres_hot` or `tyres_cold` with an explicit `trigger_lap` (0.2.0).
+Normally the transition occurs on the second lap of the pair. At the first
+comparison the opening lap also qualifies if its event is still active.
+Later pairs cannot revive a missed transition.
 The Racing adapter checks `trackside-engineer/live-review`, the contract
-digest and the `trackside-events-v2` sequence (completed lap minus one).
-The prompt is `pitgun.racing-trackside-advice/v2`. The
+digest and the `trackside-events-v3` sequence (completed lap minus one).
+The prompt is `pitgun.racing-trackside-advice/v3`. The
 [live reply](src/connect/trackside-output.json) stays unchanged. Upgrade the
 game host and CLI together. The generic Connect transport never infers which
 thermal events matter or when to request advice.

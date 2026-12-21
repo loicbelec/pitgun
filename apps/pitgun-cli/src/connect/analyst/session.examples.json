@@ -1,6 +1,6 @@
 [
   {
-    "version": "pitgun.racing-session-advice/v2",
+    "version": "pitgun.racing-session-advice/v3",
     "payload": {
       "performance": {
         "era": 3,
@@ -32,13 +32,15 @@
           "lap": 2,
           "time_ms": 23226,
           "max_speed_kph": 155,
-          "end_wear_bp": 2000
+          "end_wear_bp": 2000,
+          "wear_used_bp": 1000
         },
         {
           "lap": 3,
           "time_ms": 23226,
           "max_speed_kph": 155,
-          "end_wear_bp": 3000
+          "end_wear_bp": 3000,
+          "wear_used_bp": 1000
         }
       ],
       "setup": {
@@ -58,13 +60,13 @@
           "lap": 2,
           "seconds": 23.226,
           "max_speed_kph": 155,
-          "end_wear_percent": 20.0
+          "wear_used_pp": 10.0
         },
         {
           "lap": 3,
           "seconds": 23.226,
           "max_speed_kph": 155,
-          "end_wear_percent": 30.0
+          "wear_used_pp": 10.0
         }
       ],
       "setup": {
@@ -105,10 +107,10 @@
         "player_uninstalled_HQ_option": "Turbocharger"
       }
     },
-    "instructions": "You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. Both laps compare the player against one estimated trajectory on the same straight. The display supplies the measured gaps. Use no numbers in the interpretation. Discuss only the player’s setup. The player has NOT installed the listed HQ option. In hypothesis explain why the player might check this option on their own car. Do not attribute equipment to anyone else. Peak thermal loss is a lap maximum. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation."
+    "instructions": "You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. Both laps compare the player against one estimated trajectory on the same straight. The display supplies the measured gaps. Use no numbers in the interpretation. Discuss only the player’s setup. The player has NOT installed the listed HQ option. In hypothesis explain why the player might check this option on their own car. Do not attribute equipment to anyone else. Peak thermal loss is a lap maximum. Wear used is the percentage points lost within each lap. Compare only adjacent laps. A rising cumulative counter alone is not evidence of faster degradation. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation."
   },
   {
-    "version": "pitgun.racing-session-advice/v2",
+    "version": "pitgun.racing-session-advice/v3",
     "payload": {
       "performance": {
         "era": 3,
@@ -146,7 +148,7 @@
           "lap": 3,
           "seconds": 23.226,
           "max_speed_kph": 155,
-          "end_wear_percent": null
+          "wear_used_pp": null
         }
       ],
       "setup": {
@@ -165,10 +167,10 @@
         ]
       }
     },
-    "instructions": "You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. Quote only the available lap times in seconds. Equal times do not isolate a cause. Give one tentative hypothesis about the player's own setup. Mention no development. Peak thermal loss is a lap maximum. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation."
+    "instructions": "You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. Quote only the available lap times in seconds. Equal times do not isolate a cause. Give one tentative hypothesis about the player's own setup. Mention no development. Peak thermal loss is a lap maximum. Wear used is the percentage points lost within each lap. Compare only adjacent laps. A rising cumulative counter alone is not evidence of faster degradation. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation."
   },
   {
-    "version": "pitgun.racing-session-advice/v2",
+    "version": "pitgun.racing-session-advice/v3",
     "payload": {
       "performance": {
         "era": 3,
@@ -200,13 +202,15 @@
           "lap": 2,
           "time_ms": 23226,
           "max_speed_kph": 155,
-          "end_wear_bp": 2000
+          "end_wear_bp": 2000,
+          "wear_used_bp": 1000
         },
         {
           "lap": 3,
           "time_ms": 23226,
           "max_speed_kph": 155,
-          "end_wear_bp": 3000
+          "end_wear_bp": 3000,
+          "wear_used_bp": 1000
         }
       ],
       "setup": {
@@ -226,13 +230,13 @@
           "lap": 2,
           "seconds": 23.226,
           "max_speed_kph": 155,
-          "end_wear_percent": 20.0
+          "wear_used_pp": 10.0
         },
         {
           "lap": 3,
           "seconds": 23.226,
           "max_speed_kph": 155,
-          "end_wear_percent": 30.0
+          "wear_used_pp": 10.0
         }
       ],
       "setup": {
@@ -272,10 +276,10 @@
         }
       }
     },
-    "instructions": "You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. Both laps compare the player against one estimated trajectory on the same straight. The display supplies the measured gaps. Use no numbers in the interpretation. Discuss only the player’s setup. Give one tentative hypothesis about the player's own setup. Mention no development. Peak thermal loss is a lap maximum. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation."
+    "instructions": "You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. Both laps compare the player against one estimated trajectory on the same straight. The display supplies the measured gaps. Use no numbers in the interpretation. Discuss only the player’s setup. Give one tentative hypothesis about the player's own setup. Mention no development. Peak thermal loss is a lap maximum. Wear used is the percentage points lost within each lap. Compare only adjacent laps. A rising cumulative counter alone is not evidence of faster degradation. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation."
   },
   {
-    "version": "pitgun.racing-trackside-advice/v2",
+    "version": "pitgun.racing-trackside-advice/v3",
     "payload": {
       "track": "MONTREAL_FIXTURE",
       "session": "FP2",
@@ -284,13 +288,15 @@
           "lap": 2,
           "time_ms": 23226,
           "max_speed_kph": 155,
-          "end_wear_bp": 2000
+          "end_wear_bp": 2000,
+          "wear_used_bp": 1000
         },
         {
           "lap": 3,
           "time_ms": 23226,
           "max_speed_kph": 155,
-          "end_wear_bp": 3000
+          "end_wear_bp": 3000,
+          "wear_used_bp": 1000
         }
       ],
       "setup": {
@@ -301,7 +307,8 @@
         "downforce_permille": 500,
         "gear_ratio_permille": 740
       },
-      "trigger": "tyres_hot"
+      "trigger": "tyres_hot",
+      "trigger_lap": 3
     },
     "context": {
       "track": "MONTREAL_FIXTURE",
@@ -311,13 +318,13 @@
           "lap": 2,
           "seconds": 23.226,
           "max_speed_kph": 155,
-          "end_wear_percent": 20.0
+          "wear_used_pp": 10.0
         },
         {
           "lap": 3,
           "seconds": 23.226,
           "max_speed_kph": 155,
-          "end_wear_percent": 30.0
+          "wear_used_pp": 10.0
         }
       ],
       "setup": {
@@ -328,12 +335,13 @@
         "downforce_slider": 0.5,
         "gear_ratio_slider": 0.74
       },
-      "trigger": "tyres_hot"
+      "trigger": "tyres_hot",
+      "trigger_lap": 3
     },
-    "instructions": "You are the Trackside Engineer during an ongoing session. A native event on the second lap triggered this review. Explain what to monitor in relation to the event. The event does not establish the cause of a lap-time change. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON."
+    "instructions": "You are the Trackside Engineer during an ongoing session. The event began on trigger_lap and was still active at the last crossing. Both laps may be affected. Explain what to monitor in relation to the event. The event does not establish the cause of a lap-time change. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (wear used per lap when available). Wear used is the percentage points lost within each lap. Compare only adjacent laps. A rising cumulative counter alone is not evidence of faster degradation. The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON."
   },
   {
-    "version": "pitgun.racing-trackside-advice/v2",
+    "version": "pitgun.racing-trackside-advice/v3",
     "payload": {
       "track": "MONTREAL_FIXTURE",
       "session": "FP2",
@@ -342,7 +350,8 @@
           "lap": 2,
           "time_ms": 23226,
           "max_speed_kph": 155,
-          "end_wear_bp": 2000
+          "end_wear_bp": 2000,
+          "wear_used_bp": 1000
         },
         {
           "lap": 3,
@@ -359,7 +368,8 @@
         "downforce_permille": 500,
         "gear_ratio_permille": 740
       },
-      "trigger": "engine_derating"
+      "trigger": "engine_derating",
+      "trigger_lap": 3
     },
     "context": {
       "track": "MONTREAL_FIXTURE",
@@ -369,13 +379,13 @@
           "lap": 2,
           "seconds": 23.226,
           "max_speed_kph": 155,
-          "end_wear_percent": 20.0
+          "wear_used_pp": 10.0
         },
         {
           "lap": 3,
           "seconds": 23.226,
           "max_speed_kph": 155,
-          "end_wear_percent": null
+          "wear_used_pp": null
         }
       ],
       "setup": {
@@ -386,8 +396,9 @@
         "downforce_slider": 0.5,
         "gear_ratio_slider": 0.74
       },
-      "trigger": "engine_derating"
+      "trigger": "engine_derating",
+      "trigger_lap": 3
     },
-    "instructions": "You are the Trackside Engineer during an ongoing session. A native event on the second lap triggered this review. Explain what to monitor in relation to the event. The event does not establish the cause of a lap-time change. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON."
+    "instructions": "You are the Trackside Engineer during an ongoing session. The event began on trigger_lap and was still active at the last crossing. Both laps may be affected. Explain what to monitor in relation to the event. The event does not establish the cause of a lap-time change. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (wear used per lap when available). Wear used is the percentage points lost within each lap. Compare only adjacent laps. A rising cumulative counter alone is not evidence of faster degradation. The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON."
   }
 ]

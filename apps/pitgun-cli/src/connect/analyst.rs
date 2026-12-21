@@ -10,7 +10,7 @@ mod performance;
 const INPUT: &str = include_str!("analyst-input.json");
 const OUTPUT: &str = include_str!("analyst-output.json");
 const LIVE_OUTPUT: &str = include_str!("trackside-output.json");
-const LIVE_PROMPT: &str = "You are the Trackside Engineer during an ongoing session. A native event on the second lap triggered this review. Explain what to monitor in relation to the event. The event does not establish the cause of a lap-time change. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON.";
+const LIVE_PROMPT: &str = "You are the Trackside Engineer during an ongoing session. The event began on trigger_lap and was still active at the last crossing. Both laps may be affected. Explain what to monitor in relation to the event. The event does not establish the cause of a lap-time change. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (wear used per lap when available). Wear used is the percentage points lost within each lap. Compare only adjacent laps. A rising cumulative counter alone is not evidence of faster degradation. The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON.";
 const PROMPT: &str = "You are the Performance Analyst reviewing a completed session. Use only the supplied measurements. Write concise English. Compare lap times in seconds or quote the only lap. Give a tentative hypothesis. Suggest an A/B test of one control, measuring a delta under matched conditions. Do not infer which direction is faster or prescribe numeric settings. If times are identical, acknowledge that the data does not isolate a cause. State one limitation. Opponent setups, fuel loads and tyre history are unknown. Never invent missing evidence, issue race orders or promise gains. One short sentence per field. Return JSON.";
 
 pub(super) fn artifact(id: &str, schema: &str) -> Result<ArtifactIdentity> {
@@ -39,7 +39,7 @@ fn performance_input() -> Result<ArtifactIdentity> {
         "experiment.racing.session-summary",
         include_str!("performance-input.json"),
     )?;
-    input.version = "0.2.0".parse()?;
+    input.version = "0.3.0".parse()?;
     Ok(input)
 }
 
@@ -59,10 +59,12 @@ pub(super) fn performance_adapter() -> Result<Adapter> {
 }
 
 fn trackside_input() -> Result<ArtifactIdentity> {
-    artifact(
+    let mut input = artifact(
         "experiment.racing.trackside-context",
         include_str!("trackside-input.json"),
-    )
+    )?;
+    input.version = "0.2.0".parse()?;
+    Ok(input)
 }
 
 pub(super) fn trackside_adapter() -> Result<Adapter> {
@@ -86,6 +88,8 @@ struct Lap {
     time_ms: u32,
     max_speed_kph: u16,
     end_wear_bp: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    wear_used_bp: Option<u16>,
 }
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -108,6 +112,8 @@ struct Summary {
     performance: Option<performance::Facts>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     trigger: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    trigger_lap: Option<u16>,
 }
 
 fn project(raw: &RawValue) -> Result<Projection> {
@@ -125,6 +131,7 @@ fn projection(raw: &RawValue, live: bool, enriched: bool) -> Result<Projection> 
     let s = event.payload();
     ensure!(
         live == s.trigger.is_some()
+            && live == s.trigger_lap.is_some()
             && enriched == s.performance.is_some()
             && m.payload_schema
                 == if live {
@@ -141,11 +148,13 @@ fn projection(raw: &RawValue, live: bool, enriched: bool) -> Result<Projection> 
         ensure!(
             s.laps.len() == 2
                 && s.laps[1].lap >= 2
-                && m.stream_id.as_str() == "trackside-events-v2"
+                && m.stream_id.as_str() == "trackside-events-v3"
                 && matches!(
                     s.trigger.as_deref(),
                     Some("engine_derating" | "tyres_hot" | "tyres_cold")
                 )
+                && (s.trigger_lap == Some(s.laps[1].lap)
+                    || (s.laps[0].lap == 1 && s.trigger_lap == Some(1)))
                 && s.laps[1].lap <= 128
                 && s.laps[0].lap == s.laps[1].lap - 1
                 && m.sequence == u64::from(s.laps[1].lap - 1),
@@ -185,11 +194,19 @@ fn projection(raw: &RawValue, live: bool, enriched: bool) -> Result<Projection> 
             (1..=1000).contains(&l.lap)
                 && (1..=3600000).contains(&l.time_ms)
                 && l.max_speed_kph <= 1000
-                && l.end_wear_bp.is_none_or(|v| v <= 10000),
+                && l.end_wear_bp.is_none_or(|v| v <= 10000)
+                && l.wear_used_bp.is_none_or(
+                    |used| (live || enriched) && l.end_wear_bp.is_some_and(|end| used <= end)
+                ),
             "Invalid lap"
         );
-        laps.push(json!({"lap":l.lap, "seconds":f64::from(l.time_ms)/1000.0,
-            "max_speed_kph":l.max_speed_kph,"end_wear_percent":l.end_wear_bp.map(|v|f64::from(v)/100.0)}));
+        let mut row = json!({"lap":l.lap, "seconds":f64::from(l.time_ms)/1000.0,"max_speed_kph":l.max_speed_kph});
+        if live || enriched {
+            row["wear_used_pp"] = json!(l.wear_used_bp.map(|v| f64::from(v) / 100.0));
+        } else {
+            row["end_wear_percent"] = json!(l.end_wear_bp.map(|v| f64::from(v) / 100.0));
+        }
+        laps.push(row);
     }
     let mut context = json!({"track":s.track,"session":s.session,"laps":laps,"setup":{
         "aero_points":setup.aero_points, "engine_points":setup.engine_points,
@@ -199,14 +216,15 @@ fn projection(raw: &RawValue, live: bool, enriched: bool) -> Result<Projection> 
     }});
     if live {
         context["trigger"] = json!(s.trigger);
-        let wear = s.laps.iter().all(|l| l.end_wear_bp.is_some());
+        context["trigger_lap"] = json!(s.trigger_lap);
+        let wear = s.laps.iter().all(|l| l.wear_used_bp.is_some());
         let mut format: Value = serde_json::from_str(LIVE_OUTPUT)?;
         if !wear {
             format["properties"]["focus"]["enum"] = json!(["pace", "speed"]);
         }
         let constraints = format.clone();
         return Ok(Projection::new(
-            "pitgun.racing-trackside-advice/v2",
+            "pitgun.racing-trackside-advice/v3",
             serde_json::to_string(&context)?,
             LIVE_PROMPT.into(),
             format,
@@ -218,7 +236,7 @@ fn projection(raw: &RawValue, live: bool, enriched: bool) -> Result<Projection> 
     }
     let (version, instructions) = if let Some(facts) = &s.performance {
         context["performance"] = facts.project(&s.laps)?;
-        ("pitgun.racing-session-advice/v2", facts.instructions())
+        ("pitgun.racing-session-advice/v3", facts.instructions())
     } else {
         ("pitgun.racing-session-advice/v1", PROMPT.to_owned())
     };
@@ -310,9 +328,9 @@ mod tests {
             serde_json::from_str(include_str!("analyst/session.examples.json")).unwrap();
         assert_eq!(examples.len(), 5);
         for case in examples {
-            let live = case["version"] == "pitgun.racing-trackside-advice/v2";
+            let live = case["version"] == "pitgun.racing-trackside-advice/v3";
             let stream = if live {
-                "trackside-events-v2"
+                "trackside-events-v3"
             } else {
                 "post-session"
             };
@@ -330,7 +348,7 @@ mod tests {
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|lap| lap["end_wear_percent"].is_null())
+                .any(|lap| lap["wear_used_pp"].is_null())
             {
                 format["properties"]["focus"]["enum"] = json!(["pace", "speed"]);
             }
@@ -400,16 +418,23 @@ mod tests {
     #[test]
     fn live_and_final_streams_cannot_substitute_for_each_other() {
         trackside_adapter().unwrap();
-        let event = |kind: &str, sequence, session| {
-            let base = sample_session("trackside-events-v2", 3, sequence, session);
+        let review = |kind: &str, sequence, session, lap, onset: u16| {
+            let base = sample_session("trackside-events-v3", lap, sequence, session);
             let base: SimulationObservationV1<Value> = serde_json::from_str(base.get()).unwrap();
             let mut meta = base.metadata().clone();
             meta.payload_schema = trackside_input().unwrap();
             let mut facts = base.payload().clone();
             facts["trigger"] = json!(kind);
+            facts["trigger_lap"] = json!(onset);
             serde_json::value::to_raw_value(&SimulationObservationV1::new(meta, facts).unwrap())
                 .unwrap()
         };
+        let opening = review("engine_derating", 1, "FP1", 2, 1);
+        let context: Value =
+            serde_json::from_str(&project_live(&opening).unwrap().context).unwrap();
+        assert_eq!(context["trigger_lap"], 1);
+        assert!(project_live(&review("engine_derating", 2, "FP1", 3, 2)).is_err());
+        let event = |kind, sequence, session| review(kind, sequence, session, 3, 3);
         let raw = event("engine_derating", 2, "FP1");
         assert!(project(&raw).is_err());
         assert!(project_live(&sample("trackside", 5, 1)).is_err());

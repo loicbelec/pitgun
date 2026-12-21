@@ -44,7 +44,7 @@ impl Facts {
         } else {
             "Give one tentative hypothesis about the player's own setup. Mention no development."
         };
-        format!("You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. {observation} {hypothesis} Peak thermal loss is a lap maximum. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation.")
+        format!("You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. {observation} {hypothesis} Peak thermal loss is a lap maximum. Wear used is the percentage points lost within each lap. Compare only adjacent laps. A rising cumulative counter alone is not evidence of faster degradation. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation.")
     }
 
     pub(super) fn project(&self, laps: &[Lap]) -> Result<Value> {

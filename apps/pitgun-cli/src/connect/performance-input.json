@@ -89,6 +89,11 @@
             ],
             "minimum": 0,
             "maximum": 10000
+          },
+          "wear_used_bp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
           }
         },
         "required": [
