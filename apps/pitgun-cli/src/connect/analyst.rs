@@ -10,7 +10,7 @@ mod performance;
 const INPUT: &str = include_str!("analyst-input.json");
 const OUTPUT: &str = include_str!("analyst-output.json");
 const LIVE_OUTPUT: &str = include_str!("trackside-output.json");
-const LIVE_PROMPT: &str = "You are the Trackside Engineer during an ongoing session. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON.";
+const LIVE_PROMPT: &str = "You are the Trackside Engineer during an ongoing session. A native event on the second lap triggered this review. Explain what to monitor in relation to the event. The event does not establish the cause of a lap-time change. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON.";
 const PROMPT: &str = "You are the Performance Analyst reviewing a completed session. Use only the supplied measurements. Write concise English. Compare lap times in seconds or quote the only lap. Give a tentative hypothesis. Suggest an A/B test of one control, measuring a delta under matched conditions. Do not infer which direction is faster or prescribe numeric settings. If times are identical, acknowledge that the data does not isolate a cause. State one limitation. Opponent setups, fuel loads and tyre history are unknown. Never invent missing evidence, issue race orders or promise gains. One short sentence per field. Return JSON.";
 
 pub(super) fn artifact(id: &str, schema: &str) -> Result<ArtifactIdentity> {
@@ -58,13 +58,20 @@ pub(super) fn performance_adapter() -> Result<Adapter> {
     ))
 }
 
+fn trackside_input() -> Result<ArtifactIdentity> {
+    artifact(
+        "experiment.racing.trackside-context",
+        include_str!("trackside-input.json"),
+    )
+}
+
 pub(super) fn trackside_adapter() -> Result<Adapter> {
     Ok(Adapter::scoped(
         Mission {
             role: "trackside-engineer".parse()?,
             operation: "live-review".parse()?,
             access: Access::Advice,
-            input: artifact("experiment.racing.session-summary", INPUT)?,
+            input: trackside_input()?,
             output: artifact("experiment.racing.trackside-advice", LIVE_OUTPUT)?,
         },
         Some(project_live),
@@ -99,6 +106,8 @@ struct Summary {
     laps: Vec<Lap>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     performance: Option<performance::Facts>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    trigger: Option<String>,
 }
 
 fn project(raw: &RawValue) -> Result<Projection> {
@@ -115,9 +124,12 @@ fn projection(raw: &RawValue, live: bool, enriched: bool) -> Result<Projection> 
     let m = event.metadata();
     let s = event.payload();
     ensure!(
-        enriched == s.performance.is_some()
+        live == s.trigger.is_some()
+            && enriched == s.performance.is_some()
             && m.payload_schema
-                == if enriched {
+                == if live {
+                    trackside_input()?
+                } else if enriched {
                     performance_input()?
                 } else {
                     artifact("experiment.racing.session-summary", INPUT)?
@@ -129,17 +141,15 @@ fn projection(raw: &RawValue, live: bool, enriched: bool) -> Result<Projection> 
         ensure!(
             s.laps.len() == 2
                 && s.laps[1].lap >= 2
-                && match m.stream_id.as_str() {
-                    "trackside" => m.sequence == u64::from(s.laps[1].lap >= 5),
-                    "trackside-events-v1" => {
-                        s.session == "RACE"
-                            && s.laps[1].lap <= 128
-                            && s.laps[0].lap == s.laps[1].lap - 1
-                            && m.sequence == u64::from(s.laps[1].lap - 1)
-                    }
-                    _ => false,
-                },
-            "Unexpected live checkpoint"
+                && m.stream_id.as_str() == "trackside-events-v2"
+                && matches!(
+                    s.trigger.as_deref(),
+                    Some("engine_derating" | "tyres_hot" | "tyres_cold")
+                )
+                && s.laps[1].lap <= 128
+                && s.laps[0].lap == s.laps[1].lap - 1
+                && m.sequence == u64::from(s.laps[1].lap - 1),
+            "Unexpected live event"
         );
     } else {
         ensure!(
@@ -188,6 +198,7 @@ fn projection(raw: &RawValue, live: bool, enriched: bool) -> Result<Projection> 
         "gear_ratio_slider":f64::from(setup.gear_ratio_permille)/1000.0,
     }});
     if live {
+        context["trigger"] = json!(s.trigger);
         let wear = s.laps.iter().all(|l| l.end_wear_bp.is_some());
         let mut format: Value = serde_json::from_str(LIVE_OUTPUT)?;
         if !wear {
@@ -195,7 +206,7 @@ fn projection(raw: &RawValue, live: bool, enriched: bool) -> Result<Projection> 
         }
         let constraints = format.clone();
         return Ok(Projection::new(
-            "pitgun.racing-trackside-advice/v1",
+            "pitgun.racing-trackside-advice/v2",
             serde_json::to_string(&context)?,
             LIVE_PROMPT.into(),
             format,
@@ -299,13 +310,20 @@ mod tests {
             serde_json::from_str(include_str!("analyst/session.examples.json")).unwrap();
         assert_eq!(examples.len(), 5);
         for case in examples {
-            let live = case["version"] == "pitgun.racing-trackside-advice/v1";
-            let stream = if live { "trackside" } else { "post-session" };
-            let base = sample(stream, 3, 0);
+            let live = case["version"] == "pitgun.racing-trackside-advice/v2";
+            let stream = if live {
+                "trackside-events-v2"
+            } else {
+                "post-session"
+            };
+            let base = sample(stream, 3, if live { 2 } else { 0 });
             let base: SimulationObservationV1<Value> = serde_json::from_str(base.get()).unwrap();
             let mut meta = base.metadata().clone();
             let mut format: Value =
                 serde_json::from_str(if live { LIVE_OUTPUT } else { OUTPUT }).unwrap();
+            if live {
+                meta.payload_schema = trackside_input().unwrap();
+            }
             if !live {
                 meta.payload_schema = performance_input().unwrap();
             } else if case["context"]["laps"]
@@ -382,16 +400,23 @@ mod tests {
     #[test]
     fn live_and_final_streams_cannot_substitute_for_each_other() {
         trackside_adapter().unwrap();
-        let raw = sample("trackside", 2, 0);
+        let event = |kind: &str, sequence, session| {
+            let base = sample_session("trackside-events-v2", 3, sequence, session);
+            let base: SimulationObservationV1<Value> = serde_json::from_str(base.get()).unwrap();
+            let mut meta = base.metadata().clone();
+            meta.payload_schema = trackside_input().unwrap();
+            let mut facts = base.payload().clone();
+            facts["trigger"] = json!(kind);
+            serde_json::value::to_raw_value(&SimulationObservationV1::new(meta, facts).unwrap())
+                .unwrap()
+        };
+        let raw = event("engine_derating", 2, "FP1");
         assert!(project(&raw).is_err());
+        assert!(project_live(&sample("trackside", 5, 1)).is_err());
         assert!(project_live(&sample("post-session", 2, 0)).is_err());
-        assert!(project_live(&sample("trackside", 5, 0)).is_err());
-        assert!(project_live(&sample("trackside", 5, 1)).is_ok());
-        let events = "trackside-events-v1";
-        assert!(project_live(&sample_session(events, 18, 17, "RACE")).is_ok());
-        assert!(project_live(&sample_session(events, 18, 1, "RACE")).is_err());
-        assert!(project_live(&sample(events, 18, 17)).is_err());
-        assert!(project(&sample_session(events, 18, 17, "RACE")).is_err());
+        assert!(project_live(&event("tyres_hot", 2, "RACE")).is_ok());
+        assert!(project_live(&event("tyres_cold", 1, "RACE")).is_err());
+        assert!(project_live(&event("checkpoint", 2, "RACE")).is_err());
         let live = project_live(&raw).unwrap();
         assert!(!live.context.contains("019b0000"));
         let mut note = json!({"focus":"pace","watch":"Compare sector times.","hypothesis":"Traffic may vary.",

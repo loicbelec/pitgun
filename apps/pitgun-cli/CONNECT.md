@@ -65,7 +65,7 @@ HQ check concerns only the player's own equipment.
 | Mission | Input to the model | Allowed reply |
 |---|---|---|
 | Performance Analyst after a session | One or two completed laps, setup, available power loss and an optional matched section | [One hypothesis and a test](src/connect/analyst-output.json) |
-| Trackside Engineer during a session | Two revealed laps and setup | [One focus and what to monitor](src/connect/trackside-output.json) |
+| Trackside Engineer during a session | Thermal event, two revealed laps and setup | [One focus and what to monitor](src/connect/trackside-output.json) |
 
 The final example omits a wear reading. Connect removes wear from the allowed
 choices. The host supplies evidence links and measured live deltas. Neither
@@ -460,10 +460,22 @@ misreads it. The hypothesis remains advisory. The prompt version is
 `pitgun.racing-session-advice/v2`. Rebuild the CLI before restarting the
 local host. Existing 0.1.0 post-session jobs still use the earlier prompt.
 
-The Trackside Engineer route uses the original 0.1.0 lap payload and a distinct
-[live reply](src/connect/trackside-output.json). The adapter checks
-`trackside-engineer/live-review` and the live stream sequence before
-projecting two comparable laps. The live prompt asks for one metric
+A completed lap is an observation. The game asks the Trackside Engineer for
+advice only when the player has a new thermal event and two comparable laps.
+A quiet run can finish with no live calls. For example, the game can observe
+a tyre leaving its operating window, then discard the candidate if the tyre
+returns to that window before the line.
+
+The [Racing input](src/connect/trackside-input.json) identifies the event as
+`engine_derating`, `tyres_hot` or `tyres_cold` on the second lap of the pair.
+The Racing adapter checks `trackside-engineer/live-review`, the contract
+digest and the `trackside-events-v2` sequence (completed lap minus one).
+The prompt is `pitgun.racing-trackside-advice/v2`. The
+[live reply](src/connect/trackside-output.json) stays unchanged. Upgrade the
+game host and CLI together. The generic Connect transport never infers which
+thermal events matter or when to request advice.
+
+The live prompt asks for one metric
 and what to watch next. The game supplies the readings. Session-end
 advice can instead propose a setup comparison for the next session.
 Neither route can change a plan or apply a strategy decision.

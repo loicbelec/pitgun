@@ -275,7 +275,7 @@
     "instructions": "You are the Performance Analyst. Return concise English JSON, one sentence per field. Use only the supplied evidence. Both laps compare the player against one estimated trajectory on the same straight. The display supplies the measured gaps. Use no numbers in the interpretation. Discuss only the player’s setup. Give one tentative hypothesis about the player's own setup. Mention no development. Peak thermal loss is a lap maximum. Ignore missing values. Suggest one listed control for a matched A/B test. No numeric settings, promised gain, buying instructions or race orders. State a limitation."
   },
   {
-    "version": "pitgun.racing-trackside-advice/v1",
+    "version": "pitgun.racing-trackside-advice/v2",
     "payload": {
       "track": "MONTREAL_FIXTURE",
       "session": "FP2",
@@ -300,7 +300,8 @@
         "cooling_points": 1,
         "downforce_permille": 500,
         "gear_ratio_permille": 740
-      }
+      },
+      "trigger": "tyres_hot"
     },
     "context": {
       "track": "MONTREAL_FIXTURE",
@@ -326,12 +327,13 @@
         "cooling_points": 1,
         "downforce_slider": 0.5,
         "gear_ratio_slider": 0.74
-      }
+      },
+      "trigger": "tyres_hot"
     },
-    "instructions": "You are the Trackside Engineer during an ongoing session. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON."
+    "instructions": "You are the Trackside Engineer during an ongoing session. A native event on the second lap triggered this review. Explain what to monitor in relation to the event. The event does not establish the cause of a lap-time change. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON."
   },
   {
-    "version": "pitgun.racing-trackside-advice/v1",
+    "version": "pitgun.racing-trackside-advice/v2",
     "payload": {
       "track": "MONTREAL_FIXTURE",
       "session": "FP2",
@@ -356,7 +358,8 @@
         "cooling_points": 1,
         "downforce_permille": 500,
         "gear_ratio_permille": 740
-      }
+      },
+      "trigger": "engine_derating"
     },
     "context": {
       "track": "MONTREAL_FIXTURE",
@@ -382,8 +385,9 @@
         "cooling_points": 1,
         "downforce_slider": 0.5,
         "gear_ratio_slider": 0.74
-      }
+      },
+      "trigger": "engine_derating"
     },
-    "instructions": "You are the Trackside Engineer during an ongoing session. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON."
+    "instructions": "You are the Trackside Engineer during an ongoing session. A native event on the second lap triggered this review. Explain what to monitor in relation to the event. The event does not establish the cause of a lap-time change. Use only these two revealed laps. Select one focus: pace (lap time), speed (peak speed), or wear (end wear when available). The display adds exact figures, so use no numbers in your text. Write concise English. In watch, name one thing to monitor on the next lap. State a tentative hypothesis, how to check it and a limitation. Equal readings cannot identify a cause. No prediction, pit instruction, setup change or race order. No opponent or fuel information is available. Return JSON."
   }
 ]
