@@ -1,0 +1,311 @@
+[
+  {
+    "laps": 53,
+    "name": "MONZA-3-later6",
+    "observation": {
+      "digest": "sha256:4c765e7d5bf55c19fab75bf8d1aef3c1d32060a806eb36044fb22ef6e3931def",
+      "lap": 18,
+      "plan": [
+        23,
+        40
+      ],
+      "stop": 23,
+      "tire": "medium"
+    },
+    "prefix": "sha256:93668f96a4a89d9112242dbd6103199e4eaee2a6a537d517641be986b03e7e02",
+    "request": "sha256:df3394432c12c4c95cde644b8d993b5531e8e3a1a40ae6a04a55785e0d026381",
+    "results": {
+      "advance": {
+        "checkpoint": {
+          "compound": "medium",
+          "lap": 39,
+          "pace_ms": 105854,
+          "wear_bp": 7121
+        },
+        "delta_ms": 8660,
+        "first_wear_cap_lap": null,
+        "later_reviews": [
+          38
+        ],
+        "outcome": "sha256:8dff2353667e6d2faef0ee6e9c7815884ba314e00a49850c1d234eebc5ecb3aa",
+        "position": 4,
+        "stops": [
+          19,
+          40
+        ],
+        "time_ms": 5594733
+      },
+      "keep": {
+        "checkpoint": {
+          "compound": "medium",
+          "lap": 39,
+          "pace_ms": 104664,
+          "wear_bp": 5651
+        },
+        "delta_ms": 0,
+        "first_wear_cap_lap": null,
+        "later_reviews": [
+          21,
+          38
+        ],
+        "outcome": "sha256:8153d7659d0f3d35a93e158e22e4448d966c0e3a451fad299333c0f146bc0c1b",
+        "position": 3,
+        "stops": [
+          23,
+          40
+        ],
+        "time_ms": 5586073
+      },
+      "replace": {
+        "checkpoint": {
+          "compound": "medium",
+          "lap": 39,
+          "pace_ms": 105854,
+          "wear_bp": 7121
+        },
+        "delta_ms": 83851,
+        "first_wear_cap_lap": 47,
+        "later_reviews": [],
+        "outcome": "sha256:61287bb9a077dd384f30300b1c61450627724b2d6d8d23edacb4aa170dda5bed",
+        "position": 10,
+        "stops": [
+          19
+        ],
+        "time_ms": 5669924
+      }
+    },
+    "rivals": "sha256:4ae829d351db5c259b677cf8142ebb7e9093096802205bf104c565babed1fd28",
+    "run": "sha256:1f145a4d01b4e7e98b47f48a1927c119a93e1bae469487e5f55c08373fde3126"
+  },
+  {
+    "laps": 57,
+    "name": "SAKHIR-4-later6",
+    "observation": {
+      "digest": "sha256:62159d16b492d6d6f4bc39f33c0502014d7557dcc801b352e3339f2a9e459f93",
+      "lap": 20,
+      "plan": [
+        25,
+        44
+      ],
+      "stop": 25,
+      "tire": "medium"
+    },
+    "prefix": "sha256:d5980a148b5577f3fd1439e3c923ea6e4ccfc7367b14ee49a111dbfb1808d900",
+    "request": "sha256:876518fefadd157a43669e6419743d3cdc989139ea938ad010df636ddeb94519",
+    "results": {
+      "advance": {
+        "checkpoint": {
+          "compound": "medium",
+          "lap": 43,
+          "pace_ms": 120642,
+          "wear_bp": 8812
+        },
+        "delta_ms": 15461,
+        "first_wear_cap_lap": null,
+        "later_reviews": [
+          42
+        ],
+        "outcome": "sha256:9efc78887b932ffebafeae344c9ae6fa8a78ad0390b8545f58e1f0fa0a0f0e2d",
+        "position": 4,
+        "stops": [
+          21,
+          44
+        ],
+        "time_ms": 6677706
+      },
+      "keep": {
+        "checkpoint": {
+          "compound": "medium",
+          "lap": 43,
+          "pace_ms": 116887,
+          "wear_bp": 7137
+        },
+        "delta_ms": 0,
+        "first_wear_cap_lap": null,
+        "later_reviews": [
+          23,
+          42
+        ],
+        "outcome": "sha256:ca73c203641a2f31774789df26cf220794cbce8e18d2cd1dff77754bfcb52764",
+        "position": 4,
+        "stops": [
+          25,
+          44
+        ],
+        "time_ms": 6662245
+      },
+      "replace": {
+        "checkpoint": {
+          "compound": "medium",
+          "lap": 43,
+          "pace_ms": 120642,
+          "wear_bp": 8812
+        },
+        "delta_ms": 144479,
+        "first_wear_cap_lap": 46,
+        "later_reviews": [],
+        "outcome": "sha256:b647a39c7abd99723ae40ba2a68bfaab802815c37dc6ded957fadcde18275ebb",
+        "position": 10,
+        "stops": [
+          21
+        ],
+        "time_ms": 6806724
+      }
+    },
+    "rivals": "sha256:0d806e827d54e882fe17f7510735329f7ba55d49112f2bd1d367094c9b4d9b72",
+    "run": "sha256:e9d4e4c5b23d5b517c0d308a095e43dc7ec84dc5b6313a20140b4d3acce5e687"
+  },
+  {
+    "laps": 50,
+    "name": "JEDDAH-5-later6",
+    "observation": {
+      "digest": "sha256:7fde39197ac31cf4462226c8b20e5de1bb1fbf4a239c78f84a3b7a8958f9c9ea",
+      "lap": 17,
+      "plan": [
+        22,
+        38
+      ],
+      "stop": 22,
+      "tire": "medium"
+    },
+    "prefix": "sha256:330bcf12850f8400810f649af4011f0bdc3b9bd0e30280f0989f6f912f8d9389",
+    "request": "sha256:3d155131d3ef7c853804a40ff40043c11250a431eba88d6f6151b9c93bd011d0",
+    "results": {
+      "advance": {
+        "checkpoint": {
+          "compound": "medium",
+          "lap": 37,
+          "pace_ms": 120594,
+          "wear_bp": 6451
+        },
+        "delta_ms": 2910,
+        "first_wear_cap_lap": null,
+        "later_reviews": [
+          36
+        ],
+        "outcome": "sha256:bb456c80f2e5aacbb8396e1cc1bfc6b7b19b0128108f26875084c3d25d1b4d98",
+        "position": 8,
+        "stops": [
+          18,
+          38
+        ],
+        "time_ms": 6063995
+      },
+      "keep": {
+        "checkpoint": {
+          "compound": "medium",
+          "lap": 37,
+          "pace_ms": 119640,
+          "wear_bp": 5078
+        },
+        "delta_ms": 0,
+        "first_wear_cap_lap": null,
+        "later_reviews": [
+          20,
+          36
+        ],
+        "outcome": "sha256:c83ac7083263ca3e4c0fe20b2c17c34cf41fbae03026dd8e1f94fbaaaefb8946",
+        "position": 7,
+        "stops": [
+          22,
+          38
+        ],
+        "time_ms": 6061085
+      },
+      "replace": {
+        "checkpoint": {
+          "compound": "medium",
+          "lap": 37,
+          "pace_ms": 120594,
+          "wear_bp": 6451
+        },
+        "delta_ms": 48036,
+        "first_wear_cap_lap": 48,
+        "later_reviews": [],
+        "outcome": "sha256:9462fce0dd1aab0d3c900903cace9505cfc6eec77e57bfbcd3934994efeba35a",
+        "position": 9,
+        "stops": [
+          18
+        ],
+        "time_ms": 6109121
+      }
+    },
+    "rivals": "sha256:006da0b88d5c4b299cf17d8f08b56719d584e57656b3abd31842c61ad62a15ce",
+    "run": "sha256:78168895fc75c09e257182b317d51f32968715c85107c4afeb1a36e5f03e3eab"
+  },
+  {
+    "laps": 50,
+    "name": "JEDDAH-5-reference",
+    "observation": {
+      "digest": "sha256:fb7b583e347a32ca362996d52b21dacd8963cfd61bcf63415c33e30d7f63f0dd",
+      "lap": 26,
+      "plan": [
+        32
+      ],
+      "stop": 32,
+      "tire": "hard"
+    },
+    "prefix": "sha256:b366aaf9a639222baac812b50c429b59daf7af3f0fe58efc40d740f2c58822e9",
+    "request": "sha256:166e2eb60f5c02ec9efb3c1ca940a58261170e4212e1dc441920e362700633a3",
+    "results": {
+      "advance": {
+        "checkpoint": {
+          "compound": "hard",
+          "lap": 49,
+          "pace_ms": 119312,
+          "wear_bp": 5246
+        },
+        "delta_ms": 1826,
+        "first_wear_cap_lap": null,
+        "later_reviews": [],
+        "outcome": "sha256:00b694e46e20b08bc583da114b6f76acd9198c191805e8a3967a2a9e8216053d",
+        "position": 7,
+        "stops": [
+          16,
+          27
+        ],
+        "time_ms": 6060876
+      },
+      "keep": {
+        "checkpoint": {
+          "compound": "hard",
+          "lap": 49,
+          "pace_ms": 118818,
+          "wear_bp": 4057
+        },
+        "delta_ms": 0,
+        "first_wear_cap_lap": null,
+        "later_reviews": [
+          30
+        ],
+        "outcome": "sha256:3d1920123e8ca41e9d56c0ddca42acb04e00b33c83b3b7714ce5b030e5238944",
+        "position": 7,
+        "stops": [
+          16,
+          32
+        ],
+        "time_ms": 6059050
+      },
+      "replace": {
+        "checkpoint": {
+          "compound": "hard",
+          "lap": 49,
+          "pace_ms": 119312,
+          "wear_bp": 5246
+        },
+        "delta_ms": 1826,
+        "first_wear_cap_lap": null,
+        "later_reviews": [],
+        "outcome": "sha256:00b694e46e20b08bc583da114b6f76acd9198c191805e8a3967a2a9e8216053d",
+        "position": 7,
+        "stops": [
+          16,
+          27
+        ],
+        "time_ms": 6060876
+      }
+    },
+    "rivals": "sha256:006da0b88d5c4b299cf17d8f08b56719d584e57656b3abd31842c61ad62a15ce",
+    "run": "sha256:f8fc0f67f6f4b79755e474f40d093afcbcf61552a1ece8b4c70581a9d8d05c0d"
+  }
+]

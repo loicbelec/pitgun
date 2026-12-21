@@ -5,8 +5,8 @@ time to change the player's plan? This experiment separates three questions.
 
 1. What information had the simulator released at this crossing?
 2. Would the policy offer a decision now, and would the planned review survive?
-3. Would a particular decision improve the result? This bench answers only
-   the first two. It always keeps the plan.
+3. Would a particular decision improve the result? The [intervention experiment](INTERVENTIONS.md)
+   measures this separately. The initial sweep always keeps the plan.
 
 ## Two policies, one observation stream
 
@@ -37,8 +37,8 @@ and a five-lap horizon this gives the following rule.
 The ordinary rival budget of three windows and the two-lap cooldown still
 apply. Planned reviews remain independent of that budget. No stale event
 is queued. An actual `pit_next_lap` **replaces the entire remaining plan**,
-so the previous target disappears. Changing only the next stop would
-require a different action contract and replay tests.
+so the previous target disappears. The local `advance_next_stop` experiment
+preserves the later stops and their scheduled reviews.
 
 The game keeps its existing signed configuration and hosted call policy.
 The generic framework has no provider, quota, circuit or tyre rules.

@@ -81,6 +81,11 @@ fn record() {
             template["event_policy"]["planned_stop_within_laps"] =
                 json!(value.parse::<u16>().unwrap());
         }
+        let trial = case["choice"].as_str();
+        let mut observed = None;
+        if trial.is_some() {
+            template["advance_next_stop"] = json!(AdvanceNextStopVersion::V1);
+        }
         template["execution_id"] = json!(name);
         template["runtime_digest"] =
             json!(Digest::from_bytes(b"local native strategy diagnostic only"));
@@ -102,13 +107,37 @@ fn record() {
             match session.advance().unwrap() {
                 ControlStep::AwaitingDecision(o) => {
                     decisions.push(json!({"lap":o.completed_laps,"planned":o.planned_review.is_some(),"rival":o.trigger.is_some()}));
+                    let action = if let Some(choice) =
+                        trial.filter(|_| case["at"] == o.completed_laps)
+                    {
+                        assert!(
+                            observed.is_none() && o.trigger.is_some() && o.planned_review.is_none()
+                        );
+                        let target = o.remaining_planned_pit_laps[0];
+                        let tire = o.strategy.as_ref().unwrap().remaining_stints[1]
+                            .tire_id
+                            .clone();
+                        observed =
+                            Some(json!({"digest":o.digest().unwrap(),"lap":o.completed_laps,
+                            "stop":target,"tire":tire,"plan":o.remaining_planned_pit_laps}));
+                        match choice {
+                            "keep" => Action::KeepPlan,
+                            "replace" => Action::PitNextLap { tire_id: tire },
+                            "advance" => Action::AdvanceNextStop {
+                                planned_pit_lap: target,
+                            },
+                            _ => panic!("unknown trial arm"),
+                        }
+                    } else {
+                        Action::KeepPlan
+                    };
                     session
                         .propose(
                             Proposal::for_observation(
                                 &o,
-                                format!("keep-{}", o.completed_laps),
+                                format!("decision-{}", o.completed_laps),
                                 ProposalSource::Manual,
-                                Action::KeepPlan,
+                                action,
                             )
                             .unwrap(),
                         )
@@ -118,7 +147,38 @@ fn record() {
                     for record in batch.records() {
                         if let IncrementalExecutionStreamEventV1::Complete(output) = record.event()
                         {
-                            break 'race canonical_json_digest(output).unwrap();
+                            let digest = canonical_json_digest(output).unwrap();
+                            if let Some(choice) = trial {
+                                let before = observed.as_ref().expect("early window not reached");
+                                let at = before["lap"].as_u64().unwrap() as usize;
+                                let player = output
+                                    .standings
+                                    .iter()
+                                    .find(|s| s.competitor_id == "player")
+                                    .unwrap();
+                                assert_eq!(output.standings.len(), 10);
+                                assert_eq!(player.laps_completed, laps);
+                                let prefix = canonical_json_digest(
+                                    &output.player_lap_times_ms[..at].to_vec(),
+                                )
+                                .unwrap();
+                                let rivals = output
+                                    .standings
+                                    .iter()
+                                    .filter(|s| s.competitor_id != "player")
+                                    .map(|s| (&s.competitor_id, s.total_time_ms))
+                                    .collect::<std::collections::BTreeMap<_, _>>();
+                                println!(
+                                    "TRIAL {}",
+                                    json!({"name":name,"choice":choice,"observation":before,
+                                    "request":canonical_json_digest(&case["request"]).unwrap(),"run":session.run_digest,
+                                    "prefix":prefix,"rivals":canonical_json_digest(&rivals).unwrap(),
+                                    "stops":output.player_pit_laps,"time_ms":player.total_time_ms,
+                                    "position":player.position,"laps":player.laps_completed,"status":player.status,
+                                    "outcome":digest,"decisions":decisions})
+                                );
+                            }
+                            break 'race digest;
                         }
                     }
                 }
