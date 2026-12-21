@@ -9,12 +9,16 @@ import jsonschema
 
 from cases import HERE
 from paired import ARMS, inputs, trend_policy
-from probe_brief import (GENERATION, MINISTRAL, MODEL, digest, facts, infer, installed_digest,
-                         local, menu, projection, validate_envelope)
+from probe_brief import (EVIDENCE_PROFILES, GENERATION, MINISTRAL, MODEL, QWEN, digest,
+                         facts, infer, installed_digest, local, menu, model_request, validate_envelope)
 
 MODELS = {
     MINISTRAL: "4760c35aeb9d9e9c6174c2492562c0b999e80a222804fd96b1915ab72bbcdcf7",
     MODEL: "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+}
+CONTEXT_MODELS = {
+    QWEN: "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+    MINISTRAL: MODELS[MINISTRAL],
 }
 DATA = HERE / "paired"
 CASES = {arm: {c["name"]: c for c in inputs(arm)} for arm in ARMS}
@@ -44,17 +48,18 @@ def read_views(path):
     return views
 
 
-def probe(views):
+def probe(views, models=MODELS, profiles=("evidence",)):
     # This path accepts observations only. Never pass a case name or an outcome to infer().
     print("Local Ollama", local("version")["version"], file=sys.stderr)
-    for model, pin in MODELS.items():
+    for model, pin in models.items():
         check(installed_digest(model) == pin, "Local model version changed")
         local("chat", dict(model=model, messages=[], stream=False, options=GENERATION, keep_alive="2m"))
-        for name, view in views.items():
-            trial = infer("evidence", view["payload"], model)
-            check(trial["installed_digest"] == pin, "Unexpected model")
-            print(json.dumps(dict(name=name, brief_digest=digest(view), **trial)), flush=True)
-            print(name, model, trial["proposal"], trial["elapsed_ms"], file=sys.stderr)
+        for i, (name, view) in enumerate(views.items()):
+            for profile in (profiles if i % 2 == 0 else profiles[::-1]):
+                trial = infer(profile, view["payload"], model)
+                check(trial["installed_digest"] == pin, "Unexpected model")
+                print(json.dumps(dict(name=name, brief_digest=digest(view), **trial)), flush=True)
+                print(name, model, profile, trial["proposal"], trial["elapsed_ms"], file=sys.stderr)
 
 
 def extra_cases(views, trials):
@@ -97,11 +102,10 @@ def outcomes(views, rows):
 
 def validate_trial(view, trial):
     p = view["payload"]
-    wire = projection("evidence", p)
     model = trial["model"]
-    wire["model"] = model
-    check(trial["profile"] == "evidence" and trial["applied"] is False and trial["elapsed_ms"] >= 0
-          and trial["installed_digest"] == MODELS[model] and trial["brief_digest"] == digest(view)
+    wire = model_request(trial["profile"], p, model)
+    check(trial["profile"] in EVIDENCE_PROFILES and trial["applied"] is False and trial["elapsed_ms"] >= 0
+          and trial["installed_digest"] == (MODELS | CONTEXT_MODELS)[model] and trial["brief_digest"] == digest(view)
           and trial["request_digest"] == digest(wire), "Trial provenance mismatch")
     proposal = trial["proposal"]
     jsonschema.Draft202012Validator(wire["format"]).validate(proposal)
@@ -111,13 +115,14 @@ def validate_trial(view, trial):
     return selected["action"]
 
 
-def score(views, results, trials):
+def score(views, results, trials, models=MODELS, profile="evidence"):
     groups = outcomes(views, results)
     policies = {**{a: dict.fromkeys(views, a) for a in ARMS},
                 "trend": {name: trend_policy(v["payload"]) for name, v in views.items()},
-                **{model: {} for model in MODELS}}
+                **{model: {} for model in models}}
     for trial in trials:
         name, model = trial["name"], trial["model"]
+        check(model in models and trial["profile"] == profile, "Mixed study conditions")
         action = validate_trial(views[name], trial)
         matches = [a for a, row in groups[name].items() if row["action"] == action]
         check(len(matches) == 1, f"Unmeasured action for {name}. Simulate it before scoring.")

@@ -1,4 +1,4 @@
-"""Offline Racing fixture. --mistral or --ministral sends its payload to local Ollama once.
+"""Offline Racing fixture. A named model flag sends its payload to local Ollama once.
 No MCP pairing, live window, simulator write, download or fallback.
 """
 import argparse
@@ -13,6 +13,8 @@ import jsonschema
 HERE = Path(__file__).resolve().parent
 MODEL = "mistral:7b"
 MINISTRAL = "ministral-3:14b"
+QWEN = "qwen3.5:9b-q4_K_M"
+EVIDENCE_PROFILES = ("evidence", "context-v1")
 PROMPT = """Minimize total race time. You have one frozen observation, no forecasts.
 Select one exact action from options. A rival stop is evidence to review, not an order.
 Compare how long the next set must last and which later stops survive. The configured
@@ -103,10 +105,31 @@ def facts(payload):
     return result
 
 
+def enrich(data):
+    """Derive context from the released window and declared stops alone."""
+    rows = data["comparable_laps"]
+    if rows:
+        best = min(rows, key=lambda row: row["time_ms"])
+        data["window_reference"] = dict(
+            best_observed_lap=best["lap"],
+            last_minus_best_observed_ms=rows[-1]["time_ms"] - best["time_ms"],
+            sample_count=len(rows),
+            samples_at_display_limit=sum(row["wear_bp"] == 10000 for row in rows),
+        )
+    data["wear_scale"] = dict(display_limit_bp=10000,
+                              at_display_limit=data["current_set"]["wear_bp"] == 10000,
+                              interpretation="At the display limit a flat reading cannot measure further wear.")
+    original = next(c["stop_after_laps"] for c in data["choices"] if c["choice"] == "keep_plan")
+    for choice in data["choices"]:
+        stops = choice["stop_after_laps"]
+        choice["later_planned_stops_removed"] = [lap for lap in original[1:] if lap not in stops]
+        choice["next_set_runs_to_finish"] = bool(choice["next_set"]) and len(stops) == 1
+
+
 def projection(profile="evidence", payload=None):
     if payload is None:
         payload = load_payload()
-    if profile in ("choices", "evidence"):
+    if profile == "choices" or profile in EVIDENCE_PROFILES:
         choices = menu(payload)
         data = {k: v for k, v in payload.items() if k not in ("options", "remaining_plan")}
         data["choices"] = [
@@ -116,7 +139,9 @@ def projection(profile="evidence", payload=None):
         ]
         # Keep later compounds visible without copying the entire action list.
         data["declared_stints"] = payload["remaining_plan"]
-        if profile == "evidence":
+        if profile in EVIDENCE_PROFILES:
+            if profile == "context-v1":
+                enrich(data)
             data["available_evidence"] = list(facts(payload))
             for option in data["choices"]:
                 option["stay_on"] = payload["current_set"]["tire_id"]
@@ -165,11 +190,18 @@ def installed_digest(model):
     return matches[0]["digest"]
 
 
+def model_request(profile, payload, model):
+    wire = projection(profile, payload)
+    wire["model"] = model
+    if model == QWEN:
+        wire["think"] = False
+    return wire
+
+
 def infer(profile, payload=None, model=MODEL):
     if payload is None:
         payload = load_payload()
-    wire = projection(profile, payload)
-    wire["model"] = model
+    wire = model_request(profile, payload, model)
     choices = menu(payload) if profile != "actions" else {}
     installed = installed_digest(model)
     start = monotonic()
@@ -181,11 +213,11 @@ def infer(profile, payload=None, model=MODEL):
         raise ValueError("Incomplete or unsupported model response")
     proposal = json.loads(message["content"])
     jsonschema.Draft202012Validator(wire["format"]).validate(proposal)
-    if profile != "evidence" and not proposal["rationale"].strip():
+    if profile not in EVIDENCE_PROFILES and not proposal["rationale"].strip():
         raise ValueError("Empty rationale")
     action = choices[proposal["choice"]]["action"] if choices else proposal["action"]
     grounded = {}
-    if profile == "evidence":
+    if profile in EVIDENCE_PROFILES:
         grounded = dict(cited_measurement=facts(payload)[proposal["evidence"]],
                         resulting_plan=choices[proposal["choice"]])
     return dict(model=model, profile=profile, resolved_action=action, **grounded, installed_digest=installed, request_digest=digest(wire),
@@ -198,6 +230,7 @@ if __name__ == "__main__":
     models = parser.add_mutually_exclusive_group()
     models.add_argument("--mistral", dest="model", action="store_const", const=MODEL)
     models.add_argument("--ministral", dest="model", action="store_const", const=MINISTRAL)
-    parser.add_argument("--profile", choices=["actions", "choices", "evidence"], default="evidence")
+    models.add_argument("--qwen", dest="model", action="store_const", const=QWEN)
+    parser.add_argument("--profile", choices=["actions", "choices", *EVIDENCE_PROFILES], default="evidence")
     args = parser.parse_args()
     print(json.dumps(infer(args.profile, model=args.model) if args.model else projection(args.profile), indent=2))
