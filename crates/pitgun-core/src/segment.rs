@@ -177,11 +177,12 @@ impl SegmentAggregateProcessor {
             return;
         };
         segment.touch(ts);
-        if let Some(channel) = self.channels.get_mut(name) {
-            if !channel.stats.push(value) && !channel.warned_invalid {
-                eprintln!("pitgun-core: segment_aggregate skipping unusable value on '{name}'");
-                channel.warned_invalid = true;
-            }
+        let Some(channel) = self.channels.get_mut(name) else {
+            return;
+        };
+        if !channel.stats.push(value) && !channel.warned_invalid {
+            eprintln!("pitgun-core: segment_aggregate skipping unusable value on '{name}'");
+            channel.warned_invalid = true;
         }
     }
 }

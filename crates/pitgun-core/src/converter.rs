@@ -5,7 +5,7 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```
 //! use pitgun_core::converter::{ConverterService, ConversionMethod};
 //!
 //! let mut converter = ConverterService::new();
@@ -24,7 +24,7 @@
 //!     values: vec![0.0, 1.0, 4.0, 10.0],
 //! });
 //!
-//! let converted = converter.convert(42, 1200.0)?; // Returns 80.0
+//! assert_eq!(converter.convert(42, 1200.0), 80.0);
 //! ```
 
 use pitgun_contract::{
@@ -41,7 +41,7 @@ pub enum ConversionMethod {
     /// Linear conversion: y = scale * x + offset
     Linear { scale: f64, offset: f64 },
 
-    /// Polynomial conversion: y = sum(coefficients[i] * x^i)
+    /// Polynomial conversion with `y = sum(coefficients[i] * x^i)`.
     Polynomial { coefficients: Vec<f64> },
 
     /// Table-based conversion with linear interpolation

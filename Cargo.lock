@@ -1571,7 +1571,6 @@ dependencies = [
  "async-trait",
  "criterion",
  "csv",
- "futures",
  "pitgun-contract",
  "serde",
  "serde_json",

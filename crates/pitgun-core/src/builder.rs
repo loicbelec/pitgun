@@ -1,20 +1,16 @@
-//! Pipeline Builder with Fluent API
+//! Configure a set of live sources. Building records the requested sources.
+//! A caller with access to the relevant adapters can use
+//! [`PipelineBuilder::build_with_factory`] to instantiate them.
 //!
-//! Provides a convenient builder pattern for constructing telemetry pipelines
-//! with multiple sources.
+//! ```
+//! use pitgun_core::PipelineBuilder;
 //!
-//! # Example
-//!
-//! ```rust,ignore
-//! use pitgun_core::builder::PipelineBuilder;
-//!
-//! let pipeline = PipelineBuilder::new()
-//!     .with_udp("0.0.0.0:20777", "ecubridge")
-//!     .with_websocket("ws://localhost:8080/telemetry")
-//!     .with_kafka(&["broker:9092"], "telemetry-topic", "my-group")
-//!     .with_merging(Duration::from_millis(2))
-//!     .build()
-//!     .await?;
+//! let (pipeline, sources) = PipelineBuilder::new()
+//!     .with_udp("ecu", "127.0.0.1:20777", "ecubridge")
+//!     .with_websocket("timing", "ws://localhost:8080/telemetry")
+//!     .build().unwrap();
+//! assert_eq!(sources.len(), 2);
+//! assert_eq!(pipeline.source_count(), 0);
 //! ```
 
 use crate::pipeline::{PipelineConfig, TelemetryPipeline};
@@ -80,14 +76,14 @@ impl PipelineBuilder {
         self
     }
 
-    /// Enables frame merging with the given window
+    /// Stores a requested merge window. Live forwarding currently uses arrival order.
     pub fn with_merging(mut self, window: Duration) -> Self {
         self.config.enable_merging = true;
         self.config.merge_window = window;
         self
     }
 
-    /// Enables parameter validation against a registry
+    /// Stores a registry and a validation preference. Sources still own validation.
     pub fn with_validation(mut self, registry: Arc<ParameterRegistry>) -> Self {
         self.config.validate_parameters = true;
         self.registry = Some(registry);
@@ -104,8 +100,9 @@ impl PipelineBuilder {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
-    /// builder.with_udp("ecu", "0.0.0.0:20777", "ecubridge")
+    /// ```
+    /// let builder = pitgun_core::PipelineBuilder::new();
+    /// let _ = builder.with_udp("ecu", "0.0.0.0:20777", "ecubridge");
     /// ```
     pub fn with_udp(
         mut self,
@@ -132,8 +129,9 @@ impl PipelineBuilder {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
-    /// builder.with_websocket("ws", "ws://localhost:8080/telemetry")
+    /// ```
+    /// let builder = pitgun_core::PipelineBuilder::new();
+    /// let _ = builder.with_websocket("ws", "ws://localhost:8080/telemetry");
     /// ```
     pub fn with_websocket(mut self, name: impl Into<String>, url: impl Into<String>) -> Self {
         self.sources.push((
@@ -174,8 +172,9 @@ impl PipelineBuilder {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
-    /// builder.with_kafka("kafka", &["localhost:9092"], "telemetry", "pitgun-group")
+    /// ```
+    /// let builder = pitgun_core::PipelineBuilder::new();
+    /// let _ = builder.with_kafka("kafka", &["localhost:9092"], "telemetry", "pitgun-group");
     /// ```
     pub fn with_kafka<S: AsRef<str>>(
         mut self,
@@ -206,8 +205,9 @@ impl PipelineBuilder {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
-    /// builder.with_mqtt("mqtt", "mqtt://localhost:1883", "telemetry/#", "pitgun-client")
+    /// ```
+    /// let builder = pitgun_core::PipelineBuilder::new();
+    /// let _ = builder.with_mqtt("mqtt", "mqtt://localhost:1883", "telemetry/#", "pitgun-client");
     /// ```
     pub fn with_mqtt(
         mut self,
@@ -237,8 +237,9 @@ impl PipelineBuilder {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
-    /// builder.with_physics("physics", "default", 1000.0)
+    /// ```
+    /// let builder = pitgun_core::PipelineBuilder::new();
+    /// let _ = builder.with_physics("physics", "default", 1000.0);
     /// ```
     pub fn with_physics(
         mut self,
@@ -327,7 +328,7 @@ impl PipelineBuilder {
 
 /// Preset configurations for common use cases
 impl PipelineBuilder {
-    /// Creates a builder optimized for high-frequency telemetry (>1kHz)
+    /// Preset with a larger subscriber buffer for high-frequency telemetry
     pub fn high_frequency() -> Self {
         Self::new()
             .with_channel_capacity(16384)
@@ -339,7 +340,7 @@ impl PipelineBuilder {
         Self::new().with_channel_capacity(256)
     }
 
-    /// Creates a builder for multi-source aggregation
+    /// Preset for multiple sources sharing a subscriber buffer
     pub fn multi_source() -> Self {
         Self::new()
             .with_channel_capacity(8192)
