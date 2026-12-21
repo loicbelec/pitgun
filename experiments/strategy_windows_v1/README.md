@@ -16,6 +16,8 @@ The [context comparison](CONTEXT.md) reuses those same observations with
 Qwen and Ministral to measure the effect of extra summaries.
 The [new crossing study](HOLDOUT.md) freezes six further scenarios and scores
 all five actions per scenario before comparing three local models.
+The [Gemini comparison](GEMINI.md) reuses those outcomes to measure how
+often an intervention actually improves the player's plan.
 Install the framework's Python development requirements before running the
 offline tests.
 

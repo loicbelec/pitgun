@@ -107,15 +107,19 @@ def validate_trial(view, trial):
     check(trial["profile"] in EVIDENCE_PROFILES and trial["applied"] is False and trial["elapsed_ms"] >= 0
           and trial["installed_digest"] == (MODELS | CONTEXT_MODELS)[model] and trial["brief_digest"] == digest(view)
           and trial["request_digest"] == digest(wire), "Trial provenance mismatch")
+    return validate_choice(p, trial, wire["format"])
+
+
+def validate_choice(p, trial, schema):
     proposal = trial["proposal"]
-    jsonschema.Draft202012Validator(wire["format"]).validate(proposal)
+    jsonschema.Draft202012Validator(schema).validate(proposal)
     selected = menu(p)[proposal["choice"]]
     check(selected == trial["resulting_plan"] and selected["action"] == trial["resolved_action"]
           and facts(p)[proposal["evidence"]] == trial["cited_measurement"], "Trial evidence mismatch")
     return selected["action"]
 
 
-def score(views, results, trials, models=MODELS, profile="evidence", *, cases=CASES):
+def score(views, results, trials, models=MODELS, profile="evidence", *, cases=CASES, validator=validate_trial):
     groups = outcomes(views, results, cases)
     policies = {**{a: dict.fromkeys(views, a) for a in cases},
                 "trend": {name: trend_policy(v["payload"]) for name, v in views.items()},
@@ -123,7 +127,7 @@ def score(views, results, trials, models=MODELS, profile="evidence", *, cases=CA
     for trial in trials:
         name, model = trial["name"], trial["model"]
         check(model in models and trial["profile"] == profile, "Mixed study conditions")
-        action = validate_trial(views[name], trial)
+        action = validator(views[name], trial)
         matches = [a for a, row in groups[name].items() if row["action"] == action]
         check(len(matches) == 1, f"Unmeasured action for {name}. Simulate it before scoring.")
         check(name not in policies[model], "Duplicate trial")
@@ -140,7 +144,10 @@ def score(views, results, trials, models=MODELS, profile="evidence", *, cases=CA
             gains.append(group["keep"]["time_ms"] - selected["time_ms"])
             positions.append(group["keep"]["position"] - selected["position"])
             regret.append(selected["time_ms"] - min(r["time_ms"] for r in group.values()))
+        # Separate the value of interventions from hindsight-optimal matches.
         report[policy] = dict(choices=choices, gain_ms=sum(gains), places_gained=sum(positions),
+                              vs_plan=dict(faster=sum(x > 0 for x in gains), equal=gains.count(0),
+                                           slower=sum(x < 0 for x in gains)),
                               best_measured=regret.count(0), regret_ms=sum(regret))
         elapsed = [t["elapsed_ms"] for t in trials if t["model"] == policy]
         if elapsed:

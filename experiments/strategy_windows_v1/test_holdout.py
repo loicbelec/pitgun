@@ -74,11 +74,15 @@ class ScoreTest(unittest.TestCase):
             for model, metrics in models.items():
                 sample = [t for t in self.trials if t["model"] == model and t["profile"] == profile]
                 gain = places = 0
+                counts = dict(faster=0, equal=0, slower=0)
                 for t in sample:
                     group = [r for r in self.results if r["name"] == t["name"]]
                     selected, = [r for r in group if r["action"] == t["resolved_action"]]
                     keep, = [r for r in group if r["action"]["kind"] == "keep_plan"]
-                    gain += keep["time_ms"] - selected["time_ms"]
+                    delta = keep["time_ms"] - selected["time_ms"]
+                    counts["faster" if delta > 0 else "slower" if delta < 0 else "equal"] += 1
+                    gain += delta
                     places += keep["position"] - selected["position"]
+                self.assertEqual(metrics["vs_plan"], counts)
                 self.assertEqual(metrics["gain_ms"], gain)
                 self.assertEqual(metrics["places_gained"], places)
