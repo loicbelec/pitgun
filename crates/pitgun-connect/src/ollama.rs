@@ -127,6 +127,10 @@ use pitgun_contract::Digest;
 use serde_json::json;
 use std::time::Instant;
 
+fn direct_reply(label: &str) -> bool {
+    matches!(label.split(':').next(), Some("qwen3" | "qwen3.5"))
+}
+
 fn options() -> Value {
     json!({"temperature":0,"num_predict":256,"num_ctx":2048,"seed":7})
 }
@@ -297,11 +301,15 @@ pub(super) fn infer(
     else {
         bail!("Missing model")
     };
-    let wire = serde_json::to_vec(
-        &json!({"model":label,"stream":false,"keep_alive":"30m","format":projection.format,
+    let mut request = json!({"model":label,"stream":false,"keep_alive":"30m","format":projection.format,
         "options":options(),"messages":[{"role":"system","content":projection.instructions},
-        {"role":"user","content":projection.context}]}),
-    )?;
+        {"role":"user","content":projection.context}]});
+    // Thinking is an Ollama wire flag, separate from the sampling options.
+    // Bounded JSON jobs need the available tokens for the structured response.
+    if direct_reply(label) {
+        request["think"] = json!(false);
+    }
+    let wire = serde_json::to_vec(&request)?;
     let budget =
         Duration::from_millis(expires.saturating_sub(now()?).saturating_sub(250).min(8000));
     let start = Instant::now();
@@ -344,6 +352,14 @@ pub(super) fn infer(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn direct_reply_is_specific_to_known_thinking_tags() {
+        assert!(direct_reply("qwen3.5:9b-q4_K_M"));
+        assert!(direct_reply("qwen3:8b"));
+        assert!(!direct_reply("mistral:7b"));
+        assert!(!direct_reply("my-qwen3:7b"));
+    }
     use serde_json::json;
     #[test]
     fn only_one_installed_pinned_model_is_accepted() {

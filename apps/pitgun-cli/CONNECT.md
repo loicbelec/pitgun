@@ -272,11 +272,34 @@ Selection uses the actual job identity and checks that identity against
 the confirmed set and the current inventory. The trusted local host owns
 the per-execution role bindings. It cannot supply a model URL or program.
 
-Selectable advice can use spare time before its original deadline to
+#### Local team with explicit proposal permission
+
+The opt-in local team host uses `pitgun.local-pairing-offer/v4` when
+it needs a scoped proposal. It lists one additional `proposal_mission`.
+Read the operation and access printed alongside each model before entering
+the pairing code. Confirmation uses `pitgun.local-model-selection/v2`.
+An older offer cannot add that permission at job discovery. The compiled
+adapter must match the full mission, including both schema digests.
+
+In the Racing example, `race-strategist / review-plan` receives one
+bounded strategy observation. The model returns one offered choice and
+one evidence key. An early service can move only the next planned stop
+or replace the remaining strategy. Keeping the plan remains available.
+The game owns the deadline, resolution, simulation and receipt.
+A proposal recorded by Connect is still awaiting native application.
+The hosted pilot and read-only advice missions retain their existing scope.
+
+For structured inference with local `qwen3` and `qwen3.5` tags, Connect
+requests [direct answers](https://docs.ollama.com/capabilities/thinking)
+using the top-level Ollama field `think: false`. The serialized request
+digest covers this change. Generation still uses 256 tokens, a 2,048-token
+context, temperature zero and seed 7. Other model tags omit the field.
+
+Selectable advice and scoped proposals can use spare time before their original deadline to
 load the requested weights. This step is cancellable and bounded to ten
 seconds. Generation still has at most eight seconds. The verbose PREPARE
 and INFERENCE events distinguish the two. Recorded inference duration
-excludes preparation. Control jobs get no extra preparation window.
+excludes preparation. Legacy unscoped control jobs get no extra preparation window.
 Different models may compete for memory or miss a deadline.
 
 The catalogue stays local to one pairing. A lost or expired pairing needs

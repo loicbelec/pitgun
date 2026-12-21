@@ -126,10 +126,7 @@ impl AdvicePolicy {
     ) -> Result<&'a Identity> {
         if let Self::Selectable { models, missions } = self {
             if let Some(m) = mission {
-                ensure!(
-                    m.access == Access::Advice && missions.contains(m),
-                    "Unassigned advice mission"
-                );
+                ensure!(missions.contains(m), "Unassigned paired mission");
             }
             return models
                 .iter()
@@ -154,7 +151,7 @@ impl AdvicePolicy {
                 .iter()
                 .find(|r| &r.mission == mission)
                 .map(|r| &r.identity)
-                .ok_or_else(|| anyhow!("Unassigned advice mission")),
+                .ok_or_else(|| anyhow!("Unassigned paired mission")),
         }
     }
 }
@@ -285,11 +282,18 @@ fn parse_discovery(raw: &[u8], adapters: &[Adapter]) -> Result<Discovery> {
     struct Selectable {
         schema: String,
         advice_missions: Vec<Mission>,
+        proposal_mission: Option<Mission>,
     }
     if let Ok(offer) = serde_json::from_slice::<Selectable>(raw) {
-        let missions = offer.advice_missions;
+        let mut missions = offer.advice_missions;
         ensure!(
-            offer.schema == "pitgun.local-pairing-offer/v3" && (1..=8).contains(&missions.len()),
+            offer.schema
+                == if offer.proposal_mission.is_some() {
+                    "pitgun.local-pairing-offer/v4"
+                } else {
+                    "pitgun.local-pairing-offer/v3"
+                }
+                && (1..=8).contains(&missions.len()),
             "Invalid selectable offer"
         );
         for (i, m) in missions.iter().enumerate() {
@@ -298,6 +302,14 @@ fn parse_discovery(raw: &[u8], adapters: &[Adapter]) -> Result<Discovery> {
                 "Invalid advice mission"
             );
             super::contract::scoped_adapter(adapters, m, true)?;
+        }
+        if let Some(proposal) = offer.proposal_mission {
+            ensure!(
+                proposal.access == Access::Propose,
+                "Expected a proposal mission"
+            );
+            super::contract::scoped_adapter(adapters, &proposal, true)?;
+            missions.push(proposal);
         }
         return Ok(Discovery::Selectable(missions));
     }
@@ -387,7 +399,10 @@ fn pair_models(
         }
     }
     for mission in &missions {
-        println!("  {} / {}", mission.role, mission.operation);
+        println!(
+            "  {} / {} ({:?})",
+            mission.role, mission.operation, mission.access
+        );
     }
     println!("Enter the pairing code to confirm. Press Ctrl-C to cancel.");
     let code = read_code(io::stdin().lock())?;
@@ -400,9 +415,13 @@ fn pair_models(
     let Some(Identity::Ollama { label, .. }) = models.first() else {
         anyhow::bail!("Missing model")
     };
-    let request=client.post(endpoint).json(&serde_json::json!({
-        "schema":"pitgun.local-model-selection/v1","code":code,"models":models,"advice_missions":missions
-    }));
+    let mut selection = serde_json::json!({"schema":"pitgun.local-model-selection/v1",
+        "code":code,"models":models,"advice_missions":missions.iter().filter(|m|m.access==Access::Advice).collect::<Vec<_>>()});
+    if let Some(proposal) = missions.iter().find(|m| m.access == Access::Propose) {
+        selection["schema"] = serde_json::json!("pitgun.local-model-selection/v2");
+        selection["proposal_mission"] = serde_json::json!(proposal);
+    }
+    let request = client.post(endpoint).json(&selection);
     // The connection identity is the first tag for wire compatibility.
     // Every job must explicitly identify its own model, even for a single tag.
     let config = redeem(request, label, None)?;
@@ -562,6 +581,28 @@ mod tests {
         let Discovery::Selectable(missions) = parse(&dynamic).unwrap() else {
             panic!()
         };
+        let mut proposal = binding.clone();
+        proposal.access = Access::Propose;
+        proposal.role = serde_json::from_value(json!("race-strategist")).unwrap();
+        let v4 = json!({"schema":"pitgun.local-pairing-offer/v4","advice_missions":[binding],"proposal_mission":proposal});
+        assert!(parse(&v4).is_err());
+        let both = [
+            Adapter::scoped(binding.clone(), Some(|_| unreachable!()), None),
+            Adapter::scoped(proposal.clone(), Some(|_| unreachable!()), None),
+        ];
+        let read_both =
+            |v: &serde_json::Value| parse_discovery(&serde_json::to_vec(v).unwrap(), &both);
+        let Discovery::Selectable(approved) = read_both(&v4).unwrap() else {
+            panic!()
+        };
+        assert_eq!(approved, vec![binding.clone(), proposal]);
+        let mut downgraded = v4.clone();
+        downgraded["schema"] = dynamic["schema"].clone();
+        assert!(read_both(&downgraded).is_err());
+        assert!(read_both(
+            &json!({"schema":"pitgun.local-pairing-offer/v4","advice_missions":[binding]})
+        )
+        .is_err());
         let report: Identity = serde_json::from_value(pin("report")).unwrap();
         let policy = AdvicePolicy::Selectable {
             missions,

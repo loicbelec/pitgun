@@ -56,14 +56,15 @@ impl Job {
         );
         Ok(())
     }
-    fn paired_advice(&self, adapters: &[super::Adapter]) -> Result<&Grant> {
+    fn paired_mission(&self, adapters: &[super::Adapter], allow_proposal: bool) -> Result<&Grant> {
         let grant = self
             .grant
             .as_ref()
             .ok_or_else(|| anyhow!("Missing mission"))?;
         ensure!(
-            grant.mission.access == Access::Advice && grant.execution.to_string() == self.run_id,
-            "Invalid read-only assignment"
+            (grant.mission.access == Access::Advice || allow_proposal)
+                && grant.execution.to_string() == self.run_id,
+            "Invalid paired assignment"
         );
         super::contract::scoped_adapter(adapters, &grant.mission, true)?;
         Ok(grant)
@@ -198,11 +199,18 @@ fn poll(
     let Some(job) = pending.jobs.first() else {
         return Ok("Ready. No pending job.");
     };
-    // Only a locally paired participant can accept a read-only assignment
+    // Only a locally paired participant can accept a scoped assignment
     // during discovery. File grants and staging never inherit these routes.
     if let Source::Paired(_, advice) = &source.source {
         if config.schema == super::LOCAL && job.grant.is_some() {
-            let grant = job.paired_advice(adapters)?;
+            // Only an explicitly offered, confirmed mission may carry proposal rights.
+            let authorized = match (advice, job.grant.as_ref()) {
+                (super::pair::AdvicePolicy::Selectable { missions, .. }, Some(grant)) => {
+                    missions.contains(&grant.mission)
+                }
+                _ => false,
+            };
+            let grant = job.paired_mission(adapters, authorized)?;
             job.validate(advice.allowed(
                 &job.controller_identity,
                 Some(&grant.mission),
@@ -481,15 +489,21 @@ mod tests {
                 None,
             )
         };
-        expected.paired_advice(&[adapter(&assigned)]).unwrap();
-        assert!(expected.paired_advice(&[]).is_err());
+        expected
+            .paired_mission(&[adapter(&assigned)], false)
+            .unwrap();
+        assert!(expected.paired_mission(&[], false).is_err());
         let mut wrong = assigned.clone();
         wrong.mission.access = Access::Propose;
         let mut proposal: Job = serde_json::from_value(v.clone()).unwrap();
         proposal.grant = Some(wrong.clone());
-        assert!(proposal.paired_advice(&[adapter(&wrong)]).is_err());
+        assert!(proposal.paired_mission(&[adapter(&wrong)], false).is_err());
+        assert!(proposal.paired_mission(&[adapter(&wrong)], true).is_ok());
+        assert!(proposal
+            .paired_mission(&[adapter(&assigned)], true)
+            .is_err());
         assert!(expected
-            .paired_advice(&[adapter(&assigned), adapter(&assigned)])
+            .paired_mission(&[adapter(&assigned), adapter(&assigned)], false)
             .is_err());
         assert!(expected.authorize(None).is_err());
         assert!(serde_json::from_value::<Job>(job())
@@ -519,7 +533,9 @@ mod tests {
             *changed.pointer_mut(field).unwrap() = replacement.clone();
             let pending: Job = serde_json::from_value(changed).unwrap();
             assert!(pending.authorize(Some(&assigned)).is_err());
-            assert!(pending.paired_advice(&[adapter(&assigned)]).is_err());
+            assert!(pending
+                .paired_mission(&[adapter(&assigned)], false)
+                .is_err());
             let mut after = view.clone();
             *after.pointer_mut(field).unwrap() = replacement;
             assert!(expected.check(&after).is_err());
