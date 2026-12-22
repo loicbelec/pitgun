@@ -118,7 +118,7 @@ pub fn read_experimental_controlled_racing_consultation_json(
     })
 }
 
-/// Local-only view of the pending window. The host must keep the digest with
+/// Read-only view of the pending window. The host must keep the digest with
 /// the answer. A second read checks freshness without moving the simulation.
 fn strategy_window(
     handle: u32,
@@ -127,7 +127,10 @@ fn strategy_window(
     SESSIONS.with(|sessions| {
         let sessions=sessions.borrow();
         let session=sessions.get(&handle).ok_or("unknown control handle")?;
-        if session.signed_service.is_some() {return Err("Strategy pilot requires an unsigned session".into());}
+        if let Some((auth, _)) = &session.signed_service
+            && auth.decision_envelope.control_policy != service_control::five_era_control_policy_identity() {
+            return Err("Unsupported signed strategy policy".into());
+        }
         let Some(observation)=session.engine.local_strategy_window()? else {
             return if answer.is_none(){Ok(serde_json::Value::Null)}else{Err("Closed strategy window".into())};
         };
@@ -279,8 +282,15 @@ pub fn start_experimental_controlled_racing_session_json(
         } else {
             None
         };
+        let mut engine = LocalControlledRacingSession::start(request, &snapshot, timeline, config)?;
+        if let Some((auth, _)) = &signed_service
+            && auth.decision_envelope.control_policy
+                == service_control::five_era_control_policy_identity()
+        {
+            engine.enable_service_advice();
+        }
         Ok(Session {
-            engine: LocalControlledRacingSession::start(request, &snapshot, timeline, config)?,
+            engine,
             output: None,
             replay_evidence: None,
             transport: None,

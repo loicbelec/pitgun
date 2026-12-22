@@ -126,6 +126,13 @@ impl LocalControlledRacingSession {
         let Some(policy) = &self.config.controller_context else {
             return Ok(None);
         };
+        self.context_for_policy(policy)
+    }
+
+    pub(super) fn context_for_policy(
+        &self,
+        policy: &ControllerContextPolicy,
+    ) -> Result<Option<ControllerContext>, String> {
         let Some(measurement) = self.context_history.laps.back().cloned() else {
             return Ok(None);
         };
@@ -149,7 +156,12 @@ impl LocalControlledRacingSession {
     /// Capture before computing the next prefix. pending/opening observations
     /// keep their original snapshot; a precomputed service frontier is not past.
     pub(super) fn refresh_controller_context(&mut self) -> Result<(), String> {
-        let Some(policy) = &self.config.controller_context else {
+        let Some(policy) = self
+            .config
+            .controller_context
+            .as_ref()
+            .or(self.advisory_history.as_ref())
+        else {
             return Ok(());
         };
         if self.session.service_pending {

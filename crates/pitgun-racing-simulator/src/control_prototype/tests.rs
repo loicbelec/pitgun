@@ -1862,3 +1862,55 @@ fn cadence_and_early_rival_alert_do_not_consume_a_later_v2_review() {
             .unwrap();
     }
 }
+
+#[test]
+fn service_advice_reads_only_the_open_window_and_preserves_exact_journal() {
+    let snapshot = RacingCatalogSnapshot::embedded_model_v3_timeline().unwrap();
+    let mut cfg = planned_config();
+    cfg.strategy_observation = Some(StrategyObservationPolicy {
+        schema_version: StrategyObservationVersion::V1,
+    });
+    cfg.allowed_tire_ids.push("medium".into());
+    cfg.execution_id = execution().to_string();
+    let start = || {
+        LocalControlledRacingSession::start(two_stop_request(4), &snapshot, timeline(), cfg.clone())
+            .unwrap()
+    };
+    for pit in [false, true] {
+        let mut baseline = start();
+        let mut advised = start();
+        advised.enable_service_advice();
+        assert!(advised.local_strategy_window().unwrap().is_none());
+        let o = observe(&mut advised);
+        assert!(o.context.is_none());
+        assert_eq!(o, observe(&mut baseline));
+        let brief = advised.local_strategy_window().unwrap().unwrap();
+        assert_eq!(brief.metadata().source_records[0], o.digest().unwrap());
+        assert_eq!(
+            brief.metadata().observed_through_tick,
+            o.window.as_ref().unwrap().opened_at_us
+        );
+        assert_eq!(
+            brief.digest().unwrap(),
+            advised
+                .local_strategy_window()
+                .unwrap()
+                .unwrap()
+                .digest()
+                .unwrap()
+        );
+        assert!(
+            brief.payload().options.iter().all(|option| matches!(
+                option.action,
+                Action::KeepPlan | Action::PitNextLap { .. }
+            ))
+        );
+        assert!(baseline.propose(advance_proposal(&o, 4)).is_err());
+        assert!(advised.propose(advance_proposal(&o, 4)).is_err());
+        assert_eq!(
+            canonical_json_digest(&finish(&mut baseline, pit)).unwrap(),
+            canonical_json_digest(&finish(&mut advised, pit)).unwrap()
+        );
+        assert_eq!(baseline.journal(), advised.journal());
+    }
+}

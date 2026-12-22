@@ -165,6 +165,15 @@ impl PlayerObservation {
             .context
             .as_ref()
             .ok_or("Racing observation has no opted-in context")?;
+        self.observation_with_context(execution_id, c)
+    }
+
+    // The first source record is always the unmodified native observation.
+    pub(super) fn observation_with_context(
+        &self,
+        execution_id: ExecutionId,
+        c: &ControllerContext,
+    ) -> Result<SimulationObservationV1<ControllerContext>, String> {
         let m = &c.measurement;
         if self.domain != "racing"
             || m.lap != self.completed_laps

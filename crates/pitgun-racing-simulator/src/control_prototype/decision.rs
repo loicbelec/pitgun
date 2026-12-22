@@ -214,6 +214,15 @@ pub fn strategy_brief_identity() -> ArtifactIdentity {
 }
 
 impl LocalControlledRacingSession {
+    /// Only installed after service authorization validation, before lap one.
+    /// Does not extend the service menu, event policy, or evidence schema.
+    pub(crate) fn enable_service_advice(&mut self) {
+        self.advisory_history = Some(ControllerContextPolicy {
+            schema_version: ControllerContextPolicyVersion::V1,
+            history_laps: 5,
+        });
+    }
+
     pub(crate) fn local_strategy_window(
         &self,
     ) -> Result<Option<SimulationObservationV1<StrategyBrief>>, String> {
@@ -233,7 +242,25 @@ impl LocalControlledRacingSession {
         let Some(o) = &self.pending else {
             return Ok(None);
         };
-        let source = o.simulation_observation(execution_id)?;
+        let source = if let Some(policy) = &self.advisory_history {
+            let mut view = self
+                .context_for_policy(policy)?
+                .ok_or("Missing completed service lap")?;
+            if o.planned_review.is_some() {
+                view.review_reasons
+                    .push(ConsultationReason::PlannedStopReview);
+            }
+            if o.trigger.is_some() {
+                view.review_reasons
+                    .push(ConsultationReason::RivalStopEpisode);
+            }
+            if view.review_reasons.is_empty() || self.config.advance_next_stop.is_some() {
+                return Err("Unsupported signed strategy window".into());
+            }
+            o.observation_with_context(execution_id, &view)?
+        } else {
+            o.simulation_observation(execution_id)?
+        };
         let context = source.payload();
         let plan = &o
             .strategy

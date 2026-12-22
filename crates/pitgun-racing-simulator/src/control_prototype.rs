@@ -306,6 +306,8 @@ pub struct LocalControlledRacingSession {
     accepted: BTreeMap<String, AppliedDecision>,
     journal: Vec<JournalEntry>,
     context_history: ContextHistory,
+    // A read-only view for the host, never part of a signed PlayerObservation.
+    advisory_history: Option<ControllerContextPolicy>,
 }
 
 impl LocalControlledRacingSession {
@@ -507,6 +509,7 @@ impl LocalControlledRacingSession {
             accepted: BTreeMap::new(),
             journal: Vec::new(),
             context_history: ContextHistory::default(),
+            advisory_history: None,
         })
     }
 
