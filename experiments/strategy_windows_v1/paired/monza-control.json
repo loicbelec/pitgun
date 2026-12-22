@@ -1,0 +1,35 @@
+{
+  "model": "ministral-3:14b",
+  "profile": "evidence",
+  "resolved_action": {
+    "kind": "keep_plan"
+  },
+  "cited_measurement": {
+    "from_lap": 14,
+    "through_lap": 18,
+    "last_minus_first_ms": -93
+  },
+  "resulting_plan": {
+    "action": {
+      "kind": "keep_plan"
+    },
+    "more_laps_on_current_set": 5,
+    "next_set": {
+      "laps": 17,
+      "tire_id": "medium"
+    },
+    "remaining_stops": [
+      23,
+      40
+    ]
+  },
+  "installed_digest": "4760c35aeb9d9e9c6174c2492562c0b999e80a222804fd96b1915ab72bbcdcf7",
+  "request_digest": "sha256:6180e80e59f5ffea0ab544b1cf6f86b07fa874fec02cc00182051544e720ee03",
+  "elapsed_ms": 5299,
+  "prompt_tokens": 933,
+  "proposal": {
+    "choice": "keep_plan",
+    "evidence": "last_minus_first_ms"
+  },
+  "applied": false
+}

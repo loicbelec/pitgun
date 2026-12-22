@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.pitgun.io/racing-controller-context-policy/v1.json",
+  "title": "Racing completed-lap context policy v1",
+  "description": "Experimental opt-in local Racing candidate. No hosted permission, generic schema stability or industrial validation implied.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pitgun.racing-controller-context-policy/v1"
+    },
+    "history_laps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    }
+  },
+  "required": [
+    "schema_version",
+    "history_laps"
+  ]
+}

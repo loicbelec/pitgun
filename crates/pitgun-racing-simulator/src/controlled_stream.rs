@@ -9,6 +9,14 @@ use crate::control_prototype::{
 
 const MAX_SESSIONS: usize = 4;
 const MAX_SUBMISSIONS: usize = 256;
+
+// Up to 126 decisions for a 128-lap GP, with room for one retry per
+// decision in the existing submission budget. Keep the prior ceiling for
+// signed sessions and arbitrary schedules.
+fn within_window_budget(laps: u16, windows: &[u16], signed: bool) -> bool {
+    windows.len() <= 64
+        || (!signed && (67..=128).contains(&laps) && windows.iter().copied().eq(1..laps - 1))
+}
 // The request includes the full-resolution circuit profile; 256 KiB excluded
 // legitimate tracks such as Silverstone. Keep a bounded, explicit transport cap.
 pub(crate) const MAX_CONTROL_REQUEST_BYTES: usize = 1024 * 1024;
@@ -29,6 +37,129 @@ struct Session {
 enum OutputTransport {
     Presentation,
     Replay,
+}
+
+/// Candidate-only read API. Reading does not advance the engine, open an action
+/// window or expose the precomputed service prefix. Old runtime bytes lack this
+/// capability; callers must not assume it exists from a bridge version alone.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn read_experimental_controlled_racing_context_json(handle: u32) -> String {
+    SESSIONS.with(|sessions| {
+        let sessions = sessions.borrow();
+        let Some(session) = sessions.get(&handle) else { return json_error("unknown control handle"); };
+        match session.engine.latest_controller_context() {
+            Ok(context) => {
+                let digest = match context.as_ref().map(|c| c.digest()).transpose() {
+                    Ok(digest) => digest, Err(error) => return json_error(&error),
+                };
+                serde_json::json!({"schema_version":"pitgun.racing-context-read/v1", "handle":handle,
+                    "context":context,"context_digest":digest}).to_string()
+            }
+            Err(error) => json_error(&error),
+        }
+    })
+}
+
+/// Experimental shared envelope for a passive read. The supplied UUID is a host
+/// binding, not a new authorization. Returns null before the first committed lap.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn read_experimental_controlled_racing_observation_json(
+    handle: u32,
+    execution_id: String,
+) -> String {
+    let execution_id = match execution_id.parse::<pitgun_contract::ExecutionId>() {
+        Ok(id) => id,
+        Err(e) => return json_error(&e.to_string()),
+    };
+    SESSIONS.with(|sessions| {
+        let sessions = sessions.borrow();
+        let Some(session) = sessions.get(&handle) else {
+            return json_error("unknown control handle");
+        };
+        match session.engine.latest_simulation_observation(execution_id) {
+            Ok(observation) => match observation.as_ref().map(|o| o.digest()).transpose() {
+                Ok(digest) => {
+                    serde_json::json!({"observation":observation,"observation_digest":digest})
+                        .to_string()
+                }
+                Err(e) => json_error(&e.to_string()),
+            },
+            Err(e) => json_error(&e),
+        }
+    })
+}
+
+/// Read the already pending native consultation. No pull, input deserialization,
+/// controller permission or future prefix is introduced by this view.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn read_experimental_controlled_racing_consultation_json(
+    handle: u32,
+    execution_id: String,
+) -> String {
+    let execution_id = match execution_id.parse::<pitgun_contract::ExecutionId>() {
+        Ok(id) => id,
+        Err(e) => return json_error(&e.to_string()),
+    };
+    SESSIONS.with(|sessions| {
+        let sessions = sessions.borrow();
+        let Some(session) = sessions.get(&handle) else {
+            return json_error("unknown control handle");
+        };
+        match session.engine.pending_simulation_observation(execution_id) {
+            Ok(observation) => match observation.as_ref().map(|o| o.digest()).transpose() {
+                Ok(digest) => {
+                    serde_json::json!({"observation":observation,"observation_digest":digest})
+                        .to_string()
+                }
+                Err(e) => json_error(&e.to_string()),
+            },
+            Err(e) => json_error(&e),
+        }
+    })
+}
+
+/// Read-only view of the pending window. The host must keep the digest with
+/// the answer. A second read checks freshness without moving the simulation.
+fn strategy_window(
+    handle: u32,
+    answer: Option<(String, String)>,
+) -> Result<serde_json::Value, String> {
+    SESSIONS.with(|sessions| {
+        let sessions=sessions.borrow();
+        let session=sessions.get(&handle).ok_or("unknown control handle")?;
+        if let Some((auth, _)) = &session.signed_service
+            && auth.decision_envelope.control_policy != service_control::five_era_control_policy_identity() {
+            return Err("Unsupported signed strategy policy".into());
+        }
+        let Some(observation)=session.engine.local_strategy_window()? else {
+            return if answer.is_none(){Ok(serde_json::Value::Null)}else{Err("Closed strategy window".into())};
+        };
+        let digest=observation.digest().map_err(|e|e.to_string())?;
+        let projection=crate::control_prototype::StrategyProjection::new(&observation)?;
+        if let Some((expected,raw))=answer {
+            if digest.to_string()!=expected {return Err("Stale strategy response".into());}
+            let (output,action)=projection.resolve(&raw)?;
+            return Ok(serde_json::json!({"output":output,"action":action,"observation_digest":digest}));
+        }
+        Ok(serde_json::json!({"observation":observation,"observation_digest":digest,"projection":projection}))
+    })
+}
+
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn read_experimental_controlled_racing_strategy_json(handle: u32) -> String {
+    strategy_window(handle, None).map_or_else(|e| json_error(&e), |v| v.to_string())
+}
+
+/// Resolves keys only. Submission, deadlines, idempotency and replay remain
+/// the responsibility of the existing native proposal path.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn resolve_experimental_controlled_racing_strategy_json(
+    handle: u32,
+    expected: String,
+    raw: String,
+) -> String {
+    strategy_window(handle, Some((expected, raw)))
+        .map_or_else(|e| json_error(&e), |v| v.to_string())
 }
 
 /// Serialize the borrowed native batch directly. A serde_json::Value would
@@ -103,11 +234,15 @@ pub fn start_experimental_controlled_racing_session_json(
         }
         if request.input.race.laps > 128
             || request.input.race.competitors.len() > 16
-            || config.decision_laps.len() > 64
+            || !within_window_budget(
+                request.input.race.laps,
+                &config.decision_laps,
+                service_metadata.is_some(),
+            )
             || config.allowed_tire_ids.len() > 16
             || !(1.0..=20.0).contains(&request.hz.unwrap_or(request.input.hz))
         {
-            return Err("experimental control limits: 128 laps, 16 competitors, 64 windows, 16 tires, 1..20 Hz".into());
+            return Err("experimental control limits: 128 laps, 16 competitors, 64 windows or unsigned full actionable schedule, 16 tires, 1..20 Hz".into());
         }
         let snapshot = RacingCatalogSnapshot::from_bundle_json(&catalog_bundle_json)
             .map_err(|e| e.to_string())?;
@@ -147,8 +282,15 @@ pub fn start_experimental_controlled_racing_session_json(
         } else {
             None
         };
+        let mut engine = LocalControlledRacingSession::start(request, &snapshot, timeline, config)?;
+        if let Some((auth, _)) = &signed_service
+            && auth.decision_envelope.control_policy
+                == service_control::five_era_control_policy_identity()
+        {
+            engine.enable_service_advice();
+        }
         Ok(Session {
-            engine: LocalControlledRacingSession::start(request, &snapshot, timeline, config)?,
+            engine,
             output: None,
             replay_evidence: None,
             transport: None,

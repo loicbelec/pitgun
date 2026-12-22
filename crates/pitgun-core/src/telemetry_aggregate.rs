@@ -48,11 +48,26 @@ impl fmt::Display for TelemetryAggregateError {
 
 impl std::error::Error for TelemetryAggregateError {}
 
-/// Aggregates one parameter across ordered typed telemetry frames.
+/// Read one parameter without allocating an intermediate series.
 ///
-/// V1 considers samples with `good` or `degraded` quality, converts numeric
-/// values through [`pitgun_contract::SampleValue::as_f64`], and ignores values
-/// that are absent, non-numeric, or non-finite.
+/// This is the V1 eligibility rule shared by replay and [`crate::OnlineStats`]
+/// callers. Keep all matching good or degraded values in source order, including
+/// duplicates. [`pitgun_contract::SampleValue::as_f64`] accepts booleans and
+/// numeric strings. Exclude failed conversions and non-finite results.
+pub fn usable_parameter_values<'a>(
+    frames: impl IntoIterator<Item = &'a TelemetryFrame>,
+    parameter_id: ParameterId,
+) -> impl Iterator<Item = f64> {
+    frames
+        .into_iter()
+        .flat_map(|frame| &frame.samples)
+        .filter(move |sample| sample.parameter_id == parameter_id && sample.quality.is_usable())
+        .filter_map(|sample| sample.as_f64())
+        .filter(|value| value.is_finite())
+}
+
+/// Aggregates one parameter across ordered typed telemetry frames.
+/// The versioned maximum needs no sum, mean or second moment.
 pub fn aggregate_telemetry_parameter<'a>(
     frames: impl IntoIterator<Item = &'a TelemetryFrame>,
     config: TelemetryAggregateConfig,
@@ -60,17 +75,7 @@ pub fn aggregate_telemetry_parameter<'a>(
     let mut sample_count = 0_u64;
     let mut value: Option<f64> = None;
 
-    for sample in frames
-        .into_iter()
-        .flat_map(|frame| frame.samples.iter())
-        .filter(|sample| sample.parameter_id == config.parameter_id)
-    {
-        if !sample.quality.is_usable() {
-            continue;
-        }
-        let Some(candidate) = sample.as_f64().filter(|candidate| candidate.is_finite()) else {
-            continue;
-        };
+    for candidate in usable_parameter_values(frames, config.parameter_id) {
         sample_count = sample_count
             .checked_add(1)
             .ok_or(TelemetryAggregateError::SampleCountOverflow)?;

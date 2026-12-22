@@ -1,0 +1,58 @@
+{
+  "input": {
+    "track_id": "BARCELONA",
+    "laps": 66,
+    "competitors": [
+      {
+        "id": "player",
+        "driver_id": "balanced_reference",
+        "name": "Player",
+        "team_id": "PLAYER_TEAM",
+        "is_player": true,
+        "tuning": {
+          "engine_points": 9,
+          "cooling_points": 1,
+          "aero_points": 6,
+          "chassis_points": 2,
+          "downforce_slider": 0.5,
+          "gear_ratio_slider": 0.5
+        },
+        "budget_cap": 34,
+        "stint_strategy": {
+          "stints": [
+            {
+              "tire_id": "medium",
+              "laps": 33
+            },
+            {
+              "tire_id": "hard",
+              "laps": 33
+            }
+          ],
+          "pit_laps": [
+            33
+          ]
+        }
+      }
+    ],
+    "vehicle_id": "classic_v8_1960",
+    "pit_strategy": {
+      "player_pit_laps": [
+        33
+      ]
+    },
+    "competitor_vehicle_components": {
+      "player": {
+        "schema_version": "pitgun.racing-vehicle-components/v1",
+        "engine_id": "v6t",
+        "aero_id": "basic"
+      }
+    },
+    "era": 3,
+    "hz": 5,
+    "initial_fuel_mass_kg": 180
+  },
+  "seed": 12260,
+  "era": 3,
+  "hz": 5
+}

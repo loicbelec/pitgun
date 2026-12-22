@@ -103,14 +103,23 @@ jobs:
           python experiments/racing_tracks/build_spa_elevation_prototype.py --check
           python experiments/racing_tracks/compare_spa_elevation_sources.py --check
 
+      - name: Check shared framework dependencies
+        run: |
+          python scripts/check-domain-boundaries.py
+          python -m unittest discover -s experiments/grid_connect
+          cargo test --locked -p pitgun-connect --example grid-controller
+
       - name: Build project
         run: cargo build --all --verbose
 
       - name: Run tests
         run: cargo test --all --verbose
 
-      - name: Run supported observed-data example
-        run: cargo run --locked -p pitgun-core --example observed_segment_aggregation
+      - name: Check the public statistics examples and API docs
+        run: |
+          cargo run --locked -p pitgun-core --example observed_segment_aggregation
+          cargo run --locked -p pitgun-core --example observed_power_windows
+          RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps -p pitgun-core
 
       - name: Format check
         run: cargo fmt -p pitgun-policy -p pitgun-racing-policy -p pitgun-gateway -p pitgun-authority -p pitgun-verifier -- --check
@@ -135,6 +144,9 @@ jobs:
 
       - name: Verify deterministic contract primitives in Node/WASM
         run: wasm-pack test --node crates/pitgun-contract
+
+      - name: Compare native and WASM statistics on the same windows
+        run: bash scripts/check-statistics-parity.sh
 
       - name: Verify Racing contract compatibility in Node/WASM
         run: wasm-pack test --node crates/pitgun-racing-contract

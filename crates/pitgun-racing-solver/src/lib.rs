@@ -1008,7 +1008,8 @@ pub struct ResolvedSimulationSessionV3 {
     lap_slot: ResolvedLapSlotV3,
     pre_service_slot: Option<ResolvedLapSlotV3>,
     open_service_lap: Option<u16>,
-    pending_pit: Rc<RefCell<Option<PitStop>>>,
+    last_requested_lap: Option<u16>,
+    pit_stops: Rc<RefCell<Vec<PitStop>>>,
     completed_laps: u16,
     lap_count: u16,
     complete: bool,
@@ -1275,8 +1276,12 @@ impl ResolvedSimulationSessionV3 {
         let future_lap_slot = Rc::clone(&lap_slot);
         let pre_service_slot = service_boundaries.then(|| Rc::new(RefCell::new(None)));
         let future_pre_service_slot = pre_service_slot.clone();
-        let pending_pit = Rc::new(RefCell::new(None));
-        let future_pending_pit = Rc::clone(&pending_pit);
+        // One ordered plan for both the suspended kernel and the session handle.
+        // The handle edits it only between polls, never during a driving step.
+        let mut stops = input.pit_plan.stops.clone();
+        stops.sort_by_key(|stop| stop.lap);
+        let pit_stops = Rc::new(RefCell::new(stops));
+        let future_pit_stops = Rc::clone(&pit_stops);
         let lap_count = input.lap_count.max(1);
         let boundary_work =
             boundary_diagnostic.map(|_| Rc::new(RefCell::new(BoundaryWorkV1::default())));
@@ -1334,7 +1339,7 @@ impl ResolvedSimulationSessionV3 {
                 hybrid.as_ref(),
                 Some(future_lap_slot),
                 future_pre_service_slot,
-                future_pending_pit,
+                future_pit_stops,
                 boundary_diagnostic,
                 future_boundary_work,
             )
@@ -1346,7 +1351,8 @@ impl ResolvedSimulationSessionV3 {
             lap_slot,
             pre_service_slot,
             open_service_lap: None,
-            pending_pit,
+            pit_stops,
+            last_requested_lap: None,
             completed_laps: 0,
             lap_count,
             complete: false,
@@ -1369,10 +1375,11 @@ impl ResolvedSimulationSessionV3 {
         if self.complete || lap >= self.lap_count {
             return Err("pit requires an uncomputed lap before the final lap".to_string());
         }
-        if self.pending_pit.borrow().is_some() {
+        if self.last_requested_lap == Some(lap) {
             return Err("a pit command is already pending at this boundary".to_string());
         }
-        *self.pending_pit.borrow_mut() = Some(PitStop { lap, tire });
+        self.replace_remaining_stops(lap, tire);
+        self.last_requested_lap = Some(lap);
         Ok(lap)
     }
 
@@ -1423,11 +1430,32 @@ impl ResolvedSimulationSessionV3 {
             if lap >= self.lap_count {
                 return Err("pit requires a boundary before the final lap".into());
             }
-            if self.pending_pit.borrow().is_some() {
-                return Err("a pit command is already pending".into());
-            }
-            *self.pending_pit.borrow_mut() = Some(PitStop { lap, tire });
+            self.replace_remaining_stops(lap, tire);
         }
+        self.open_service_lap = None;
+        Ok(lap)
+    }
+
+    fn replace_remaining_stops(&self, lap: u16, tire: TireParams) {
+        let mut stops = self.pit_stops.borrow_mut();
+        stops.retain(|previous| previous.lap < lap);
+        stops.push(PitStop { lap, tire });
+    }
+
+    /// Move only the next scheduled service to the open boundary. Its tire
+    /// and all later services are immutable. A stale request leaves it open.
+    pub fn advance_planned_service(&mut self, planned_lap: u16) -> Result<u16, String> {
+        let lap = self.open_service_lap.ok_or("no open service boundary")?;
+        if planned_lap <= lap || planned_lap >= self.lap_count {
+            return Err("expected a later service before the final lap".into());
+        }
+        let mut stops = self.pit_stops.borrow_mut();
+        let next = stops
+            .iter_mut()
+            .find(|stop| stop.lap >= lap)
+            .filter(|stop| stop.lap == planned_lap)
+            .ok_or("requested service is not the next stop")?;
+        next.lap = lap;
         self.open_service_lap = None;
         Ok(lap)
     }
@@ -1930,7 +1958,7 @@ async fn run_resolved_simulation_kernel_incremental(
     hybrid_input: Option<&hybrid_energy::HybridEnergyInputV1>,
     lap_slot: Option<ResolvedLapSlotV3>,
     pre_service_slot: Option<ResolvedLapSlotV3>,
-    pending_pit: Rc<RefCell<Option<PitStop>>>,
+    pit_stops: Rc<RefCell<Vec<PitStop>>>,
     boundary_diagnostic: Option<(BoundaryForecastV1, bool)>,
     boundary_work: Option<Rc<RefCell<BoundaryWorkV1>>>,
 ) -> Result<SimulationResult, NativeFailureV3> {
@@ -2065,20 +2093,8 @@ async fn run_resolved_simulation_kernel_incremental(
         .is_some_and(|(forecast, _)| forecast == BoundaryForecastV1::ReachableWearV1);
     let mut previous_reachable: Option<tire_reachability::ReachableTireStates> = None;
 
-    let mut pit_stops = input.pit_plan.stops.clone();
-    pit_stops.sort_by_key(|stop| stop.lap);
-
     for lap_idx in 1..=lap_count {
         let zero_based_lap_index = lap_idx - 1;
-        // Read once, after the previous lap's yield and before any work on
-        // this lap. A command replaces the remaining plan, not past service.
-        if let Some(stop) = pending_pit.borrow_mut().take() {
-            if stop.lap != lap_idx {
-                return Err("pit command does not match the next physical lap".into());
-            }
-            pit_stops.retain(|previous| previous.lap < lap_idx);
-            pit_stops.push(stop);
-        }
         if driver_control_schedule
             .get(driver_control_schedule_cursor)
             .is_some_and(|entry| entry.lap_index == zero_based_lap_index)
@@ -2093,7 +2109,7 @@ async fn run_resolved_simulation_kernel_incremental(
             driver_control_schedule_cursor += 1;
         }
         let mass = vehicle.chassis.mass_empty + state_curr.total_mass_delta();
-        let tire_curr = tire_for_lap(&vehicle.tire, &pit_stops, lap_idx);
+        let tire_curr = tire_for_lap(&vehicle.tire, &pit_stops.borrow(), lap_idx);
         let cornering_utilization = resolved_driver_utilization_profile(
             active_driver_control.requested_cornering_utilization,
             active_driver_control.driver_control.control_error,
@@ -3195,7 +3211,7 @@ async fn run_resolved_simulation_kernel_incremental(
                     .into());
                 }
                 if let Some(anchor) = anchor {
-                    let service_reset = pit_stops.iter().any(|stop| stop.lap == lap_idx);
+                    let service_reset = pit_stops.borrow().iter().any(|stop| stop.lap == lap_idx);
                     if service_reset {
                         previous_reachable = None;
                         if let Some(work) = &boundary_work {
@@ -3511,16 +3527,9 @@ async fn run_resolved_simulation_kernel_incremental(
                     solution: lap_solution.take().unwrap(),
                 };
                 YieldResolvedLapV3::new(Rc::clone(slot), prefix).await;
-                if let Some(stop) = pending_pit.borrow_mut().take() {
-                    if stop.lap != lap_idx {
-                        return Err("pit command does not match the open service boundary".into());
-                    }
-                    pit_stops.retain(|previous| previous.lap < lap_idx);
-                    pit_stops.push(stop);
-                }
             }
 
-            if let Some(pit_stop) = pit_stops.iter().find(|stop| stop.lap == lap_idx) {
+            if let Some(pit_stop) = pit_stops.borrow().iter().find(|stop| stop.lap == lap_idx) {
                 // A real service resets the next-set state and abstract motion,
                 // including a pit requested only at the pre-service frontier.
                 previous_reachable = None;
@@ -3645,7 +3654,7 @@ async fn run_resolved_simulation_kernel_incremental(
                     active_driver_control: active_driver_control.driver_control,
                     correction_workload_multiplier: active_driver_control
                         .correction_workload_multiplier,
-                    pit_stop_completed: pit_stops.iter().any(|stop| stop.lap == lap_idx),
+                    pit_stop_completed: pit_stops.borrow().iter().any(|stop| stop.lap == lap_idx),
                     solution: lap_solution.take().unwrap_or_default(),
                 };
                 YieldResolvedLapV3::new(Rc::clone(slot), progress).await;

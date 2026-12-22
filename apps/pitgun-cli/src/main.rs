@@ -12,6 +12,7 @@ use std::fmt;
 use std::path::PathBuf;
 
 mod batch;
+mod connect;
 mod demo;
 mod manifest;
 mod replay;
@@ -30,6 +31,8 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Cmd {
+    /// Pair the model selected by local HQ or use an explicit participant mode
+    Connect(connect::ConnectArgs),
     /// Run a complete built-in demonstration workload
     Demo(DemoArgs),
     /// Execute one resolved scenario and emit a compact machine-readable result
@@ -179,6 +182,7 @@ impl fmt::Display for CommandError {
 
 fn execute(cli: Cli) -> Result<(), CommandError> {
     match cli.cmd {
+        Cmd::Connect(args) => connect::run(args).map_err(CommandError::General),
         Cmd::Demo(args) => run_demo(args),
         Cmd::Run(args) => run_batch(args),
         Cmd::Replay(args) => run_replay(args),
@@ -497,6 +501,22 @@ mod tests {
     use super::{Cli, Cmd, DemoWorkload, RunWorkload};
 
     #[test]
+    fn connect_without_flags_is_local_and_file_modes_still_need_a_file() {
+        assert!(Cli::try_parse_from(["pitgun", "connect"]).is_ok());
+        for flag in [
+            "--check",
+            "--reference",
+            "--check-model",
+            "--ollama",
+            "--once",
+        ] {
+            assert!(Cli::try_parse_from(["pitgun", "connect", flag]).is_err());
+        }
+        assert!(Cli::try_parse_from(["pitgun", "connect", "--pair-staging", "other"]).is_err());
+        assert!(Cli::try_parse_from(["pitgun", "connect", "--pair-staging", "mistral:7b"]).is_ok());
+    }
+
+    #[test]
     fn parses_racing_demo_with_default_seed() {
         let cli = Cli::try_parse_from(["pitgun", "demo", "racing"]).expect("valid CLI");
 
@@ -507,7 +527,9 @@ mod tests {
                     assert_eq!(args.output, None);
                 }
             },
-            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) => panic!("expected demo command"),
+            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) | Cmd::Connect(_) => {
+                panic!("expected demo command")
+            }
         }
     }
 
@@ -521,7 +543,9 @@ mod tests {
             Cmd::Demo(args) => match args.workload {
                 DemoWorkload::Racing(args) => assert_eq!(args.seed, u64::MAX),
             },
-            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) => panic!("expected demo command"),
+            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) | Cmd::Connect(_) => {
+                panic!("expected demo command")
+            }
         }
     }
 
@@ -544,7 +568,9 @@ mod tests {
                     );
                 }
             },
-            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) => panic!("expected demo command"),
+            Cmd::Replay(_) | Cmd::Run(_) | Cmd::Subscribe(_) | Cmd::Connect(_) => {
+                panic!("expected demo command")
+            }
         }
     }
 
@@ -557,7 +583,9 @@ mod tests {
             Cmd::Replay(args) => {
                 assert_eq!(args.bundle, std::path::Path::new("runs/example"));
             }
-            Cmd::Demo(_) | Cmd::Run(_) | Cmd::Subscribe(_) => panic!("expected replay command"),
+            Cmd::Demo(_) | Cmd::Run(_) | Cmd::Subscribe(_) | Cmd::Connect(_) => {
+                panic!("expected replay command")
+            }
         }
     }
 
@@ -596,7 +624,7 @@ mod tests {
                     assert_eq!(args.bundle.as_deref(), Some(std::path::Path::new("bundle")));
                 }
             },
-            Cmd::Demo(_) | Cmd::Replay(_) | Cmd::Subscribe(_) => {
+            Cmd::Demo(_) | Cmd::Replay(_) | Cmd::Subscribe(_) | Cmd::Connect(_) => {
                 panic!("expected run command")
             }
         }

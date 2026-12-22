@@ -1,39 +1,12 @@
-//! Multi-Source Telemetry Pipeline
+//! Live sources share one input queue. Frames are forwarded in arrival order.
+//! This experimental adapter has unbounded ingress and bounded subscriptions.
+//! A lagging subscription can close. Use ordered input directly for replay.
+//! The legacy merge and validation settings do not activate processing.
 //!
-//! This module provides the core pipeline for aggregating telemetry from multiple
-//! sources into a unified processing flow.
-//!
-//! # Architecture
-//!
-//! ```text
-//! ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-//! │ UDP Source  │────▶│             │     │             │
-//! └─────────────┘     │             │     │             │
-//! ┌─────────────┐     │   Frame     │────▶│  Processor  │────▶ Output
-//! │ WS Source   │────▶│   Merger    │     │   Chain     │
-//! └─────────────┘     │             │     │             │
-//! ┌─────────────┐     │             │     │             │
-//! │ Kafka Source│────▶│             │     │             │
-//! └─────────────┘     └─────────────┘     └─────────────┘
 //! ```
-//!
-//! # Example
-//!
-//! ```rust,ignore
-//! use pitgun_core::pipeline::{TelemetryPipeline, PipelineConfig};
-//! use pitgun_contract::TelemetrySource;
-//!
-//! let mut pipeline = TelemetryPipeline::new(PipelineConfig::default());
-//!
-//! pipeline.add_source(udp_source);
-//! pipeline.add_source(ws_source);
-//!
-//! pipeline.start().await?;
-//!
-//! let mut rx = pipeline.subscribe();
-//! while let Some(frame) = rx.recv().await {
-//!     println!("Merged frame: {} samples", frame.sample_count());
-//! }
+//! use pitgun_core::{PipelineConfig, TelemetryPipeline};
+//! let pipeline = TelemetryPipeline::new(PipelineConfig::default());
+//! assert_eq!(pipeline.source_count(), 0);
 //! ```
 
 use async_trait::async_trait;
@@ -45,20 +18,21 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
-use tokio::sync::{RwLock, broadcast, mpsc};
+use tokio::sync::{broadcast, mpsc};
+use tokio::task::JoinHandle;
 
 /// Pipeline configuration
 #[derive(Clone, Debug)]
 pub struct PipelineConfig {
-    /// Channel capacity for merged frames
+    /// Channel capacity for subscribers
     pub channel_capacity: usize,
     /// Maximum sources allowed
     pub max_sources: usize,
-    /// Enable frame merging (combine frames from same timestamp)
+    /// Reserved for timestamp merging. Currently has no effect.
     pub enable_merging: bool,
-    /// Merge window duration (frames within this window are merged)
+    /// Reserved timestamp window.
     pub merge_window: Duration,
-    /// Enable parameter validation against registry
+    /// Reserved validation flag. Sources must supply validated frames.
     pub validate_parameters: bool,
 }
 
@@ -86,14 +60,14 @@ impl PipelineConfig {
         self
     }
 
-    /// Enables frame merging
+    /// Records a desired merge window. Forwarding remains arrival-ordered.
     pub fn with_merging(mut self, window: Duration) -> Self {
         self.enable_merging = true;
         self.merge_window = window;
         self
     }
 
-    /// Enables parameter validation
+    /// Records a validation preference. The forwarder does not filter frames.
     pub fn with_validation(mut self) -> Self {
         self.validate_parameters = true;
         self
@@ -151,7 +125,6 @@ impl PipelineStats {
 struct SourceHandle {
     name: String,
     source: Box<dyn TelemetrySource + Send>,
-    receiver: Option<mpsc::UnboundedReceiver<TelemetryFrame>>,
 }
 
 /// Multi-source telemetry pipeline
@@ -159,34 +132,29 @@ pub struct TelemetryPipeline {
     config: PipelineConfig,
     sources: Vec<SourceHandle>,
     registry: Option<Arc<ParameterRegistry>>,
-    state: Arc<RwLock<SourceState>>,
+    forwarder: Option<JoinHandle<()>>,
     stats: Arc<PipelineStats>,
     start_time: Instant,
     output_tx: broadcast::Sender<TelemetryFrame>,
-    shutdown_tx: mpsc::Sender<()>,
-    shutdown_rx: Option<mpsc::Receiver<()>>,
 }
 
 impl TelemetryPipeline {
     /// Creates a new pipeline with the given configuration
     pub fn new(config: PipelineConfig) -> Self {
         let (output_tx, _) = broadcast::channel(config.channel_capacity);
-        let (shutdown_tx, shutdown_rx) = mpsc::channel(1);
 
         Self {
             config,
             sources: Vec::new(),
             registry: None,
-            state: Arc::new(RwLock::new(SourceState::Stopped)),
+            forwarder: None,
             stats: Arc::new(PipelineStats::default()),
             start_time: Instant::now(),
             output_tx,
-            shutdown_tx,
-            shutdown_rx: Some(shutdown_rx),
         }
     }
 
-    /// Creates a pipeline with a parameter registry for validation
+    /// Stores a registry for the caller. Forwarding currently performs no validation.
     pub fn with_registry(config: PipelineConfig, registry: Arc<ParameterRegistry>) -> Self {
         let mut pipeline = Self::new(config);
         pipeline.registry = Some(registry);
@@ -217,7 +185,6 @@ impl TelemetryPipeline {
         self.sources.push(SourceHandle {
             name: name.into(),
             source,
-            receiver: None,
         });
 
         Ok(())
@@ -248,13 +215,16 @@ impl TelemetryPipeline {
         self.stats.to_map(self.start_time)
     }
 
-    /// Subscribes to the merged output stream
+    /// Subscribes across restarts. Subscribe before starting finite sources.
     pub fn subscribe(&self) -> mpsc::Receiver<TelemetryFrame> {
         let (tx, rx) = mpsc::channel(self.config.channel_capacity);
         let mut broadcast_rx = self.output_tx.subscribe();
 
         tokio::spawn(async move {
-            while let Ok(frame) = broadcast_rx.recv().await {
+            while let Ok(frame) = tokio::select! {
+                _ = tx.closed() => return,
+                next = broadcast_rx.recv() => next,
+            } {
                 if tx.send(frame).await.is_err() {
                     break;
                 }
@@ -264,135 +234,80 @@ impl TelemetryPipeline {
         rx
     }
 
-    /// Starts all sources and begins processing
+    /// Start a fresh inbox. Publish only after every source has started.
     pub async fn start(&mut self) -> SourceResult<()> {
-        let current_state = *self.state.read().await;
-        if matches!(current_state, SourceState::Running) {
+        if self.state().await == SourceState::Running {
             return Err(SourceError::AlreadyRunning);
         }
-
         if self.sources.is_empty() {
             return Err(SourceError::InvalidConfig("no sources configured".into()));
         }
+        // A finite stream may already have closed its last sender.
+        if self.forwarder.is_some() {
+            self.stop().await?;
+        }
 
-        *self.state.write().await = SourceState::Connecting;
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        for index in 0..self.sources.len() {
+            if let Err(err) = self.sources[index].source.start(tx.clone()).await {
+                drop(rx);
+                for handle in self.sources[..index].iter_mut().rev() {
+                    let _ = handle.source.stop().await;
+                }
+                return Err(err);
+            }
+        }
+        drop(tx); // Only sources own senders. The last close ends the loop.
         self.start_time = Instant::now();
-
-        // Start all sources and collect their receivers
-        for handle in &mut self.sources {
-            let (tx, rx) = mpsc::unbounded_channel();
-            handle.source.start(tx).await?;
-            handle.receiver = Some(rx);
-        }
-
-        // Take the shutdown receiver
-        let shutdown_rx = self.shutdown_rx.take().ok_or(SourceError::AlreadyRunning)?;
-
-        // Spawn the merge loop
         let stats = Arc::clone(&self.stats);
-        let state = Arc::clone(&self.state);
-        let output_tx = self.output_tx.clone();
-        let enable_merging = self.config.enable_merging;
-
-        // Collect receivers
-        let receivers: Vec<_> = self
-            .sources
-            .iter_mut()
-            .filter_map(|h| h.receiver.take())
-            .collect();
-
-        tokio::spawn(async move {
-            Self::merge_loop(
-                receivers,
-                output_tx,
-                stats,
-                state,
-                shutdown_rx,
-                enable_merging,
-            )
-            .await;
-        });
-
-        // Wait for running state
-        *self.state.write().await = SourceState::Running;
+        let output = self.output_tx.clone();
+        self.forwarder = Some(tokio::spawn(async move {
+            while let Some(frame) = rx.recv().await {
+                stats.frames_received.fetch_add(1, Ordering::Relaxed);
+                stats
+                    .samples_processed
+                    .fetch_add(frame.sample_count() as u64, Ordering::Relaxed);
+                stats.frames_output.fetch_add(1, Ordering::Relaxed);
+                let _ = output.send(frame);
+            }
+        }));
         Ok(())
     }
 
-    /// Stops all sources and the pipeline
+    /// Cancel forwarding, discard pending input and attempt to stop every source.
     pub async fn stop(&mut self) -> SourceResult<()> {
-        // Signal shutdown
-        let _ = self.shutdown_tx.send(()).await;
-
-        // Stop all sources
+        let Some(task) = self.forwarder.take() else {
+            return Ok(());
+        };
+        task.abort();
+        let _ = task.await;
+        let mut result = Ok(());
         for handle in &mut self.sources {
-            let _ = handle.source.stop().await;
-        }
-
-        // Wait for stopped state
-        for _ in 0..100 {
-            tokio::time::sleep(Duration::from_millis(10)).await;
-            if matches!(*self.state.read().await, SourceState::Stopped) {
-                return Ok(());
+            match handle.source.stop().await {
+                Ok(()) | Err(SourceError::NotRunning) => {}
+                Err(err) => {
+                    self.stats.source_errors.fetch_add(1, Ordering::Relaxed);
+                    result = result.and(Err(err));
+                }
             }
         }
-
-        *self.state.write().await = SourceState::Stopped;
-        Ok(())
+        result
     }
 
-    /// Returns the current pipeline state
+    /// A finite stream is stopped once every sender has closed and the inbox drains.
     pub async fn state(&self) -> SourceState {
-        *self.state.read().await
-    }
-
-    /// The merge loop that combines frames from all sources
-    async fn merge_loop(
-        mut receivers: Vec<mpsc::UnboundedReceiver<TelemetryFrame>>,
-        output_tx: broadcast::Sender<TelemetryFrame>,
-        stats: Arc<PipelineStats>,
-        state: Arc<RwLock<SourceState>>,
-        mut shutdown_rx: mpsc::Receiver<()>,
-        _enable_merging: bool,
-    ) {
-        use futures::stream::{FuturesUnordered, StreamExt};
-
-        loop {
-            // Create futures for all receivers
-            let mut futures = FuturesUnordered::new();
-
-            for (idx, rx) in receivers.iter_mut().enumerate() {
-                futures.push(async move { (idx, rx.recv().await) });
-            }
-
-            tokio::select! {
-                _ = shutdown_rx.recv() => {
-                    break;
-                }
-                result = futures.next() => {
-                    match result {
-                        Some((_idx, Some(frame))) => {
-                            stats.frames_received.fetch_add(1, Ordering::Relaxed);
-                            stats.samples_processed.fetch_add(frame.sample_count() as u64, Ordering::Relaxed);
-                            stats.frames_output.fetch_add(1, Ordering::Relaxed);
-
-                            // For now, pass through without merging
-                            // TODO: Implement frame merging based on timestamp
-                            let _ = output_tx.send(frame);
-                        }
-                        Some((_idx, None)) => {
-                            // Source closed
-                            stats.source_errors.fetch_add(1, Ordering::Relaxed);
-                        }
-                        None => {
-                            // All futures completed (shouldn't happen in loop)
-                            break;
-                        }
-                    }
-                }
-            }
+        match &self.forwarder {
+            Some(task) if !task.is_finished() => SourceState::Running,
+            _ => SourceState::Stopped,
         }
+    }
+}
 
-        *state.write().await = SourceState::Stopped;
+impl Drop for TelemetryPipeline {
+    fn drop(&mut self) {
+        if let Some(task) = &self.forwarder {
+            task.abort();
+        }
     }
 }
 
@@ -408,7 +323,8 @@ pub trait FrameProcessor: Send + Sync {
     fn name(&self) -> &str;
 }
 
-/// Validation processor that checks parameters against registry
+/// Compatibility lookup. It forwards unknown parameters unchanged.
+/// Enforce input admission at the source or in the consuming application.
 pub struct ValidationProcessor {
     registry: Arc<ParameterRegistry>,
 }

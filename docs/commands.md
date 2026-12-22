@@ -25,6 +25,21 @@ cargo run -p pitgun-cli -- replay /tmp/pitgun-racing-42
 The bundle layout and collision rules are defined by
 [Run Bundle V1](RUN_BUNDLE_V1.md).
 
+## Inspect Pitgun Connect
+
+Run these checks in the source checkout to inspect the CLI and exercise
+the Racing advice adapters without pairing, model weights or a game account.
+
+```bash
+cargo run --locked -p pitgun-cli -- connect --help
+cargo test --locked -p pitgun-cli --bin pitgun connect::practice::tests
+cargo test --locked -p pitgun-cli --bin pitgun connect::analyst::tests
+```
+
+Read [what leaves your computer](../apps/pitgun-cli/CONNECT.md#before-you-pair)
+before enabling models. The optional `connect mechanic` diagnostic contacts
+local services to check inventory and pairing readiness without running inference.
+
 ## Machine-readable Racing runs
 
 Execute one fully resolved scenario and emit a compact canonical JSON result:

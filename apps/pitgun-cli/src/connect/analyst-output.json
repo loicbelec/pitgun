@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 90
+    },
+    "observation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650
+    },
+    "hypothesis": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650
+    },
+    "control": {
+      "type": "string",
+      "enum": [
+        "downforce",
+        "gear ratio",
+        "engine points",
+        "aerodynamics points",
+        "chassis points",
+        "cooling points"
+      ]
+    },
+    "followUp": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650
+    },
+    "limitation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    }
+  },
+  "required": [
+    "title",
+    "observation",
+    "hypothesis",
+    "control",
+    "followUp",
+    "limitation"
+  ],
+  "additionalProperties": false
+}

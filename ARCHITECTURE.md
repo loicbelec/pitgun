@@ -68,6 +68,7 @@ pitgun/
 
     # Deterministic runtime
     pitgun-runtime/       # RNG V1, linked execution and evidence verification
+    pitgun-connect/       # Scoped MCP participant and local model execution
 
     # Racing domain family (migration in progress)
     pitgun-racing-contract/   # Racing wire and evidence schemas
@@ -195,6 +196,17 @@ Responsibilities:
 - Persist and verify portable deterministic Run Bundles.
 - Replay an existing bundle in a fresh process.
 - Expose optional telemetry subscription tooling while it remains supported.
+- Register the Racing adapters for the experimental Connect participant.
+
+### Pitgun Connect and observation ownership
+
+[`pitgun-connect`](crates/pitgun-connect/src/lib.rs) depends on
+`pitgun-contract` within the workspace. It matches requests to compiled
+adapters, checks assignments and manages attempts. The embedding application
+defines the domain inputs, model projection and output checks. The host owns
+the simulation clock and applies accepted actions. A measurement alone grants
+no permission. See [the worked example](docs/OBSERVATIONS_AND_CONTEXT.md)
+and [the pairing guide](apps/pitgun-cli/CONNECT.md).
 
 ### 2.8 Services (reference implementations)
 
@@ -336,76 +348,37 @@ Pitgun supports ingesting telemetry from multiple heterogeneous sources through 
 
 ### 6.2 TelemetrySource Trait
 
-All sources implement a common trait defined in `pitgun-contract`:
-
-```rust
-#[async_trait]
-pub trait TelemetrySource: Send + Sync {
-    fn name(&self) -> &str;
-    fn source_type(&self) -> SourceType;
-    fn state(&self) -> SourceState;
-    fn stats(&self) -> SourceStats;
-    async fn start(&mut self, tx: UnboundedSender<TelemetryFrame>) -> Result<(), SourceError>;
-    async fn stop(&mut self) -> Result<(), SourceError>;
-}
-```
-
-Supported source types:
-- **UDP** (`pitgun-source-udp`): Binary protocols, multicast support
-- **WebSocket** (`pitgun-source-ws`): JSON-based real-time streams
-- **Kafka** (`pitgun-source-kafka`): High-throughput streaming platform
-- **MQTT** (`pitgun-source-mqtt`): IoT publish/subscribe protocol
+A [TelemetrySource](crates/pitgun-contract/src/source.rs) owns its lifecycle,
+metadata, configuration and statistics. Its asynchronous start method takes
+an unbounded sender of typed frames. UDP and WebSocket have CLI consumers.
+Kafka and MQTT remain experimental adapters.
 
 ### 6.3 TelemetryFrame
 
-All sources emit a canonical `TelemetryFrame`:
-
-```rust
-pub struct TelemetryFrame {
-    pub session_id: SessionId,
-    pub timestamp_us: i64,
-    pub sequence: u64,
-    pub source_metadata: SourceMetadata,
-    pub samples: Vec<Sample>,
-    pub events: Vec<Event>,
-}
-
-pub struct Sample {
-    pub parameter_id: u16,
-    pub value: SampleValue,
-    pub quality: SignalQuality,
-    pub timestamp_offset_us: Option<i32>,
-}
-```
+The [frame definition](crates/pitgun-contract/src/frame.rs) carries session,
+source ID, sequence, capture and receive times in microseconds, samples,
+events and optional domain metadata. Each sample has a parameter ID, value,
+quality and optional time offset. The [scalar reader](docs/STATISTICS.md)
+consumes these frames in caller order. The separate event processor uses
+channel names and nanosecond timestamps.
 
 ### 6.4 Multi-Source Pipeline
 
-The `TelemetryPipeline` manages multiple sources concurrently:
+```text
+Live sources ──► shared unbounded inbox ──► forwarder ──► bounded subscribers
+                                                                │
+                                               application chooses processing
+```
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│                    TelemetryPipeline                         │
-│                                                              │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐          │
-│  │ UDP Source  │  │  WS Source  │  │Kafka Source │          │
-│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘          │
-│         │                │                │                  │
-│         └────────────────┴────────────────┘                  │
-│                          │                                   │
-│                  [mpsc::channel]                             │
-│                          │                                   │
-│                          ▼                                   │
-│                   ┌─────────────┐                            │
-│                   │  Converter  │ → Raw to engineering units │
-│                   └──────┬──────┘                            │
-│                          │                                   │
-│                          ▼                                   │
-│                   ┌─────────────┐                            │
-│                   │ Processors  │ → Transform and aggregate  │
-│                   │             │                            │
-│                   └─────────────┘                            │
-└──────────────────────────────────────────────────────────────┘
-```
+The [live pipeline](crates/pitgun-core/src/pipeline.rs) forwards frames in
+arrival order. Subscribe before starting a finite source. A lagging
+subscription can close. Stopping cancels pending input. Only reuse a
+subscriber if previously forwarded frames are still meaningful to the caller.
+
+The historical merge and validation flags hold preferences only. The
+forwarder does not sort by event time, convert units, enforce a registry
+or run a formula chain. Perform these steps explicitly where needed.
+Deterministic replay reads ordered evidence independently of this pipeline.
 
 ### 6.5 ParameterRegistry
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IEEE 14 single-step storage experiment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["line_kw", "threshold_kw", "discharge_limit_kw", "stored_wh"],
+  "properties": {
+    "line_kw": {"type": "integer", "minimum": -999999, "maximum": 999999},
+    "threshold_kw": {"const": 160000},
+    "discharge_limit_kw": {"enum": [0, 15000]},
+    "stored_wh": {"type": "integer", "minimum": 1000000, "maximum": 5000000}
+  }
+}

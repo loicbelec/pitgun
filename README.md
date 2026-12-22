@@ -26,7 +26,8 @@
 
 <p align="center">
   <a href="https://pitgun.com">Website</a> ·
-  <a href="https://pitgun.dev">Developer blueprints</a> ·
+  <a href="docs/index.md">Developer documentation</a> ·
+  <a href="apps/pitgun-cli/CONNECT.md">Pitgun Connect</a> ·
   <a href="https://play.pitgun.com">Play Racing</a>
 </p>
 
@@ -41,6 +42,18 @@ event streams, and auditable results matter.
 > [!IMPORTANT]
 > Pitgun is an alpha-stage personal R&D project. Its deterministic contracts are
 > being stabilized, but APIs and crate boundaries may still change.
+
+## Start with a question
+
+| What do you want to check? | Start here |
+|---|---|
+| Can I reproduce a result on my computer? | [Run and verify the seed-42 demo](docs/QUICKSTART.md). No model or account required. |
+| Can I process my own measurements? | [Try two power windows](docs/STATISTICS.md). Filter readings, resume a calculation and distinguish missing data from zero. |
+| How does a stream of measurements become a decision? | [Follow a measurement through the framework](docs/OBSERVATIONS_AND_CONTEXT.md), from an incremental statistic to a recorded action. |
+| What would a strategist know at lap 18? | [Inspect a real simulated crossing](experiments/strategy_windows_v1/DECISION_CONTEXT.md) and compare three local Mistral responses. |
+| How can a model change one stop safely? | [Follow a local decision](experiments/strategy_windows_v1/CONNECT.md) from a frozen observation through Connect to a replay without inference. |
+| What does Pitgun Connect let a model do? | [Inspect the participant before pairing](apps/pitgun-cli/CONNECT.md#before-you-pair). Run the contract tests without the game or an LLM. |
+| What carries over to another domain? | [Compare two permissions on the same synthetic grid observation](experiments/grid_connect/README.md#one-observation-two-permissions). |
 
 ## Run a Verified Simulation
 
@@ -71,6 +84,7 @@ account, or external database is required.
 | **Model** | Define versioned domain inputs, contracts, registries, and physical parameters. |
 | **Simulate** | Execute seeded logic consistently across native Rust and WebAssembly. |
 | **Observe** | Emit typed events and telemetry through reusable ingestion and processing components. |
+| **Decide (optional, experimental)** | A host can request advice or a bounded proposal. The host validates the reply and records what took effect. |
 | **Replay and verify** | Preserve run identity and artifacts so results can be reproduced and compared. |
 
 The long-term objective is not a universal physics engine. Pitgun provides the
@@ -274,6 +288,11 @@ manifest prototypes are not public compatibility contracts.
 
 ## Observed Data Integrations
 
+To calculate a running mean, peak or population standard deviation, start
+with [online statistics](docs/STATISTICS.md). This synchronous path keeps
+one fixed-size state per signal. A batch can end in the middle of a window.
+The caller chooses the boundary and decides when a summary can be released.
+
 Pitgun-generated telemetry is the primary data path. UDP and WebSocket adapters
 also allow the framework to capture telemetry from an external system for
 comparison with a model, calibration, processing, or deterministic replay.
@@ -386,7 +405,15 @@ APIs and optional observability services.
 
 ## Roadmap
 
-The current sequence remains proof-driven:
+See [what a model receives](apps/pitgun-cli/CONNECT.md#what-the-model-sees)
+in ten executable Racing examples. They show how an observation becomes a
+bounded request and what the model can return.
+
+The next cross-domain qualification follows measurements through the
+[observation and context audit](docs/OBSERVATIONS_AND_CONTEXT.md). Compare the
+facts available to each provider before expanding hosted access. Exercise
+multiple steps and recovery on a second domain before publishing stable
+contracts. The ongoing simulation work includes these tracks.
 
 1. Preserve the stable V1 CLI and native/WASM verification boundary while the
    Racing application evolves through immutable catalogs.
@@ -399,8 +426,8 @@ The current sequence remains proof-driven:
    [#117](https://github.com/loicbelec/pitgun/issues/117).
 4. Introduce staged combustion and hybrid-energy accounting through versioned
    model capabilities — [#246](https://github.com/loicbelec/pitgun/issues/246).
-5. Reuse the proven fixed-path energy concepts for the Era 7 Pod/Drone bridge,
-   then validate the framework with a genuinely distinct simulation domain —
+5. Evaluate the synthetic electricity grid independently of the longer-term
+   Era 7 Pod/Drone bridge — [#416](https://github.com/loicbelec/pitgun/issues/416) and
    [#247](https://github.com/loicbelec/pitgun/issues/247).
 6. Measure native, WASM, browser, and hosted replay costs after the physical
    model work stabilizes — [#279](https://github.com/loicbelec/pitgun/issues/279).
@@ -442,8 +469,8 @@ The current sequence remains proof-driven:
 - [Command reference](docs/commands.md) — current CLI usage
 - [Documentation index](docs/index.md) — complete technical map
 
-The visual architecture blueprints at [pitgun.dev](https://pitgun.dev) complement
-these repository-level contracts.
+The [editable architecture diagrams](docs/img/framework.drawio) complement
+the [framework review](docs/FRAMEWORK_AUDIT_2026-12-19.md).
 
 ## Contributing
 

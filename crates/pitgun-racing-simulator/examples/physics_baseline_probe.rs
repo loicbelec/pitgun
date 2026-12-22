@@ -136,6 +136,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         event_policy: None,
         planned_stop_reviews: None,
         strategy_observation: None,
+        advance_next_stop: None,
+        controller_context: None,
+        consultation: None,
     };
     let config_json = serde_json::to_value(&config)?;
     let mut session =

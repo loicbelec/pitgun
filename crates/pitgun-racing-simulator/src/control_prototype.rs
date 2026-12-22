@@ -4,7 +4,20 @@
 //! The host supplies pinned inputs and persists the journal. This module has
 //! no clock, provider, network, renderer or access to a competitor's future.
 
+mod context;
+mod decision;
+pub use decision::{
+    StrategyBrief, StrategyOption, provider::StrategyProjection, strategy_brief_identity,
+};
+mod observation;
 mod relevance;
+use context::ContextHistory;
+pub use context::{
+    ConsultationCadence, ConsultationPolicy, ConsultationPolicyVersion, ConsultationReason,
+    ControllerContext, ControllerContextPolicy, ControllerContextPolicyVersion,
+    ControllerContextVersion, ControllerLapFact, ControllerStatePhase,
+};
+pub use observation::racing_context_schema_identity;
 use relevance::RivalPitFilter;
 pub use relevance::{RivalPitEpisode, RivalPitEvidence, RivalPitPolicy, RivalPitPolicyVersion};
 
@@ -50,6 +63,20 @@ pub struct LocalControlConfig {
     /// Opt-in own-plan detail only. Omission preserves historical observations/digests.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub strategy_observation: Option<StrategyObservationPolicy>,
+    /// Candidate only. Omission preserves historical config/observation bytes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub controller_context: Option<ControllerContextPolicy>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub consultation: Option<ConsultationPolicy>,
+    /// Native experiment only. Omission preserves existing run identities.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advance_next_stop: Option<AdvanceNextStopVersion>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AdvanceNextStopVersion {
+    #[serde(rename = "pitgun.racing-advance-next-stop/v1")]
+    V1,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -160,6 +187,8 @@ pub struct PlayerObservation {
     pub planned_review: Option<Box<PlannedStopReview>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub strategy: Option<Box<StrategyObservation>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<Box<ControllerContext>>,
 }
 
 impl PlayerObservation {
@@ -176,6 +205,11 @@ pub enum Action {
     /// remaining stint plan from the following lap through to the finish.
     PitNextLap {
         tire_id: String,
+    },
+    /// Move the named next stop to the open service lap, keeping all tires
+    /// and subsequent stops. The target is the original one-based pit lap.
+    AdvanceNextStop {
+        planned_pit_lap: u16,
     },
 }
 
@@ -271,6 +305,9 @@ pub struct LocalControlledRacingSession {
     service_resolved: bool,
     accepted: BTreeMap<String, AppliedDecision>,
     journal: Vec<JournalEntry>,
+    context_history: ContextHistory,
+    // A read-only view for the host, never part of a signed PlayerObservation.
+    advisory_history: Option<ControllerContextPolicy>,
 }
 
 impl LocalControlledRacingSession {
@@ -287,6 +324,11 @@ impl LocalControlledRacingSession {
         }
         if let Some(policy) = &config.event_policy {
             policy.validate()?;
+            if policy.schema_version == RivalPitPolicyVersion::V2
+                && config.planned_stop_reviews.is_none()
+            {
+                return Err("early rival alerts require planned reviews".into());
+            }
             if config.service_windows.is_none() || !config.decision_laps.is_empty() {
                 return Err(
                     "event policy requires service windows and no scheduled decision laps".into(),
@@ -299,6 +341,25 @@ impl LocalControlledRacingSession {
             return Err(
                 "planned reviews require service windows and no fixed decision laps".into(),
             );
+        }
+        if config.advance_next_stop.is_some()
+            && (config.strategy_observation.is_none()
+                || config.event_policy.as_ref().map(|p| p.schema_version)
+                    != Some(RivalPitPolicyVersion::V2))
+        {
+            return Err("advancing a stop requires plan detail and v2 service reviews".into());
+        }
+        if let Some(policy) = &config.controller_context {
+            policy.validate()?;
+        }
+        if let Some(policy) = &config.consultation {
+            policy.validate()?;
+            if config.service_windows.is_none()
+                || config.controller_context.is_none()
+                || !config.decision_laps.is_empty()
+            {
+                return Err("consultation cadence requires context, service windows and no fixed decision laps".into());
+            }
         }
         let laps = request.input.race.laps;
         if config
@@ -447,6 +508,8 @@ impl LocalControlledRacingSession {
             service_resolved: false,
             accepted: BTreeMap::new(),
             journal: Vec::new(),
+            context_history: ContextHistory::default(),
+            advisory_history: None,
         })
     }
 
@@ -478,13 +541,20 @@ impl LocalControlledRacingSession {
         if let Some(lap) = &player.latest_lap
             && self.config.decision_laps.get(self.next_decision) == Some(&lap.lap_index)
         {
-            let observation = self.completed_observation()?;
+            let mut observation = self.completed_observation()?;
+            if let Some(context) = observation.context.as_mut() {
+                context
+                    .review_reasons
+                    .push(ConsultationReason::FixedDecisionLap);
+            }
             self.journal
                 .push(JournalEntry::Observation(observation.clone()));
             self.pending = Some(observation.clone());
             return Ok(ControlStep::AwaitingDecision(Box::new(observation)));
         }
-        self.session.advance().map(ControlStep::Batch)
+        let batch = self.session.advance()?;
+        self.refresh_controller_context()?;
+        Ok(ControlStep::Batch(batch))
     }
 
     fn completed_observation(&self) -> Result<PlayerObservation, String> {
@@ -526,6 +596,7 @@ impl LocalControlledRacingSession {
             window: None,
             trigger: None,
             planned_review: None,
+            context: self.latest_controller_context()?.map(Box::new),
             strategy: self.config.strategy_observation.as_ref().map(|policy| {
                 let mut from = completed + 1;
                 let mut remaining_stints = Vec::new();
@@ -632,7 +703,7 @@ impl LocalControlledRacingSession {
                 if let Some(policy) = &self.config.planned_stop_reviews
                     && let Some(stop) = next_stop
                     && observation.can_pit_next_lap
-                    && stop == observation.completed_laps + 2
+                    && stop == observation.completed_laps + relevance::PLANNED_LEAD
                 {
                     let policy_digest =
                         canonical_json_digest(policy).map_err(|error| error.to_string())?;
@@ -657,8 +728,48 @@ impl LocalControlledRacingSession {
                     self.config.decision_laps.get(self.next_decision) == Some(&lap.lap_index)
                 }
             };
-            if selected {
-                if self.config.planned_stop_reviews.is_some()
+            let scheduled = self
+                .config
+                .consultation
+                .as_ref()
+                .is_some_and(|p| p.scheduled(lap.lap_index));
+            // A prior stop review only suppresses that event episode. It cannot
+            // suppress an independent every-lap controller consultation.
+            if selected || scheduled {
+                if let Some(context) = observation.context.as_mut() {
+                    if scheduled {
+                        context
+                            .review_reasons
+                            .push(ConsultationReason::ScheduledCadence);
+                    }
+                    if observation.planned_review.is_some() {
+                        context
+                            .review_reasons
+                            .push(ConsultationReason::PlannedStopReview);
+                    }
+                    if observation.trigger.is_some() {
+                        context
+                            .review_reasons
+                            .push(ConsultationReason::RivalStopEpisode);
+                    }
+                    if self.config.consultation.is_none()
+                        && self.config.event_policy.is_none()
+                        && self.config.planned_stop_reviews.is_none()
+                    {
+                        context
+                            .review_reasons
+                            .push(ConsultationReason::FixedDecisionLap);
+                    }
+                }
+                // v1 closed an entire stop episode on either signal. In v2
+                // only the planned review closes it. Service updates the plan.
+                let closes = observation.planned_review.is_some()
+                    || observation
+                        .trigger
+                        .as_ref()
+                        .is_some_and(|t| t.schema_version == RivalPitPolicyVersion::V1);
+                if closes
+                    && self.config.planned_stop_reviews.is_some()
                     && let Some(stop) = next_stop
                 {
                     self.reviewed_stops.insert(stop);
@@ -671,6 +782,7 @@ impl LocalControlledRacingSession {
 
     fn advance_window_batch(&mut self) -> Result<ControlStep, String> {
         let batch = self.session.advance()?;
+        self.refresh_controller_context()?;
         if self.config.event_policy.is_some() {
             for record in batch.records() {
                 if let IncrementalExecutionStreamEventV1::Progress(
@@ -756,6 +868,57 @@ impl LocalControlledRacingSession {
                         .resolve_service_boundary(None)?;
                 }
                 None
+            }
+            Action::AdvanceNextStop { planned_pit_lap } => {
+                if self.config.advance_next_stop.is_none() || !observation.can_pit_next_lap {
+                    return Err("advancing a stop is unavailable at this boundary".into());
+                }
+                let lap = observation
+                    .window
+                    .as_ref()
+                    .ok_or("expected service window")?
+                    .service_lap;
+                let target = *planned_pit_lap;
+                if observation.remaining_planned_pit_laps.first() != Some(&target)
+                    || target <= lap
+                    || target >= self.session.laps
+                {
+                    return Err("expected the next planned stop after the service lap".into());
+                }
+                let player = self
+                    .session
+                    .competitors
+                    .iter_mut()
+                    .find(|c| c.is_player)
+                    .ok_or("missing player")?;
+                if player.latest_lap.as_ref().map(|p| p.lap_index) != Some(lap) {
+                    return Err("service frontier mismatch".into());
+                }
+                let plan = &mut player.stint_plan;
+                let index = plan
+                    .pit_laps
+                    .iter()
+                    .position(|n| *n == target)
+                    .ok_or("missing planned stop")?;
+                let stop = player
+                    .request
+                    .pit_plan
+                    .stops
+                    .get_mut(index)
+                    .filter(|s| s.lap == target)
+                    .ok_or("inconsistent planned stop")?;
+                let tire_id = plan.tire_by_lap[usize::from(target)].clone();
+                if !self.tires.contains_key(&tire_id) {
+                    return Err("planned tire is not delegated".into());
+                }
+                // All checks precede the commit. The service lap itself still
+                // uses the old tire. The next set starts on lap + 1.
+                let applied = player.solver.advance_planned_service(target)?;
+                stop.lap = applied;
+                plan.pit_laps[index] = applied;
+                plan.tire_by_lap[usize::from(applied)..usize::from(target)].fill(tire_id);
+                self.session.player_pit_laps = plan.pit_laps.clone();
+                Some(applied)
             }
             Action::PitNextLap { tire_id } => {
                 if !observation.can_pit_next_lap {
@@ -877,3 +1040,6 @@ pub fn replay(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod context_tests;

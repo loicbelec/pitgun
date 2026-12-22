@@ -2538,3 +2538,64 @@ fn energy_redline_round_trip_does_not_lock_the_gearbox_in_first() {
         "Downshifting remains sequential"
     );
 }
+
+#[test]
+fn moving_only_the_next_service_is_atomic_and_preserves_later_tire_changes() {
+    use pitgun_racing_solver::{PitStop, ResolvedServiceStepV3};
+    let mut input = resolved_v3_request(&synthetic_request());
+    input.lap_count = 6;
+    input.config.pit_time_penalty_s = 18.0;
+    let mut second = input.vehicle.tire.clone();
+    second.mu_scale *= 0.95;
+    input.pit_plan.stops = vec![
+        PitStop {
+            lap: 3,
+            tire: second,
+        },
+        PitStop {
+            lap: 5,
+            tire: input.vehicle.tire.clone(),
+        },
+    ];
+    let mut session =
+        ResolvedSimulationSessionV3::new_with_service_boundaries(input.clone()).unwrap();
+    assert!(session.advance_planned_service(3).is_err());
+    let mut services = vec![];
+    let output = loop {
+        match session.advance_service().unwrap() {
+            ResolvedServiceStepV3::BeforeService(p) if p.lap_index == 2 => {
+                for target in [1, 2, 4, 5, 6] {
+                    assert!(session.advance_planned_service(target).is_err());
+                }
+                assert_eq!(session.advance_planned_service(3), Ok(2));
+                assert!(session.advance_planned_service(5).is_err());
+                assert!(session.resolve_service_boundary(None).is_err());
+            }
+            ResolvedServiceStepV3::BeforeService(p) => {
+                if p.lap_index >= 5 {
+                    assert!(session.advance_planned_service(5).is_err());
+                }
+                session.resolve_service_boundary(None).unwrap();
+            }
+            ResolvedServiceStepV3::Lap(p) if p.pit_stop_completed => services.push(p.lap_index),
+            ResolvedServiceStepV3::Lap(_) => (),
+            ResolvedServiceStepV3::Complete(result) => break *result,
+        }
+    };
+    assert_eq!(services, [2, 5]);
+    input.pit_plan.stops[0].lap = 2;
+    assert_eq!(output, run_resolved_simulation_v3(&input).unwrap());
+}
+
+#[test]
+fn fixed_lap_control_accepts_one_replacement_per_uncomputed_lap() {
+    let mut input = resolved_v3_request(&synthetic_request());
+    input.lap_count = 4;
+    let tire = input.vehicle.tire.clone();
+    let mut session = ResolvedSimulationSessionV3::new(input).unwrap();
+    assert_eq!(session.request_next_lap_pit(tire.clone()), Ok(1));
+    assert!(session.request_next_lap_pit(tire.clone()).is_err());
+    assert!(session.advance_planned_service(2).is_err());
+    session.advance().unwrap();
+    assert_eq!(session.request_next_lap_pit(tire), Ok(2));
+}

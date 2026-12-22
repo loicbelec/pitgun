@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "focus": { "type": "string", "enum": ["pace", "speed", "wear"] },
+    "watch": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "hypothesis": { "type": "string", "minLength": 1, "maxLength": 180 },
+    "followUp": { "type": "string", "minLength": 1, "maxLength": 180 },
+    "limitation": { "type": "string", "minLength": 1, "maxLength": 140 }
+  },
+  "required": ["focus", "watch", "hypothesis", "followUp", "limitation"],
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.pitgun.io/racing-controller-observation/v1.json",
+  "title": "Experimental Racing context in simulation observation v1",
+  "description": "Typed composition of the shared envelope and the existing Racing context. Schema identity and native parent binding require semantic validation. No new Authority permission or public release is implied.",
+  "allOf": [
+    {
+      "$ref": "https://schemas.pitgun.io/simulation-observation/v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "payload": {
+          "$ref": "https://schemas.pitgun.io/racing-controller-context/v1.json"
+        }
+      }
+    }
+  ]
+}
