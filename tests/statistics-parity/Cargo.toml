@@ -1,0 +1,12 @@
+[package]
+name = "pitgun-statistics-parity"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pitgun-core.workspace = true

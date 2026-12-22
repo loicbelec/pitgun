@@ -1773,6 +1773,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "pitgun-statistics-parity"
+version = "0.0.0"
+dependencies = [
+ "pitgun-core",
+]
+
+[[package]]
 name = "pitgun-verifier"
 version = "0.1.0"
 dependencies = [

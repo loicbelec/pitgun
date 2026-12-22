@@ -5,57 +5,17 @@ cd "$(dirname "$0")/.."
 probe=$(mktemp -d)
 trap 'rm -rf -- "$probe"' EXIT
 target=$(cargo metadata --no-deps --locked --format-version 1 | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).target_directory')
-native="$target/release"
-wasm="$target/wasm32-unknown-unknown/release"
+# Let Cargo resolve the exact transitive dependencies and host proc macros on
+# both targets, including when the runner has several feature sets cached.
+cargo run --locked --release -p pitgun-statistics-parity > "$probe/bits"
+cargo build --locked --release --lib -p pitgun-statistics-parity --target wasm32-unknown-unknown
+wasm="$target/wasm32-unknown-unknown/release/pitgun_statistics_parity.wasm"
 
-cargo build --locked --lib -p pitgun-core --release
-cargo build --locked --lib -p pitgun-core --release --target wasm32-unknown-unknown
-
-# This symbol belongs only to the temporary test module.
-cat > "$probe/check.rs" <<'RS'
-use pitgun_core::OnlineStats;
-
-#[unsafe(no_mangle)]
-pub extern "C" fn statistic(window: u32, metric: u32) -> u64 {
-    let mut stats = OnlineStats::default();
-    for i in window * 704..(window + 1) * 704 {
-        stats.push(f64::from((i * 17) % 997) / 10.0);
-    }
-    match metric {
-        0 => stats.count(),
-        1 => stats.min().unwrap().to_bits(),
-        2 => stats.max().unwrap().to_bits(),
-        3 => stats.mean().unwrap().to_bits(),
-        4 => stats.sum().to_bits(),
-        5 => stats.population_stddev().unwrap().to_bits(),
-        _ => unreachable!(),
-    }
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-fn main() {
-    for window in 0..53 {
-        for metric in 0..6 {
-            println!("{}", statistic(window, metric));
-        }
-    }
-}
-RS
-
-rustc --edition=2024 -O "$probe/check.rs" -o "$probe/native" \
-    --extern pitgun_core="$native/libpitgun_core.rlib" -L dependency="$native/deps"
-"$probe/native" > "$probe/bits"
-# Host dependencies include procedural macros even for a WASM target.
-rustc --edition=2024 -O "$probe/check.rs" -o "$probe/check.wasm" \
-    --target wasm32-unknown-unknown --crate-type=cdylib \
-    --extern pitgun_core="$wasm/libpitgun_core.rlib" \
-    -L dependency="$wasm/deps" -L dependency="$native/deps"
-
-node - "$probe" <<'JS'
+node - "$probe" "$wasm" <<'JS'
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const dir = process.argv[2];
-const moduleBytes = fs.readFileSync(dir + "/check.wasm");
+const moduleBytes = fs.readFileSync(process.argv[3]);
 const { statistic } = new WebAssembly.Instance(new WebAssembly.Module(moduleBytes)).exports;
 const expected = fs.readFileSync(dir + "/bits", "utf8").trim().split("\n");
 assert.equal(expected.length, 53 * 6);

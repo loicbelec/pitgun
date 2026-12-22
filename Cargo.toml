@@ -3,6 +3,7 @@ members = [
     "crates/*",
     "apps/*",
     "services/*",
+    "tests/statistics-parity",
 ]
 default-members = [
     "crates/pitgun-connect",
