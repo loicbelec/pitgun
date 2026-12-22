@@ -1,0 +1,20 @@
+{
+  "scope": "Only newly generated Cargo/native/wasm-bindgen build targets from this qualification. Candidate WASM/bridge, source, fixtures/reports, retained public artifacts, owner bench and persistent volumes preserved.",
+  "removed": [
+    {
+      "path": ".maintenance/canonical-validation-2026-12-13.local/target",
+      "allocatedBytesBefore": 1382612992,
+      "existsAfter": false
+    },
+    {
+      "path": ".maintenance/canonical-validation-2026-12-13.local/bindgen-target",
+      "allocatedBytesBefore": 144027648,
+      "existsAfter": false
+    }
+  ],
+  "allocatedBytesRemoved": 1526640640,
+  "availableFilesystemBytesBefore": 70600212480,
+  "availableFilesystemBytesAfter": 71884337152,
+  "availableDeltaBytes": 1284124672,
+  "note": "Filesystem availability also reflects concurrent OS activity/APFS accounting; allocated file removal is a separate metric."
+}
