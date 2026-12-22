@@ -221,13 +221,10 @@ impl TelemetryPipeline {
         let mut broadcast_rx = self.output_tx.subscribe();
 
         tokio::spawn(async move {
-            loop {
-                let Ok(frame) = (tokio::select! {
-                    _ = tx.closed() => break,
-                    next = broadcast_rx.recv() => next,
-                }) else {
-                    break;
-                };
+            while let Ok(frame) = tokio::select! {
+                _ = tx.closed() => return,
+                next = broadcast_rx.recv() => next,
+            } {
                 if tx.send(frame).await.is_err() {
                     break;
                 }
