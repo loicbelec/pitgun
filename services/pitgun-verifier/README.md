@@ -1,5 +1,7 @@
 # pitgun-verifier
 
+See the [service inventory](../../docs/SERVICES.md) for deployment status and storage boundaries.
+
 Experimental service control: `POST /v1/verifications/racing/services`, with
 `GET /v1/verifications/racing/services/readyz`. The separate route replays a
 configured hash-pinned Pitgun WASM/bridge using a fixed restricted Node adapter;

@@ -1,5 +1,7 @@
 # pitgun-gateway
 
+See the [service inventory](../../docs/SERVICES.md) for deployment status and storage boundaries.
+
 Hosted WebSocket ingestion boundary for versioned Pitgun events.
 
 - Transport: `ws://` (behind the reverse proxy: `wss://telemetry.pitgun.com`)

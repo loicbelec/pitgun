@@ -22,8 +22,8 @@ new pre-release or patch version.
 From an up-to-date `main` branch:
 
 ```bash
-git tag -a v0.1.0-alpha.1 -m "Pitgun CLI v0.1.0-alpha.1"
-git push origin v0.1.0-alpha.1
+version=$(cargo metadata --no-deps --format-version 1 | jq -er ' .packages[] | select(.name == "pitgun-cli") | .version')
+git tag -a "v$version" -m "Pitgun CLI v$version" && git push origin "refs/tags/v$version"
 ```
 
 The `release-cli` workflow validates that the tag matches the Cargo package

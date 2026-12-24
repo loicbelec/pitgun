@@ -2,6 +2,10 @@
 
 ## Start Here
 
+- [Run your first simulation](QUICKSTART.md)
+- [Install the CLI and check Pitgun Connect](CONNECT_INSTALL.md)
+- [Which services run where?](SERVICES.md)
+
 - [Repository overview](../README.md)
 - [From measurements to model context](OBSERVATIONS_AND_CONTEXT.md)
 - [Streaming statistics, audit and benchmark](STATISTICS.md)

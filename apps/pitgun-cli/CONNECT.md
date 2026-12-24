@@ -6,8 +6,11 @@ Pitgun Connect is an experimental command in the Rust CLI. A participant
 asks a Model Context Protocol (MCP) host for work, checks the assignment,
 calls a local model through Ollama and returns a bounded reply. The host
 owns the simulation. The [standalone demo](../../docs/QUICKSTART.md) works
-without pairing. The local HQ requires a separate game checkout. Staging
-requires an assigned slot and currently supports race strategy only.
+without pairing. [Install the CLI](../../docs/CONNECT_INSTALL.md) to start.
+The local HQ requires a separate game checkout. Invited testers can
+[pair a browser profile](#pair-with-the-staging-team) and choose models for
+analysis, practice planning and race strategy as roles unlock. The older
+single-weekend experiment is separate.
 
 **Inspect the source checkout without a game, pairing code or running model.**
 Cargo may download dependencies on the first run. These tests use synthetic
@@ -22,7 +25,7 @@ cargo run --locked -p pitgun-cli -- connect --help
 
 | Question | What to check |
 |---|---|
-| Who initiates the connection? | The CLI contacts the local playtest by default. The explicit [staging mode](#pair-with-an-assigned-staging-weekend) contacts a fixed HTTPS gateway. Neither mode requires an inbound port on your router. |
+| Who initiates the connection? | The CLI contacts the local playtest by default. The explicit [staging team mode](#pair-with-the-staging-team) contacts a fixed HTTPS gateway. Neither mode requires an inbound port on your router. |
 | What gets shared? | In local team selection, review the enabled model tags, digests and missions before entering the code. The host receives those identities and submitted replies. Ollama gets the adapter's model input. [Inspect the data path](../../docs/OBSERVATIONS_AND_CONTEXT.md). |
 | Can the host install a tool? | [Adapter selection](../../crates/pitgun-connect/src/contract.rs) is limited to compiled contracts. The offer cannot provide executable code or a model URL. |
 | What stays on disk? | The optional [permissions profile](#profile-v1) and local attempt markers have different purposes. The host keeps its own job records. Model runtimes and host logging are separate from Connect. |

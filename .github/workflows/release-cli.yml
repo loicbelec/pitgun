@@ -13,6 +13,9 @@ on:
     tags:
       - "v[0-9]*.[0-9]*.[0-9]*"
 
+permissions:
+  contents: read
+
 jobs:
   build-release-binary:
     name: release-binary (${{ matrix.target }})
@@ -30,7 +33,9 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust target
         uses: dtolnay/rust-toolchain@stable
@@ -58,7 +63,15 @@ jobs:
           package="pitgun-v${{ steps.version.outputs.version }}-${{ matrix.target }}"
           mkdir -p "dist/${package}"
           cp "target/${{ matrix.target }}/release/pitgun" "dist/${package}/pitgun"
-          cp LICENSE README.md "dist/${package}/"
+          cp LICENSE "dist/${package}/"
+          cp docs/CONNECT_INSTALL.md "dist/${package}/README.md"
+          # Archive links refer to the exact sources used to build this binary.
+          python3 - "dist/${package}/README.md" <<'PYTHON'
+          import os, pathlib, sys
+          file = pathlib.Path(sys.argv[1])
+          root = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/blob/' + os.environ['GITHUB_SHA'] + '/'
+          file.write_text(file.read_text().replace('](QUICKSTART.md)', '](' + root + 'docs/QUICKSTART.md)').replace('](../apps/', '](' + root + 'apps/'))
+          PYTHON
           tar -C dist -czf "dist/${package}.tar.gz" "${package}"
 
       - name: Smoke-test packaged native release binary under five minutes
@@ -66,8 +79,8 @@ jobs:
         run: |
           host="$(rustc -vV | sed -n 's/^host: //p')"
           if [[ "${host}" != "${{ matrix.target }}" ]]; then
-            echo "Cross-compiled ${{ matrix.target }}; execution is skipped on host ${host}."
-            exit 0
+            echo "Expected a native runner for ${{ matrix.target }}, got ${host}."
+            exit 1
           fi
 
           package="pitgun-v${{ steps.version.outputs.version }}-${{ matrix.target }}"
@@ -78,8 +91,13 @@ jobs:
           SECONDS=0
           tar -C "${smoke_root}" -xzf "dist/${package}.tar.gz"
           binary="${smoke_root}/${package}/pitgun"
-          "${binary}" --version
+          "${binary}" --version | grep -Fx "pitgun ${{ steps.version.outputs.version }}"
+          "${binary}" connect --help > "${smoke_root}/help"
+          grep -F -- '--staging-team' "${smoke_root}/help"
+          "${binary}" connect mechanic --help
           report="$("${binary}" demo racing --seed 42 --output "${bundle}")"
+          replay="$("${binary}" replay "${bundle}")"
+          test "$(tail -n 1 <<< "${report}")" = "$(tail -n 1 <<< "${replay}")"
           elapsed="${SECONDS}"
 
           tail -n 1 <<< "${report}" | grep -Fx "VERIFIED sha256:89dc458a7460056dd519f5cda74c55c2b2b47f7091f1309ae10d11a2eb46a64a"
@@ -111,6 +129,10 @@ jobs:
       - name: Generate and verify checksums
         working-directory: dist
         run: |
+          test "$(find . -type f -name '*.tar.gz' | wc -l)" -eq 3
+          for target in x86_64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin; do
+            test -s "pitgun-${GITHUB_REF_NAME}-${target}.tar.gz"
+          done
           sha256sum *.tar.gz > SHA256SUMS
           sha256sum --check SHA256SUMS
           for archive in *.tar.gz; do
@@ -131,6 +153,6 @@ jobs:
             dist/SHA256SUMS \
             --repo "${GITHUB_REPOSITORY}" \
             --verify-tag \
-            --generate-notes \
+            --notes "Pitgun CLI with Connect, the local simulation demo and bundle replay. Read the [installation and checksum guide](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/CONNECT_INSTALL.md) before running a binary. These alpha archives are unsigned. Racing pairing requires an invitation and a running Ollama model on your computer. The demo works offline." \
             --title "Pitgun CLI ${GITHUB_REF_NAME}" \
             "${prerelease[@]}"
