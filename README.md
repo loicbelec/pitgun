@@ -7,11 +7,11 @@
 <h1 align="center">Pitgun</h1>
 
 <p align="center">
-  <strong>Deterministic simulation to telemetry, in Rust.</strong>
+  <strong>Simulate systems. Test decisions.</strong>
 </p>
 
 <p align="center">
-  Model · Simulate · Observe · Replay · Verify
+  Deterministic execution · Streaming observations · Recorded decisions · Replay
 </p>
 
 <p align="center">
@@ -31,13 +31,34 @@
   <a href="https://play.pitgun.com">Play Racing</a>
 </p>
 
-Pitgun is an experimental framework for building, running, observing, and
-replaying deterministic time-series simulations. It connects versioned models
-to reproducible execution, typed telemetry, and auditable replay.
+Pitgun is a Rust framework for running a simulation, observing it as it
+evolves and testing decisions against the same starting conditions. Racing
+is the first application. A [synthetic power grid](experiments/grid_connect/README.md)
+explores what carries over to a second domain.
 
-Racing is Pitgun's first reference application and proving ground. The framework
-is designed to become useful beyond motorsport wherever reproducible simulations,
-event streams, and auditable results matter.
+**Try the core** with the [local demonstration](docs/QUICKSTART.md). Reproduce a
+lap and check its evidence without a server, account or AI model.
+
+**Try a controller** with [Pitgun Connect](docs/CONNECT_INSTALL.md), included in
+CLI v0.1.0-alpha.2. Check the archive before extraction. The protected Racing
+pilot uses a private pairing code and a local Ollama model. Downloading the
+CLI does not grant pilot access.
+
+```mermaid
+flowchart LR
+    S[Simulation] --> O[Observation]
+    O -->|Continue| S
+    O -->|When a decision is due| D[Bounded request]
+    D --> C[Person, rule or model]
+    C --> V[Host checks proposal]
+    V -->|Apply or fall back| S
+    V --> R[Record for replay]
+```
+
+The domain defines units, allowed actions and when they take effect. An
+observation alone never grants permission to act. Replay uses recorded
+effects. It cannot prove which model produced a suggestion or whether the
+physics matches reality. [Service boundaries and deployment status](docs/SERVICES.md).
 
 > [!IMPORTANT]
 > Pitgun is an alpha-stage personal R&D project. Its deterministic contracts are
@@ -57,13 +78,13 @@ event streams, and auditable results matter.
 
 ## Run a Verified Simulation
 
-Download a versioned binary from the
-[GitHub Releases page](https://github.com/loicbelec/pitgun/releases),
-extract it, enter its directory, then execute the complete local loop:
+Follow the [download and checksum instructions](docs/CONNECT_INSTALL.md).
+Inside the extracted directory run
 
 ```bash
 ./pitgun --version
 ./pitgun demo racing --seed 42 --output ./pitgun-quickstart-run
+./pitgun replay ./pitgun-quickstart-run
 ```
 
 The final line is the stable automation boundary:

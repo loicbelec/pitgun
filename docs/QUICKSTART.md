@@ -30,45 +30,17 @@ bundle instead of overwriting it.
 
 ## Run a prebuilt binary
 
-Version `v0.1.0-alpha.1` initially supports:
+The [installation guide](CONNECT_INSTALL.md) covers macOS on Apple Silicon
+and Intel and Linux x86-64 with glibc. Download and verify the archive
+before extracting it. In its directory run
 
-- Apple Silicon macOS: `aarch64-apple-darwin`;
-- Intel macOS: `x86_64-apple-darwin`;
-- 64-bit Intel/AMD Linux with glibc: `x86_64-unknown-linux-gnu`.
-
-Download the archive and `SHA256SUMS` from the
-[GitHub Release](https://github.com/loicbelec/pitgun/releases/tag/v0.1.0-alpha.1).
-
-For Apple Silicon macOS:
-
-```bash
-version=v0.1.0-alpha.1
-target=aarch64-apple-darwin
-archive="pitgun-${version}-${target}.tar.gz"
-
-curl -fLO "https://github.com/loicbelec/pitgun/releases/download/${version}/${archive}"
-curl -fLO "https://github.com/loicbelec/pitgun/releases/download/${version}/SHA256SUMS"
-grep " ${archive}$" SHA256SUMS | shasum -a 256 --check
-tar -xzf "${archive}"
-
-"./pitgun-${version}-${target}/pitgun" --version
-"./pitgun-${version}-${target}/pitgun" \
-  demo racing --seed 42 --output ./pitgun-quickstart-run
+```sh
+./pitgun --version
+./pitgun demo racing --seed 42 --output ./pitgun-quickstart-run
+./pitgun replay ./pitgun-quickstart-run
 ```
 
-For x86-64 Linux, use `target=x86_64-unknown-linux-gnu` and replace the checksum
-command with:
-
-```bash
-grep " ${archive}$" SHA256SUMS | sha256sum --check
-```
-
-For Intel macOS, use `target=x86_64-apple-darwin` with the macOS commands above.
-
-The prebuilt archives are unsigned alpha artifacts. Always validate the
-published checksum before running a binary. Publishing `pitgun-cli` to
-crates.io remains intentionally out of scope until its internal dependencies
-and public APIs are ready.
+Pitgun Connect is optional. These commands do not use Ollama or a host.
 
 ## Understand the Run Bundle
 
@@ -107,5 +79,5 @@ cargo run --locked -p pitgun-cli -- replay ./pitgun-tampered-run
 
 Pitgun exits with code `50`, identifies the `output.json` digest mismatch, and
 does not print `VERIFIED`. Replay the original directory to confirm it still
-passes. This demonstrates artifact-integrity verification; it does not prove
+passes. This demonstrates artifact-integrity verification. It does not prove
 that the physical model itself is an accurate representation of reality.

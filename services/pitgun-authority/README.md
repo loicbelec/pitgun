@@ -1,5 +1,7 @@
 # pitgun-authority
 
+See the [service inventory](../../docs/SERVICES.md) for deployment status and storage boundaries.
+
 Experimental service control: `POST /v1/authorizations/racing/services`, with
 `GET /v1/authorizations/racing/services/readyz`. This separate capability requires
 an explicitly configured compatible catalog and pinned WASM digest; it is off
