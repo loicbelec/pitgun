@@ -358,14 +358,20 @@ Choose the model for each role in HQ. Confirm the strategist in Run plan.
 
 Connect makes outbound HTTPS requests to `https://api.staging.pitgun.io/v1/team`.
 The relay handles model identities, selected observations, advice and decisions
-in memory. Ollama runs inference on your machine. One operator can pair for up
-to two hours, ending sooner if the deployment expires. A fresh pairing is
-required after changing career. Disconnect in HQ before closing the
-terminal. Stopping the process alone leaves the slot reserved until revoked
-or expired. Eligible results in a signed career can enter the staging
-leaderboard after independent verification. The separate `/byoe/` pilot uses
-an isolated test career and excludes scores from rankings. Disconnect before
-switching between the two entrances.
+in memory. Ollama runs inference on your machine.
+
+During the protected test window, each player pairs a separate browser
+profile with their own Connect process. Tabs in one profile share a team.
+Use different profiles or devices to test concurrently. A secure cookie
+links the browser profile to the team. Keep the code private.
+
+Pairings last up to two hours and end sooner if the deployment expires.
+Disconnect in your HQ before changing careers or closing the terminal.
+This releases your team while other testers stay connected. Stopping the
+process alone leaves the slot reserved until revocation or expiry.
+Eligible results in the signed game can reach the staging leaderboard
+after independent verification. Use the staging root for this test.
+The historical unranked rehearsal is separate.
 
 ## Pair with an assigned staging weekend
 

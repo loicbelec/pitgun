@@ -35,7 +35,7 @@ pub struct ConnectArgs {
     /// Pair Mistral for one assigned staging execution using a code from HQ
     #[arg(long, conflicts_with="config", value_parser = ["mistral:7b"], value_name = "MODEL")]
     pair_staging: Option<String>,
-    /// Pair enabled models with the isolated, unranked staging team
+    /// Pair enabled models with the protected staging team for this browser profile
     #[arg(long, conflicts_with_all=["config","pair","pair_staging"])]
     staging_team: bool,
     /// Validate without connecting or claiming a job
@@ -205,7 +205,7 @@ fn parse(bytes: &[u8], now: u64) -> Result<(Connection, &'static str)> {
             c.expires_at_ms = c
                 .expires_at_ms
                 .map(|t| t.min(now.saturating_add(7_200_000)));
-            "unranked staging team"
+            "protected staging team"
         }
         REMOTE
             if c.grant.is_none()
@@ -319,7 +319,7 @@ mod tests {
         c["url"] = json!(TEAM_URL);
         c["identity"]["label"] = json!("qwen3.5:9b-q4_K_M");
         c["expires_at_ms"] = json!(7_200_100);
-        assert_eq!(run(&c).unwrap(), "unranked staging team");
+        assert_eq!(run(&c).unwrap(), "protected staging team");
         c["expires_at_ms"] = json!(7_200_450);
         let (team, _) = parse(&serde_json::to_vec(&c).unwrap(), 100).unwrap();
         assert_eq!(team.expires_at_ms, Some(7_200_100));

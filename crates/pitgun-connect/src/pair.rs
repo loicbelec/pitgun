@@ -388,7 +388,7 @@ pub(super) fn run_team(adapters: &[Adapter], verbose: bool) -> Result<()> {
     let missions = match discover(&client, super::TEAM_URL, adapters)? {
         Discovery::Selectable(m) if m.iter().any(|x| x.access == Access::Propose) => m,
         Discovery::Paired => {
-            anyhow::bail!("A participant is paired. Disconnect in the staging HQ first.")
+            anyhow::bail!("Staging pairing is busy. Check the connection in your own HQ.")
         }
         _ => anyhow::bail!("The staging team is unavailable."),
     };
@@ -418,7 +418,7 @@ fn pair_models(
     let models = profile.enabled(&ollama::Inventory::load()?)?;
     let staging = endpoint == format!("{}/redeem", super::TEAM_URL);
     let host = if staging {
-        "api.staging.pitgun.io (unranked, up to two hours)"
+        "api.staging.pitgun.io (protected staging, up to two hours)"
     } else {
         "this local host"
     };
