@@ -5,6 +5,34 @@ use reqwest::{blocking::Client, redirect::Policy};
 use serde_json::Value;
 use std::{io::Read, time::Duration};
 
+/// Only fixed classifications may be shown to the operator. Never include
+/// provider response text, HTTP bodies, identifiers or prompts.
+#[derive(Debug, PartialEq)]
+pub(super) enum ModelFailure {
+    Timeout,
+    Unavailable,
+    Truncated,
+    Invalid,
+}
+impl std::fmt::Display for ModelFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Timeout => "Ollama timeout",
+            Self::Unavailable => "Ollama unavailable",
+            Self::Truncated => "Generation limit reached",
+            Self::Invalid => "Response failed validation",
+        })
+    }
+}
+impl std::error::Error for ModelFailure {}
+fn transport_error(error: reqwest::Error) -> ModelFailure {
+    if error.is_timeout() {
+        ModelFailure::Timeout
+    } else {
+        ModelFailure::Unavailable
+    }
+}
+
 const MAX: u64 = 32768;
 fn matches_inventory(inventory: &Value, label: &str, digest: &str) -> bool {
     let Some(models) = inventory["models"].as_array() else {
@@ -149,7 +177,7 @@ fn post(path: &str, wire: &[u8], budget: Duration) -> Result<Vec<u8>> {
         .header("content-type", "application/json")
         .body(wire.to_vec())
         .send()
-        .map_err(|_| anyhow!("Local Ollama unavailable or timed out"))?;
+        .map_err(transport_error)?;
     ensure!(response.status() == 200, "Local Ollama refused request");
     let mut bytes = Vec::new();
     response
@@ -265,10 +293,10 @@ fn monitored_post(
             .body(wire)
             .send()
             .await
-            .map_err(|_| anyhow!("Local Ollama unavailable or timed out"))?;
+            .map_err(transport_error)?;
         ensure!(reply.status() == 200, "Local Ollama refused request");
         let mut bytes = Vec::new();
-        while let Some(chunk) = reply.chunk().await? {
+        while let Some(chunk) = reply.chunk().await.map_err(transport_error)? {
             ensure!(
                 bytes.len() + chunk.len() <= MAX as usize,
                 "Local reply too large"
@@ -313,32 +341,19 @@ pub(super) fn infer(
     let budget =
         Duration::from_millis(expires.saturating_sub(now()?).saturating_sub(250).min(8000));
     let start = Instant::now();
+    ensure!(!budget.is_zero(), ModelFailure::Timeout);
     let raw = match monitor {
-        Some(check) => {
-            monitored_post("chat", wire.clone(), budget, check).inspect_err(|error| {
-                if !error.is::<super::transport::AdviceEnded>() {
-                    eprintln!(
-                        "Local advice interrupted after {} ms (budget {} ms).",
-                        start.elapsed().as_millis(),
-                        budget.as_millis()
-                    );
-                }
-            })?
-        }
+        Some(check) => monitored_post("chat", wire.clone(), budget, check)?,
         None => post("chat", &wire, budget)?,
     };
     let elapsed = start.elapsed();
-    ensure!(elapsed < budget && now()? < expires, "Late local response");
-    let (output, metrics) = parse_response(projection, label, &raw).inspect_err(|_| {
-        // Never print provider errors or untrusted model output.
-        let truncated =
-            serde_json::from_slice::<Value>(&raw).is_ok_and(|v| v["done_reason"] == "length");
-        let reason = if truncated {
-            "generation limit reached"
+    ensure!(elapsed < budget && now()? < expires, ModelFailure::Timeout);
+    let (output, metrics) = parse_response(projection, label, &raw).map_err(|_| {
+        if serde_json::from_slice::<Value>(&raw).is_ok_and(|v| v["done_reason"] == "length") {
+            ModelFailure::Truncated
         } else {
-            "response failed validation"
-        };
-        eprintln!("{label}: {reason} after {} ms.", elapsed.as_millis());
+            ModelFailure::Invalid
+        }
     })?;
     let provenance = json!({"schema":"pitgun.mcp-ollama-provenance/v1","model":label,"model_digest":model_digest,
         "request_digest":request_digest,"prompt_version":projection.prompt_version,

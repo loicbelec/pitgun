@@ -111,6 +111,7 @@ on the command line. Never put a grant in a command, ticket or log.
 | `connect` | Private loopback playtest and Ollama | Checks the requested tag and weights locally, then waits for a one-time HQ code |
 | `connect --list-models` | Local Ollama inventory | Lists eligible tags without a grant or a model call |
 | `connect --pair MODEL` | Private loopback playtest and Ollama | Reads a short code from stdin and participates until revoked or expired |
+| `connect --production-team` | Invited production browser and local Ollama | Requires a compatible build and an individual invitation |
 | `connect --staging-team` | Protected staging team and local Ollama | Review enabled models and missions before using the temporary HQ code |
 | `connect --pair-staging mistral:7b` | Assigned staging strategy pilot and local Ollama | Exchanges the HQ code in memory for a single controller grant |
 | `connect --ollama` | Local MCP gateway and Ollama | Executes an assigned local job using a private file |
@@ -143,7 +144,7 @@ Use exact tags in later commands.
 | `disable TAG` | Revoke a tag without contacting Ollama or the host. |
 | `mechanic` or `doctor` | Inspect the profile and local models. If the host offers a pairing, check every requested model before entering a code. |
 | `status` | Ask the local host whether it is offline, awaiting pairing or already paired. This cannot establish participant liveness or ownership. |
-| `--verbose` | During participation, print validated mission, model, short fingerprint, remaining job time and recorded inference duration to stderr. |
+| `--verbose` | Show each phase on stderr with the mission, model, short request and model fingerprints, time spent in the previous phase, remaining budget and recorded inference duration. |
 
 The two diagnostics only inspect local state. They never redeem a code, claim
 a job or run a model. An offline host or an existing pairing leaves the offer
@@ -306,6 +307,14 @@ and INFERENCE events distinguish the two. Recorded inference duration
 excludes preparation. Legacy unscoped control jobs get no extra preparation window.
 Different models may compete for memory or miss a deadline.
 
+For each recorded paired job, the default output identifies the role, operation,
+model and elapsed time since Connect received it. A recorded proposal still
+needs to be accepted by the host. Failures name the phase and a bounded
+reason, such as a timeout or an invalid answer. The diagnostics omit prompts,
+replies and credentials. Use `--verbose` to tell model preparation from
+generation and submission. If no RECEIVED event appears, check the host
+console first. Work can be declined or cancelled before Connect sees it.
+
 The catalogue stays local to one pairing. A lost or expired pairing needs
 a new code. Fixed assignment modes and the closed staging pilot do not
 accept this exchange. The IEEE 14 example exercises separate deterministic
@@ -340,6 +349,27 @@ A missing route, changed tag or changed weights cannot trigger another model.
 Only the primary model is preloaded. Additional models load on demand.
 This tests sequential routing and cancellation on loopback. It does not
 enable parallel inference, remote providers or dynamic editing from HQ.
+
+## Pair with an invited production team
+
+This mode is under qualification. The published v0.1.0-alpha.2 binary does
+not implement it. Check `pitgun connect --help` before using an invitation.
+Regular play requires no pairing or installation.
+
+1. Open a career in the invited edition of HQ. Enter your private invitation
+   only in its invitation dialog. It can be used once within 15 minutes.
+2. On the machine running Ollama, start `pitgun connect --production-team`.
+   Confirm the destination, proposed model identities and allowed tasks.
+3. In Engineering Team choose **Get pairing code**. Enter the complete
+   `pc1-` code at the terminal prompt within 90 seconds. Never pass either
+   value as a command argument, a URL parameter or a support message.
+4. Choose models for unlocked roles. Keep the terminal open while playing.
+   In HQ choose **End access** before closing the terminal. Access lasts at
+   most two hours from admission and cannot be moved to another career.
+
+Only the hosted production endpoint is accepted. A staging code cannot
+select production. An invitation does not unlock game developments.
+If access expires, continue manually. A new invitation is required to reconnect.
 
 ## Pair with the staging team
 

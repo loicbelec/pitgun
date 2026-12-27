@@ -38,6 +38,9 @@ pub struct ConnectArgs {
     /// Pair enabled models with the protected staging team for this browser profile
     #[arg(long, conflicts_with_all=["config","pair","pair_staging"])]
     staging_team: bool,
+    /// Pair enabled models with your invited production team using a one-time HQ code
+    #[arg(long, conflicts_with_all=["config","pair","pair_staging","staging_team"])]
+    production_team: bool,
     /// Validate without connecting or claiming a job
     #[arg(long)]
     check: bool,
@@ -63,6 +66,31 @@ const SCOPED: &str = "pitgun.local-mcp-runner-connection/v2";
 const REMOTE: &str = "pitgun.staging-mcp-runner-connection/v1";
 const TEAM: &str = "pitgun.staging-team-connection/v1";
 const TEAM_URL: &str = "https://api.staging.pitgun.io/v1/team";
+const PRODUCTION_TEAM: &str = "pitgun.team-connection/v1";
+const PRODUCTION_URL: &str = "https://api.pitgun.io/v1/team";
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum TeamTarget {
+    Staging,
+    Production,
+}
+impl TeamTarget {
+    fn endpoint(self) -> &'static str {
+        match self {
+            Self::Staging => TEAM_URL,
+            Self::Production => PRODUCTION_URL,
+        }
+    }
+    fn schema(self) -> &'static str {
+        match self {
+            Self::Staging => TEAM,
+            Self::Production => PRODUCTION_TEAM,
+        }
+    }
+    fn accepts(self, schema: &str, url: &str) -> bool {
+        schema == self.schema() && url == self.endpoint()
+    }
+}
 const STAGING_URL: &str = "https://api.staging.pitgun.io/v1/mcp";
 const LIMIT: u64 = 4096;
 
@@ -194,18 +222,24 @@ fn parse(bytes: &[u8], now: u64) -> Result<(Connection, &'static str)> {
         SCOPED if local_url(&c.url) && c.grant.is_some() && c.expires_at_ms.is_some() => {
             "scoped loopback"
         }
-        TEAM if c.url == TEAM_URL
-            && c.grant.is_none()
-            && c.expires_at_ms
-                .is_some_and(|t| t <= now.saturating_add(7_205_000))
-            && matches!(c.identity, Identity::Ollama { .. }) =>
+        TEAM | PRODUCTION_TEAM
+            if (TeamTarget::Staging.accepts(&c.schema, &c.url)
+                || TeamTarget::Production.accepts(&c.schema, &c.url))
+                && c.grant.is_none()
+                && c.expires_at_ms
+                    .is_some_and(|t| t <= now.saturating_add(7_205_000))
+                && matches!(c.identity, Identity::Ollama { .. }) =>
         {
             // Allow five seconds of clock skew in the offer. Never extend
             // either the advertised deadline or the two-hour local grant.
             c.expires_at_ms = c
                 .expires_at_ms
                 .map(|t| t.min(now.saturating_add(7_200_000)));
-            "protected staging team"
+            if c.schema == TEAM {
+                "protected staging team"
+            } else {
+                "invited production team"
+            }
         }
         REMOTE
             if c.grant.is_none()
@@ -233,8 +267,13 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
         }
         return Ok(());
     }
-    if args.staging_team {
-        return pair::run_team(adapters, args.verbose);
+    if args.staging_team || args.production_team {
+        let target = if args.production_team {
+            TeamTarget::Production
+        } else {
+            TeamTarget::Staging
+        };
+        return pair::run_team(adapters, args.verbose, target);
     }
     if let Some(model) = args.pair {
         return pair::run(Some(model), false, adapters, args.verbose);
@@ -251,8 +290,8 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
         SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis() as u64,
     )?;
     ensure!(
-        config.schema != TEAM,
-        "A staging team requires interactive pairing"
+        !matches!(config.schema.as_str(), TEAM | PRODUCTION_TEAM),
+        "A hosted team requires interactive pairing"
     );
     if let Some(grant) = &config.grant {
         contract::scoped_adapter(
@@ -330,6 +369,29 @@ mod tests {
             ("schema", json!(REMOTE)),
             ("url", json!(format!("{TEAM_URL}?host=other"))),
             ("url", json!("http://127.0.0.1:5399/mcp")),
+        ] {
+            let mut invalid = c.clone();
+            invalid[k] = v;
+            assert!(run(&invalid).is_err());
+        }
+    }
+    #[test]
+    fn production_requires_its_own_host_schema_and_deadline() {
+        let mut c = staging();
+        c["schema"] = json!(PRODUCTION_TEAM);
+        assert!(run(&c).is_err());
+        c["url"] = json!(PRODUCTION_URL);
+        assert_eq!(run(&c).unwrap(), "invited production team");
+        assert!(!TeamTarget::Production.accepts(TEAM, TEAM_URL));
+        assert!(!TeamTarget::Staging.accepts(PRODUCTION_TEAM, PRODUCTION_URL));
+        for (k, v) in [
+            ("schema", json!(TEAM)),
+            ("url", json!(TEAM_URL)),
+            ("url", json!(format!("{PRODUCTION_URL}/"))),
+            ("url", json!(format!("{PRODUCTION_URL}?override=1"))),
+            ("expires_at_ms", json!(7_205_101)),
+            ("expires_at_ms", Value::Null),
+            ("expires_at_ms", json!(100)),
         ] {
             let mut invalid = c.clone();
             invalid[k] = v;

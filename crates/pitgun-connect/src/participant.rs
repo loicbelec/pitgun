@@ -6,7 +6,11 @@ use super::{
 use anyhow::{anyhow, ensure, Result};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::{path::Path, thread::sleep, time::Duration};
+use std::{
+    path::Path,
+    thread::sleep,
+    time::{Duration, Instant},
+};
 
 const DISCOVERY: &str = "local-runner-discovery";
 #[derive(Deserialize)]
@@ -140,29 +144,6 @@ impl<'a> Session<'a> {
         }
     }
 
-    fn event(&self, job: &Job, stage: &str, elapsed: Option<u64>) {
-        if !self.verbose {
-            return;
-        }
-        let role = job
-            .grant
-            .as_ref()
-            .map(|g| format!("{}/{}", g.mission.role, g.mission.operation))
-            .unwrap_or_else(|| "controller".into());
-        let model = match &job.controller_identity {
-            Identity::Reference { .. } => "reference".into(),
-            Identity::Ollama {
-                label,
-                model_digest,
-            } => format!("{} {}", label, &model_digest[7..19]),
-        };
-        let remaining = job.expires_at_ms.saturating_sub(now().unwrap_or(u64::MAX));
-        let timing = elapsed
-            .map(|ms| format!(" · inference {ms} ms"))
-            .unwrap_or_default();
-        eprintln!("{stage:<10} {role} · {model} · {remaining} ms left{timing}");
-    }
-
     fn check(&self) -> Result<()> {
         if let Some(profile) = self.profile {
             profile.unchanged()?;
@@ -185,6 +166,79 @@ impl<'a> Session<'a> {
         }
     }
 }
+// Created only after the mission and model have passed local authorization.
+// All labels come from the validated contract and the local inventory.
+struct Progress<'a> {
+    job: &'a Job,
+    verbose: bool,
+    started: Instant,
+    phase: &'static str,
+    previous: Instant,
+}
+
+impl Job {
+    fn label(&self) -> String {
+        let mission = self
+            .grant
+            .as_ref()
+            .map(|g| format!("{}/{}", g.mission.role, g.mission.operation))
+            .unwrap_or_else(|| "controller".into());
+        let model = match &self.controller_identity {
+            Identity::Reference { .. } => "reference",
+            Identity::Ollama { label, .. } => label,
+        };
+        format!("{mission} · {model}")
+    }
+}
+
+impl Progress<'_> {
+    fn event(&mut self, phase: &'static str, inference: Option<u64>) {
+        if self.verbose {
+            let job = self.job;
+            let remaining = job.expires_at_ms.saturating_sub(now().unwrap_or(u64::MAX));
+            let timing = inference
+                .map(|ms| format!(" · inference {ms} ms"))
+                .unwrap_or_default();
+            let digest = match &job.controller_identity {
+                Identity::Reference { .. } => "",
+                Identity::Ollama { model_digest, .. } => model_digest.get(7..19).unwrap_or(""),
+            };
+            eprintln!(
+                "{phase:<10} {} {} · request {} · {} {} ms · {remaining} ms left{timing}",
+                job.label(),
+                digest,
+                &job.request_digest[7..19],
+                self.phase,
+                self.previous.elapsed().as_millis()
+            );
+        }
+        self.phase = phase;
+        self.previous = Instant::now();
+    }
+
+    fn failure(&self, err: &anyhow::Error) -> String {
+        let cause = if err.is::<super::transport::Revoked>() {
+            "Authorization ended".to_string()
+        } else if err.is::<super::transport::AdviceEnded>() {
+            "Mission closed".to_string()
+        } else if let Some(cause) = err.downcast_ref::<super::ollama::ModelFailure>() {
+            cause.to_string()
+        } else if now().is_ok_and(|n| n >= self.job.expires_at_ms) {
+            "Deadline reached".to_string()
+        } else {
+            "Request failed".to_string()
+        };
+        format!(
+            "{} · {} · {cause} · {} ms",
+            self.job.label(),
+            self.phase,
+            self.started.elapsed().as_millis()
+        )
+    }
+}
+
+const READY: &str = "Ready. No pending job.";
+
 fn poll(
     t: &mut Transport,
     config: &Connection,
@@ -197,11 +251,11 @@ fn poll(
             .map_err(|_| anyhow!("Invalid pending job list"))?;
     ensure!(pending.jobs.len() <= 1, "Ambiguous assignment");
     let Some(job) = pending.jobs.first() else {
-        return Ok("Ready. No pending job.");
+        return Ok(READY);
     };
-    // The separate staging team accepts only explicitly scoped jobs.
+    // A hosted team accepts only explicitly scoped jobs.
     // No legacy strategy job or private file can widen this grant.
-    if config.schema == super::TEAM {
+    if matches!(config.schema.as_str(), super::TEAM | super::PRODUCTION_TEAM) {
         ensure!(
             job.grant.is_some()
                 && matches!(
@@ -212,7 +266,11 @@ fn poll(
         );
     }
     if let Source::Paired(_, advice) = &source.source {
-        if matches!(config.schema.as_str(), super::LOCAL | super::TEAM) && job.grant.is_some() {
+        if matches!(
+            config.schema.as_str(),
+            super::LOCAL | super::TEAM | super::PRODUCTION_TEAM
+        ) && job.grant.is_some()
+        {
             // Only an explicitly offered, confirmed mission may carry proposal rights.
             let authorized = match (advice, job.grant.as_ref()) {
                 (super::pair::AdvicePolicy::Selectable { missions, .. }, Some(grant)) => {
@@ -244,6 +302,50 @@ fn handle(
     adapters: &[super::Adapter],
     job: &Job,
     interruptible: bool,
+) -> Result<&'static str> {
+    let started = Instant::now();
+    let mut progress = Progress {
+        job,
+        verbose: source.verbose,
+        started,
+        previous: started,
+        phase: "CHECK",
+    };
+    let result = perform(
+        t,
+        config,
+        source,
+        adapters,
+        job,
+        interruptible,
+        &mut progress,
+    );
+    match &result {
+        Ok(status)
+            if progress.phase == "RECORDED" && matches!(source.source, Source::Paired(..)) =>
+        {
+            println!(
+                "{} · {status} · {} ms",
+                job.label(),
+                started.elapsed().as_millis()
+            );
+            // Print each completed assignment, even for consecutive equal statuses.
+            return Ok(READY);
+        }
+        Err(error) => eprintln!("{}", progress.failure(error)),
+        _ => {}
+    }
+    result
+}
+
+fn perform(
+    t: &mut Transport,
+    config: &Connection,
+    source: &Session<'_>,
+    adapters: &[super::Adapter],
+    job: &Job,
+    interruptible: bool,
+    progress: &mut Progress<'_>,
 ) -> Result<&'static str> {
     if job.expires_at_ms <= now()? {
         return Ok("Expired. No proposal sent.");
@@ -280,7 +382,7 @@ fn handle(
         job.grant.as_ref(),
     )?;
     source.check()?;
-    source.event(job, "RECEIVED", None);
+    progress.event("RECEIVED", None);
     let claim_id = if model {
         if !super::attempt::reserve(source.directory(), job)? {
             return Ok("Prior attempt found. Original deadline retained.");
@@ -314,6 +416,7 @@ fn handle(
             let until = job
                 .expires_at_ms
                 .min(config.expires_at_ms.unwrap_or(u64::MAX));
+            progress.event("INVENTORY", None);
             super::ollama::check(identity)?;
             source.check()?;
             let mut check_open = || {
@@ -332,16 +435,17 @@ fn handle(
                     &source.source,
                     Source::Paired(_, super::pair::AdvicePolicy::Selectable { .. })
                 ) {
-                    source.event(job, "PREPARE", None);
+                    progress.event("PREPARE", None);
                     super::ollama::prepare_advice(identity, until, &mut check_open)?;
                 }
                 Some(&mut check_open)
             } else {
                 None
             };
-            source.event(job, "INFERENCE", None);
+            progress.event("INFERENCE", None);
             let (answer, provenance) =
                 super::ollama::infer(identity, &projection, &job.request_digest, until, monitor)?;
+            progress.event("SUBMIT", None);
             // A newer decision, cancellation or expired grant can supersede local work.
             let current = job.rpc(t, "get_resolution", json!({"run_id":run}))?;
             if closed(&current) {
@@ -389,7 +493,7 @@ fn handle(
             "Model record was not preserved"
         );
     }
-    source.event(job, "RECORDED", provenance["elapsed_ms"].as_u64());
+    progress.event("RECORDED", provenance["elapsed_ms"].as_u64());
     if access == Some(Access::Advice) {
         return Ok("Advice recorded. No action proposed.");
     }
@@ -452,6 +556,35 @@ mod tests {
             "controller_identity":{"provider":"mcp-reference","label":"demo"},"expires_at_ms":100})
     }
     #[test]
+    fn diagnostic_reports_only_known_categories_and_no_raw_provider_error() {
+        use crate::ollama::ModelFailure;
+        let mut v = job();
+        v["expires_at_ms"] = json!(u64::MAX);
+        let job: Job = serde_json::from_value(v).unwrap();
+        let started = Instant::now();
+        let progress = Progress {
+            job: &job,
+            verbose: true,
+            started,
+            previous: started,
+            phase: "INFERENCE",
+        };
+        for (err, reason) in [
+            (anyhow!("secret payload"), "Request failed"),
+            (
+                anyhow!(ModelFailure::Timeout).context("secret payload"),
+                "Ollama timeout",
+            ),
+            (anyhow!(ModelFailure::Truncated), "Generation limit reached"),
+            (anyhow!(ModelFailure::Invalid), "Response failed validation"),
+        ] {
+            let text = progress.failure(&err);
+            assert!(text.starts_with(&format!("controller · reference · INFERENCE · {reason} · ")));
+            assert!(!text.contains("secret"));
+            assert!(!text.contains(&job.request_digest));
+        }
+    }
+    #[test]
     fn rejects_stale_job_and_changed_controller_before_a_proposal() {
         let expected: Job = serde_json::from_value(job()).unwrap();
         expected.validate(&expected.controller_identity).unwrap();
@@ -491,6 +624,7 @@ mod tests {
         }});
         let assigned: Grant = serde_json::from_value(v["grant"].clone()).unwrap();
         let expected: Job = serde_json::from_value(v.clone()).unwrap();
+        assert_eq!(expected.label(), "reader/summarize · reference");
         expected.authorize(Some(&assigned)).unwrap();
         let adapter = |g: &Grant| {
             super::super::Adapter::scoped(
