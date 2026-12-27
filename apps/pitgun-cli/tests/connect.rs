@@ -66,6 +66,10 @@ fn implicit_remote_pairing_needs_a_terminal_and_never_accepts_a_piped_legacy_cod
         .output()
         .unwrap();
     assert!(!output.status.success());
+    assert!(
+        output.stdout.is_empty(),
+        "A piped invocation must omit the banner"
+    );
     assert!(String::from_utf8_lossy(&output.stderr).contains("non-interactive"));
     let output = Command::new(env!("CARGO_BIN_EXE_pitgun"))
         .args(["connect", "--staging"])

@@ -64,6 +64,13 @@ pub struct ConnectArgs {
     config: Option<PathBuf>,
 }
 
+impl ConnectArgs {
+    /// Whether this invocation starts pairing rather than inspecting or running a saved assignment.
+    pub fn is_pairing(&self) -> bool {
+        self.command.is_none() && !self.list_models && self.config.is_none()
+    }
+}
+
 const LOCAL: &str = "pitgun.local-mcp-runner-connection/v1";
 const SCOPED: &str = "pitgun.local-mcp-runner-connection/v2";
 const REMOTE: &str = "pitgun.staging-mcp-runner-connection/v1";

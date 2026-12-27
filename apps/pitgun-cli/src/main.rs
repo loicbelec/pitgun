@@ -501,6 +501,26 @@ mod tests {
     use super::{Cli, Cmd, DemoWorkload, RunWorkload};
 
     #[test]
+    fn connect_banner_is_reserved_for_pairing() {
+        let pairs = |flags: &[&str]| {
+            let cli = Cli::try_parse_from(
+                ["pitgun", "connect"]
+                    .into_iter()
+                    .chain(flags.iter().copied()),
+            )
+            .unwrap();
+            matches!(cli.cmd, Cmd::Connect(args) if args.is_pairing())
+        };
+        assert!(pairs(&[]));
+        assert!(pairs(&["--local", "--verbose"]));
+        assert!(pairs(&["--staging"]));
+        assert!(!pairs(&["status"]));
+        assert!(!pairs(&["models"]));
+        assert!(!pairs(&["--list-models"]));
+        assert!(!pairs(&["--config", "runner", "--reference"]));
+    }
+
+    #[test]
     fn connect_accepts_the_hosted_default_and_rejects_mixed_destinations() {
         assert!(Cli::try_parse_from(["pitgun", "connect"]).is_ok());
         for target in [
