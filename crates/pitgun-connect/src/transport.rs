@@ -37,6 +37,7 @@ pub(super) struct Transport<'a> {
     config: &'a Connection,
     http: Client,
     sequence: u64,
+    discovered: bool,
     advice_job: Option<String>,
 }
 
@@ -54,6 +55,7 @@ impl<'a> Transport<'a> {
             config,
             http,
             sequence: 0,
+            discovered: false,
             advice_job: None,
         }
     }
@@ -102,7 +104,17 @@ impl<'a> Transport<'a> {
         self.sequence += 1;
         let id = self.sequence;
         let deadline = expires.min(self.config.expires_at_ms.unwrap_or(u64::MAX));
-        let budget = deadline.saturating_sub(now()?).min(3000);
+        // Optional HTTP preference. A legacy host may reply immediately.
+        // Never extend a job's own deadline or delay claims and submissions.
+        let waiting = self.config.schema == super::PRODUCTION_TEAM
+            && self.advice_job.is_none()
+            && tool == Some("list_pending_jobs");
+        if waiting {
+            req = req.header("prefer", "wait=4");
+        }
+        let budget = deadline
+            .saturating_sub(now()?)
+            .min(if waiting { 6500 } else { 3000 });
         ensure!(budget > 0, "Participant or observation expired");
         let response = req
             .timeout(Duration::from_millis(budget))
@@ -163,7 +175,13 @@ impl<'a> Transport<'a> {
         Ok(bytes)
     }
     pub fn discover(&mut self, run: &str, expires: u64) -> Result<()> {
-        self.send(run, None, Value::Null, expires)?;
+        // The discovery channel has stable capabilities for one pairing.
+        // Each job still uses a fresh, independently checked transport.
+        let cache = self.config.schema == super::PRODUCTION_TEAM && self.advice_job.is_none();
+        if !cache || !self.discovered {
+            self.send(run, None, Value::Null, expires)?;
+            self.discovered = true;
+        }
         Ok(())
     }
     pub fn call(&mut self, run: &str, name: &str, args: Value, expires: u64) -> Result<Value> {

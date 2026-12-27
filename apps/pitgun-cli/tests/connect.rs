@@ -59,6 +59,28 @@ fn modes_are_explicit_and_credentials_are_never_printed() {
 }
 
 #[test]
+fn implicit_remote_pairing_needs_a_terminal_and_never_accepts_a_piped_legacy_code() {
+    let output = Command::new(env!("CARGO_BIN_EXE_pitgun"))
+        .arg("connect")
+        .env_remove("PITGUN_MCP_LOCAL_PORT")
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(
+        output.stdout.is_empty(),
+        "A piped invocation must omit the banner"
+    );
+    assert!(String::from_utf8_lossy(&output.stderr).contains("non-interactive"));
+    let output = Command::new(env!("CARGO_BIN_EXE_pitgun"))
+        .args(["connect", "--staging"])
+        .env("PITGUN_MCP_LOCAL_PORT", "5316")
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("Unset PITGUN_MCP_LOCAL_PORT"));
+}
+
+#[test]
 fn profile_commands_are_exclusive_and_diagnostic_alias_is_visible() {
     let run = |flags: &[&str]| {
         Command::new(env!("CARGO_BIN_EXE_pitgun"))
@@ -80,6 +102,9 @@ fn profile_commands_are_exclusive_and_diagnostic_alias_is_visible() {
         "status",
         "credentials",
         "--verbose",
+        "--local",
+        "--staging",
+        "--production",
     ] {
         assert!(text.contains(command));
     }

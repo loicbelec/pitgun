@@ -30,7 +30,7 @@ bundle instead of overwriting it.
 
 ## Run a prebuilt binary
 
-The [installation guide](CONNECT_INSTALL.md) covers macOS on Apple Silicon
+The [installation guide](CONNECT_INSTALL.md) for CLI v0.1.0 covers macOS on Apple Silicon
 and Intel and Linux x86-64 with glibc. Download and verify the archive
 before extracting it. In its directory run
 

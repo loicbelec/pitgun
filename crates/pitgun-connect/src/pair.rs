@@ -1,9 +1,9 @@
-//! Explicit loopback or assigned staging exchange. No bearer on disk.
+//! Explicit loopback or pinned hosted exchange. No bearer on disk.
 use super::{
     ollama, parse, participant,
     settings::{self, Profile},
     transport::now,
-    Access, Adapter, Connection, Identity, Mission, LIMIT, LOCAL, REMOTE, STAGING_URL,
+    Access, Adapter, Connection, Identity, Mission, TeamTarget, LIMIT, LOCAL, REMOTE, STAGING_URL,
 };
 use anyhow::{anyhow, ensure, Result};
 use reqwest::{blocking::Client, redirect::Policy};
@@ -20,6 +20,27 @@ fn read_code(input: impl BufRead) -> Result<String> {
     ensure!(
         code.len() == 8 && code.bytes().all(|b| b.is_ascii_digit()),
         "Expected the eight digits from HQ."
+    );
+    Ok(code.to_owned())
+}
+
+fn prompt_short_code() -> Result<String> {
+    use std::io::IsTerminal;
+    if io::stdin().is_terminal() {
+        let line = zeroize::Zeroizing::new(rpassword::read_password()?);
+        read_code(line.as_bytes())
+    } else {
+        read_code(io::stdin().lock())
+    }
+}
+
+fn production_code(value: &str) -> Result<String> {
+    let code = value.trim_end_matches(['\n', '\r']);
+    ensure!(
+        code.strip_prefix("pc1-").is_some_and(|s| s.len() == 32
+            && s.bytes()
+                .all(|c| c.is_ascii_digit() || matches!(c, b'a'..=b'f'))),
+        "Expected a production pairing code from HQ."
     );
     Ok(code.to_owned())
 }
@@ -82,6 +103,10 @@ fn exchange_bytes(request: reqwest::blocking::RequestBuilder) -> Result<Vec<u8>>
     let reply = request
         .send()
         .map_err(|_| anyhow!("Pairing service unavailable. Check HQ."))?;
+    ensure!(
+        reply.status().as_u16() != 429,
+        "Pairing is temporarily limited. Wait before requesting a fresh code in HQ."
+    );
     ensure!(
         reply.status() == 200,
         "Pairing failed. Check the model and request a new code in HQ."
@@ -264,14 +289,14 @@ fn discover(client: &Client, url: &str, adapters: &[Adapter]) -> Result<Discover
     let response = match response {
         Ok(r) => r,
         Err(e) if e.is_connect() => return Ok(Discovery::Offline),
-        Err(_) => anyhow::bail!("Local pairing inspection failed"),
+        Err(_) => anyhow::bail!("Pairing service did not respond"),
     };
     if response.status() == 409 {
         return Ok(Discovery::Paired);
     }
     ensure!(
         response.status() == 200,
-        "Open a paired local HQ before connecting."
+        "Pairing service unavailable. Check your target and access."
     );
     let mut raw = Vec::new();
     response.take(LIMIT + 1).read_to_end(&mut raw)?;
@@ -381,20 +406,38 @@ pub(super) fn inspect(
     Ok(())
 }
 
+pub(super) fn inspect_team(adapters: &[Adapter], target: TeamTarget) -> Result<()> {
+    let missions = missions_at(&client()?, target, adapters)?;
+    println!(
+        "{} · {} compatible missions. Pairing and capacity not tested.",
+        target.endpoint(),
+        missions.len()
+    );
+    Ok(())
+}
+
+fn missions_at(client: &Client, target: TeamTarget, adapters: &[Adapter]) -> Result<Vec<Mission>> {
+    match discover(client, target.endpoint(), adapters)? {
+        Discovery::Selectable(m) if m.iter().any(|x| x.access == Access::Propose) => Ok(m),
+        Discovery::Paired => anyhow::bail!("Hosted pairing is busy. Check your HQ."),
+        _ => {
+            anyhow::bail!("The selected team service is unavailable. You can still race manually.")
+        }
+    }
+}
+
 #[cfg(unix)]
-pub(super) fn run_team(adapters: &[Adapter], verbose: bool) -> Result<()> {
+pub(super) fn run_team(adapters: &[Adapter], verbose: bool, target: TeamTarget) -> Result<()> {
     let profile = Profile::load()?;
     let client = client()?;
-    let missions = match discover(&client, super::TEAM_URL, adapters)? {
-        Discovery::Selectable(m) if m.iter().any(|x| x.access == Access::Propose) => m,
-        Discovery::Paired => {
-            anyhow::bail!("Staging pairing is busy. Check the connection in your own HQ.")
-        }
-        _ => anyhow::bail!("The staging team is unavailable."),
-    };
+    println!(
+        "Connecting to {}. Use --local for a loopback playtest.",
+        target.endpoint()
+    );
+    let missions = missions_at(&client, target, adapters)?;
     pair_models(
         &client,
-        &format!("{}/redeem", super::TEAM_URL),
+        &format!("{}/redeem", target.endpoint()),
         &profile,
         missions,
         adapters,
@@ -402,7 +445,7 @@ pub(super) fn run_team(adapters: &[Adapter], verbose: bool) -> Result<()> {
     )
 }
 #[cfg(not(unix))]
-pub(super) fn run_team(_: &[Adapter], _: bool) -> Result<()> {
+pub(super) fn run_team(_: &[Adapter], _: bool, _: TeamTarget) -> Result<()> {
     anyhow::bail!("Pairing requires Unix")
 }
 
@@ -415,12 +458,16 @@ fn pair_models(
     adapters: &[Adapter],
     verbose: bool,
 ) -> Result<()> {
+    let selected = profile.for_pairing()?;
+    let profile = &selected;
     let models = profile.enabled(&ollama::Inventory::load()?)?;
-    let staging = endpoint == format!("{}/redeem", super::TEAM_URL);
-    let host = if staging {
-        "api.staging.pitgun.io (protected staging, up to two hours)"
-    } else {
-        "this local host"
+    let target = [TeamTarget::Staging, TeamTarget::Production]
+        .into_iter()
+        .find(|t| endpoint == format!("{}/redeem", t.endpoint()));
+    let host = match target {
+        Some(TeamTarget::Staging) => "api.staging.pitgun.io (protected staging, up to two hours)",
+        Some(TeamTarget::Production) => "api.pitgun.io (production, up to two hours)",
+        None => "this local host",
     };
     println!("Share the following models for decisions and advice with {host}:");
     for identity in &models {
@@ -438,8 +485,19 @@ fn pair_models(
             mission.role, mission.operation, mission.access
         );
     }
-    println!("Enter the pairing code to confirm. Press Ctrl-C to cancel.");
-    let code = read_code(io::stdin().lock())?;
+    println!("In HQ → Engineering Team → Pitgun Connect, get a code and enter it here to confirm. Ctrl-C cancels.");
+    let code = if target == Some(TeamTarget::Production) {
+        use std::io::IsTerminal;
+        if io::stdin().is_terminal() {
+            production_code(&rpassword::read_password()?)?
+        } else {
+            let mut line = String::new();
+            io::stdin().lock().take(39).read_line(&mut line)?;
+            production_code(&line)?
+        }
+    } else {
+        prompt_short_code()?
+    };
     let dir = settings::private_directory()?;
     profile.unchanged()?;
     let inventory = ollama::Inventory::load()?;
@@ -458,11 +516,11 @@ fn pair_models(
     let request = client.post(endpoint).json(&selection);
     // The connection identity is the first tag for wire compatibility.
     // Every job must explicitly identify its own model, even for a single tag.
-    let config = if staging {
+    let config = if let Some(target) = target {
         let (config, _) = parse(&exchange_bytes(request)?, now()?)?;
         ensure!(
-            config.schema == super::TEAM,
-            "Unexpected staging team assignment"
+            target.accepts(&config.schema, &config.url),
+            "Unexpected hosted team assignment"
         );
         config
     } else {
@@ -535,7 +593,7 @@ pub(super) fn run(
     println!(
         "Pair {model} for {target}. Enter the code from HQ → Engineering Team → Pitgun Connect."
     );
-    let code = read_code(io::stdin().lock())?;
+    let code = prompt_short_code()?;
     profile.unchanged()?;
     let config = exchange(
         &client,
@@ -701,25 +759,70 @@ mod tests {
         assert!(!check(&c, Some(&digest)));
         assert!(check(&c, None));
     }
-    #[test]
-    #[ignore = "requires the local PHP/TLS/PostgreSQL relay fixture"]
-    fn closed_relay_rehearsal() -> Result<()> {
+    fn isolated_client(url: &str) -> Result<Client> {
         // Only the test binary can trust the disposable CA and override DNS.
         let port = env::var("PITGUN_TEST_TLS_PORT")?.parse::<u16>()?;
         ensure!(port > 1023, "Expected a local ephemeral port");
         let ca = reqwest::Certificate::from_pem(&std::fs::read(env::var("PITGUN_TEST_CA")?)?)?;
-        let client = Client::builder()
+        Ok(Client::builder()
             .no_proxy()
             .redirect(Policy::none())
             .tls_built_in_root_certs(false)
             .add_root_certificate(ca)
             .resolve(
-                reqwest::Url::parse(STAGING_URL)?.host_str().unwrap(),
+                reqwest::Url::parse(url)?.host_str().unwrap(),
                 ([127, 0, 0, 1], port).into(),
             )
             .timeout(Duration::from_secs(5))
-            .build()?;
-        let code = read_code(io::stdin().lock())?;
+            .build()?)
+    }
+
+    #[test]
+    #[ignore = "requires the isolated invited team TLS fixture"]
+    fn production_team_rehearsal() -> Result<()> {
+        let target = TeamTarget::Production;
+        let endpoint = target.endpoint();
+        let client = isolated_client(endpoint)?;
+        let mut line = String::new();
+        io::stdin().lock().take(40).read_line(&mut line)?;
+        let code = production_code(&line)?;
+        let offer: serde_json::Value = serde_json::from_slice(&exchange_bytes(
+            client
+                .post(format!("{endpoint}/describe"))
+                .json(&serde_json::json!({})),
+        )?)?;
+        let selection = serde_json::json!({
+            "schema":"pitgun.local-model-selection/v2", "code":code,
+            "models":[{"label":"mistral:7b","provider":"ollama-local",
+                       "modelDigest":format!("sha256:{}", "a".repeat(64))}],
+            "advice_missions":offer["advice_missions"],
+            "proposal_mission":offer["proposal_mission"],
+        });
+        let config = parse(
+            &exchange_bytes(client.post(format!("{endpoint}/redeem")).json(&selection))?,
+            now()?,
+        )?
+        .0;
+        ensure!(
+            target.accepts(&config.schema, &config.url),
+            "Unexpected destination"
+        );
+        let mut transport = super::super::transport::Transport::with_client(&config, client);
+        let scope = "local-runner-discovery";
+        transport.discover(scope, u64::MAX)?;
+        let reply = transport.call(scope, "list_pending_jobs", serde_json::json!({}), u64::MAX)?;
+        ensure!(
+            reply["jobs"] == serde_json::json!([]),
+            "Expected an idle assignment"
+        );
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires the local PHP/TLS/PostgreSQL relay fixture"]
+    fn closed_relay_rehearsal() -> Result<()> {
+        let client = isolated_client(STAGING_URL)?;
+        let code = prompt_short_code()?;
         let digest = env::var("PITGUN_TEST_MODEL_DIGEST")?;
         let config = exchange(
             &client,
@@ -741,6 +844,17 @@ mod tests {
     }
     #[test]
     fn bounded_code_keeps_leading_zeroes() {
+        let pc = format!("pc1-{}", "a".repeat(32));
+        assert_eq!(production_code(&format!("{pc}\r\n")).unwrap(), pc);
+        assert!(read_code(pc.as_bytes()).is_err());
+        for v in [
+            "00123456",
+            "pc1-",
+            "pc1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "pc1-ffffffffffffffffffffffffffffffff0",
+        ] {
+            assert!(production_code(v).is_err());
+        }
         assert_eq!(read_code(&b"00123456\r\n"[..]).unwrap(), "00123456");
         for code in ["", "123", "123456789", "12abcd34", " 12345678"] {
             assert!(read_code(code.as_bytes()).is_err());

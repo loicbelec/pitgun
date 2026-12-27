@@ -31,7 +31,7 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Cmd {
-    /// Pair the model selected by local HQ or use an explicit participant mode
+    /// Pair local models with the official game. Use --staging or --local for tests
     Connect(connect::ConnectArgs),
     /// Run a complete built-in demonstration workload
     Demo(DemoArgs),
@@ -501,8 +501,54 @@ mod tests {
     use super::{Cli, Cmd, DemoWorkload, RunWorkload};
 
     #[test]
-    fn connect_without_flags_is_local_and_file_modes_still_need_a_file() {
+    fn connect_banner_is_reserved_for_pairing() {
+        let pairs = |flags: &[&str]| {
+            let cli = Cli::try_parse_from(
+                ["pitgun", "connect"]
+                    .into_iter()
+                    .chain(flags.iter().copied()),
+            )
+            .unwrap();
+            matches!(cli.cmd, Cmd::Connect(args) if args.is_pairing())
+        };
+        assert!(pairs(&[]));
+        assert!(pairs(&["--local", "--verbose"]));
+        assert!(pairs(&["--staging"]));
+        assert!(!pairs(&["status"]));
+        assert!(!pairs(&["models"]));
+        assert!(!pairs(&["--list-models"]));
+        assert!(!pairs(&["--config", "runner", "--reference"]));
+    }
+
+    #[test]
+    fn connect_accepts_the_hosted_default_and_rejects_mixed_destinations() {
         assert!(Cli::try_parse_from(["pitgun", "connect"]).is_ok());
+        for target in [
+            "--staging",
+            "--local",
+            "--production",
+            "--staging-team",
+            "--production-team",
+        ] {
+            assert!(Cli::try_parse_from(["pitgun", "connect", target, "--verbose"]).is_ok());
+            assert!(Cli::try_parse_from(["pitgun", "connect", target, "--pair", "model"]).is_err());
+            assert!(Cli::try_parse_from([
+                "pitgun", "connect", target, "--config", "file", "--check"
+            ])
+            .is_err());
+        }
+        for args in [
+            ["--local", "--staging"],
+            ["--production-team", "--local"],
+            ["--staging-team", "--production"],
+        ] {
+            assert!(Cli::try_parse_from(["pitgun", "connect", args[0], args[1]]).is_err());
+        }
+        assert!(Cli::try_parse_from(["pitgun", "connect", "status", "--local"]).is_ok());
+        assert!(Cli::try_parse_from(["pitgun", "connect", "status", "--staging"]).is_ok());
+        assert!(
+            Cli::try_parse_from(["pitgun", "connect", "--url", "https://example.org"]).is_err()
+        );
         for flag in [
             "--check",
             "--reference",
