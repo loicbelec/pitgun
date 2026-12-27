@@ -8,6 +8,10 @@ on:
       - "apps/pitgun-cli/**"
       - "crates/**"
       - "README.md"
+      - "docs/CONNECT_INSTALL.md"
+      - "docs/QUICKSTART.md"
+      - "docs/RELEASING.md"
+      - "scripts/package-cli.sh"
       - "LICENSE"
   push:
     tags:
@@ -57,52 +61,12 @@ jobs:
       - name: Build release binary
         run: cargo build --locked --release -p pitgun-cli --target ${{ matrix.target }}
 
-      - name: Package release archive
+      - name: Package and verify native CLI, Connect help and offline replay
         shell: bash
-        run: |
-          package="pitgun-v${{ steps.version.outputs.version }}-${{ matrix.target }}"
-          mkdir -p "dist/${package}"
-          cp "target/${{ matrix.target }}/release/pitgun" "dist/${package}/pitgun"
-          cp LICENSE "dist/${package}/"
-          cp docs/CONNECT_INSTALL.md "dist/${package}/README.md"
-          # Archive links refer to the exact sources used to build this binary.
-          python3 - "dist/${package}/README.md" <<'PYTHON'
-          import os, pathlib, sys
-          file = pathlib.Path(sys.argv[1])
-          root = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/blob/' + os.environ['GITHUB_SHA'] + '/'
-          file.write_text(file.read_text().replace('](QUICKSTART.md)', '](' + root + 'docs/QUICKSTART.md)').replace('](../apps/', '](' + root + 'apps/'))
-          PYTHON
-          tar -C dist -czf "dist/${package}.tar.gz" "${package}"
-
-      - name: Smoke-test packaged native release binary under five minutes
-        shell: bash
-        run: |
-          host="$(rustc -vV | sed -n 's/^host: //p')"
-          if [[ "${host}" != "${{ matrix.target }}" ]]; then
-            echo "Expected a native runner for ${{ matrix.target }}, got ${host}."
-            exit 1
-          fi
-
-          package="pitgun-v${{ steps.version.outputs.version }}-${{ matrix.target }}"
-          smoke_root="${RUNNER_TEMP}/pitgun-release-smoke-${{ matrix.target }}"
-          bundle="${smoke_root}/bundle"
-          mkdir -p "${smoke_root}"
-
-          SECONDS=0
-          tar -C "${smoke_root}" -xzf "dist/${package}.tar.gz"
-          binary="${smoke_root}/${package}/pitgun"
-          "${binary}" --version | grep -Fx "pitgun ${{ steps.version.outputs.version }}"
-          "${binary}" connect --help > "${smoke_root}/help"
-          grep -F -- '--staging-team' "${smoke_root}/help"
-          "${binary}" connect mechanic --help
-          report="$("${binary}" demo racing --seed 42 --output "${bundle}")"
-          replay="$("${binary}" replay "${bundle}")"
-          test "$(tail -n 1 <<< "${report}")" = "$(tail -n 1 <<< "${replay}")"
-          elapsed="${SECONDS}"
-
-          tail -n 1 <<< "${report}" | grep -Fx "VERIFIED sha256:89dc458a7460056dd519f5cda74c55c2b2b47f7091f1309ae10d11a2eb46a64a"
-          test "${elapsed}" -lt 300
-          echo "Packaged quickstart reached VERIFIED in ${elapsed}s."
+        env:
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: bash scripts/package-cli.sh "target/$TARGET/release/pitgun" "$VERSION" "$TARGET"
 
       - name: Upload release archive
         uses: actions/upload-artifact@v4
@@ -153,6 +117,6 @@ jobs:
             dist/SHA256SUMS \
             --repo "${GITHUB_REPOSITORY}" \
             --verify-tag \
-            --notes "Pitgun CLI with Connect, the local simulation demo and bundle replay. Read the [installation and checksum guide](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/CONNECT_INSTALL.md) before running a binary. These alpha archives are unsigned. Racing pairing requires an invitation and a running Ollama model on your computer. The demo works offline." \
+            --notes "Pitgun CLI with Connect, the local simulation demo and bundle replay. Read the [installation and checksum guide](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/CONNECT_INSTALL.md) before running a binary. The archives have no publisher signature or Apple notarization. Run the demo offline or start Ollama and use \`./pitgun connect\` when the game offers pairing in HQ. Use \`--staging\` or \`--local\` for test hosts." \
             --title "Pitgun CLI ${GITHUB_REF_NAME}" \
             "${prerelease[@]}"

@@ -40,7 +40,10 @@ explores what carries over to a second domain.
 lap and check its evidence without a server, account or AI model.
 
 **Try a controller** with [Pitgun Connect](docs/CONNECT_INSTALL.md), included in
-CLI v0.1.0-alpha.2. Check the archive before extraction. The released alpha supports the protected Racing pilot. The [source candidate](apps/pitgun-cli/CONNECT.md#pair-with-the-official-game) adds guided pairing for the official game. Availability also depends on the game release. Run `pitgun connect --help` to check your version.
+CLI v0.1.0. Verify the archive before extraction. Run `./pitgun connect`
+to select installed Ollama models and pair with the
+[official game](apps/pitgun-cli/CONNECT.md#pair-with-the-official-game)
+when HQ offers pairing. Use `--staging` or `--local` for a test host.
 
 ```mermaid
 flowchart LR
@@ -59,8 +62,8 @@ effects. It cannot prove which model produced a suggestion or whether the
 physics matches reality. [Service boundaries and deployment status](docs/SERVICES.md).
 
 > [!IMPORTANT]
-> Pitgun is an alpha-stage personal R&D project. Its deterministic contracts are
-> being stabilized, but APIs and crate boundaries may still change.
+> The CLI has a versioned release process. The framework is a personal R&D
+> project. Rust APIs, experimental contracts and crate boundaries can still change.
 
 ## Start with a question
 

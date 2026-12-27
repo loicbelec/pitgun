@@ -2,13 +2,13 @@
 
 ## Before you pair
 
-Pitgun Connect is an experimental command in the Rust CLI. A participant
+Pitgun Connect ships in the Rust CLI. A participant
 asks a Model Context Protocol (MCP) host for work, checks the assignment,
 calls a local model through Ollama and returns a bounded reply. The host
 owns the simulation. The [standalone demo](../../docs/QUICKSTART.md) works
 without pairing. [Install the CLI](../../docs/CONNECT_INSTALL.md) to start.
-This page describes the **source candidate**. The published alpha uses
-different defaults. Look for `--local` and `--staging` in `pitgun connect --help`
+This page describes **CLI v0.1.0**. Earlier versions use different defaults.
+Look for `--local` and `--staging` in `pitgun connect --help`
 before following these instructions. The game must also offer Connect in HQ.
 The [official game](#pair-with-the-official-game), [protected staging team](#pair-with-the-staging-team)
 and [loopback playtest](#pair-a-model-with-the-local-hq) are separate destinations.
@@ -354,7 +354,7 @@ enable parallel inference, remote providers or dynamic editing from HQ.
 
 ## Pair with the official game
 
-One process can serve multiple unlocked roles. In this candidate the official
+One process can serve multiple unlocked roles. The official
 target is `https://api.pitgun.io/v1/team`. Start Ollama and run `pitgun connect`
 in an interactive terminal. Before entering any code, check the destination,
 the model names and fingerprints and the missions requested by the host.
