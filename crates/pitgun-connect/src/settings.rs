@@ -37,8 +37,13 @@ pub(super) enum Command {
     /// Inspect the local profile, installed models and optional host offer, without inference
     #[command(visible_alias = "doctor")]
     Mechanic,
-    /// Inspect local pairing on the selected port without claiming a job
-    Status,
+    /// Check host compatibility without sending model names or claiming a job
+    Status {
+        #[arg(long, conflicts_with = "staging")]
+        local: bool,
+        #[arg(long)]
+        staging: bool,
+    },
     /// Manage personal provider credentials in the OS credential store
     #[command(subcommand)]
     Credentials(credentials::Command),
@@ -230,6 +235,24 @@ impl Profile {
             original,
             config,
         })
+    }
+
+    pub(super) fn for_pairing(&self) -> Result<Self> {
+        use std::io::IsTerminal;
+        self.unchanged()?;
+        if self.original.is_none() {
+            ensure!(
+                io::stdin().is_terminal(),
+                "Select models first with pitgun connect init --model TAG"
+            );
+            let inventory = Inventory::load()?;
+            println!("Choose which installed models Pitgun Connect may use.");
+            let selected = choose(&inventory, io::stdin().lock())?;
+            ensure!((1..=16).contains(&selected.len()), "Select 1 to 16 models.");
+            self.write(initial(&inventory, &selected)?)?;
+            println!("Saved ~/.pitgun/connect.toml. Review later with pitgun connect models.");
+        }
+        Self::at(self.dir.clone())
     }
 
     pub(super) fn unchanged(&self) -> Result<()> {
@@ -444,8 +467,17 @@ pub(super) fn run(cmd: Command, adapters: &[Adapter]) -> Result<()> {
     if let Credentials(action) = cmd {
         return credentials::run(action);
     }
-    if matches!(cmd, Status) {
-        return super::pair::inspect(adapters, None);
+    if let Status { local, staging } = cmd {
+        let target = super::destination(
+            local,
+            staging,
+            false,
+            std::env::var_os("PITGUN_MCP_LOCAL_PORT").is_some(),
+        )?;
+        return match target {
+            None => super::pair::inspect(adapters, None),
+            Some(target) => super::pair::inspect_team(adapters, target),
+        };
     }
     let profile = Profile::load()?;
     match cmd {
@@ -491,7 +523,7 @@ pub(super) fn run(cmd: Command, adapters: &[Adapter]) -> Result<()> {
                 println!("Local checks passed. No inference or job claim.");
             }
         }
-        Status | Credentials(_) => unreachable!(),
+        Status { .. } | Credentials(_) => unreachable!(),
     }
     Ok(())
 }

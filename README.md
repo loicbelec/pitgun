@@ -40,9 +40,7 @@ explores what carries over to a second domain.
 lap and check its evidence without a server, account or AI model.
 
 **Try a controller** with [Pitgun Connect](docs/CONNECT_INSTALL.md), included in
-CLI v0.1.0-alpha.2. Check the archive before extraction. The protected Racing
-pilot uses a private pairing code and a local Ollama model. Downloading the
-CLI does not grant pilot access.
+CLI v0.1.0-alpha.2. Check the archive before extraction. The released alpha supports the protected Racing pilot. The [source candidate](apps/pitgun-cli/CONNECT.md#pair-with-the-official-game) adds guided pairing for the official game. Availability also depends on the game release. Run `pitgun connect --help` to check your version.
 
 ```mermaid
 flowchart LR

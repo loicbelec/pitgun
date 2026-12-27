@@ -35,12 +35,15 @@ pub struct ConnectArgs {
     /// Pair Mistral for one assigned staging execution using a code from HQ
     #[arg(long, conflicts_with="config", value_parser = ["mistral:7b"], value_name = "MODEL")]
     pair_staging: Option<String>,
-    /// Pair enabled models with the protected staging team for this browser profile
-    #[arg(long, conflicts_with_all=["config","pair","pair_staging"])]
+    /// Use the protected staging game instead of the official game
+    #[arg(long="staging", alias="staging-team", conflicts_with_all=["config","pair","pair_staging","local"])]
     staging_team: bool,
-    /// Pair enabled models with your invited production team using a one-time HQ code
-    #[arg(long, conflicts_with_all=["config","pair","pair_staging","staging_team"])]
+    /// Explicitly select the official game (the default)
+    #[arg(long="production", alias="production-team", conflicts_with_all=["config","pair","pair_staging","staging_team","local"])]
     production_team: bool,
+    /// Use the loopback playtest only (PITGUN_MCP_LOCAL_PORT, default 5316)
+    #[arg(long, conflicts_with_all=["config","pair","pair_staging"])]
+    local: bool,
     /// Validate without connecting or claiming a job
     #[arg(long)]
     check: bool,
@@ -238,7 +241,7 @@ fn parse(bytes: &[u8], now: u64) -> Result<(Connection, &'static str)> {
             if c.schema == TEAM {
                 "protected staging team"
             } else {
-                "invited production team"
+                "production team"
             }
         }
         REMOTE
@@ -255,6 +258,28 @@ fn parse(bytes: &[u8], now: u64) -> Result<(Connection, &'static str)> {
     Ok((c, mode))
 }
 
+// No environment setting or server offer may substitute an arbitrary remote URL.
+// Preserve old playtest launchers with an explicitly configured loopback port.
+fn destination(
+    local: bool,
+    staging: bool,
+    production: bool,
+    port: bool,
+) -> Result<Option<TeamTarget>> {
+    ensure!(
+        !(port && (staging || production)),
+        "Unset PITGUN_MCP_LOCAL_PORT before choosing a hosted game."
+    );
+    if local || port {
+        return Ok(None);
+    }
+    Ok(Some(if staging {
+        TeamTarget::Staging
+    } else {
+        TeamTarget::Production
+    }))
+}
+
 pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
     use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -267,14 +292,6 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
         }
         return Ok(());
     }
-    if args.staging_team || args.production_team {
-        let target = if args.production_team {
-            TeamTarget::Production
-        } else {
-            TeamTarget::Staging
-        };
-        return pair::run_team(adapters, args.verbose, target);
-    }
     if let Some(model) = args.pair {
         return pair::run(Some(model), false, adapters, args.verbose);
     }
@@ -282,6 +299,26 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
         return pair::run(Some(model), true, adapters, args.verbose);
     }
     let Some(path) = args.config else {
+        let legacy_local = std::env::var_os("PITGUN_MCP_LOCAL_PORT").is_some();
+        let target = destination(
+            args.local,
+            args.staging_team,
+            args.production_team,
+            legacy_local,
+        )?;
+        if let Some(target) = target {
+            use std::io::IsTerminal;
+            ensure!(
+                args.production_team || args.staging_team || std::io::stdin().is_terminal(),
+                "Select --local, --staging or --production explicitly for non-interactive use."
+            );
+            return pair::run_team(adapters, args.verbose, target);
+        }
+        if legacy_local && !args.local {
+            eprintln!(
+                "Using local playtest (PITGUN_MCP_LOCAL_PORT). Add --local to make this explicit."
+            );
+        }
         return pair::run(None, false, adapters, args.verbose);
     };
     let bytes = read_private(&path)?;
@@ -343,6 +380,20 @@ pub fn run(args: ConnectArgs, adapters: &[Adapter]) -> Result<()> {
 mod tests {
     use super::*;
     use serde_json::{json, Value};
+    #[test]
+    fn hosted_default_cannot_redirect_a_configured_local_bench() {
+        let prod = destination(false, false, false, false).unwrap().unwrap();
+        assert_eq!(prod.endpoint(), "https://api.pitgun.io/v1/team");
+        assert!(!prod.accepts(TEAM, TEAM_URL));
+        assert!(destination(false, false, false, true).unwrap().is_none());
+        assert!(destination(true, false, false, false).unwrap().is_none());
+        assert!(destination(false, true, false, true).is_err());
+        assert!(destination(false, false, true, true).is_err());
+        assert!(destination(false, true, false, false)
+            .unwrap()
+            .unwrap()
+            .accepts(TEAM, TEAM_URL));
+    }
     fn staging() -> Value {
         json!({"schema":REMOTE,"url":STAGING_URL,"expires_at_ms":101,
             "token":"a".repeat(32),"identity":{"provider":"ollama-local","label":"mistral:7b","modelDigest":format!("sha256:{}","a".repeat(64))}})
@@ -381,7 +432,7 @@ mod tests {
         c["schema"] = json!(PRODUCTION_TEAM);
         assert!(run(&c).is_err());
         c["url"] = json!(PRODUCTION_URL);
-        assert_eq!(run(&c).unwrap(), "invited production team");
+        assert_eq!(run(&c).unwrap(), "production team");
         assert!(!TeamTarget::Production.accepts(TEAM, TEAM_URL));
         assert!(!TeamTarget::Staging.accepts(PRODUCTION_TEAM, PRODUCTION_URL));
         for (k, v) in [

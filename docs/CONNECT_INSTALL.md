@@ -5,6 +5,12 @@ The first alpha predates Connect. The CLI is public. Pairing with Racing
 requires access to an active protected pilot. No invitation or model is
 needed to run a simulation and replay it on your machine.
 
+**Source candidate.** The steps below describe the published alpha. A build
+that lists `--local` and `--staging` in `pitgun connect --help` uses the
+[new pairing workflow](../apps/pitgun-cli/CONNECT.md#pair-with-the-official-game).
+On that build, use `pitgun connect --local` for a loopback playtest.
+Wait for the corresponding HQ entry before trying the official game.
+
 ## 1. Check the archive before opening it
 
 Use a fresh working directory. On macOS or Linux, check your machine with

@@ -7,10 +7,11 @@ asks a Model Context Protocol (MCP) host for work, checks the assignment,
 calls a local model through Ollama and returns a bounded reply. The host
 owns the simulation. The [standalone demo](../../docs/QUICKSTART.md) works
 without pairing. [Install the CLI](../../docs/CONNECT_INSTALL.md) to start.
-The local HQ requires a separate game checkout. Invited testers can
-[pair a browser profile](#pair-with-the-staging-team) and choose models for
-analysis, practice planning and race strategy as roles unlock. The older
-single-weekend experiment is separate.
+This page describes the **source candidate**. The published alpha uses
+different defaults. Look for `--local` and `--staging` in `pitgun connect --help`
+before following these instructions. The game must also offer Connect in HQ.
+The [official game](#pair-with-the-official-game), [protected staging team](#pair-with-the-staging-team)
+and [loopback playtest](#pair-a-model-with-the-local-hq) are separate destinations.
 
 **Inspect the source checkout without a game, pairing code or running model.**
 Cargo may download dependencies on the first run. These tests use synthetic
@@ -25,7 +26,7 @@ cargo run --locked -p pitgun-cli -- connect --help
 
 | Question | What to check |
 |---|---|
-| Who initiates the connection? | The CLI contacts the local playtest by default. The explicit [staging team mode](#pair-with-the-staging-team) contacts a fixed HTTPS gateway. Neither mode requires an inbound port on your router. |
+| Who initiates the connection? | The CLI makes outbound requests to a fixed HTTPS host by default. Use `--local` for loopback. Keep the Ollama port private. |
 | What gets shared? | In local team selection, review the enabled model tags, digests and missions before entering the code. The host receives those identities and submitted replies. Ollama gets the adapter's model input. [Inspect the data path](../../docs/OBSERVATIONS_AND_CONTEXT.md). |
 | Can the host install a tool? | [Adapter selection](../../crates/pitgun-connect/src/contract.rs) is limited to compiled contracts. The offer cannot provide executable code or a model URL. |
 | What stays on disk? | The optional [permissions profile](#profile-v1) and local attempt markers have different purposes. The host keeps its own job records. Model runtimes and host logging are separate from Connect. |
@@ -102,17 +103,17 @@ on the request. Evaluating a model's choices requires a separate benchmark.
 
 ## Connection modes
 
-The default mode pairs with the local HQ. All other modes are explicit. File-based modes require an owner-only
+The default interactive command targets the official game. Explicit modes preserve the older test workflows. File-based modes require an owner-only
 regular file on macOS or Linux (maximum 4096 bytes, no symlink). Pass the path
 on the command line. Never put a grant in a command, ticket or log.
 
 | Mode | Network | Result |
 | --- | --- | --- |
-| `connect` | Private loopback playtest and Ollama | Checks the requested tag and weights locally, then waits for a one-time HQ code |
+| `connect --local` | Private loopback playtest and Ollama | Checks the requested tag and weights locally, then waits for a one-time HQ code |
 | `connect --list-models` | Local Ollama inventory | Lists eligible tags without a grant or a model call |
 | `connect --pair MODEL` | Private loopback playtest and Ollama | Reads a short code from stdin and participates until revoked or expired |
-| `connect --production-team` | Invited production browser and local Ollama | Requires a compatible build and an individual invitation |
-| `connect --staging-team` | Protected staging team and local Ollama | Review enabled models and missions before using the temporary HQ code |
+| `connect` or `connect --production` | Official game and local Ollama | Review the destination, model list and permissions, then enter the one-time HQ code |
+| `connect --staging` | Protected staging team and local Ollama | Review enabled models and missions before using the temporary HQ code |
 | `connect --pair-staging mistral:7b` | Assigned staging strategy pilot and local Ollama | Exchanges the HQ code in memory for a single controller grant |
 | `connect --ollama` | Local MCP gateway and Ollama | Executes an assigned local job using a private file |
 | `connect --check` | None | Checks the file, endpoint, identity and expiry |
@@ -122,7 +123,7 @@ on the command line. Never put a grant in a command, ticket or log.
 ## Choose the models this computer may run
 
 After building the CLI, start Ollama and run these commands from the framework checkout.
-The profile is optional. Without it, guided pairing still works as before.
+With a selectable team, the first interactive launch offers to create a private profile if none exists. You may also prepare it in advance.
 
 ```sh
 target/debug/pitgun connect models
@@ -131,6 +132,7 @@ target/debug/pitgun connect mechanic
 target/debug/pitgun connect --verbose
 ```
 
+The last command targets the official game. For a local bench use `--local --verbose`.
 Choose numbers separated by commas at the prompt. For a scripted first setup,
 use `connect init --model mistral:7b --model mistral:instruct` instead of the
 interactive command. Initialization records eligible installed models and
@@ -143,11 +145,11 @@ Use exact tags in later commands.
 | `enable TAG` | Pin a newly installed tag or re-enable an unchanged model. |
 | `disable TAG` | Revoke a tag without contacting Ollama or the host. |
 | `mechanic` or `doctor` | Inspect the profile and local models. If the host offers a pairing, check every requested model before entering a code. |
-| `status` | Ask the local host whether it is offline, awaiting pairing or already paired. This cannot establish participant liveness or ownership. |
+| `status` | Test official host compatibility. Use `status --staging` or `status --local` to check a different host. No private pairing state or capacity is reported by the hosted endpoint. |
 | `--verbose` | Show each phase on stderr with the mission, model, short request and model fingerprints, time spent in the previous phase, remaining budget and recorded inference duration. |
 
-The two diagnostics only inspect local state. They never redeem a code, claim
-a job or run a model. An offline host or an existing pairing leaves the offer
+The diagnostics never redeem a code, claim a job or run a model. `mechanic`
+checks local settings and loopback. Hosted `status` sends an empty discovery request. An offline host or an existing pairing leaves the offer
 untested. A successful local check in that case only covers this computer.
 Set `PITGUN_MCP_LOCAL_PORT` to the port printed in HQ when it differs from 5316.
 
@@ -215,7 +217,7 @@ and that model installed, run these commands from the framework checkout.
 ```sh
 cargo build --locked -p pitgun-cli
 target/debug/pitgun connect --list-models
-target/debug/pitgun connect
+target/debug/pitgun connect --local
 ```
 
 The native client reads a `pitgun.local-pairing-offer/v1` descriptor from
@@ -259,7 +261,7 @@ an existing profile and review it with `connect models` instead.
 ```sh
 target/debug/pitgun connect init
 target/debug/pitgun connect mechanic
-target/debug/pitgun connect --verbose
+target/debug/pitgun connect --local --verbose
 ```
 
 Pair once and keep the process running. In HQ open Engineering Team and
@@ -328,7 +330,7 @@ On the local game bench, start the host with fixed assignments. For example:
 npm run dev:connect -- --race-team --model mistral:7b --analyst-model mistral:7b --trackside-model mistral:instruct
 ```
 
-Run **one** `target/debug/pitgun connect` in the framework checkout. Check the
+Run **one** `target/debug/pitgun connect --local` in the framework checkout. Check the
 printed assignments before entering the code. The primary model handles
 decisions. The performance analyst handles practice planning and post-session
 analysis. The trackside role handles live observations. Omitted overrides
@@ -350,26 +352,47 @@ Only the primary model is preloaded. Additional models load on demand.
 This tests sequential routing and cancellation on loopback. It does not
 enable parallel inference, remote providers or dynamic editing from HQ.
 
-## Pair with an invited production team
+## Pair with the official game
 
-This mode is under qualification. The published v0.1.0-alpha.2 binary does
-not implement it. Check `pitgun connect --help` before using an invitation.
-Regular play requires no pairing or installation.
+One process can serve multiple unlocked roles. In this candidate the official
+target is `https://api.pitgun.io/v1/team`. Start Ollama and run `pitgun connect`
+in an interactive terminal. Before entering any code, check the destination,
+the model names and fingerprints and the missions requested by the host.
+If this is the first run, choose the installed models to enable by number.
+The profile stays in `~/.pitgun/connect.toml`. A changed model requires
+explicit approval. The CLI never installs models on your behalf.
 
-1. Open a career in the invited edition of HQ. Enter your private invitation
-   only in its invitation dialog. It can be used once within 15 minutes.
-2. On the machine running Ollama, start `pitgun connect --production-team`.
-   Confirm the destination, proposed model identities and allowed tasks.
-3. In Engineering Team choose **Get pairing code**. Enter the complete
-   `pc1-` code at the terminal prompt within 90 seconds. Never pass either
-   value as a command argument, a URL parameter or a support message.
-4. Choose models for unlocked roles. Keep the terminal open while playing.
-   In HQ choose **End access** before closing the terminal. Access lasts at
-   most two hours from admission and cannot be moved to another career.
+1. In the official game, open **HQ → Engineering Team → Pitgun Connect**.
+2. Select **Get pairing code** and paste the private one-time code into the
+   terminal within 90 seconds. Terminal input is hidden. Entering the code
+   confirms sharing the listed identities for the listed missions.
+3. Choose a model per unlocked role in HQ. Keep the terminal running.
+   Add `--verbose` for timings without prompts or credentials.
+4. Choose **Disconnect** in the same HQ to revoke the connection immediately.
+   A pairing lasts at most two hours. If the process disappears, its slot is
+   released after 90 seconds without contact. Request a fresh code to return.
+   When no slots are available, play manually or retry later.
 
-Only the hosted production endpoint is accepted. A staging code cannot
-select production. An invitation does not unlock game developments.
-If access expires, continue manually. A new invitation is required to reconnect.
+There is no automatic switch between hosts. The old `--production-team` and
+`--staging-team` options remain aliases. An existing `PITGUN_MCP_LOCAL_PORT`
+still selects loopback and conflicts with a hosted flag. Unset it for remote
+pairing. Scripts must choose a destination explicitly and preselect models.
+Never put a pairing code in a command, URL, log or issue.
+
+The paired CLI asks for work with a bounded wait of up to four seconds.
+A new job wakes the request. Each job gets a separate validated MCP channel.
+The server retains control of the deadline and decides whether to accept a
+proposal. A received proposal alone does not demonstrate a verified outcome.
+
+### Beyond Racing
+
+The [CLI composition root](src/connect.rs) installs the Racing adapters.
+The participant checks the offered input and output contracts, model permission
+and execution scope before asking Ollama for a response. The
+[grid example](../../experiments/grid_connect/README.md) composes different
+adapters. An arbitrary server URL cannot enable a new domain or install code.
+A future hosted application needs its own trusted destination and matching
+compiled adapters.
 
 ## Pair with the staging team
 
@@ -378,7 +401,7 @@ profile and start Ollama on the same computer. Check the models first.
 
 ```sh
 target/debug/pitgun connect mechanic
-target/debug/pitgun connect --staging-team --verbose
+target/debug/pitgun connect --staging --verbose
 ```
 
 Open the [protected staging game](https://staging.play.pitgun.com/) on desktop.

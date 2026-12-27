@@ -518,6 +518,7 @@ pub(super) fn run(
             "Participant expired"
         );
         source.check()?;
+        let began = Instant::now();
         let status = match poll(&mut transport, &config, &source, adapters) {
             Ok(status) => {
                 failures = 0;
@@ -545,7 +546,16 @@ pub(super) fn run(
             return Ok(());
         }
         let wait = (config.poll_ms.unwrap_or(500) << failures).min(5000);
-        sleep(Duration::from_millis(wait));
+        let pause = Duration::from_millis(wait);
+        // Renew an idle wait immediately. Old hosts which ignore Prefer
+        // still get the normal minimum interval. Keep backoff on errors.
+        sleep(
+            if failures == 0 && config.schema == super::PRODUCTION_TEAM {
+                pause.saturating_sub(began.elapsed())
+            } else {
+                pause
+            },
+        );
     }
 }
 #[cfg(test)]

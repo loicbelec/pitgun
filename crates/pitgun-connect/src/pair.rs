@@ -24,6 +24,16 @@ fn read_code(input: impl BufRead) -> Result<String> {
     Ok(code.to_owned())
 }
 
+fn prompt_short_code() -> Result<String> {
+    use std::io::IsTerminal;
+    if io::stdin().is_terminal() {
+        let line = zeroize::Zeroizing::new(rpassword::read_password()?);
+        read_code(line.as_bytes())
+    } else {
+        read_code(io::stdin().lock())
+    }
+}
+
 fn production_code(value: &str) -> Result<String> {
     let code = value.trim_end_matches(['\n', '\r']);
     ensure!(
@@ -93,6 +103,10 @@ fn exchange_bytes(request: reqwest::blocking::RequestBuilder) -> Result<Vec<u8>>
     let reply = request
         .send()
         .map_err(|_| anyhow!("Pairing service unavailable. Check HQ."))?;
+    ensure!(
+        reply.status().as_u16() != 429,
+        "Pairing is temporarily limited. Wait before requesting a fresh code in HQ."
+    );
     ensure!(
         reply.status() == 200,
         "Pairing failed. Check the model and request a new code in HQ."
@@ -275,14 +289,14 @@ fn discover(client: &Client, url: &str, adapters: &[Adapter]) -> Result<Discover
     let response = match response {
         Ok(r) => r,
         Err(e) if e.is_connect() => return Ok(Discovery::Offline),
-        Err(_) => anyhow::bail!("Local pairing inspection failed"),
+        Err(_) => anyhow::bail!("Pairing service did not respond"),
     };
     if response.status() == 409 {
         return Ok(Discovery::Paired);
     }
     ensure!(
         response.status() == 200,
-        "Open a paired local HQ before connecting."
+        "Pairing service unavailable. Check your target and access."
     );
     let mut raw = Vec::new();
     response.take(LIMIT + 1).read_to_end(&mut raw)?;
@@ -392,17 +406,35 @@ pub(super) fn inspect(
     Ok(())
 }
 
+pub(super) fn inspect_team(adapters: &[Adapter], target: TeamTarget) -> Result<()> {
+    let missions = missions_at(&client()?, target, adapters)?;
+    println!(
+        "{} · {} compatible missions. Pairing and capacity not tested.",
+        target.endpoint(),
+        missions.len()
+    );
+    Ok(())
+}
+
+fn missions_at(client: &Client, target: TeamTarget, adapters: &[Adapter]) -> Result<Vec<Mission>> {
+    match discover(client, target.endpoint(), adapters)? {
+        Discovery::Selectable(m) if m.iter().any(|x| x.access == Access::Propose) => Ok(m),
+        Discovery::Paired => anyhow::bail!("Hosted pairing is busy. Check your HQ."),
+        _ => {
+            anyhow::bail!("The selected team service is unavailable. You can still race manually.")
+        }
+    }
+}
+
 #[cfg(unix)]
 pub(super) fn run_team(adapters: &[Adapter], verbose: bool, target: TeamTarget) -> Result<()> {
     let profile = Profile::load()?;
     let client = client()?;
-    let missions = match discover(&client, target.endpoint(), adapters)? {
-        Discovery::Selectable(m) if m.iter().any(|x| x.access == Access::Propose) => m,
-        Discovery::Paired => {
-            anyhow::bail!("Hosted pairing is busy. Check the connection in your own HQ.")
-        }
-        _ => anyhow::bail!("The selected team service is unavailable."),
-    };
+    println!(
+        "Connecting to {}. Use --local for a loopback playtest.",
+        target.endpoint()
+    );
+    let missions = missions_at(&client, target, adapters)?;
     pair_models(
         &client,
         &format!("{}/redeem", target.endpoint()),
@@ -426,6 +458,8 @@ fn pair_models(
     adapters: &[Adapter],
     verbose: bool,
 ) -> Result<()> {
+    let selected = profile.for_pairing()?;
+    let profile = &selected;
     let models = profile.enabled(&ollama::Inventory::load()?)?;
     let target = [TeamTarget::Staging, TeamTarget::Production]
         .into_iter()
@@ -451,7 +485,7 @@ fn pair_models(
             mission.role, mission.operation, mission.access
         );
     }
-    println!("Enter the pairing code to confirm. Press Ctrl-C to cancel.");
+    println!("In HQ → Engineering Team → Pitgun Connect, get a code and enter it here to confirm. Ctrl-C cancels.");
     let code = if target == Some(TeamTarget::Production) {
         use std::io::IsTerminal;
         if io::stdin().is_terminal() {
@@ -462,7 +496,7 @@ fn pair_models(
             production_code(&line)?
         }
     } else {
-        read_code(io::stdin().lock())?
+        prompt_short_code()?
     };
     let dir = settings::private_directory()?;
     profile.unchanged()?;
@@ -559,7 +593,7 @@ pub(super) fn run(
     println!(
         "Pair {model} for {target}. Enter the code from HQ → Engineering Team → Pitgun Connect."
     );
-    let code = read_code(io::stdin().lock())?;
+    let code = prompt_short_code()?;
     profile.unchanged()?;
     let config = exchange(
         &client,
@@ -788,7 +822,7 @@ mod tests {
     #[ignore = "requires the local PHP/TLS/PostgreSQL relay fixture"]
     fn closed_relay_rehearsal() -> Result<()> {
         let client = isolated_client(STAGING_URL)?;
-        let code = read_code(io::stdin().lock())?;
+        let code = prompt_short_code()?;
         let digest = env::var("PITGUN_TEST_MODEL_DIGEST")?;
         let config = exchange(
             &client,
