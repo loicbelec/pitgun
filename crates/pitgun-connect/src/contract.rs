@@ -1,10 +1,9 @@
 //! A fixed application allowlist. An observation identifies data, never
 //! permission to consult a model or an executable to fetch from a catalog.
 use anyhow::{anyhow, ensure, Result};
-use pitgun_contract::{
-    canonicalize_json_str, ArtifactIdentity, Digest, ExecutionId, Identifier,
-    SimulationObservationV1,
-};
+pub(crate) use pitgun_contract::mission::Grant;
+pub use pitgun_contract::mission::{Access, Mission};
+use pitgun_contract::{canonicalize_json_str, ArtifactIdentity, Digest, SimulationObservationV1};
 use serde_json::{value::RawValue, Value};
 
 type Decoder = Box<dyn Fn(&str) -> Result<Value>>;
@@ -39,32 +38,6 @@ impl Projection {
     pub fn output(&self, text: &str) -> Result<Value> {
         (self.decode)(text)
     }
-}
-
-/// An application registers these bindings locally. Matching the input alone
-/// cannot authorize a role, and the output identity never selects downloaded code.
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Mission {
-    pub role: Identifier,
-    pub operation: Identifier,
-    pub access: Access,
-    pub input: ArtifactIdentity,
-    pub output: ArtifactIdentity,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Access {
-    Advice,
-    Propose,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct Grant {
-    pub execution: ExecutionId,
-    pub mission: Mission,
 }
 
 enum Selector {
@@ -173,32 +146,29 @@ pub(crate) fn prepare_job(
         "Changed observation"
     );
     let value: Value = serde_json::from_slice(&bytes)?;
-    let typed = if value.get("schema_version").is_some() {
-        let observation: SimulationObservationV1<Value> = serde_json::from_value(value.clone())?;
+    // Keep only the legacy tag or the typed view. No second JSON tree.
+    let (typed, legacy) = if value.get("schema_version").is_some() {
+        let observation: SimulationObservationV1<Value> = serde_json::from_value(value)?;
         ensure!(
             observation.metadata().execution_id.to_string() == execution,
             "Wrong observation execution"
         );
-        Some(observation)
+        (Some(observation), None)
     } else {
-        None
+        (None, value["version"].as_str().map(str::to_owned))
     };
     let adapter = if let Some(g) = grant {
         let adapter = scoped_adapter(adapters, &g.mission, model)?;
         let observation = typed
             .as_ref()
             .ok_or_else(|| anyhow!("Expected typed observation"))?;
-        ensure!(
-            g.execution == observation.metadata().execution_id
-                && g.mission.input == observation.metadata().payload_schema,
-            "Observation outside mission"
-        );
+        ensure!(g.covers(observation), "Observation outside mission");
         adapter
     } else {
         let mut matches = adapters
             .iter()
             .filter(|a| match (&a.selector, typed.as_ref()) {
-                (Selector::Legacy(tag), None) => value["version"].as_str() == Some(*tag),
+                (Selector::Legacy(tag), None) => legacy.as_deref() == Some(*tag),
                 (Selector::Payload(schema), Some(o)) => &o.metadata().payload_schema == schema,
                 _ => false,
             });

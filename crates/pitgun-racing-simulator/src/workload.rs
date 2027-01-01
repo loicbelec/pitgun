@@ -300,6 +300,8 @@ pub fn racing_model_identity_for_version(version: &str) -> Result<ArtifactIdenti
         "0.15.0" => Ok(racing_model_v3_fuel_contract_candidate_identity()),
         "0.16.1" => Ok(crate::qualified_career::model_identity()),
         "0.16.3" => Ok(crate::qualified_career::validated_model_identity()),
+        #[cfg(feature = "signed-power-units-v1")]
+        "0.17.0" => Ok(crate::qualified_career::power_units_model_identity()),
         "0.16.7" => Ok(crate::qualified_career::five_era_model_identity()),
         "0.16.6" => Ok(crate::qualified_career::hybrid_era_model_identity()),
         "0.16.5" => Ok(crate::qualified_career::four_era_model_identity()),

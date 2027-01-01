@@ -18,6 +18,7 @@ pitgun-contract = { path = "../../crates/pitgun-contract" }
 pitgun-core = { path = "../../crates/pitgun-core" }
 pitgun-runtime = { path = "../../crates/pitgun-runtime" }
 pitgun-racing-simulator = { path = "../../crates/pitgun-racing-simulator" }
+pitgun-racing-solver = { path = "../../crates/pitgun-racing-solver" }
 pitgun-source-udp = { path = "../../crates/pitgun-source-udp" }
 pitgun-source-ws = { path = "../../crates/pitgun-source-ws" }
 serde = { version = "1", features = ["derive"] }

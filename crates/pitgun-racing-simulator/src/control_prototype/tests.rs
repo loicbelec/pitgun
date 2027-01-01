@@ -42,6 +42,66 @@ fn start() -> LocalControlledRacingSession {
 }
 
 #[test]
+fn dense_lap_drains_all_pages_before_decision_and_counts_the_lap_once() {
+    use pitgun_contract::MAX_INCREMENTAL_STREAM_BATCH_RECORDS as LIMIT;
+    let mut baseline = start();
+    let mut dense = start();
+    baseline.enable_race_report().unwrap();
+    dense.enable_race_report().unwrap();
+    let driver = &mut dense.session.competitors[0];
+    for time in 1..=2 * LIMIT {
+        driver.pending_events.push_back((
+            time as u64,
+            crate::RacingSessionEventV1::DriverInstructionApplied {
+                competitor_id: driver.competitor_id.clone(),
+                lap: 1,
+                timing: None,
+            },
+        ));
+    }
+    let mut pages = Vec::new();
+    let mut next = dense.session.next_sequence;
+    let mut times = Vec::new();
+    loop {
+        match dense.advance().unwrap() {
+            ControlStep::Batch(page) => {
+                pages.push(page.records().len());
+                for r in page.records() {
+                    assert_eq!(r.sequence(), next);
+                    assert_eq!(r.logical_tick(), 1);
+                    next += 1;
+                    if let IncrementalExecutionStreamEventV1::Progress(
+                        crate::RacingSessionProgressV1::Event(
+                            crate::RacingSessionEventV1::DriverInstructionApplied {
+                                timing: Some(timing),
+                                ..
+                            },
+                        ),
+                    ) = r.event()
+                    {
+                        times.push(timing.occurred_at_us);
+                    }
+                }
+            }
+            ControlStep::AwaitingDecision(o) => {
+                assert_eq!(*o, observe(&mut baseline));
+                break;
+            }
+        }
+    }
+    assert_eq!(pages.len(), 3);
+    assert_eq!(&pages[..2], &[LIMIT, LIMIT]);
+    assert!((1..LIMIT).contains(&pages[2]));
+    assert_eq!(times, (1..=2 * LIMIT as u64).collect::<Vec<_>>());
+    assert_eq!(
+        canonical_json_bytes(&finish(&mut dense, false)).unwrap(),
+        canonical_json_bytes(&finish(&mut baseline, false)).unwrap()
+    );
+    let report = dense.final_race_report(5).unwrap().unwrap();
+    assert_eq!(report, baseline.final_race_report(5).unwrap().unwrap());
+}
+
+#[test]
 fn strategy_details_are_opt_in_and_legacy_observation_bytes_stay_unchanged() {
     let old = observe(&mut start());
     assert!(
@@ -477,6 +537,19 @@ fn replay_rejects_missing_extra_reordered_and_tampered_decisions_or_inputs() {
     let mut extra = log.clone();
     extra.push(log[0].clone());
     assert!(replay(request(), &snapshot, timeline(), config(), &extra).is_err());
+    // An outer service record cannot be rebound to another observation,
+    // even when the inner proposal and the applied receipt are both valid.
+    let rebound = log
+        .iter()
+        .map(|r| (Digest::from_bytes(b"another observation"), r));
+    assert!(
+        replay_history(start(), rebound)
+            .unwrap_err()
+            .contains("open window")
+    );
+    let mut duplicate = log.clone();
+    duplicate.insert(1, log[0].clone());
+    assert!(replay(request(), &snapshot, timeline(), config(), &duplicate).is_err());
     let mut swapped = log.clone();
     swapped.swap(0, 1);
     assert!(replay(request(), &snapshot, timeline(), config(), &swapped).is_err());

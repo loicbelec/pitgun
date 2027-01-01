@@ -1,12 +1,13 @@
 //! Signed service-control adapter. Reuses the existing V9 thermal Solver and
 //! generic signed-attempt lifecycle, without authorizing provider identities.
+pub use crate::control_prototype::energy::EnergyOrder;
 use crate::control_prototype::{
-    AppliedDecision, ControlStep, LocalControlConfig, LocalControlledRacingSession,
+    AppliedDecision, LocalControlConfig, LocalControlledRacingSession, replay_history_with_energy,
 };
 use crate::evidence::{RacingExecutionResolutionV1, RacingOutputV1, RacingRunEvidenceV1};
 use crate::{
-    EmbeddedCatalog, IncrementalExecutionStreamEventV1, RaceOutput, RacingCatalogSnapshot,
-    RunRaceInput, RunRaceRequest, racing_model_v3_component_candidate_identity,
+    EmbeddedCatalog, RaceOutput, RacingCatalogSnapshot, RunRaceInput, RunRaceRequest,
+    racing_model_v3_component_candidate_identity,
 };
 use pitgun_contract::{
     ArtifactIdentity, CatalogReleaseIdentityV1, DeterministicRunContractV1, Digest,
@@ -49,6 +50,8 @@ pub struct RacingServiceVerificationSubmissionV1 {
     pub input: RunRaceInput,
     pub completed_input: RacingCompletedServiceInputV1,
     pub applied_history: Vec<RacingServiceDecisionV1>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub energy_orders_v5: Vec<EnergyOrder>,
     pub receipt: RunBundleReceiptV1,
     pub output: RacingOutputV1,
     pub telemetry_summary: pitgun_contract::TelemetrySummaryV1,
@@ -167,6 +170,10 @@ pub fn service_control_policy_for_envelope(
         Ok(service_control_policy_identity())
     } else if envelope.control_policy == power_service_control_policy_identity() {
         Ok(power_service_control_policy_identity())
+    } else if cfg!(feature = "signed-power-units-v1")
+        && envelope.control_policy == power_units_control_policy_identity()
+    {
+        Ok(power_units_control_policy_identity())
     } else if envelope.control_policy == five_era_control_policy_identity() {
         Ok(five_era_control_policy_identity())
     } else if envelope.control_policy == early_energy_local_control_policy_identity() {
@@ -190,6 +197,7 @@ pub fn service_control_config(
         || service_control_policy_for_envelope(envelope)?
             == early_energy_local_control_policy_identity()
         || service_control_policy_for_envelope(envelope)? == five_era_control_policy_identity()
+        || service_control_policy_for_envelope(envelope)? == power_units_control_policy_identity()
     {
         value["physics"] = serde_json::json!("pitgun.local-qualified-career/v1");
     }
@@ -276,7 +284,9 @@ pub fn resolve_service_authorization_with_power_telemetry(
     let envelope = RacingServiceAuthorizationV1 {
         schema_version: RacingServiceAuthorizationVersion::V1,
         authorized_input: initial.input.clone(),
-        control_policy: if initial.model == crate::qualified_career::five_era_model_identity() {
+        control_policy: if crate::qualified_career::is_power_units_model(&initial.model) {
+            power_units_control_policy_identity()
+        } else if initial.model == crate::qualified_career::five_era_model_identity() {
             five_era_control_policy_identity()
         } else if initial.model == crate::qualified_career::early_energy_model_identity() {
             early_energy_local_control_policy_identity()
@@ -352,34 +362,24 @@ pub fn replay_service_control(
     catalog: &RacingCatalogSnapshot,
     history: &[RacingServiceDecisionV1],
 ) -> Result<RaceOutput, String> {
+    replay_service_with_energy(response, catalog, history, &[])
+}
+
+pub fn replay_service_with_energy(
+    response: &RacingServiceAuthorizationResponseV1,
+    catalog: &RacingCatalogSnapshot,
+    history: &[RacingServiceDecisionV1],
+    orders: &[EnergyOrder],
+) -> Result<RaceOutput, String> {
+    check_energy_history(&response.decision_envelope, orders)?;
     if history.len() > usize::from(response.decision_envelope.max_decisions) {
         return Err("service history exceeds signed limit".into());
     }
-    let mut session = start_service_control(response, catalog)?;
-    let mut decisions = history.iter();
-    loop {
-        match session.advance()? {
-            ControlStep::AwaitingDecision(observation) => {
-                let record = decisions.next().ok_or("missing service decision")?;
-                if observation.digest()? != record.observation_digest {
-                    return Err("regenerated service observation differs".into());
-                }
-                if session.propose(record.applied.proposal.clone())? != record.applied {
-                    return Err("regenerated service receipt differs".into());
-                }
-            }
-            ControlStep::Batch(batch) => {
-                for record in batch.records() {
-                    if let IncrementalExecutionStreamEventV1::Complete(output) = record.event() {
-                        if decisions.next().is_some() {
-                            return Err("extra service decision".into());
-                        }
-                        return Ok(output.clone());
-                    }
-                }
-            }
-        }
-    }
+    replay_history_with_energy(
+        start_service_control(response, catalog)?,
+        history.iter().map(|d| (d.observation_digest, &d.applied)),
+        orders,
+    )
 }
 
 /// Compact evidence from the actual local output; cryptographic validation and
@@ -390,11 +390,21 @@ pub fn service_control_evidence(
     history: Vec<RacingServiceDecisionV1>,
     output: &RaceOutput,
 ) -> Result<RacingServiceVerificationSubmissionV1, String> {
+    service_evidence_with_energy(response, catalog, history, Vec::new(), output)
+}
+
+pub(crate) fn service_evidence_with_energy(
+    response: RacingServiceAuthorizationResponseV1,
+    catalog: &RacingCatalogSnapshot,
+    history: Vec<RacingServiceDecisionV1>,
+    orders: Vec<EnergyOrder>,
+    output: &RaceOutput,
+) -> Result<RacingServiceVerificationSubmissionV1, String> {
     validate_service_start(&response, catalog)?;
     if history.len() > usize::from(response.decision_envelope.max_decisions) {
         return Err("service history exceeds signed limit".into());
     }
-    let history_digest = canonical_json_digest(&history).map_err(|e| e.to_string())?;
+    let history_digest = service_history_digest(&response.decision_envelope, &history, &orders)?;
     let completed = response.decision_envelope.completed_input(history_digest)?;
     let contract = response.decision_envelope.final_contract(
         &response.signed.authorization,
@@ -426,6 +436,7 @@ pub fn service_control_evidence(
         input: response.canonical_input,
         completed_input: completed,
         applied_history: history,
+        energy_orders_v5: orders,
         receipt: RunBundleReceiptV1 {
             schema_version: RunBundleReceiptVersion::V1,
             receipt,
@@ -447,4 +458,54 @@ pub fn five_era_control_policy_identity() -> ArtifactIdentity {
         version: "3.6.0".parse().unwrap(),
         digest: canonical_json_digest(&manifest).unwrap(),
     }
+}
+
+pub fn power_units_control_policy_identity() -> ArtifactIdentity {
+    let parent = five_era_control_policy_identity();
+    ArtifactIdentity {
+        id: parent.id,
+        version: "3.7.0".parse().unwrap(),
+        digest: canonical_json_digest(&serde_json::json!({
+            "parent": parent.digest, "energy_orders_v5":"once-per-player-lap/v1",
+            "history":"pitgun.racing.control-history/v2", "max_orders":128
+        }))
+        .unwrap(),
+    }
+}
+
+fn check_energy_history(
+    envelope: &RacingServiceAuthorizationV1,
+    orders: &[EnergyOrder],
+) -> Result<(), String> {
+    if !orders.is_empty()
+        && (!cfg!(feature = "signed-power-units-v1")
+            || envelope.control_policy != power_units_control_policy_identity()
+            || orders.len() > 128
+            || orders[0].gate.lap == 0
+            || orders.windows(2).any(|w| {
+                w[0].gate.lap >= w[1].gate.lap || w[0].gate.run_digest != w[1].gate.run_digest
+            }))
+    {
+        return Err("unsupported or out-of-order energy history".into());
+    }
+    Ok(())
+}
+
+/// Older policies hash the decision array alone. New runs bind both journals,
+/// including an empty energy journal. Replay checks each regenerated gate.
+pub fn service_history_digest(
+    envelope: &RacingServiceAuthorizationV1,
+    history: &[RacingServiceDecisionV1],
+    orders: &[EnergyOrder],
+) -> Result<Digest, String> {
+    check_energy_history(envelope, orders)?;
+    if envelope.control_policy == power_units_control_policy_identity() {
+        canonical_json_digest(&serde_json::json!({
+            "schema_version": "pitgun.racing.control-history/v2",
+            "applied_history": history, "energy_orders_v5": orders,
+        }))
+    } else {
+        canonical_json_digest(&history)
+    }
+    .map_err(|e| e.to_string())
 }

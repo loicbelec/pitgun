@@ -19,7 +19,8 @@ try{
  code='replay_mismatch';
  const parse=raw=>{const r=JSON.parse(raw);if(r.error)throw Error(r.error);return r;};
  const start=parse(api.start_experimental_controlled_racing_session_json(input.requestJson,input.catalogBundleJson,input.timelineJson,input.configJson));
- let index=0,output;
+ const orders=input.energyOrders??[];
+ let index=0,energy=0,output;
  for(let pulls=0;pulls<100000;pulls++){
   const next=parse(api.pull_experimental_controlled_racing_replay_json(start.handle));
   if(next.kind==='decision'){
@@ -29,7 +30,14 @@ try{
    if(stable(result.receipt)!==stable(record.applied))throw Error('Regenerated receipt differs');
   }else if(next.kind==='batch'){
    if(next.schema_version!=='pitgun.racing-control-replay-pull/v1'||next.batch!==undefined)throw Error('Unexpected replay transport');
+   const order=orders[energy];
+   if(order&&next.energy_gate_v5&&stable(order.gate)===stable(next.energy_gate_v5)){
+    const result=parse(api.propose_experimental_controlled_racing_session_json(start.handle,JSON.stringify({energy_v5:order})));
+    if(stable(result.energy_v5)!==stable(order))throw Error('Energy receipt differs');
+    energy++;
+   }
    if(!next.complete)continue;
+   if(energy!==orders.length)throw Error('Unmatched energy order');
    if(index!==input.history.length)throw Error('Extra service history');
    const completed=parse(api.complete_experimental_controlled_racing_replay_json(start.handle));
    if(completed.schema_version!=='pitgun.racing-control-replay-completion/v1'||!completed.native_evidence)throw Error('Missing compact replay evidence');

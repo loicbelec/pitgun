@@ -11,7 +11,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY . .
-RUN cargo build --release --locked -p pitgun-verifier
+# The operator still selects the admitted catalog and exact WASM digest.
+RUN cargo build --release --locked -p pitgun-verifier --features pitgun-racing-simulator/signed-power-units-v1
 
 FROM node:22-bookworm-slim
 
@@ -35,6 +36,7 @@ COPY --from=builder /app/catalogs/racing/v1.7.0 /opt/pitgun/catalogs/racing/v1.7
 COPY --from=builder /app/catalogs/racing/v1.8.0 /opt/pitgun/catalogs/racing/v1.8.0
 COPY --from=builder /app/catalogs/racing/v1.8.1 /opt/pitgun/catalogs/racing/v1.8.1
 COPY --from=builder /app/catalogs/racing/v1.10.7 /opt/pitgun/catalogs/racing/v1.10.7
+COPY --from=builder /app/catalogs/racing/v1.11.0 /opt/pitgun/catalogs/racing/v1.11.0
 
 ENV PITGUN_VERIFIER_BIND=0.0.0.0:8080 \
     PITGUN_TUNING_POLICY_PATH=/opt/pitgun/policies/gametuning.v1.yaml \

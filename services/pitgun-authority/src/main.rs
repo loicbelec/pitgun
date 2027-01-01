@@ -339,6 +339,14 @@ fn build_signed_racing_service_authorization(
     } else {
         pitgun_racing_simulator::racing_model_v3_component_candidate_identity()
     };
+    if primary_catalog.release_identity().version.to_string() == "1.11.0"
+        && (pitgun_racing_simulator::qualified_career::is_power_units_model(&model)
+            != (Some(runtime) == state.service_runtime))
+    {
+        return Err(ContractError::BadRequest(
+            "runtime and catalog generation differ".into(),
+        ));
+    }
     let prepared = prepare_racing_run_with(
         RacingPreparationContext {
             state,
@@ -528,6 +536,7 @@ fn prepare_racing_run_with(
     .map_err(|error| ContractError::BadRequest(error.to_string()))?;
     if context.model == &pitgun_racing_simulator::qualified_career::early_energy_model_identity()
         || context.model == &pitgun_racing_simulator::qualified_career::five_era_model_identity()
+        || pitgun_racing_simulator::qualified_career::is_power_units_model(context.model)
     {
         // Generic slider quantization can turn a catalog value such as0.35 into
         // 0.35000000000000003. Resolve the trusted field after normalizing the
@@ -625,7 +634,14 @@ fn validate_governed_component_selections(
                 "vehicle component selection references unknown competitor '{competitor_id}'"
             )));
         }
-        validate_governed_component_selection(profile, competitor_id, selection)?;
+        let base = pitgun_racing_simulator::qualified_career::base_components_for_validation(
+            catalog.expect("capability profile requires catalog"),
+            input.era,
+            competitor_id,
+            selection,
+        )
+        .map_err(ContractError::BadRequest)?;
+        validate_governed_component_selection(profile, competitor_id, &base)?;
     }
     Ok(())
 }
@@ -1213,7 +1229,6 @@ mod tests {
     };
     use pitgun_racing_simulator::PitStrategyConfig;
     use serde_json::json;
-    use std::collections::HashMap;
     mod service_control;
 
     fn test_state() -> AppState {
@@ -1278,39 +1293,36 @@ mod tests {
                 .expect("subject"),
             seed: Seed::new(42),
             input: RunRaceInput {
-                hybrid_deployment_mode_v1: None,
-                race: RaceInput {
-                    track_id: "LASVEGAS".to_string(),
-                    laps: 50,
-                    competitors: vec![CompetitorSpec {
-                        id: "player".to_string(),
-                        driver_id: Some("default".to_string()),
-                        name: "Player".to_string(),
-                        team_id: "team".to_string(),
-                        is_player: true,
-                        tuning: TuningSpec {
-                            engine_points: 25.0,
-                            cooling_points: 25.0,
-                            aero_points: 25.0,
-                            chassis_points: 25.0,
-                            downforce_slider: 0.5,
-                            gear_ratio_slider: 0.5,
-                        },
-                        budget_cap: 100.0,
-                        stint_strategy: None,
-                    }],
-                },
                 vehicle_id: Some("f1_2026".to_string()),
-                competitor_vehicle_components: HashMap::new(),
                 pit_strategy: Some(PitStrategyConfig {
                     player_pit_laps: vec![25],
                     pit_loss_ms: None,
                 }),
-                track_profile: None,
-                competitor_profiles: HashMap::new(),
-                era: 6,
-                hz: 20.0,
-                initial_fuel_mass_kg: None,
+                ..RunRaceInput::new(
+                    RaceInput {
+                        track_id: "LASVEGAS".to_string(),
+                        laps: 50,
+                        competitors: vec![CompetitorSpec {
+                            id: "player".to_string(),
+                            driver_id: Some("default".to_string()),
+                            name: "Player".to_string(),
+                            team_id: "team".to_string(),
+                            is_player: true,
+                            tuning: TuningSpec {
+                                engine_points: 25.0,
+                                cooling_points: 25.0,
+                                aero_points: 25.0,
+                                chassis_points: 25.0,
+                                downforce_slider: 0.5,
+                                gear_ratio_slider: 0.5,
+                            },
+                            budget_cap: 100.0,
+                            stint_strategy: None,
+                        }],
+                    },
+                    6,
+                    20.0,
+                )
             },
             catalog_release: Some(
                 state

@@ -3,14 +3,18 @@ name = "pitgun-core"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-description = "Core telemetry pipeline for Pitgun multi-source architecture"
+description = "Streaming statistics and optional telemetry processing for Pitgun"
+
+[features]
+default = ["telemetry"]
+telemetry = ["dep:pitgun-contract", "dep:serde", "dep:serde_json", "dep:async-trait", "dep:tokio"]
 
 [dependencies]
-pitgun-contract = { path = "../pitgun-contract" }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1.0"
-async-trait = "0.1"
-tokio = { version = "1", features = ["sync", "time", "macros", "rt"] }
+pitgun-contract = { path = "../pitgun-contract", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1.0", optional = true }
+async-trait = { version = "0.1", optional = true }
+tokio = { version = "1", features = ["sync", "time", "macros", "rt"], optional = true }
 
 [dev-dependencies]
 criterion = { version = "0.5", features = ["html_reports"] }
@@ -20,7 +24,29 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 [[bench]]
 name = "formula_processor_bench"
 harness = false
+required-features = ["telemetry"]
 
 [[bench]]
 name = "statistics"
 harness = false
+required-features = ["telemetry"]
+
+[[test]]
+name = "pipeline_lifecycle"
+required-features = ["telemetry"]
+
+[[test]]
+name = "segment_stream"
+required-features = ["telemetry"]
+
+[[test]]
+name = "statistics_compatibility"
+required-features = ["telemetry"]
+
+[[example]]
+name = "observed_power_windows"
+required-features = ["telemetry"]
+
+[[example]]
+name = "observed_segment_aggregation"
+required-features = ["telemetry"]

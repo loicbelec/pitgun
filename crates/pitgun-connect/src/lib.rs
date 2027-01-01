@@ -7,6 +7,7 @@ pub use contract::{prepare, Access, Adapter, Mission, Projection, Request};
 mod attempt;
 mod credentials;
 mod ollama;
+pub use ollama::BenchmarkModel;
 mod pair;
 mod participant;
 mod settings;

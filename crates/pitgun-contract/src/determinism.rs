@@ -16,6 +16,12 @@ use serde_json::{Map, Value};
 use sha2::{Digest as ShaDigest, Sha256};
 use unicode_normalization::UnicodeNormalization;
 
+mod struct_stream;
+pub use struct_stream::canonical_struct_digest;
+mod validation;
+#[cfg(test)]
+mod validation_allocation;
+
 const SHA256_PREFIX: &str = "sha256:";
 const SHA256_HEX_LENGTH: usize = 64;
 const MAX_SAFE_JSON_INTEGER: u64 = 9_007_199_254_740_991;
@@ -211,8 +217,17 @@ impl FromStr for Digest {
 ///
 /// Unlike `serde_json::from_str`, this boundary rejects duplicate object keys.
 pub fn canonicalize_json_str(input: &str) -> Result<Vec<u8>, CanonicalJsonError> {
+    let value = parse_validated_json(input)?;
+    serde_json_canonicalizer::to_vec(&value).map_err(CanonicalJsonError::Serialization)
+}
+
+/// Parse one JSON value with the same duplicate-key, numeric and NFC checks
+/// as canonicalization. For validation or typed consumption only. A digest
+/// over canonical bytes must still use the canonical serializer.
+pub fn parse_validated_json(input: &str) -> Result<Value, CanonicalJsonError> {
     let value = parse_strict_json(input)?;
-    canonicalize_value(&value)
+    validate_value(&value, "$")?;
+    Ok(value)
 }
 
 /// Returns RFC 8785 canonical bytes for a serializable value.
@@ -229,13 +244,7 @@ where
 }
 
 fn validate_canonical_serializable<T: Serialize>(value: &T) -> Result<(), CanonicalJsonError> {
-    // serde_json maps non-finite floats to null, so validation must inspect the
-    // typed Serde value before JSON serialization can lose that information.
-    let validation_value =
-        serde_value::to_value(value).map_err(CanonicalJsonError::ValueSerialization)?;
-    // Finish and drop this tree before the canonicalizer buffers object values.
-    // Keep the existing validation traversal/error semantics unchanged.
-    validate_serializable_value(&validation_value, "$")
+    validation::validate(value)
 }
 
 /// Calculates the digest of RFC 8785 canonical bytes for a serializable value.
@@ -264,11 +273,6 @@ impl std::io::Write for CanonicalDigestWriter {
     fn flush(&mut self) -> std::io::Result<()> {
         Ok(())
     }
-}
-
-fn canonicalize_value(value: &Value) -> Result<Vec<u8>, CanonicalJsonError> {
-    validate_value(value, "$")?;
-    serde_json_canonicalizer::to_vec(value).map_err(CanonicalJsonError::Serialization)
 }
 
 fn parse_strict_json(input: &str) -> Result<Value, CanonicalJsonError> {
@@ -331,6 +335,7 @@ fn validate_value(value: &Value, path: &str) -> Result<(), CanonicalJsonError> {
     }
 }
 
+#[cfg(test)]
 fn validate_serializable_value(
     value: &serde_value::Value,
     path: &str,

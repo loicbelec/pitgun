@@ -458,6 +458,7 @@ mod tests {
         let fuel = FuelMassParamsV3 {
             brake_specific_fuel_consumption_kg_per_kwh: 0.24,
             idle_fuel_flow_kg_per_s: 0.0,
+            ..Default::default()
         };
         let target = 120.0;
         let ambient = 20.0;
@@ -475,6 +476,7 @@ mod tests {
         let fuel = FuelMassParamsV3 {
             brake_specific_fuel_consumption_kg_per_kwh: 0.24,
             idle_fuel_flow_kg_per_s: 0.0,
+            ..Default::default()
         };
         let (t, l) = p.step(60.0, 20.0, 100000.0, &fuel, 0.0, 0.0, 10.0).unwrap();
         close(t, 60.0);

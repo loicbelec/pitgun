@@ -68,7 +68,12 @@ fn start_local_with_power(
         let catalog = RacingCatalogSnapshot::from_bundle_json(&catalog_bundle_json)
             .map_err(|error| format!("invalid Racing catalog: {error}"))?;
         if qualified {
-            return crate::qualified_career::start(request, &catalog, false);
+            return crate::qualified_career::start_with_runtime(
+                request,
+                &catalog,
+                false,
+                crate::qualified_career::CareerRuntime::client(),
+            );
         }
         let candidate = V3PowerUnitThermalProfileCandidateV2::from_exact_json(&candidate_json)?;
         candidate.validate()?;
@@ -129,19 +134,22 @@ pub fn pull_local_racing_session_json(handle: u32) -> String {
         }
         match session.engine.advance() {
             Ok(batch) => {
-                session.output = batch
-                    .records()
-                    .iter()
-                    .find_map(|record| match record.event() {
-                        IncrementalExecutionStreamEventV1::Complete(output) => Some(output.clone()),
-                        IncrementalExecutionStreamEventV1::Progress(_) => None,
-                    });
-                serialize_json(&RacingSessionStreamPullV1 {
+                let response = RacingSessionStreamPullV1 {
                     schema_version: "pitgun.racing-session-stream-pull/v1",
                     handle,
-                    complete: session.output.is_some(),
+                    complete: session.engine.completed,
                     batch,
-                })
+                };
+                let encoded = serialize_json(&response);
+                session.output = response
+                    .batch
+                    .into_records()
+                    .into_iter()
+                    .find_map(|record| match record.into_event() {
+                        IncrementalExecutionStreamEventV1::Complete(output) => Some(output),
+                        IncrementalExecutionStreamEventV1::Progress(_) => None,
+                    });
+                encoded
             }
             Err(error) => json_error(&error),
         }

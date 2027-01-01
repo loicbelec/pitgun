@@ -5,8 +5,12 @@ edition = "2024"
 authors.workspace = true
 license.workspace = true
 
+[features]
+default = ["sources"]
+sources = ["dep:async-trait", "dep:tokio"]
+
 [dependencies]
-async-trait = "0.1"
+async-trait = { version = "0.1", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_json_canonicalizer = "0.3.2"
@@ -14,7 +18,7 @@ serde-value = "0.7"
 serde_yaml = "0.9"
 semver = "1"
 sha2 = "0.10"
-tokio = { version = "1", features = ["sync"] }
+tokio = { version = "1", features = ["sync"], optional = true }
 unicode-normalization = "0.1"
 uuid = "1"
 

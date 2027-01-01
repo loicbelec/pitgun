@@ -1,15 +1,6 @@
 name: Deploy Resource Catalog
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "catalogs/**"
-      - "schemas/catalog-pointer/**"
-      - "scripts/build-catalog-site.py"
-      - "scripts/generate-racing-catalog.py"
-      - "scripts/verify-catalog-publication.py"
-      - ".github/workflows/deploy-catalog.yml"
   workflow_dispatch:
 
 permissions:
@@ -21,10 +12,12 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/release/racing-1.11.0-services'
+    timeout-minutes: 18
     runs-on: ubuntu-latest
     environment:
       name: catalog-production
-      url: https://catalog.pitgun.io/racing/latest.json
+      url: https://catalog.pitgun.io/racing/v1.11.0/release.json
 
     steps:
       - name: Checkout
@@ -42,7 +35,13 @@ jobs:
           python scripts/validate-schemas.py
 
       - name: Build static catalog site
-        run: python scripts/build-catalog-site.py --output /tmp/pitgun-catalog-site
+        run: |
+          set -euo pipefail
+          python scripts/build-catalog-site.py --output /tmp/catalog-build
+          mkdir -p /tmp/pitgun-catalog-site/racing
+          cp -a /tmp/catalog-build/racing/v1.11.0 /tmp/pitgun-catalog-site/racing/
+          grep -q 'sha256:d73e2250a9f54297b53e908b3bcb15d2e08da8dc62beea8f1803db393685cb88' /tmp/pitgun-catalog-site/racing/v1.11.0/release.json
+          curl -fsS https://catalog.pitgun.io/racing/latest.json > /tmp/previous-pointer
 
       - name: Protect existing immutable releases
         run: |
@@ -61,11 +60,11 @@ jobs:
         run: |
           install -d -m 700 "$HOME/.ssh"
           printf '%s\n' \
-            'ftp.cluster005.hosting.ovh.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEk5m6vt7XKr8ntcIa15U/402qpVsErwQJVTKZYlVj0s' \
+            'ftp.cluster005.hosting.ovh.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICw+D2bpRjogkmXpLrUO3xy1WE+nHEhNa/3n1MLD7uBv' \
             > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
 
-      - name: Publish new releases atomically and update discovery pointers
+      - name: Publish only the immutable Racing 1.11.0 directory
         env:
           LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
@@ -74,6 +73,9 @@ jobs:
           SFTP_USER: ${{ secrets.SFTP_USER }}
         run: |
           set -euo pipefail
+          test "$SFTP_HOST" = 'ftp.cluster005.hosting.ovh.net'
+          test -s /tmp/pitgun-catalog-missing.txt || exit 0
+          test "$(cat /tmp/pitgun-catalog-missing.txt)" = 'racing/v1.11.0'
           SFTP_PATH="${SFTP_PATH%/}"
 
           {
@@ -85,10 +87,6 @@ jobs:
             printf '%s\n' \
               "set sftp:connect-program \"ssh -a -x -o BatchMode=no -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts\""
             printf 'cd "%s"\n' "$SFTP_PATH"
-            printf 'put "%s" -o "%s"\n' \
-              '/tmp/pitgun-catalog-site/.htaccess' \
-              '.htaccess'
-
             while IFS= read -r release; do
               [ -n "$release" ] || continue
               local_release="/tmp/pitgun-catalog-site/$release"
@@ -102,13 +100,6 @@ jobs:
               printf 'mv "%s" "%s"\n' "$remote_stage" "$remote_final"
             done < /tmp/pitgun-catalog-missing.txt
 
-            while IFS= read -r pointer; do
-              relative="${pointer#/tmp/pitgun-catalog-site/}"
-              printf 'put "%s" -o "%s"\n' \
-                "$pointer" \
-                "$relative"
-            done < <(find /tmp/pitgun-catalog-site -mindepth 2 -maxdepth 2 -name latest.json -type f | sort)
-
             printf '%s\n' 'bye'
           } | lftp --env-password \
             --user "$SFTP_USER" \
@@ -121,3 +112,4 @@ jobs:
             --site /tmp/pitgun-catalog-site \
             --base-url https://catalog.pitgun.io \
             --mode verify
+          curl -fsS https://catalog.pitgun.io/racing/latest.json | cmp /tmp/previous-pointer -

@@ -11,9 +11,39 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = []
 wasm = ["dep:wasm-bindgen"]
+# Isolated WASM playtest only. Does not opt any native host into new physics.
+local-hybrid-v2 = ["wasm"]
+local-hybrid-v3 = ["wasm"]
+local-hybrid-v4 = ["wasm"]
+# Retains V4's optional initial schedule. Live orders are local-only.
+local-hybrid-v5 = ["local-hybrid-v4"]
+local-hybrid-v6 = ["local-hybrid-v5", "pitgun-racing-solver/powertrain-preview"]
+local-hybrid-v7 = ["local-hybrid-v6"]
+local-hybrid-v8 = ["local-hybrid-v7"]
+local-works-v2 = ["local-hybrid-v8"]
+# Same engines and drivers, isolated Era IV Carbon Monocoque preview.
+local-works-v3 = ["local-works-v2"]
+# Same carbon car. Only three Era IV Grand Prix stint plans differ.
+local-works-v4 = ["local-works-v3"]
+# Compare the same class with the compact radiator and frozen point transfers.
+local-works-v5 = ["local-works-v4"]
+# Same power and cooling as V5, Era IV final drive only.
+local-works-v6 = ["local-works-v5"]
+# Same six-speed range. Only the Era IV rivals' downforce settings differ.
+local-works-v7 = ["local-works-v6"]
+# A single unsigned client candidate. Native service selection stays explicit.
+career-power-units-v1 = ["local-works-v7"]
+# Unsigned full-distance preview. Keep the RC1 field available as a control.
+local-stint-windows-v1 = ["career-power-units-v1"]
+signed-power-units-v1 = ["local-stint-windows-v1"]
+
+[[example]]
+name = "mixed_grid_probe"
+required-features = ["local-hybrid-v6"]
 
 [dependencies]
-pitgun-contract = { path = "../pitgun-contract" }
+pitgun-core = { path = "../pitgun-core", default-features = false }
+pitgun-contract = { path = "../pitgun-contract", default-features = false }
 pitgun-racing-contract = { path = "../pitgun-racing-contract" }
 pitgun-racing-policy = { path = "../pitgun-racing-policy" }
 pitgun-racing-solver = { path = "../pitgun-racing-solver" }

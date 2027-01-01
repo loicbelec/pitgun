@@ -4,6 +4,7 @@ members = [
     "apps/*",
     "services/*",
     "tests/statistics-parity",
+    "tests/observation-audit",
 ]
 default-members = [
     "crates/pitgun-connect",

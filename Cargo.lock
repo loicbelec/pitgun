@@ -1500,6 +1500,7 @@ dependencies = [
  "pitgun-contract",
  "pitgun-core",
  "pitgun-racing-simulator",
+ "pitgun-racing-solver",
  "pitgun-runtime",
  "pitgun-source-udp",
  "pitgun-source-ws",
@@ -1596,6 +1597,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "pitgun-observation-audit"
+version = "0.0.0"
+dependencies = [
+ "pitgun-contract",
+ "pitgun-core",
+ "pitgun-racing-simulator",
+ "pitgun-runtime",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pitgun-policy"
 version = "0.1.0"
 dependencies = [
@@ -1635,6 +1648,7 @@ name = "pitgun-racing-simulator"
 version = "0.1.0"
 dependencies = [
  "pitgun-contract",
+ "pitgun-core",
  "pitgun-racing-contract",
  "pitgun-racing-policy",
  "pitgun-racing-solver",

@@ -333,6 +333,21 @@ impl SegmentContext<'_> {
                 0.
             }
         };
+        let ice_fraction_at = |dt: f64| {
+            let shift_fraction = (shift_remaining_s / dt).clamp(0., 1.);
+            derating
+                * self.engine_effort_fraction
+                * (1. - shift_fraction * (1. - self.mechanical.shift_power_fraction))
+        };
+        #[cfg(feature = "powertrain-preview")]
+        let combustion_limit = self
+            .thermal
+            .and_then(|(_, fuel)| fuel.maximum_ice_shaft_power_w);
+        #[cfg(not(feature = "powertrain-preview"))]
+        let combustion_limit: Option<f64> = None;
+        if combustion_limit.is_some() && hybrid.is_some() {
+            return Err("conflicting combustion and hybrid power limits".into());
+        }
         let drive_residual = |end: f64| {
             let (resistance, traction, _, _) = self.limits(start, end);
             let torque_force =
@@ -343,10 +358,7 @@ impl SegmentContext<'_> {
                 && let Some(limit) = controller.ice_power_limit_w()
             {
                 let dt = duration(end);
-                let shift_fraction = (shift_remaining_s / dt).clamp(0., 1.);
-                let ice_fraction = derating
-                    * self.engine_effort_fraction
-                    * (1. - shift_fraction * (1. - self.mechanical.shift_power_fraction));
+                let ice_fraction = ice_fraction_at(dt);
                 power_force = if dt.is_finite() {
                     let work = controller
                         .propulsion_work_limit_j(
@@ -363,6 +375,17 @@ impl SegmentContext<'_> {
                     // electric energy cannot supply an infinite traversal duration.
                     limit * ice_fraction * self.mechanical.driveline_efficiency / lock_speed
                 };
+            } else if let Some(limit) = combustion_limit {
+                // Same segment time, clutch slip and shift fractions as the hybrid ICE.
+                // A zero-speed launch still has finite work at idle clutch speed.
+                let dt = duration(end);
+                let speed = if dt.is_finite() {
+                    (self.ds_m + slip_distance_at(end, dt)) / dt
+                } else {
+                    lock_speed
+                };
+                power_force =
+                    limit * ice_fraction_at(dt) * self.mechanical.driveline_efficiency / speed;
             }
             self.mass_kg * (end * end - start * start) / (2.0 * self.ds_m) + resistance
                 - torque_force.min(traction).min(power_force)
@@ -405,7 +428,7 @@ impl SegmentContext<'_> {
         let requested_shaft = wheel + loss + clutch;
         let hybrid_step = hybrid
             .map(|(controller, state)| {
-                controller.step(
+                controller.step_with_ice_fraction(
                     state,
                     crate::hybrid_energy::HybridStepDemandV1 {
                         duration_s: dt,
@@ -419,6 +442,7 @@ impl SegmentContext<'_> {
                             * std::f64::consts::TAU
                             / 60.,
                     },
+                    ice_fraction_at(dt),
                 )
             })
             .transpose()?;
@@ -555,6 +579,7 @@ impl SegmentContext<'_> {
                 / dt;
         let available_engine_w = hybrid
             .and_then(|(c, _)| c.ice_power_limit_w())
+            .or(combustion_limit)
             .map_or(nominal_available_engine_w, |limit| {
                 nominal_available_engine_w.min(limit * derating)
             });

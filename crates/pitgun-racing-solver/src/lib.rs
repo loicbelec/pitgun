@@ -21,6 +21,8 @@ pub mod fuel_outcome;
 pub mod hybrid_energy;
 use fuel_outcome::{FuelShortfallPhaseV1, FuelShortfallV1, NativeFailureV3};
 pub mod lap_boundary;
+mod lap_summary;
+use lap_summary::{SessionSummary, SetupTotals};
 pub mod longitudinal_energy;
 use lap_boundary::{
     BoundaryDiagnosticRequestV1, BoundaryForecastV1, BoundaryLapWorkV1, BoundaryWorkV1,
@@ -495,6 +497,11 @@ impl EngineThermalParamsV3 {
 pub struct FuelMassParamsV3 {
     pub brake_specific_fuel_consumption_kg_per_kwh: f64,
     pub idle_fuel_flow_kg_per_s: f64,
+    /// Optional combustion-only limit after subtracting idle and conversion losses.
+    /// Electrified cars use the combined controller's own ICE limit instead.
+    #[cfg(feature = "powertrain-preview")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub maximum_ice_shaft_power_w: Option<f64>,
 }
 
 impl Default for FuelMassParamsV3 {
@@ -502,12 +509,21 @@ impl Default for FuelMassParamsV3 {
         Self {
             brake_specific_fuel_consumption_kg_per_kwh: 0.24,
             idle_fuel_flow_kg_per_s: 0.000_4,
+            #[cfg(feature = "powertrain-preview")]
+            maximum_ice_shaft_power_w: None,
         }
     }
 }
 
 impl FuelMassParamsV3 {
     pub fn validate(&self) -> Result<(), String> {
+        #[cfg(feature = "powertrain-preview")]
+        if self
+            .maximum_ice_shaft_power_w
+            .is_some_and(|p| !p.is_finite() || p <= 0.)
+        {
+            return Err("invalid combustion shaft power limit".into());
+        }
         if !self.brake_specific_fuel_consumption_kg_per_kwh.is_finite()
             || !(0.05..=1.0).contains(&self.brake_specific_fuel_consumption_kg_per_kwh)
         {
@@ -1004,6 +1020,8 @@ type ResolvedLapSlotV3 = Rc<RefCell<Option<ResolvedSimulationLapV3>>>;
 /// Each call to [`advance`](Self::advance) computes exactly one additional lap
 /// until the terminal canonical [`SimulationResult`] becomes available.
 pub struct ResolvedSimulationSessionV3 {
+    live_energy: Option<hybrid_energy::LiveSlot>,
+    energy_prefix_pending: bool,
     future: Pin<Box<dyn Future<Output = Result<SimulationResult, NativeFailureV3>>>>,
     lap_slot: ResolvedLapSlotV3,
     pre_service_slot: Option<ResolvedLapSlotV3>,
@@ -1097,6 +1115,14 @@ pub fn run_resolved_simulation_v3(
 fn validate_resolved_simulation_request_v3(
     input: &ResolvedSimulationRequestV3,
 ) -> Result<(), String> {
+    #[cfg(feature = "powertrain-preview")]
+    if input
+        .fuel_mass
+        .is_some_and(|f| f.maximum_ice_shaft_power_w.is_some())
+        && input.thermal_physics_v2.is_none()
+    {
+        return Err("combustion power limit requires thermal energy accounting".into());
+    }
     validate_track(&input.track)?;
     validate_resolved_track_v3(&input.track)?;
     validate_resolved_vehicle(&input.vehicle)?;
@@ -1176,16 +1202,38 @@ fn validate_resolved_simulation_request_v3(
     Ok(())
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum TerminalTrace {
+    Complete,
+    LapsOnly,
+}
+
 impl ResolvedSimulationSessionV3 {
+    /// Yields every complete lap, but omits dense sample arrays in the terminal
+    /// solution. For consumers that already processed each lap (e.g. rivals).
+    /// The final timing, diagnostics, state and sparse driver events are retained.
+    pub fn new_lap_stream(input: ResolvedSimulationRequestV3) -> Result<Self, String> {
+        Self::new_inner(input, false, None, None, TerminalTrace::LapsOnly)
+    }
+
+    /// Same storage policy as new_lap_stream with an explicit boundary forecast
+    /// and optional hybrid energy input. Runs all normal validation.
+    pub fn new_boundary_lap_stream(
+        request: BoundaryDiagnosticRequestV1,
+        hybrid: Option<hybrid_energy::HybridEnergyInputV1>,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(request, false, hybrid, None, TerminalTrace::LapsOnly)
+    }
+
     /// Validates and pins all physical inputs before any lap is computed.
     pub fn new(input: ResolvedSimulationRequestV3) -> Result<Self, String> {
-        Self::new_inner(input, false, None, None)
+        Self::new_inner(input, false, None, None, TerminalTrace::Complete)
     }
 
     /// Local capability only: the host must resolve every pre-service boundary.
     /// No Authority delegation, public controller contract or implicit deadline.
     pub fn new_with_service_boundaries(input: ResolvedSimulationRequestV3) -> Result<Self, String> {
-        Self::new_inner(input, true, None, None)
+        Self::new_inner(input, true, None, None, TerminalTrace::Complete)
     }
 
     /// Explicit offline diagnostic, not a catalog/runtime/Authority selection.
@@ -1194,7 +1242,13 @@ impl ResolvedSimulationSessionV3 {
         request: BoundaryDiagnosticRequestV1,
         service_boundaries: bool,
     ) -> Result<Self, String> {
-        Self::boundary_diagnostic_inner(request, service_boundaries, None)
+        Self::boundary_diagnostic_inner(
+            request,
+            service_boundaries,
+            None,
+            None,
+            TerminalTrace::Complete,
+        )
     }
 
     /// Explicit native research capability. Hash base request and hybrid input together.
@@ -1203,27 +1257,232 @@ impl ResolvedSimulationSessionV3 {
         service_boundaries: bool,
         hybrid: hybrid_energy::HybridEnergyInputV1,
     ) -> Result<Self, String> {
-        let controller = hybrid_energy::HybridEnergyControllerV1::new(hybrid.parameters)?
-            .with_mode(hybrid.deployment_mode_v1);
-        controller.validate_state(&hybrid.initial_state)?;
-        if hybrid.initial_state.charged_store_energy_this_lap_j != 0.
-            || hybrid.initial_state.discharged_store_energy_this_lap_j != 0.
+        Self::boundary_diagnostic_inner(
+            request,
+            service_boundaries,
+            Some(hybrid),
+            None,
+            TerminalTrace::Complete,
+        )
+    }
+
+    /// Opt-in candidate for a controlled vehicle. Pin the law alongside the
+    /// request for replay. Existing catalog and V1 constructors do not opt in.
+    pub fn new_hybrid_control_v2(
+        request: BoundaryDiagnosticRequestV1,
+        service_boundaries: bool,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+        control: hybrid_energy::HybridControlV2,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(
+            request,
+            service_boundaries,
+            Some(hybrid),
+            Some(hybrid_energy::Control::V2(control)),
+            TerminalTrace::Complete,
+        )
+    }
+
+    /// Same law with the bounded lap stream used for rival cars.
+    pub fn new_hybrid_control_lap_stream_v2(
+        request: BoundaryDiagnosticRequestV1,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+        control: hybrid_energy::HybridControlV2,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(
+            request,
+            false,
+            Some(hybrid),
+            Some(hybrid_energy::Control::V2(control)),
+            TerminalTrace::LapsOnly,
+        )
+    }
+
+    /// Experimental Balanced deployment guided by the current braking envelope.
+    /// Pin the revision before the session, including after any service boundary.
+    pub fn new_hybrid_control_v3(
+        request: BoundaryDiagnosticRequestV1,
+        service_boundaries: bool,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(
+            request,
+            service_boundaries,
+            Some(hybrid),
+            Some(hybrid_energy::Control::V3),
+            TerminalTrace::Complete,
+        )
+    }
+
+    /// Bounded opponent stream using the same controller as the full result.
+    pub fn new_hybrid_control_lap_stream_v3(
+        request: BoundaryDiagnosticRequestV1,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(
+            request,
+            false,
+            Some(hybrid),
+            Some(hybrid_energy::Control::V3),
+            TerminalTrace::LapsOnly,
+        )
+    }
+
+    /// Local experiment. Orders are read by one-based lap, not solver iteration.
+    pub fn new_hybrid_control_v4(
+        request: BoundaryDiagnosticRequestV1,
+        service_boundaries: bool,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+        plan: Option<hybrid_energy::HybridPlanV4>,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(
+            request,
+            service_boundaries,
+            Some(hybrid),
+            Some(hybrid_energy::Control::V4(plan)),
+            TerminalTrace::Complete,
+        )
+    }
+
+    /// Same policy and physical accounts with bounded trace retention.
+    pub fn new_hybrid_control_lap_stream_v4(
+        request: BoundaryDiagnosticRequestV1,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+        plan: Option<hybrid_energy::HybridPlanV4>,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(
+            request,
+            false,
+            Some(hybrid),
+            Some(hybrid_energy::Control::V4(plan)),
+            TerminalTrace::LapsOnly,
+        )
+    }
+
+    /// Local V5. One live order replaces one uncomputed lap.
+    pub fn new_hybrid_control_v5(
+        request: BoundaryDiagnosticRequestV1,
+        service_boundaries: bool,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+        plan: Option<hybrid_energy::HybridPlanV4>,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(
+            request,
+            service_boundaries,
+            Some(hybrid),
+            Some(hybrid_energy::Control::Live {
+                plan,
+                peak_attack: false,
+            }),
+            TerminalTrace::Complete,
+        )
+    }
+
+    pub fn new_hybrid_control_lap_stream_v5(
+        request: BoundaryDiagnosticRequestV1,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+        plan: Option<hybrid_energy::HybridPlanV4>,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(
+            request,
+            false,
+            Some(hybrid),
+            Some(hybrid_energy::Control::Live {
+                plan,
+                peak_attack: false,
+            }),
+            TerminalTrace::LapsOnly,
+        )
+    }
+
+    /// Local V6. Keep the V5 order boundary, allow an explicit Attack to draw
+    /// on the full power rating when usable stored energy permits it.
+    #[cfg(feature = "powertrain-preview")]
+    pub fn new_hybrid_control_v6(
+        request: BoundaryDiagnosticRequestV1,
+        service_boundaries: bool,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+        plan: Option<hybrid_energy::HybridPlanV4>,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(
+            request,
+            service_boundaries,
+            Some(hybrid),
+            Some(hybrid_energy::Control::Live {
+                plan,
+                peak_attack: true,
+            }),
+            TerminalTrace::Complete,
+        )
+    }
+
+    #[cfg(feature = "powertrain-preview")]
+    pub fn new_hybrid_control_lap_stream_v6(
+        request: BoundaryDiagnosticRequestV1,
+        hybrid: hybrid_energy::HybridEnergyInputV1,
+    ) -> Result<Self, String> {
+        Self::boundary_diagnostic_inner(
+            request,
+            false,
+            Some(hybrid),
+            Some(hybrid_energy::Control::Live {
+                plan: None,
+                peak_attack: true,
+            }),
+            TerminalTrace::LapsOnly,
+        )
+    }
+
+    pub fn has_live_energy(&self) -> bool {
+        self.live_energy.is_some()
+    }
+
+    /// A prefix awaiting service is already computed, even while the last
+    /// committed lap is still visible to the host.
+    pub fn next_energy_lap(&self) -> Option<u16> {
+        self.live_energy.as_ref()?;
+        if self.complete
+            || self.completed_laps == 0
+            || self.completed_laps >= self.lap_count
+            || self.energy_prefix_pending
         {
-            return Err(
-                "hybrid kernel V1: a new session requires lap-start throughput counters".into(),
-            );
+            return None;
         }
-        if hybrid.parameters.auxiliary_power_w != 0. {
-            return Err("hybrid kernel V1: service auxiliary policy is not yet qualified; require zero explicit auxiliary load".into());
+        Some(self.completed_laps + 1)
+    }
+
+    pub fn set_energy_lap(
+        &self,
+        lap: u16,
+        mode: Option<hybrid_energy::HybridTacticV4>,
+    ) -> Result<(), String> {
+        if self.next_energy_lap() != Some(lap) {
+            return Err("energy order requires the next uncomputed lap".into());
         }
-        Self::boundary_diagnostic_inner(request, service_boundaries, Some(hybrid))
+        let slot = self
+            .live_energy
+            .as_ref()
+            .ok_or("missing energy controller")?;
+        if let Some((at, previous)) = slot.get()
+            && at == lap
+            && previous != mode
+        {
+            return Err("energy order already committed".into());
+        }
+        slot.set(Some((lap, mode)));
+        Ok(())
     }
 
     fn boundary_diagnostic_inner(
         request: BoundaryDiagnosticRequestV1,
         service_boundaries: bool,
         hybrid: Option<hybrid_energy::HybridEnergyInputV1>,
+        control: Option<hybrid_energy::Control>,
+        trace: TerminalTrace,
     ) -> Result<Self, String> {
+        let hybrid = hybrid
+            .map(|h| hybrid_energy::HybridSession::new(&request.input, h, control))
+            .transpose()?;
         if request.input.thermal_physics_v2.is_none() || request.input.longitudinal_energy.is_none()
         {
             return Err("boundary diagnostic requires explicit energy/thermal V2".into());
@@ -1253,6 +1512,7 @@ impl ResolvedSimulationSessionV3 {
             service_boundaries,
             Some((request.forecast, request.recompute_invariant)),
             hybrid,
+            trace,
         )
     }
 
@@ -1264,7 +1524,8 @@ impl ResolvedSimulationSessionV3 {
         input: ResolvedSimulationRequestV3,
         service_boundaries: bool,
         boundary_diagnostic: Option<(BoundaryForecastV1, bool)>,
-        hybrid: Option<hybrid_energy::HybridEnergyInputV1>,
+        hybrid: Option<hybrid_energy::HybridSession>,
+        trace: TerminalTrace,
     ) -> Result<Self, String> {
         validate_resolved_simulation_request_v3(&input)?;
         let thermal_compounds = input
@@ -1273,6 +1534,7 @@ impl ResolvedSimulationSessionV3 {
             .map(|p| p.compounds.iter().map(|c| c.tire.clone()).collect());
 
         let lap_slot = Rc::new(RefCell::new(None));
+        let live_energy = hybrid.as_ref().and_then(|h| h.live.clone());
         let future_lap_slot = Rc::clone(&lap_slot);
         let pre_service_slot = service_boundaries.then(|| Rc::new(RefCell::new(None)));
         let future_pre_service_slot = pre_service_slot.clone();
@@ -1342,11 +1604,14 @@ impl ResolvedSimulationSessionV3 {
                 future_pit_stops,
                 boundary_diagnostic,
                 future_boundary_work,
+                trace,
             )
             .await
         });
 
         Ok(Self {
+            live_energy,
+            energy_prefix_pending: false,
             future,
             lap_slot,
             pre_service_slot,
@@ -1400,6 +1665,7 @@ impl ResolvedSimulationSessionV3 {
         match self.future.as_mut().poll(&mut context) {
             Poll::Pending => {
                 if let Some(prefix) = slot.borrow_mut().take() {
+                    self.energy_prefix_pending = true;
                     self.open_service_lap = Some(prefix.lap_index);
                     return Ok(ResolvedServiceStepV3::BeforeService(Box::new(prefix)));
                 }
@@ -1409,6 +1675,7 @@ impl ResolvedSimulationSessionV3 {
                     .take()
                     .ok_or("service session suspended without a boundary")?;
                 self.completed_laps = lap.lap_index;
+                self.energy_prefix_pending = false;
                 Ok(ResolvedServiceStepV3::Lap(Box::new(lap)))
             }
             Poll::Ready(result) => {
@@ -1955,12 +2222,13 @@ async fn run_resolved_simulation_kernel_incremental(
     fuel_mass: Option<&FuelMassParamsV3>,
     energy_model: Option<LongitudinalEnergyModelV1>,
     thermal_model: Option<&ThermalPhysicsV2>,
-    hybrid_input: Option<&hybrid_energy::HybridEnergyInputV1>,
+    hybrid_input: Option<&hybrid_energy::HybridSession>,
     lap_slot: Option<ResolvedLapSlotV3>,
     pre_service_slot: Option<ResolvedLapSlotV3>,
     pit_stops: Rc<RefCell<Vec<PitStop>>>,
     boundary_diagnostic: Option<(BoundaryForecastV1, bool)>,
     boundary_work: Option<Rc<RefCell<BoundaryWorkV1>>>,
+    trace: TerminalTrace,
 ) -> Result<SimulationResult, NativeFailureV3> {
     let (
         mechanical,
@@ -1980,15 +2248,9 @@ async fn run_resolved_simulation_kernel_incremental(
     };
     let mut energy_ledger = EnergyLedgerV1::default();
     let mut thermal_ledger = ThermalLedgerV2::default();
-    let hybrid_controller = hybrid_input
-        .map(|h| {
-            hybrid_energy::HybridEnergyControllerV1::new(h.parameters)
-                .map(|c| c.with_mode(h.deployment_mode_v1))
-        })
-        .transpose()?;
+    let hybrid_controller = hybrid_input.map(|h| &h.controller);
     let mut hybrid_state = hybrid_input.map(|h| h.initial_state);
     let mut carcass_temperature = thermal_model.map(|p| p.initial_carcass_temperature_c);
-    let mut out_carcass_temperature = Vec::new();
     let baseline_driver_control = resolve_driver_control_envelope_v3(
         *driver_control,
         driver_correction_workload_multiplier,
@@ -2004,7 +2266,6 @@ async fn run_resolved_simulation_kernel_incremental(
     let driver_noise_id = driver_lapses
         .map(|p| p.noise_stream_id.as_str())
         .unwrap_or(&driver.id);
-    let mut out_driver_lapses = Vec::new();
     let mut vehicle = tuned_vehicle.clone();
     let energy_torque_knots = energy_mode.then(|| {
         vehicle
@@ -2025,24 +2286,13 @@ async fn run_resolved_simulation_kernel_incremental(
     let slope_change = gradient_equal_spacing(&input.track.slope);
     let slope_gradient = gradient_with_coords(&input.track.slope, &input.track.s);
 
-    let mut out_s = Vec::new();
-    let mut out_t = Vec::new();
-    let mut out_v = Vec::new();
-    let mut out_power = Vec::new();
-    let mut out_temp = Vec::new();
-    let mut out_gear = Vec::new();
-    let mut out_lap = Vec::new();
-    let mut out_tire_temp = Vec::new();
-    let mut out_tire_wear = Vec::new();
-    let mut out_tire_utilization = Vec::new();
-    let mut out_tire_normal_load = Vec::new();
-    let mut out_tire_available_force = Vec::new();
-    let mut out_brake_force = Vec::new();
-    let mut out_driver_cornering_utilization = Vec::new();
-    let mut out_driver_braking_utilization = Vec::new();
-    let mut out_driver_traction_utilization = Vec::new();
-    let mut out_engine_derating = Vec::new();
-    let mut out_shift_power_fraction = Vec::new();
+    let mut summary = SessionSummary::new(&input.track)?;
+    let mut solution = SimulationSolution {
+        driver_lapse_profile_v1: driver_lapses.cloned(),
+        longitudinal_model: energy_model,
+        thermal_model: thermal_model.map(|p| p.schema_version),
+        ..Default::default()
+    };
     let mut generated_tire_heat_j = 0.0;
     let mut contact_workload_j = 0.0;
     let mut base_contact_workload_j = 0.0;
@@ -2095,6 +2345,19 @@ async fn run_resolved_simulation_kernel_incremental(
 
     for lap_idx in 1..=lap_count {
         let zero_based_lap_index = lap_idx - 1;
+        // Only committed boundaries affect consumption feedback. Coupling
+        // iterations retry the same plan and cannot accumulate corrections.
+        let tactic = hybrid_input.and_then(|h| {
+            h.live
+                .as_ref()
+                .and_then(|slot| slot.get())
+                .filter(|(at, _)| *at == lap_idx)
+                .map(|(_, mode)| mode)
+                .unwrap_or_else(|| h.plan.and_then(|p| p.at(lap_idx)))
+        });
+        let approach = hybrid_input
+            .and_then(|h| h.fuel.as_ref())
+            .map(|p| p.approach(zero_based_lap_index, state_curr.fuel_mass));
         if driver_control_schedule
             .get(driver_control_schedule_cursor)
             .is_some_and(|entry| entry.lap_index == zero_based_lap_index)
@@ -2346,7 +2609,6 @@ async fn run_resolved_simulation_kernel_incremental(
             });
         }
         let hybrid_lap_initial = hybrid_controller
-            .as_ref()
             .zip(hybrid_state)
             .map(|(c, s)| c.begin_lap(s))
             .transpose()?;
@@ -2608,6 +2870,13 @@ async fn run_resolved_simulation_kernel_incremental(
                 return Err("energy V1: periodic braking envelope did not converge".into());
             }
 
+            // Read only the geometric limits of this iteration. A retry or
+            // restored lap always creates a fresh cursor at the first station.
+            let mut horizon = hybrid_input.and_then(|h| h.preview_mps).map(|speed| {
+                hybrid_energy::Horizon::new(s, &v_bwd, speed, lap_idx < lap_count)
+                    .with_exit_priority(hybrid_input.is_some_and(|h| h.live.is_some()))
+                    .with_tactic(tactic)
+            });
             let mut v_fwd = vec![0.0; n];
             let mut temp = vec![0.0; n];
             let mut tire_temp = vec![0.0; n];
@@ -2726,7 +2995,10 @@ async fn run_resolved_simulation_kernel_incremental(
                             tire_temp_reference[i],
                             &tire_curr,
                         ),
-                        engine_effort_fraction: lapse_effort.as_ref().map_or(1.0, |f| f[i]),
+                        engine_effort_fraction: lapse_effort.as_ref().map_or(1.0, |f| f[i])
+                            * approach
+                                .as_ref()
+                                .map_or(1.0, |a| a.effort(v, v_bwd[i], v_bwd[i + 1], segment_ds)),
                         traction_utilization: (traction_utilization[i]
                             / energy_force_capacity_fraction)
                             .clamp(0.0, 1.0),
@@ -2734,8 +3006,15 @@ async fn run_resolved_simulation_kernel_incremental(
                             / energy_force_capacity_fraction)
                             .clamp(0.0, 1.0),
                     };
-                    let step = if let Some(hybrid) = hybrid_controller.as_ref().zip(iteration_hybrid_state) {
-                        context.advance_with_hybrid(v,v_bwd[i+1],selected_gear,derating,shift_time_remaining_s,temp[i],Some(hybrid))
+                    let step = if let Some((controller, stock)) = hybrid_controller.zip(iteration_hybrid_state) {
+                        let planned;
+                        let policy = if let Some(plan) = &mut horizon {
+                            planned = plan.at(i, v, controller, stock);
+                            &planned
+                        } else {
+                            controller
+                        };
+                        context.advance_with_hybrid(v,v_bwd[i+1],selected_gear,derating,shift_time_remaining_s,temp[i],Some((policy,stock)))
                     } else {
                         context.advance(v,v_bwd[i+1],selected_gear,derating,shift_time_remaining_s,temp[i])
                     }.map_err(|e|format!("{e}; lap {lap_idx}, segment {i}, s={}, v={}, target={}, gear={selected_gear}",s[i],v,v_bwd[i+1]))?;
@@ -2744,7 +3023,7 @@ async fn run_resolved_simulation_kernel_incremental(
                         hybrid_telemetry_v1[i] = hybrid_energy::HybridTelemetryPointV1 {
                             stored_energy_j: h.initial_state.stored_energy_j,
                             state_of_charge_pct: 100.0 * h.initial_state.stored_energy_j
-                                / hybrid_input.unwrap().parameters.usable_energy_j,
+                                / hybrid_controller.unwrap().usable_energy_j(),
                             recovered_store_power_w: h.ledger.charged_store_energy_j
                                 / step.duration_s,
                             deployed_shaft_power_w: h.ledger.deployed_shaft_j / step.duration_s,
@@ -2762,7 +3041,16 @@ async fn run_resolved_simulation_kernel_incremental(
                     if derating < 1.0 {
                         iteration_engine_derated_time_s += dt;
                     }
-                    brake_force[i] = step.brake_force_n;
+                    // A zero contact demand can yield either sign from f64::max
+                    // on native vs WASM. Canonicalize only the V2 output sample,
+                    // preserving every nonzero force and historical V1 replays.
+                    brake_force[i] = if step.brake_force_n == 0.
+                        && hybrid_input.is_some_and(|h| h.canonical_brake_zero)
+                    {
+                        0.
+                    } else {
+                        step.brake_force_n
+                    };
                     iteration_maximum_brake_force_n =
                         iteration_maximum_brake_force_n.max(step.brake_force_n);
                     if step.brake_force_n >= mechanical.maximum_brake_force_n - 1e-2 {
@@ -3356,40 +3644,6 @@ async fn run_resolved_simulation_kernel_incremental(
             };
             lap_times_s.push(lap_time_adj);
 
-            let start_idx = if lap_idx == 1 { 0 } else { 1 };
-            out_s.extend(
-                input.track.s[start_idx..]
-                    .iter()
-                    .map(|value| value + s_offset),
-            );
-            out_t.extend(t[start_idx..].iter().map(|value| value + t_offset));
-            out_v.extend_from_slice(&v_final[start_idx..]);
-            out_power.extend_from_slice(&power[start_idx..]);
-            out_temp.extend_from_slice(&temp[start_idx..]);
-            out_gear.extend_from_slice(&gear[start_idx..]);
-            out_tire_temp.extend_from_slice(&tire_temp[start_idx..]);
-            if thermal_model.is_some() {
-                out_carcass_temperature.extend_from_slice(&carcass_temp[start_idx..]);
-            }
-            out_tire_wear.extend_from_slice(&tire_wear[start_idx..]);
-            if matches!(
-                tire_dynamics,
-                TireDynamics::AggregateV1(_, _) | TireDynamics::AggregateV2(_, _, _)
-            ) {
-                out_tire_utilization.extend_from_slice(&tire_utilization[start_idx..]);
-                out_tire_normal_load.extend_from_slice(&tire_normal_load[start_idx..]);
-                out_tire_available_force.extend_from_slice(&tire_available_force[start_idx..]);
-                out_brake_force.extend_from_slice(&brake_force[start_idx..]);
-                out_driver_cornering_utilization
-                    .extend_from_slice(&cornering_utilization[start_idx..]);
-                out_driver_braking_utilization.extend_from_slice(&braking_utilization[start_idx..]);
-                out_driver_traction_utilization
-                    .extend_from_slice(&traction_utilization[start_idx..]);
-                out_engine_derating.extend_from_slice(&engine_derating[start_idx..]);
-                out_shift_power_fraction.extend_from_slice(&shift_power_fraction[start_idx..]);
-            }
-            out_lap.extend((start_idx..n).map(|_| lap_idx));
-
             t_offset += *t.last().unwrap_or(&0.0);
             s_offset += *input.track.s.last().unwrap_or(&0.0);
             prev_end_speed = v_final.last().copied();
@@ -3417,7 +3671,7 @@ async fn run_resolved_simulation_kernel_incremental(
                 hybrid_telemetry_v1[n - 1] = hybrid_energy::HybridTelemetryPointV1 {
                     stored_energy_j: state.stored_energy_j,
                     state_of_charge_pct: 100.0 * state.stored_energy_j
-                        / hybrid_input.unwrap().parameters.usable_energy_j,
+                        / hybrid_controller.unwrap().usable_energy_j(),
                     ..Default::default()
                 };
             }
@@ -3472,8 +3726,7 @@ async fn run_resolved_simulation_kernel_incremental(
                     });
                 }
             }
-            out_driver_lapses.extend(accepted_lapses.iter().cloned());
-            let mut lap_solution = Some(SimulationSolution {
+            let lap_solution = SimulationSolution {
                 energy_power_points,
                 hybrid_telemetry_v1,
                 driver_lapse_profile_v1: driver_lapses.cloned(),
@@ -3482,7 +3735,7 @@ async fn run_resolved_simulation_kernel_incremental(
                 thermal_model: thermal_model.map(|p| p.schema_version),
                 tire_carcass_temp: carcass_temp,
                 s: input.track.s.clone(),
-                t: t.clone(),
+                t,
                 v: v_final,
                 power,
                 temp,
@@ -3494,12 +3747,32 @@ async fn run_resolved_simulation_kernel_incremental(
                 tire_normal_load_n: tire_normal_load,
                 tire_available_force_n: tire_available_force,
                 brake_force_budget_n: brake_force,
-                driver_cornering_utilization: cornering_utilization.clone(),
-                driver_braking_utilization: braking_utilization.clone(),
-                driver_traction_utilization: traction_utilization.clone(),
+                driver_cornering_utilization: cornering_utilization,
+                driver_braking_utilization: braking_utilization,
+                driver_traction_utilization: traction_utilization,
                 engine_derating_factor: engine_derating,
                 shift_power_fraction,
-            });
+            };
+            // Count only accepted laps, before service changes the vehicle state.
+            let offset = lap_summary::LapOffset {
+                first: usize::from(lap_idx != 1),
+                distance_m: lap_distance_offset,
+                time_s: lap_time_offset,
+            };
+            summary.accept(
+                &input.track,
+                &lap_solution,
+                &vehicle,
+                curvature_response,
+                offset,
+            )?;
+            solution
+                .driver_lapses_v1
+                .extend_from_slice(&lap_solution.driver_lapses_v1);
+            if trace == TerminalTrace::Complete {
+                offset.append_samples(&lap_solution, &mut solution);
+            }
+            let mut lap_solution = Some(lap_solution);
             if let Some(slot) = pre_service_slot.as_ref() {
                 let prefix = ResolvedSimulationLapV3 {
                     longitudinal_energy_v1: energy_mode.then_some(iteration_energy),
@@ -3665,47 +3938,14 @@ async fn run_resolved_simulation_kernel_incremental(
         }
     }
 
-    let solution = SimulationSolution {
-        energy_power_points: Vec::new(),
-        hybrid_telemetry_v1: Vec::new(),
-        driver_lapse_profile_v1: driver_lapses.cloned(),
-        driver_lapses_v1: out_driver_lapses,
-        longitudinal_model: energy_model,
-        thermal_model: thermal_model.map(|p| p.schema_version),
-        tire_carcass_temp: out_carcass_temperature,
-        s: out_s,
-        t: out_t,
-        v: out_v,
-        power: out_power,
-        temp: out_temp,
-        gear: out_gear,
-        lap_index: out_lap,
-        tire_temp: out_tire_temp,
-        tire_wear: out_tire_wear,
-        tire_force_utilization: out_tire_utilization,
-        tire_normal_load_n: out_tire_normal_load,
-        tire_available_force_n: out_tire_available_force,
-        brake_force_budget_n: out_brake_force,
-        driver_cornering_utilization: out_driver_cornering_utilization,
-        driver_braking_utilization: out_driver_braking_utilization,
-        driver_traction_utilization: out_driver_traction_utilization,
-        engine_derating_factor: out_engine_derating,
-        shift_power_fraction: out_shift_power_fraction,
-    };
-    let total_time_s = solution.t.last().copied().unwrap_or(0.0);
-    let diagnostics = diagnose_setup_response_with_model_response(
-        &input.track,
-        &solution,
-        &vehicle,
-        curvature_response,
-    )?;
+    let total_time_s = summary.last_time_s;
+    let diagnostics = summary.setup.finish(&vehicle)?;
 
     let tire_diagnostics_v3 = if matches!(
         tire_dynamics,
         TireDynamics::AggregateV1(_, _) | TireDynamics::AggregateV2(_, _, _)
     ) {
-        Some(summarize_tire_diagnostics_v3(
-            &solution,
+        Some(summary.tire_diagnostics(
             generated_tire_heat_j,
             contact_workload_j,
             has_driver_correction_workload.then_some(base_contact_workload_j),
@@ -3721,25 +3961,13 @@ async fn run_resolved_simulation_kernel_incremental(
         sequential_shift_count,
         shift_interruption_time_s,
         driveline_loss_kj: driveline_loss_j / 1_000.0,
-        maximum_engine_temperature_c: solution.temp.iter().copied().fold(0.0, f64::max),
+        maximum_engine_temperature_c: summary.max_temperature_c,
         engine_derated_time_s,
         generated_engine_heat_kj: generated_engine_heat_j / 1_000.0,
         removed_engine_heat_kj: removed_engine_heat_j / 1_000.0,
-        minimum_cornering_utilization: solution
-            .driver_cornering_utilization
-            .iter()
-            .copied()
-            .fold(1.0, f64::min),
-        minimum_braking_utilization: solution
-            .driver_braking_utilization
-            .iter()
-            .copied()
-            .fold(1.0, f64::min),
-        minimum_traction_utilization: solution
-            .driver_traction_utilization
-            .iter()
-            .copied()
-            .fold(1.0, f64::min),
+        minimum_cornering_utilization: summary.cornering.min_limit(),
+        minimum_braking_utilization: summary.braking.min_limit(),
+        minimum_traction_utilization: summary.traction.min_limit(),
         chassis_force_transfer_efficiency: mechanical.chassis_force_transfer_efficiency,
         fixed_drag_area_m2: mechanical.fixed_drag_area_m2,
         fixed_downforce_area_m2: mechanical.fixed_downforce_area_m2,
@@ -3779,18 +4007,15 @@ async fn run_resolved_simulation_kernel_incremental(
                 correction_workload_multiplier: multiplier,
                 correction_force_capacity_fraction: driver_correction_capacity_model
                     .map(|_| baseline_driver_control.correction_force_capacity_fraction),
-                cornering: summarize_driver_utilization_v3(
-                    baseline_driver_control.requested_cornering_utilization,
-                    &solution.driver_cornering_utilization,
-                ),
-                braking: summarize_driver_utilization_v3(
-                    baseline_driver_control.requested_braking_utilization,
-                    &solution.driver_braking_utilization,
-                ),
-                traction: summarize_driver_utilization_v3(
-                    baseline_driver_control.requested_traction_utilization,
-                    &solution.driver_traction_utilization,
-                ),
+                cornering: summary
+                    .cornering
+                    .realized(baseline_driver_control.requested_cornering_utilization),
+                braking: summary
+                    .braking
+                    .realized(baseline_driver_control.requested_braking_utilization),
+                traction: summary
+                    .traction
+                    .realized(baseline_driver_control.requested_traction_utilization),
             })
     } else {
         None
@@ -4826,77 +5051,6 @@ fn tire_force_capacity(nominal_mu: f64, normal_load_n: f64, dynamics: TireDynami
     }
 }
 
-fn summarize_tire_diagnostics_v3(
-    solution: &SimulationSolution,
-    generated_heat_j: f64,
-    contact_workload_j: f64,
-    base_contact_workload_j: Option<f64>,
-    correction_contact_workload_j: Option<f64>,
-    correction_generated_heat_j: Option<f64>,
-) -> TireDiagnosticsV3 {
-    let sample_count = solution.tire_force_utilization.len();
-    let mean_combined_utilization = if sample_count == 0 {
-        0.0
-    } else {
-        solution.tire_force_utilization.iter().sum::<f64>() / sample_count as f64
-    };
-    let extrema = |values: &[f64]| {
-        values
-            .iter()
-            .copied()
-            .fold(None, |bounds: Option<(f64, f64)>, value| {
-                Some(match bounds {
-                    Some((minimum, maximum)) => (minimum.min(value), maximum.max(value)),
-                    None => (value, value),
-                })
-            })
-            .unwrap_or((0.0, 0.0))
-    };
-    let (minimum_normal_load_n, maximum_normal_load_n) = extrema(&solution.tire_normal_load_n);
-    let (minimum_available_force_n, maximum_available_force_n) =
-        extrema(&solution.tire_available_force_n);
-
-    TireDiagnosticsV3 {
-        maximum_combined_utilization: solution
-            .tire_force_utilization
-            .iter()
-            .copied()
-            .fold(0.0, f64::max),
-        mean_combined_utilization,
-        minimum_normal_load_n,
-        maximum_normal_load_n,
-        minimum_available_force_n,
-        maximum_available_force_n,
-        generated_heat_kj: generated_heat_j / 1_000.0,
-        contact_workload_mj: contact_workload_j / 1_000_000.0,
-        base_contact_workload_mj: base_contact_workload_j.map(|value| value / 1_000_000.0),
-        correction_contact_workload_mj: correction_contact_workload_j
-            .map(|value| value / 1_000_000.0),
-        correction_generated_heat_kj: correction_generated_heat_j.map(|value| value / 1_000.0),
-    }
-}
-
-fn summarize_driver_utilization_v3(
-    requested_limit: f64,
-    values: &[f64],
-) -> DriverUtilizationDiagnosticsV3 {
-    let (minimum_realized, maximum_realized, mean_realized) = if values.is_empty() {
-        (0.0, 0.0, 0.0)
-    } else {
-        let (minimum, maximum, sum) = values.iter().copied().fold(
-            (f64::INFINITY, f64::NEG_INFINITY, 0.0),
-            |(minimum, maximum, sum), value| (minimum.min(value), maximum.max(value), sum + value),
-        );
-        (minimum, maximum, sum / values.len() as f64)
-    };
-    DriverUtilizationDiagnosticsV3 {
-        requested_limit,
-        minimum_realized,
-        mean_realized,
-        maximum_realized,
-    }
-}
-
 fn vertical_acceleration(
     integration: SpatialIntegration,
     speed: f64,
@@ -5117,139 +5271,15 @@ pub fn diagnose_setup_response_with_model_response(
     vehicle: &VehicleParams,
     curvature_response: CurvatureAeroResponse,
 ) -> Result<SetupResponseDiagnosticsV1, String> {
-    let circuit = describe_circuit(track)?;
-    let sample_count = solution
-        .s
-        .len()
-        .min(solution.t.len())
-        .min(solution.v.len())
-        .min(solution.gear.len())
-        .min(solution.lap_index.len());
-    if sample_count < 2 {
-        return Err("solution must contain at least 2 aligned samples".to_string());
-    }
-
-    let mut observed_time_s = 0.0;
-    let mut straight_time_s = 0.0;
-    let mut corner_time_s = 0.0;
-    let mut straight_speed_time_m = 0.0;
-    let mut corner_speed_time_m = 0.0;
-    let mut acceleration_time_s = 0.0;
-    let mut braking_time_s = 0.0;
-    let mut steady_speed_time_s = 0.0;
-    let mut gear_shift_count = 0_u64;
-    let mut near_max_rpm_time_s = 0.0;
-    let mut maximum_observed_rpm = 0.0_f64;
-    let mut maximum_gear_used = 0_u8;
-    let mut aerodynamic_drag_work_j = 0.0;
-    let mut downforce_time_ns = 0.0;
-    let mut maximum_downforce_n = 0.0_f64;
-
-    for index in 1..sample_count {
-        if solution.lap_index[index] != solution.lap_index[index - 1] {
-            continue;
-        }
-        let elapsed_s = solution.t[index] - solution.t[index - 1];
-        let distance_m = solution.s[index] - solution.s[index - 1];
-        if !elapsed_s.is_finite()
-            || !distance_m.is_finite()
-            || elapsed_s <= 0.0
-            || distance_m <= 0.0
-        {
-            continue;
-        }
-
-        let speed_mps = 0.5 * (solution.v[index] + solution.v[index - 1]);
-        if !speed_mps.is_finite() || speed_mps < 0.0 {
-            return Err("solution contains an invalid speed".to_string());
-        }
-        let track_position_m =
-            (0.5 * (solution.s[index] + solution.s[index - 1])).rem_euclid(circuit.length_m);
-        let curvature_rad_per_m = interp_linear(track_position_m, &track.s, &track.kappa).abs();
-        let corner_mode = curvature_rad_per_m >= CORNER_CURVATURE_THRESHOLD_RAD_PER_M;
-        if corner_mode {
-            corner_time_s += elapsed_s;
-            corner_speed_time_m += speed_mps * elapsed_s;
-        } else {
-            straight_time_s += elapsed_s;
-            straight_speed_time_m += speed_mps * elapsed_s;
-        }
-
-        let acceleration_mps2 = (solution.v[index] - solution.v[index - 1]) / elapsed_s;
-        if acceleration_mps2 > LONGITUDINAL_ACCELERATION_THRESHOLD_MPS2 {
-            acceleration_time_s += elapsed_s;
-        } else if acceleration_mps2 < -LONGITUDINAL_ACCELERATION_THRESHOLD_MPS2 {
-            braking_time_s += elapsed_s;
-        } else {
-            steady_speed_time_s += elapsed_s;
-        }
-
-        if solution.gear[index] != solution.gear[index - 1] {
-            gear_shift_count += 1;
-        }
-        let gear_index = solution.gear[index].max(1) as usize - 1;
-        maximum_gear_used = maximum_gear_used.max(solution.gear[index]);
-        if let Some(ratio) = vehicle.engine.gear_ratios.get(gear_index) {
-            let rpm = rpm_from_speed_gear(speed_mps, *ratio, &vehicle.chassis);
-            maximum_observed_rpm = maximum_observed_rpm.max(rpm);
-            if rpm >= NEAR_MAX_RPM_RATIO * vehicle.engine.n_max {
-                near_max_rpm_time_s += elapsed_s;
-            }
-        }
-
-        let (drag_n, downforce_n) = aero_forces(
-            speed_mps,
-            curvature_rad_per_m,
-            &vehicle.aero,
-            &vehicle.chassis,
-            curvature_response,
-            corner_mode,
-        );
-        aerodynamic_drag_work_j += drag_n * distance_m;
-        downforce_time_ns += downforce_n * elapsed_s;
-        maximum_downforce_n = maximum_downforce_n.max(downforce_n);
-        observed_time_s += elapsed_s;
-    }
-
-    if observed_time_s <= 0.0 {
-        return Err("solution contains no measurable segments".to_string());
-    }
-
-    Ok(SetupResponseDiagnosticsV1 {
-        schema_version: SetupResponseDiagnosticsVersion::V1,
-        corner_curvature_threshold_rad_per_m: CORNER_CURVATURE_THRESHOLD_RAD_PER_M,
-        longitudinal_acceleration_threshold_mps2: LONGITUDINAL_ACCELERATION_THRESHOLD_MPS2,
-        near_max_rpm_ratio: NEAR_MAX_RPM_RATIO,
-        circuit,
-        observed_time_s,
-        straight_time_s,
-        corner_time_s,
-        mean_straight_speed_kph: if straight_time_s > 0.0 {
-            3.6 * straight_speed_time_m / straight_time_s
-        } else {
-            0.0
-        },
-        mean_corner_speed_kph: if corner_time_s > 0.0 {
-            3.6 * corner_speed_time_m / corner_time_s
-        } else {
-            0.0
-        },
-        acceleration_time_s,
-        braking_time_s,
-        steady_speed_time_s,
-        gear_shift_count,
-        near_max_rpm_time_s,
-        maximum_observed_rpm,
-        maximum_rpm_utilization: if vehicle.engine.n_max > 0.0 {
-            maximum_observed_rpm / vehicle.engine.n_max
-        } else {
-            0.0
-        },
-        maximum_gear_used,
-        aerodynamic_drag_work_kj: aerodynamic_drag_work_j / 1000.0,
-        mean_downforce_n: downforce_time_ns / observed_time_s,
-        maximum_downforce_n,
-    })
+    let mut totals = SetupTotals::new(track)?;
+    totals.observe(
+        track,
+        solution,
+        vehicle,
+        curvature_response,
+        Default::default(),
+    )?;
+    totals.finish(vehicle)
 }
 
 fn lap_noise_ms(sim_seed: u64, driver_id: &str, lap_idx: u16, effects: &DriverEffects) -> f64 {

@@ -96,6 +96,7 @@ impl RacingEnergySupplyPolicyV1 {
             brake_specific_fuel_consumption_kg_per_kwh: 3_600_000.
                 / (engine.brake_thermal_efficiency * fuel.lower_heating_value_j_per_kg),
             idle_fuel_flow_kg_per_s: self.idle_fuel_flow_kg_per_s,
+            ..Default::default()
         }
     }
 

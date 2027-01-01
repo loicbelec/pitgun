@@ -1,0 +1,6 @@
+{
+  "schema_version": "pitgun.catalog-release-identity/v1",
+  "id": "pitgun.racing",
+  "version": "1.11.0",
+  "manifest_digest": "sha256:d73e2250a9f54297b53e908b3bcb15d2e08da8dc62beea8f1803db393685cb88"
+}

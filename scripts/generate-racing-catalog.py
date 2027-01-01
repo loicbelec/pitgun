@@ -41,6 +41,7 @@ HYBRID_ERA_EMBEDDED_RUST = ROOT / "generated" / "racing_catalog_hybrid_era.rs"
 
 DIGEST_PREFIX = "sha256:"
 MODEL_COMPATIBILITY_BY_RELEASE = {
+    "1.11.0": ("pitgun.racing-v3-candidate", ["0.17.0"]),
     "1.10.7": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.7"]),
     "1.10.6": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.6"]),
     "1.10.5": ("pitgun.racing-v3-candidate", ["0.11.0", "0.14.0", "0.16.5"]),

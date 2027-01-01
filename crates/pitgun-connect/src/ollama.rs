@@ -159,8 +159,90 @@ fn direct_reply(label: &str) -> bool {
     matches!(label.split(':').next(), Some("qwen3" | "qwen3.5"))
 }
 
-fn options() -> Value {
-    json!({"temperature":0,"num_predict":256,"num_ctx":2048,"seed":7})
+const MAX_GENERATION_MS: u64 = 8000;
+
+/// Read-only local inference for a frozen projection. No pairing, lease or actions.
+pub struct BenchmarkModel {
+    identity: Identity,
+    budget_ms: u64,
+    prediction_limit: u16,
+}
+impl BenchmarkModel {
+    pub fn pin(label: &str, budget_ms: u64) -> Result<Self> {
+        ensure!(
+            (1000..=30000).contains(&budget_ms),
+            "Invalid benchmark deadline"
+        );
+        let model_digest = Inventory::load()?.digest(label)?;
+        Ok(Self {
+            identity: Identity::Ollama {
+                label: label.to_owned(),
+                model_digest,
+            },
+            budget_ms,
+            prediction_limit: 256,
+        })
+    }
+
+    /// Offline campaigns can reserve more space for a complete explanation.
+    pub fn with_prediction_limit(mut self, tokens: u16) -> Result<Self> {
+        ensure!((1..=512).contains(&tokens), "Invalid benchmark token limit");
+        self.prediction_limit = tokens;
+        Ok(self)
+    }
+
+    pub fn settings(&self) -> Value {
+        let Identity::Ollama {
+            label,
+            model_digest,
+        } = &self.identity
+        else {
+            unreachable!()
+        };
+        json!({"model":label,"digest":model_digest,"options":options(self.prediction_limit),
+            "think":direct_reply(label).then_some(false),"budget_ms":self.budget_ms})
+    }
+    pub fn warm(&self) -> Result<()> {
+        prepare(&self.identity)
+    }
+
+    /// Only stable failure categories can enter the benchmark log.
+    pub fn generate(
+        &self,
+        projection: &Projection,
+        request: &Digest,
+    ) -> std::result::Result<(Value, Value), &'static str> {
+        check(&self.identity).map_err(|_| "inventory")?;
+        let expires = now().map_err(|_| "clock")? + self.budget_ms + 1000;
+        infer_bounded(
+            &self.identity,
+            projection,
+            &request.to_string(),
+            expires,
+            None,
+            self.budget_ms,
+            self.prediction_limit,
+        )
+        .map_err(benchmark_failure)
+    }
+}
+
+fn benchmark_failure(error: anyhow::Error) -> &'static str {
+    match error.downcast_ref::<ModelFailure>() {
+        Some(ModelFailure::Timeout) => "deadline",
+        Some(ModelFailure::Unavailable) => "transport_or_deadline",
+        Some(ModelFailure::Truncated) => "generation_limit",
+        Some(ModelFailure::Invalid) => "invalid_response",
+        None => match error.to_string().as_str() {
+            "Local reply interrupted" => "transport_or_deadline",
+            "Local Ollama refused request" => "refused",
+            _ => "invalid_response",
+        },
+    }
+}
+
+fn options(tokens: u16) -> Value {
+    json!({"temperature":0,"num_predict":tokens,"num_ctx":2048,"seed":7})
 }
 
 fn post(path: &str, wire: &[u8], budget: Duration) -> Result<Vec<u8>> {
@@ -218,7 +300,7 @@ fn warmup(identity: &Identity, send: impl FnOnce(Vec<u8>) -> Result<Vec<u8>>) ->
         bail!("Missing model")
     };
     let wire = serde_json::to_vec(
-        &json!({"model":label,"prompt":"","stream":false,"keep_alive":"30m","options":options()}),
+        &json!({"model":label,"prompt":"","stream":false,"keep_alive":"30m","options":options(256)}),
     )?;
     let raw = send(wire)?;
     let reply: Value =
@@ -322,6 +404,27 @@ pub(super) fn infer(
     expires: u64,
     monitor: Option<&mut dyn FnMut() -> Result<()>>,
 ) -> Result<(Value, Value)> {
+    infer_bounded(
+        identity,
+        projection,
+        request_digest,
+        expires,
+        monitor,
+        MAX_GENERATION_MS,
+        256,
+    )
+}
+
+// Only offline, unpaired jobs may use a different time limit.
+fn infer_bounded(
+    identity: &Identity,
+    projection: &Projection,
+    request_digest: &str,
+    expires: u64,
+    monitor: Option<&mut dyn FnMut() -> Result<()>>,
+    limit_ms: u64,
+    prediction_limit: u16,
+) -> Result<(Value, Value)> {
     let Identity::Ollama {
         label,
         model_digest,
@@ -330,7 +433,7 @@ pub(super) fn infer(
         bail!("Missing model")
     };
     let mut request = json!({"model":label,"stream":false,"keep_alive":"30m","format":projection.format,
-        "options":options(),"messages":[{"role":"system","content":projection.instructions},
+        "options":options(prediction_limit),"messages":[{"role":"system","content":projection.instructions},
         {"role":"user","content":projection.context}]});
     // Thinking is an Ollama wire flag, separate from the sampling options.
     // Bounded JSON jobs need the available tokens for the structured response.
@@ -338,8 +441,12 @@ pub(super) fn infer(
         request["think"] = json!(false);
     }
     let wire = serde_json::to_vec(&request)?;
-    let budget =
-        Duration::from_millis(expires.saturating_sub(now()?).saturating_sub(250).min(8000));
+    let budget = Duration::from_millis(
+        expires
+            .saturating_sub(now()?)
+            .saturating_sub(250)
+            .min(limit_ms),
+    );
     let start = Instant::now();
     ensure!(!budget.is_zero(), ModelFailure::Timeout);
     let raw = match monitor {
@@ -359,7 +466,7 @@ pub(super) fn infer(
         "request_digest":request_digest,"prompt_version":projection.prompt_version,
         "projection_digest":Digest::from_bytes(projection.context.as_bytes()).to_string(),
         "request_wire_digest":Digest::from_bytes(&wire).to_string(),"response_wire_digest":Digest::from_bytes(&raw).to_string(),
-        "generation":options(),"elapsed_ms":elapsed.as_millis() as u64,"metrics":metrics,
+        "generation":options(prediction_limit),"elapsed_ms":elapsed.as_millis() as u64,"metrics":metrics,
         "identity_trust":"participant-local-server-report"});
     Ok((output, provenance))
 }
@@ -367,6 +474,26 @@ pub(super) fn infer(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn benchmark_categories_survive_typed_errors_and_never_report_provider_text() {
+        for (error, category) in [
+            (ModelFailure::Timeout, "deadline"),
+            (ModelFailure::Unavailable, "transport_or_deadline"),
+            (ModelFailure::Truncated, "generation_limit"),
+            (ModelFailure::Invalid, "invalid_response"),
+        ] {
+            assert_eq!(
+                benchmark_failure(anyhow!(error).context("private")),
+                category
+            );
+        }
+        assert_eq!(benchmark_failure(anyhow!("private")), "invalid_response");
+        assert_eq!(
+            benchmark_failure(anyhow!("Local Ollama refused request")),
+            "refused"
+        );
+    }
 
     #[test]
     fn direct_reply_is_specific_to_known_thinking_tags() {

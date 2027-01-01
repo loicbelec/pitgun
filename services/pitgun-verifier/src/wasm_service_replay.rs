@@ -91,6 +91,7 @@ impl WasmServiceReplay {
         response: &RacingServiceAuthorizationResponseV1,
         catalog: &RacingCatalogSnapshot,
         history: &[RacingServiceDecisionV1],
+        orders: &[pitgun_racing_simulator::service_control::EnergyOrder],
     ) -> Result<RacingRunEvidenceV1, ServiceReplayError> {
         let config =
             validate_service_start(response, catalog).map_err(|_| ServiceReplayError::Mismatch)?;
@@ -110,7 +111,7 @@ impl WasmServiceReplay {
         let payload=serde_json::to_vec(&serde_json::json!({"requestJson":serde_json::to_string(&request).map_err(|_|ServiceReplayError::Unavailable)?,
             "catalogBundleJson":serde_json::to_string(&catalog.to_bundle().map_err(|_|ServiceReplayError::Unavailable)?).map_err(|_|ServiceReplayError::Unavailable)?,
             "timelineJson":serde_json::to_string(&empty_timeline()).map_err(|_|ServiceReplayError::Unavailable)?,
-            "configJson":serde_json::to_string(&config).map_err(|_|ServiceReplayError::Unavailable)?,"history":history})).map_err(|_|ServiceReplayError::Unavailable)?;
+            "configJson":serde_json::to_string(&config).map_err(|_|ServiceReplayError::Unavailable)?,"history":history,"energyOrders":orders})).map_err(|_|ServiceReplayError::Unavailable)?;
         if payload.len() > 32 * 1024 * 1024 {
             return Err(ServiceReplayError::Unavailable);
         }

@@ -514,7 +514,7 @@ pub enum Conversion {
         #[serde(default)]
         offset: f64,
     },
-    /// Polynomial: eng = sum(coefficients[i] * raw^i).
+    /// Polynomial conversion with `eng = sum(coefficients[i] * raw^i)`.
     Polynomial { coefficients: Vec<f64> },
     /// Table lookup with interpolation.
     Table { input: Vec<f64>, output: Vec<f64> },

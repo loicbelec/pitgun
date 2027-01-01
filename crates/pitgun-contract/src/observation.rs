@@ -159,7 +159,20 @@ impl<'de, Payload: Deserialize<'de> + Serialize> Deserialize<'de>
 /// Failed acceptance leaves the cursor unchanged. Persist it with host state.
 #[derive(Clone, Debug, Default)]
 pub struct ObservationCursorV1 {
-    latest: Option<ObservationMetadataV1>,
+    latest: Option<CursorState>,
+}
+
+// Keep only stream identity and ordering. Source records and coverage belong
+// to the observation itself. No metadata allocations after the first sample.
+#[derive(Clone, Debug)]
+struct CursorState {
+    execution_id: ExecutionId,
+    run_digest: Digest,
+    stream_id: Identifier,
+    clock: LogicalClockV1,
+    payload_schema: ArtifactIdentity,
+    sequence: u64,
+    observed_through_tick: u64,
 }
 
 impl ObservationCursorV1 {
@@ -168,8 +181,9 @@ impl ObservationCursorV1 {
         observation: &SimulationObservationV1<Payload>,
     ) -> Result<(), ObservationError> {
         let current = observation.metadata();
-        current.validate()?;
-        if let Some(previous) = &self.latest {
+        // The envelope is immutable. Both construction and deserialization
+        // have already checked its horizon, coverage and source references.
+        if let Some(previous) = &mut self.latest {
             if current.execution_id != previous.execution_id
                 || current.run_digest != previous.run_digest
                 || current.stream_id != previous.stream_id
@@ -187,8 +201,19 @@ impl ObservationCursorV1 {
                     "observation sequence or horizon regressed".into(),
                 ));
             }
+            previous.sequence = current.sequence;
+            previous.observed_through_tick = current.observed_through_tick;
+        } else {
+            self.latest = Some(CursorState {
+                execution_id: current.execution_id,
+                run_digest: current.run_digest,
+                stream_id: current.stream_id.clone(),
+                clock: current.clock.clone(),
+                payload_schema: current.payload_schema.clone(),
+                sequence: current.sequence,
+                observed_through_tick: current.observed_through_tick,
+            });
         }
-        self.latest = Some(current.clone());
         Ok(())
     }
 }

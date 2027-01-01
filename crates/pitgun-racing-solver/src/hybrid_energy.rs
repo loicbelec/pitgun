@@ -1,6 +1,18 @@
 //! Bounded causal shaft/store junction. No era, actor or wall-clock decisions.
 use serde::{Deserialize, Serialize};
 
+mod control;
+mod horizon;
+mod tactics;
+pub use control::HybridControlV2;
+pub(crate) use control::{Control, HybridSession};
+pub(crate) use horizon::Horizon;
+pub use tactics::{HybridPlanV4, HybridTacticV4};
+
+/// One override. None as its payload explicitly cancels a pre-scheduled order.
+/// The handle and the suspended integration future read the same slot.
+pub(crate) type LiveSlot = std::rc::Rc<std::cell::Cell<Option<(u16, Option<HybridTacticV4>)>>>;
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HybridEnergyVersionV1 {
     #[serde(rename = "pitgun.racing-hybrid-energy/v1")]
@@ -74,9 +86,9 @@ pub struct HybridEnergyStateV1 {
     pub discharged_store_energy_this_lap_j: f64,
 }
 
-/// Bounded controller request, distinct from physical hardware. Conserve keeps
-/// recovered energy; Balanced caps assistance at 60%; Attack may use the full
-/// installed envelope. None preserves the retained research dispatcher exactly.
+/// Bounded request, distinct from physical hardware. Conserve keeps recovered
+/// energy and Attack may use the full installed envelope. The V1 Balanced cap
+/// is 60%. Opt-in V2 and V3 sessions change how Balanced uses this envelope.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum HybridDeploymentModeV1 {
@@ -201,8 +213,14 @@ pub struct HybridStepV1 {
 }
 
 pub struct HybridEnergyControllerV1 {
-    deployment_fraction: f64,
+    dispatch: Dispatch,
     parameters: HybridEnergyParamsV1,
+}
+
+enum Dispatch {
+    Fixed(f64),
+    Selective { peak_attack: bool },
+    Planned(f64),
 }
 
 impl HybridEnergyControllerV1 {
@@ -210,26 +228,35 @@ impl HybridEnergyControllerV1 {
         parameters.validate()?;
         Ok(Self {
             parameters,
-            deployment_fraction: 1.,
+            dispatch: Dispatch::Fixed(1.),
         })
     }
     pub fn with_mode(mut self, mode: Option<HybridDeploymentModeV1>) -> Self {
-        self.deployment_fraction = match mode {
+        self.dispatch = Dispatch::Fixed(match mode {
             Some(HybridDeploymentModeV1::Conserve) => 0.,
             Some(HybridDeploymentModeV1::Balanced) => 0.6,
             Some(HybridDeploymentModeV1::Attack) | None => 1.,
-        };
+        });
         self
     }
     pub(crate) fn ice_power_limit_w(&self) -> Option<f64> {
         self.parameters.maximum_ice_shaft_power_w
     }
 
+    pub(crate) fn usable_energy_j(&self) -> f64 {
+        self.parameters.usable_energy_j
+    }
+
     fn deployment_capacity_j(&self, s: HybridEnergyStateV1, dt: f64, omega: f64) -> f64 {
         let p = &self.parameters;
         let auxiliary = p.auxiliary_power_w * dt;
         let available = s.stored_energy_j - auxiliary;
-        (p.max_deploy_shaft_power_w * self.deployment_fraction * dt)
+        let ceiling_w = match self.dispatch {
+            Dispatch::Fixed(fraction) => p.max_deploy_shaft_power_w * fraction,
+            Dispatch::Selective { .. } => control::selective_ceiling_w(p, s),
+            Dispatch::Planned(limit) => limit,
+        };
+        (ceiling_w * dt)
             .min(p.maximum_shaft_torque_nm * omega * dt)
             .min((available - p.reserve_energy_j).max(0.) * p.discharge_efficiency)
             .min(
@@ -283,6 +310,15 @@ impl HybridEnergyControllerV1 {
         s: HybridEnergyStateV1,
         d: HybridStepDemandV1,
     ) -> Result<HybridStepV1, String> {
+        self.step_with_ice_fraction(s, d, 1.)
+    }
+
+    pub(crate) fn step_with_ice_fraction(
+        &self,
+        s: HybridEnergyStateV1,
+        d: HybridStepDemandV1,
+        ice_fraction: f64,
+    ) -> Result<HybridStepV1, String> {
         self.validate_state(&s)?;
         let p = &self.parameters;
         if !d.duration_s.is_finite()
@@ -323,12 +359,28 @@ impl HybridEnergyControllerV1 {
             )
             .max(0.);
         let charged = recovered_shaft * p.charge_efficiency;
-        let deployed = d
+        let available_j = d
             .requested_propulsion_shaft_j
             .min(self.deployment_capacity_j(s, d.duration_s, d.shaft_angular_speed_rad_per_s))
             .max(0.);
+        // Debit only accepted work. The thermal limit must be the same as
+        // in the speed envelope, including a partial shift and driver lift.
+        let mut ice_limit = p.maximum_ice_shaft_power_w;
+        let deployed = match self.dispatch {
+            Dispatch::Fixed(_) => available_j,
+            Dispatch::Selective { .. } | Dispatch::Planned(_) => {
+                if !(0. ..=1.).contains(&ice_fraction) {
+                    return Err("selective hybrid: invalid available ICE fraction".into());
+                }
+                let limit = ice_limit.ok_or("selective hybrid: missing ICE limit")? * ice_fraction;
+                ice_limit = Some(limit);
+                (d.requested_propulsion_shaft_j - limit * d.duration_s)
+                    .max(0.)
+                    .min(available_j)
+            }
+        };
         let ice_work = d.requested_propulsion_shaft_j - deployed;
-        if p.maximum_ice_shaft_power_w.is_some_and(|limit| {
+        if ice_limit.is_some_and(|limit| {
             ice_work > limit * d.duration_s + 1e-8 * (limit * d.duration_s).max(1.)
         }) {
             return Err("hybrid V1: ICE demand exceeds explicit shaft power limit".into());
@@ -418,6 +470,64 @@ mod tests {
             shaft_angular_speed_rad_per_s: 1000.,
         }
     }
+    pub(super) fn selective_controller() -> HybridEnergyControllerV1 {
+        let mut p = params();
+        p.maximum_ice_shaft_power_w = Some(340_000.);
+        p.max_deploy_shaft_power_w = 300_000.;
+        let mut c = HybridEnergyControllerV1::new(p).unwrap();
+        c.dispatch = Dispatch::Selective { peak_attack: false };
+        c
+    }
+
+    #[test]
+    fn selective_spends_only_the_gap_including_a_derated_segment() {
+        let c = selective_controller();
+        let s = HybridEnergyStateV1 {
+            stored_energy_j: 2e6,
+            ..Default::default()
+        };
+        let d = demand(250e3, 0.);
+        let nominal = c.step(s, d).unwrap();
+        assert_eq!(nominal.state, s);
+        assert_eq!(nominal.ice_shaft_j, 250e3);
+        let limited = c.step_with_ice_fraction(s, d, 0.5).unwrap();
+        assert_eq!(limited.ice_shaft_j, 170e3);
+        assert_eq!(limited.ledger.deployed_shaft_j, 80e3);
+        assert!((limited.state.stored_energy_j - (2e6 - 80e3 / 0.9)).abs() < 1e-8);
+        assert_eq!(limited, c.step_with_ice_fraction(s, d, 0.5).unwrap());
+        assert!(c.step_with_ice_fraction(s, d, 0.).is_err());
+        for invalid in [f64::NAN, -0.01, 1.01] {
+            assert!(c.step_with_ice_fraction(s, d, invalid).is_err());
+        }
+    }
+
+    #[test]
+    fn selective_debit_uses_the_same_limits_as_the_speed_envelope() {
+        let c = selective_controller();
+        for (stored, spent, expected) in [
+            (2e6, 0., 180e3),
+            (0.4e6, 0., 80e3),
+            (2e6, 3.98e6, 18e3),
+            (2e6, 4e6, 0.),
+            (0., 0., 0.),
+        ] {
+            let s = HybridEnergyStateV1 {
+                stored_energy_j: stored,
+                discharged_store_energy_this_lap_j: spent,
+                ..Default::default()
+            };
+            let work = c.propulsion_work_limit_j(s, 1., 1000., 0.5).unwrap();
+            assert!((work - 170e3 - expected).abs() < 1e-7);
+            let step = c.step_with_ice_fraction(s, demand(work, 0.), 0.5).unwrap();
+            assert!((step.ledger.deployed_shaft_j - expected).abs() < 1e-7);
+            assert!(step.ledger.balance_residual_j().abs() < 1e-7);
+            assert!(
+                c.step_with_ice_fraction(s, demand(work + 1., 0.), 0.5)
+                    .is_err()
+            );
+        }
+    }
+
     #[test]
     fn empty_store_cannot_deploy_or_borrow_later_braking() {
         let c = HybridEnergyControllerV1::new(params()).unwrap();

@@ -1,0 +1,162 @@
+[
+  {
+    "observation": {
+      "metadata": {
+        "clock": {
+          "epoch": 0,
+          "kind": "logical-fixed-step",
+          "tick_denominator": 1,
+          "tick_numerator_us": 300000000
+        },
+        "coverage": {
+          "end_tick": 5,
+          "start_tick": 5
+        },
+        "execution_id": "01a2a3f2-41cd-7e9a-b487-e50658ee6aa2",
+        "observed_through_tick": 5,
+        "payload_schema": {
+          "digest": "sha256:65e1d0a3a007d5233875483e5b5ce16ddaac34bef5ccd5963ed33a8e5c3b23b2",
+          "id": "experiment.ieee14.window",
+          "version": "0.1.0"
+        },
+        "run_digest": "sha256:ca4a1ce03fd7bd15c5300dbea4bb74d4c403bde1dce537c8ce3358beef7fc9d7",
+        "sequence": 5,
+        "source_records": [
+          "sha256:96059fd65158d846dfd8c13365db72cb4be77a819b6e2c85b4d9399cd3fcd2fb"
+        ],
+        "stream_id": "line-1-2"
+      },
+      "payload": {
+        "applied_kw": 0,
+        "gross_kw": 97200,
+        "i1_ma": 648829,
+        "i2_ma": 645123,
+        "line_kw": 159440,
+        "stored_wh_x27": 121500000
+      },
+      "payload_digest": "sha256:56dc24a0b01ee9c93dcf35adedb51987545a67bb0831e01c5a6c0035cc418b65",
+      "schema_version": "pitgun.simulation-observation/v1"
+    },
+    "observation_digest": "sha256:b4e0a8997af2ff68fbe6139be506ecba88892ba419abee692ca009ee221c2723"
+  },
+  {
+    "observation": {
+      "metadata": {
+        "clock": {
+          "epoch": 0,
+          "kind": "logical-fixed-step",
+          "tick_denominator": 1,
+          "tick_numerator_us": 300000000
+        },
+        "coverage": {
+          "end_tick": 6,
+          "start_tick": 6
+        },
+        "execution_id": "01a2a3f2-41cd-7e9a-b487-e50658ee6aa2",
+        "observed_through_tick": 6,
+        "payload_schema": {
+          "digest": "sha256:65e1d0a3a007d5233875483e5b5ce16ddaac34bef5ccd5963ed33a8e5c3b23b2",
+          "id": "experiment.ieee14.window",
+          "version": "0.1.0"
+        },
+        "run_digest": "sha256:ca4a1ce03fd7bd15c5300dbea4bb74d4c403bde1dce537c8ce3358beef7fc9d7",
+        "sequence": 6,
+        "source_records": [
+          "sha256:03175b5bba6e28340b5e4f85c7c021edf1e71890017f7d3d0c57779c5255c7f6"
+        ],
+        "stream_id": "line-1-2"
+      },
+      "payload": {
+        "applied_kw": 0,
+        "gross_kw": 101200,
+        "i1_ma": 662933,
+        "i2_ma": 659146,
+        "line_kw": 162861,
+        "stored_wh_x27": 121500000
+      },
+      "payload_digest": "sha256:27dc94f1ceadb3ea3afc246efb4e2277b59dfd97c7a98cebb0dc7205d51f9812",
+      "schema_version": "pitgun.simulation-observation/v1"
+    },
+    "observation_digest": "sha256:f5be4fccc5f4944c5c9d10705435abdea15fb97834d32cc3e7a088ad4f08b8b3"
+  },
+  {
+    "observation": {
+      "metadata": {
+        "clock": {
+          "epoch": 0,
+          "kind": "logical-fixed-step",
+          "tick_denominator": 1,
+          "tick_numerator_us": 300000000
+        },
+        "coverage": {
+          "end_tick": 7,
+          "start_tick": 7
+        },
+        "execution_id": "01a2a3f2-41cd-7e9a-b487-e50658ee6aa2",
+        "observed_through_tick": 7,
+        "payload_schema": {
+          "digest": "sha256:65e1d0a3a007d5233875483e5b5ce16ddaac34bef5ccd5963ed33a8e5c3b23b2",
+          "id": "experiment.ieee14.window",
+          "version": "0.1.0"
+        },
+        "run_digest": "sha256:ca4a1ce03fd7bd15c5300dbea4bb74d4c403bde1dce537c8ce3358beef7fc9d7",
+        "sequence": 7,
+        "source_records": [
+          "sha256:c00e452f0b4642e3dcfe1f227a94e4fbb2bd50207a059188da9b714316c54006"
+        ],
+        "stream_id": "line-1-2"
+      },
+      "payload": {
+        "applied_kw": 15000,
+        "gross_kw": 109200,
+        "i1_ma": 638290,
+        "i2_ma": 634645,
+        "line_kw": 156883,
+        "stored_wh_x27": 84000000
+      },
+      "payload_digest": "sha256:8a5904527beb73905843e8877fe08c800f17bf9c87c4988588a5157fe70cb8c3",
+      "schema_version": "pitgun.simulation-observation/v1"
+    },
+    "observation_digest": "sha256:543f4bea83e2541158540f8a2967f969d485185b3f6a1ab56cfacb0def31b92a"
+  },
+  {
+    "observation": {
+      "metadata": {
+        "clock": {
+          "epoch": 0,
+          "kind": "logical-fixed-step",
+          "tick_denominator": 1,
+          "tick_numerator_us": 300000000
+        },
+        "coverage": {
+          "end_tick": 8,
+          "start_tick": 8
+        },
+        "execution_id": "01a2a3f2-41cd-7e9a-b487-e50658ee6aa2",
+        "observed_through_tick": 8,
+        "payload_schema": {
+          "digest": "sha256:65e1d0a3a007d5233875483e5b5ce16ddaac34bef5ccd5963ed33a8e5c3b23b2",
+          "id": "experiment.ieee14.window",
+          "version": "0.1.0"
+        },
+        "run_digest": "sha256:ca4a1ce03fd7bd15c5300dbea4bb74d4c403bde1dce537c8ce3358beef7fc9d7",
+        "sequence": 8,
+        "source_records": [
+          "sha256:e7dba7a354c42997a310e055677e8d27da2762d8c3582ff4e3238e2d9d86139a"
+        ],
+        "stream_id": "line-1-2"
+      },
+      "payload": {
+        "applied_kw": 0,
+        "gross_kw": 109200,
+        "i1_ma": 691312,
+        "i2_ma": 687374,
+        "line_kw": 169746,
+        "stored_wh_x27": 84000000
+      },
+      "payload_digest": "sha256:d06452ea6bb4676186123cffa125d743f541be91d64c847350c725c79e41fdde",
+      "schema_version": "pitgun.simulation-observation/v1"
+    },
+    "observation_digest": "sha256:bee90bd17cbafec0cb30e620f23e49677812523521aa256d74c6db9a83fc87c5"
+  }
+]

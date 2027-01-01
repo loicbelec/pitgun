@@ -3,6 +3,7 @@
 //! The runtime owns compatibility-sensitive execution mechanisms. It does not
 //! contain domain equations or a universal numerical Solver.
 
+pub mod decision;
 pub mod rng;
 mod verification;
 mod workload;

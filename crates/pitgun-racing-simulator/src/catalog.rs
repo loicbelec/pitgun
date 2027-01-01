@@ -12,7 +12,7 @@ use std::path::Path;
 use pitgun_contract::{
     ArtifactIdentity, CatalogPath, CatalogReleaseIdentityV1, ContractVersion,
     DeterministicRunContractV1, Digest, ResolvedScenario, ResourceCatalogManifestV1,
-    canonical_json_digest, canonicalize_json_str,
+    canonical_json_digest, canonicalize_json_str, parse_validated_json,
 };
 use pitgun_racing_contract::{
     ComponentCapabilityProfileV1, RACING_DRIVER_CONTROL_PROFILE_ID,
@@ -34,7 +34,7 @@ use crate::{
     racing_model_v3_thermal_candidate_identity, racing_model_v3_timeline_candidate_identity,
 };
 
-const KNOWN_RACING_MODELS: [(&str, &str); 10] = [
+const KNOWN_RACING_MODELS: [(&str, &str); 11] = [
     ("pitgun.racing", "1.0.0"),
     ("pitgun.racing", "2.0.0"),
     ("pitgun.racing-v3-candidate", "0.10.0"),
@@ -45,6 +45,7 @@ const KNOWN_RACING_MODELS: [(&str, &str); 10] = [
     ("pitgun.racing-v3-candidate", "0.16.1"),
     ("pitgun.racing-v3-candidate", "0.16.2"),
     ("pitgun.racing-v3-candidate", "0.16.3"),
+    ("pitgun.racing-v3-candidate", "0.17.0"),
 ];
 const MODEL_PARAMETERS_ID_PREFIX: &str = "pitgun.racing.model-parameters.";
 const MODEL_PARAMETERS_PATH_PREFIX: &str = "simulation/model-parameters/";
@@ -579,7 +580,9 @@ impl RacingCatalogSnapshot {
                     reason: error.to_string(),
                 }
             })?;
-            canonicalize_json_str(text).map_err(|error| {
+            // Only the exact supplied bytes are hashed below. Check the JSON
+            // profile without allocating a second, unused serialization.
+            parse_validated_json(text).map_err(|error| {
                 RacingCatalogResolutionError::InvalidResource {
                     path: resource.path.clone(),
                     reason: error.to_string(),
@@ -782,13 +785,16 @@ impl RacingCatalogSnapshot {
 
     /// Parses and resolves the browser interchange bundle.
     pub fn from_bundle_json(bundle_json: &str) -> Result<Self, RacingCatalogResolutionError> {
-        let canonical = canonicalize_json_str(bundle_json).map_err(|error| {
+        // The transport wrapper holds strings and a list of string pairs.
+        // Move them out of the validated value, avoiding an extra copy of
+        // every circuit. Inner documents and byte identities remain exact.
+        let wrapper = parse_validated_json(bundle_json).map_err(|error| {
             RacingCatalogResolutionError::InvalidDocument {
                 document: "Racing catalog bundle",
                 reason: error.to_string(),
             }
         })?;
-        let bundle = serde_json::from_slice(&canonical).map_err(|error| {
+        let bundle = serde_json::from_value(wrapper).map_err(|error| {
             RacingCatalogResolutionError::InvalidDocument {
                 document: "Racing catalog bundle",
                 reason: error.to_string(),
@@ -1186,10 +1192,11 @@ fn resolve_power_unit_thermal_profile(
     let component_model = racing_model_v3_component_candidate_identity();
     let timeline_model = racing_model_v3_timeline_candidate_identity();
     let fuel_contract_model = racing_model_v3_fuel_contract_candidate_identity();
-    let supports_component_model = manifest
-        .compatibility
-        .validate_for(&component_model, ContractVersion::V1)
-        .is_ok()
+    let supports_component_model = supports_power_units(manifest)
+        || manifest
+            .compatibility
+            .validate_for(&component_model, ContractVersion::V1)
+            .is_ok()
         || manifest
             .compatibility
             .validate_for(&timeline_model, ContractVersion::V1)
@@ -1331,10 +1338,11 @@ fn resolve_component_capability_profile(
     let component_model = racing_model_v3_component_candidate_identity();
     let timeline_model = racing_model_v3_timeline_candidate_identity();
     let fuel_contract_model = racing_model_v3_fuel_contract_candidate_identity();
-    let supports_component_model = manifest
-        .compatibility
-        .validate_for(&component_model, ContractVersion::V1)
-        .is_ok()
+    let supports_component_model = supports_power_units(manifest)
+        || manifest
+            .compatibility
+            .validate_for(&component_model, ContractVersion::V1)
+            .is_ok()
         || manifest
             .compatibility
             .validate_for(&timeline_model, ContractVersion::V1)
@@ -1618,6 +1626,22 @@ fn resolve_driver_control_package(
     })
 }
 
+fn supports_power_units(manifest: &ResourceCatalogManifestV1) -> bool {
+    #[cfg(feature = "signed-power-units-v1")]
+    return manifest
+        .compatibility
+        .validate_for(
+            &crate::qualified_career::power_units_model_identity(),
+            ContractVersion::V1,
+        )
+        .is_ok();
+    #[cfg(not(feature = "signed-power-units-v1"))]
+    {
+        let _ = manifest;
+        false
+    }
+}
+
 fn validate_known_racing_model_compatibility(
     manifest: &ResourceCatalogManifestV1,
 ) -> Result<(), RacingCatalogResolutionError> {
@@ -1724,6 +1748,38 @@ mod tests {
         RacingDriverResourceV2, RacingDriverResourceVersion, RacingDriverTraitsV1,
         RacingDriverUtilizationResponseV1, RacingDrivingMode, RacingDrivingModeCommitmentsV1,
     };
+
+    #[test]
+    fn catalog_transport_keeps_strict_validation_and_exact_bytes() {
+        let original = embedded_bundle();
+        let wrapper = serde_json::to_string(&original).unwrap();
+        let decoded = RacingCatalogSnapshot::from_bundle_json(&wrapper).unwrap();
+        let mut actual = decoded.to_bundle().unwrap();
+        // A resolved catalog may serialize its indexes in a different order.
+        for file in original.resources {
+            let index = actual
+                .resources
+                .iter()
+                .position(|r| r.path == file.path)
+                .unwrap();
+            assert_eq!(actual.resources.swap_remove(index), file);
+        }
+        assert!(actual.resources.is_empty());
+        for invalid in [
+            wrapper.replacen(r#""path":"#, r#""path":"other","path":"#, 1),
+            wrapper.replacen(r#""contents":"#, r#""contents":"e\u0301","contents":"#, 1),
+            wrapper.replacen(r#""contents":""#, r#""contents":"e\u0301"#, 1),
+            format!("{wrapper} true"),
+        ] {
+            assert!(matches!(
+                RacingCatalogSnapshot::from_bundle_json(&invalid),
+                Err(RacingCatalogResolutionError::InvalidDocument {
+                    document: "Racing catalog bundle",
+                    ..
+                })
+            ));
+        }
+    }
 
     fn embedded_bundle() -> RacingCatalogBundleV1 {
         RacingCatalogBundleV1 {

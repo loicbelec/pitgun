@@ -18,6 +18,13 @@ pub mod tire_events;
 pub mod tire_operating;
 pub mod tire_performance;
 pub mod tire_preparation;
+#[cfg(any(
+    feature = "local-works-v2",
+    all(feature = "local-hybrid-v6", not(target_arch = "wasm32"))
+))]
+/// Shared by the native comparison tool and the isolated Era IV playtest.
+#[doc(hidden)]
+pub mod works_engines;
 pub use power_stream::{POWER_CHANNELS, power_telemetry_policy_identity};
 pub mod service_control;
 mod thermal_profile;
@@ -34,13 +41,17 @@ pub use controlled_stream::{
     complete_experimental_controlled_racing_metadata_json,
     complete_experimental_controlled_racing_replay_json,
     complete_experimental_controlled_racing_session_json,
+    enable_experimental_controlled_racing_report_json,
     propose_experimental_controlled_racing_session_json,
+    pull_experimental_controlled_racing_chunked_session_json,
     pull_experimental_controlled_racing_replay_json,
     pull_experimental_controlled_racing_session_json,
     read_experimental_controlled_racing_consultation_json,
     read_experimental_controlled_racing_context_json,
     read_experimental_controlled_racing_observation_json,
+    read_experimental_controlled_racing_report_json,
     read_experimental_controlled_racing_strategy_json,
+    read_experimental_controlled_racing_terminal_chunk_json,
     release_experimental_controlled_racing_session_json,
     resolve_experimental_controlled_racing_strategy_json,
     start_experimental_controlled_racing_session_json,
@@ -156,6 +167,19 @@ pub use pitgun_racing_solver::{
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunRaceInput {
+    /// The actual engine ID already lives on the player's vehicle. This stamp
+    /// describes its declared provenance and the offset already in the tuning.
+    #[cfg(feature = "signed-power-units-v1")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engine_programme_v1: Option<qualified_career::EngineProgramme>,
+    /// Timed deployment belongs to the pinned initial input.
+    #[cfg(any(
+        test,
+        feature = "career-power-units-v1",
+        all(target_arch = "wasm32", feature = "local-hybrid-v4")
+    ))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hybrid_plan_v4: Option<pitgun_racing_solver::hybrid_energy::HybridPlanV4>,
     /// Explicit local V controller setting; absent legacy requests stay byte-identical.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hybrid_deployment_mode_v1:
@@ -2874,6 +2898,8 @@ fn take_playback_prefix(points: &mut Vec<[f64; 2]>, horizon: f64) -> Vec<[f64; 2
 /// deterministic lap boundary. Rendering cadence, networking and wall-clock
 /// time remain outside this type.
 pub struct IncrementalRacingSession {
+    // At most one physical step is buffered, including its validated event tail.
+    pending_progress: VecDeque<RacingSessionStreamBatchV1>,
     physical_event_failure: Option<String>,
     power_telemetry_v1: bool,
     readable_power_telemetry: bool,
@@ -3314,22 +3340,26 @@ impl IncrementalRacingSession {
                 thermal_physics_v2: None,
                 driver_lapses_v1: None,
             };
-            let solver =
-                if service_control && (competitor.is_player || competitor.id == "player") {
-                    ResolvedSimulationSessionV3::new_with_service_boundaries(resolved)
-                } else {
-                    ResolvedSimulationSessionV3::new(resolved)
-                }
-                .map_err(|error| {
-                    format!(
-                        "cannot start incremental simulation for competitor {}: {error}",
-                        competitor.id
-                    )
-                })?;
+            let is_player = competitor.is_player || competitor.id == "player";
+            // Rivals stream their full laps into position, event and timing
+            // projections. Only the player needs a second pass for final 5 Hz frames.
+            let solver = if !is_player {
+                ResolvedSimulationSessionV3::new_lap_stream(resolved)
+            } else if service_control {
+                ResolvedSimulationSessionV3::new_with_service_boundaries(resolved)
+            } else {
+                ResolvedSimulationSessionV3::new(resolved)
+            }
+            .map_err(|error| {
+                format!(
+                    "cannot start incremental simulation for competitor {}: {error}",
+                    competitor.id
+                )
+            })?;
 
             competitors.push(IncrementalV3Competitor {
                 competitor_id: competitor.id.clone(),
-                is_player: competitor.is_player || competitor.id == "player",
+                is_player,
                 request,
                 physical_vehicle,
                 engine_thermal,
@@ -3359,6 +3389,7 @@ impl IncrementalRacingSession {
         }
 
         Ok(Self {
+            pending_progress: VecDeque::new(),
             physical_event_failure: None,
             track_id,
             power_telemetry_v1: false,
@@ -3422,10 +3453,13 @@ impl IncrementalRacingSession {
         .map_err(|error| format!("invalid incremental Racing completion: {error}"))
     }
 
-    /// Computes one further lap for the complete field, or emits completion.
+    /// Drain an outstanding progress page before advancing the field or service.
     pub fn advance(&mut self) -> Result<RacingSessionStreamBatchV1, String> {
         if let Some(error) = &self.physical_event_failure {
             return Err(error.clone());
+        }
+        if let Some(page) = self.pending_progress.pop_front() {
+            return Ok(page);
         }
         let physical_events = self
             .competitors
@@ -3470,7 +3504,8 @@ impl IncrementalRacingSession {
                 (competitor.competitor_id.clone(), offset)
             })
             .collect::<HashMap<_, _>>();
-        let mut lap_steps = Vec::with_capacity(self.competitors.len());
+        let competitor_count = self.competitors.len();
+        let mut lap_steps = Vec::with_capacity(competitor_count);
         let mut completion_count = 0_usize;
         for competitor in &mut self.competitors {
             let step = if let Some(lap) = competitor.prefetched_laps.pop_front() {
@@ -3492,8 +3527,8 @@ impl IncrementalRacingSession {
             };
             match step {
                 ResolvedSimulationStepV3::Lap(lap) => {
-                    competitor.latest_lap = Some((*lap).clone());
-                    lap_steps.push((competitor.competitor_id.clone(), *lap));
+                    let current = competitor.latest_lap.insert(*lap);
+                    lap_steps.push((competitor.competitor_id.clone(), &*current));
                 }
                 ResolvedSimulationStepV3::Complete(mut result) => {
                     if competitor.has_transmission_resolution
@@ -3509,7 +3544,7 @@ impl IncrementalRacingSession {
             }
         }
 
-        if completion_count == self.competitors.len() {
+        if completion_count == competitor_count {
             let output = self.finalize_output()?;
             let logical_tick = u64::from(self.laps);
             let record = self.completion_record(logical_tick, output)?;
@@ -3517,7 +3552,7 @@ impl IncrementalRacingSession {
             return IncrementalExecutionStreamBatchV1::new(vec![record])
                 .map_err(|error| format!("invalid incremental Racing completion batch: {error}"));
         }
-        if completion_count != 0 || lap_steps.len() != self.competitors.len() {
+        if completion_count != 0 || lap_steps.len() != competitor_count {
             return Err("incremental Racing competitors crossed different boundaries".to_string());
         }
 
@@ -3648,13 +3683,13 @@ impl IncrementalRacingSession {
                 frame.sequence = self.next_player_frame_sequence + index as u64;
             }
             self.next_player_frame_sequence += frames.len() as u64;
-            for (batch_index, frames) in frames.chunks(TELEMETRY_BATCH_SIZE).enumerate() {
+            for (batch_index, frames) in frame_batches(frames).enumerate() {
                 records.push(self.progress_record(
                     logical_tick,
                     RacingSessionProgressV1::PlayerTelemetry {
                         lap,
                         batch_index: batch_index as u32,
-                        frames: frames.to_vec(),
+                        frames,
                     },
                 )?);
             }
@@ -3705,8 +3740,33 @@ impl IncrementalRacingSession {
                 .push(self.progress_record(logical_tick, RacingSessionProgressV1::Event(event))?);
         }
 
-        IncrementalExecutionStreamBatchV1::new(records)
-            .map_err(|error| format!("invalid incremental Racing progress batch: {error}"))
+        self.progress_pages(records)
+    }
+
+    // A lap may contain more temperature transitions than a single stream batch
+    // permits. Keep sequence numbers, time and every observation intact. Validate
+    // the whole step before exposing any of it, without cloning telemetry.
+    fn progress_pages(
+        &mut self,
+        records: Vec<RacingSessionStreamRecordV1>,
+    ) -> Result<RacingSessionStreamBatchV1, String> {
+        use pitgun_contract::MAX_INCREMENTAL_STREAM_BATCH_RECORDS as LIMIT;
+        debug_assert!(self.pending_progress.is_empty());
+        let validate = |page| {
+            RacingSessionStreamBatchV1::new(page)
+                .map_err(|error| format!("invalid incremental Racing progress batch: {error}"))
+        };
+        if records.len() <= LIMIT {
+            return validate(records);
+        }
+        let mut records = records.into_iter();
+        let first = validate(records.by_ref().take(LIMIT).collect())?;
+        let mut tail = VecDeque::new();
+        while records.len() > 0 {
+            tail.push_back(validate(records.by_ref().take(LIMIT).collect())?);
+        }
+        self.pending_progress = tail;
+        Ok(first)
     }
 
     fn commit_service(&mut self) -> Result<RacingSessionStreamBatchV1, String> {
@@ -3757,7 +3817,7 @@ impl IncrementalRacingSession {
         for event in self.release_observed_events()? {
             records.push(self.progress_record(tick, RacingSessionProgressV1::Event(event))?);
         }
-        IncrementalExecutionStreamBatchV1::new(records).map_err(|e| e.to_string())
+        self.progress_pages(records)
     }
 
     fn aligned_grid(&mut self) -> Result<Vec<RacingCompetitorProgressV1>, String> {
@@ -3881,13 +3941,14 @@ impl IncrementalRacingSession {
     pub fn collect(mut self) -> Result<RaceOutput, String> {
         loop {
             let batch = self.advance()?;
-            if let Some(output) = batch
-                .records()
-                .iter()
-                .find_map(|record| match record.event() {
-                    IncrementalExecutionStreamEventV1::Complete(output) => Some(output.clone()),
-                    IncrementalExecutionStreamEventV1::Progress(_) => None,
-                })
+            if let Some(output) =
+                batch
+                    .into_records()
+                    .into_iter()
+                    .find_map(|record| match record.into_event() {
+                        IncrementalExecutionStreamEventV1::Complete(output) => Some(output),
+                        IncrementalExecutionStreamEventV1::Progress(_) => None,
+                    })
             {
                 return Ok(output);
             }
@@ -3910,7 +3971,7 @@ impl IncrementalRacingSession {
         let mut competitor_driver_instruction_schedules_v3 = std::collections::BTreeMap::new();
 
         for competitor in &mut self.competitors {
-            let result = competitor.result.as_mut().ok_or_else(|| {
+            let result = competitor.result.take().ok_or_else(|| {
                 format!(
                     "incremental competitor {} has no terminal result",
                     competitor.competitor_id
@@ -3956,6 +4017,8 @@ impl IncrementalRacingSession {
                     &competitor.request.pit_plan,
                 )
                 .map_err(|error| format!("telemetry resampling failed: {error}"))?;
+                // No later projection reads these native spatial samples.
+                drop(result.solution);
                 player_frames = gateway_frames_from_resampled(
                     &resampled,
                     telemetry_session_id(self.seed, &self.track_id, &competitor.competitor_id),
@@ -3969,17 +4032,18 @@ impl IncrementalRacingSession {
                         telemetry_hz,
                     ),
                 );
+                drop(resampled);
                 if self.power_telemetry_v1 {
                     power_stream::apply_power_frames(&mut player_frames, &self.power_caches);
+                    self.power_caches.clear();
                 }
                 player_lap_times_ms = lap_times_ms.clone();
                 player_resolved_pit_laps = competitor.stint_plan.pit_laps.clone();
                 player_diagnostics = Some(result.diagnostics);
                 player_tire_diagnostics_v3 = result.tire_diagnostics_v3;
                 player_mechanical_diagnostics_v3 = result.mechanical_diagnostics_v3;
-                player_fuel_mass_diagnostics_v3 = result.fuel_mass_diagnostics_v3.clone();
-                player_tire_degradation_diagnostics_v3 =
-                    result.tire_degradation_diagnostics_v3.clone();
+                player_fuel_mass_diagnostics_v3 = result.fuel_mass_diagnostics_v3;
+                player_tire_degradation_diagnostics_v3 = result.tire_degradation_diagnostics_v3;
             }
 
             rows.push(SimulatedCompetitor {
@@ -6142,12 +6206,18 @@ fn lap_times_ms(lap_times_s: &[f64], stint_plan: &ResolvedStintPlan, pit_loss_ms
         .collect()
 }
 
+// Move frames (including their nested samples) instead of cloning the whole
+// session while the original Vec is still alive.
+fn frame_batches(frames: Vec<TelemetryFrame>) -> impl Iterator<Item = Vec<TelemetryFrame>> {
+    let mut remaining = frames.into_iter();
+    std::iter::from_fn(move || {
+        (remaining.len() != 0).then(|| remaining.by_ref().take(TELEMETRY_BATCH_SIZE).collect())
+    })
+}
+
 fn telemetry_batches(frames: Vec<TelemetryFrame>) -> Vec<TelemetryEnvelope> {
-    frames
-        .chunks(TELEMETRY_BATCH_SIZE)
-        .map(|chunk| TelemetryEnvelope {
-            frames: chunk.to_vec(),
-        })
+    frame_batches(frames)
+        .map(|frames| TelemetryEnvelope { frames })
         .collect()
 }
 
@@ -6198,19 +6268,6 @@ fn gateway_frames_from_resampled(
     source_id: &str,
     metadata: &HashMap<String, String>,
 ) -> Vec<TelemetryFrame> {
-    let lap_numbers = telemetry
-        .n_lap
-        .clone()
-        .unwrap_or_else(|| vec![0; telemetry.time_s.len()]);
-    let tire_temp = telemetry
-        .tire_temp_c
-        .clone()
-        .unwrap_or_else(|| vec![0.0; telemetry.time_s.len()]);
-    let tire_wear = telemetry
-        .tire_wear_pct
-        .clone()
-        .unwrap_or_else(|| vec![0.0; telemetry.time_s.len()]);
-
     let mut frames = Vec::with_capacity(telemetry.time_s.len());
     for idx in 0..telemetry.time_s.len() {
         let timestamp_us = (telemetry.time_s[idx] * 1_000_000.0).round() as i64;
@@ -6242,11 +6299,25 @@ fn gateway_frames_from_resampled(
                 gateway_sample(PARAM_G_VERT, telemetry.g_vert[idx]),
                 gateway_sample(PARAM_ENGINE_TEMP_C, telemetry.engine_temp_c[idx]),
                 gateway_sample(PARAM_ENGINE_POWER_W, telemetry.engine_power_w[idx]),
-                gateway_sample(PARAM_TIRE_TEMP_C, tire_temp[idx]),
-                gateway_sample(PARAM_TIRE_WEAR_PCT, tire_wear[idx]),
+                gateway_sample(
+                    PARAM_TIRE_TEMP_C,
+                    telemetry
+                        .tire_temp_c
+                        .as_ref()
+                        .map(|v| v[idx])
+                        .unwrap_or_default(),
+                ),
+                gateway_sample(
+                    PARAM_TIRE_WEAR_PCT,
+                    telemetry
+                        .tire_wear_pct
+                        .as_ref()
+                        .map(|v| v[idx])
+                        .unwrap_or_default(),
+                ),
             ],
             events: Vec::new(),
-            cycle_index: Some(lap_numbers[idx]),
+            cycle_index: Some(telemetry.n_lap.as_ref().map(|v| v[idx]).unwrap_or_default()),
             segment_index: None,
             progress_m: Some(telemetry.s_m[idx] as f32),
             metadata: metadata.clone(),
@@ -6839,6 +6910,33 @@ fn json_error(message: &str) -> String {
     serde_json::json!({ "error": message }).to_string()
 }
 
+impl RunRaceInput {
+    /// An unconfigured race. Consumers can set the optional fields they need
+    /// without duplicating simulator feature gates when Cargo unifies builds.
+    pub fn new(race: RaceInput, era: i32, hz: f64) -> Self {
+        Self {
+            race,
+            era,
+            hz,
+            #[cfg(any(
+                test,
+                feature = "career-power-units-v1",
+                all(target_arch = "wasm32", feature = "local-hybrid-v4")
+            ))]
+            hybrid_plan_v4: None,
+            #[cfg(feature = "signed-power-units-v1")]
+            engine_programme_v1: None,
+            hybrid_deployment_mode_v1: None,
+            vehicle_id: None,
+            competitor_vehicle_components: HashMap::new(),
+            pit_strategy: None,
+            track_profile: None,
+            competitor_profiles: HashMap::new(),
+            initial_fuel_mass_kg: None,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -6853,6 +6951,33 @@ mod tests {
     };
     use pitgun_runtime::LinkedWorkload;
     use serde::{Deserialize, Serialize};
+
+    #[test]
+    fn batching_moves_samples_in_order_including_the_partial_tail() {
+        assert!(telemetry_batches(Vec::new()).is_empty());
+        let frames = (0..=TELEMETRY_BATCH_SIZE)
+            .map(|i| {
+                let mut frame = TelemetryFrame::new(1, i as i64, "test");
+                frame.samples.push(gateway_sample(PARAM_TIME_S, i as f64));
+                frame
+            })
+            .collect::<Vec<_>>();
+        let inputs = frames
+            .iter()
+            .map(|f| f.samples.as_ptr())
+            .collect::<Vec<_>>();
+        let batches = telemetry_batches(frames);
+        assert_eq!(batches.len(), 2);
+        assert_eq!(batches[0].frames.len(), TELEMETRY_BATCH_SIZE);
+        assert_eq!(batches[1].frames.len(), 1);
+        assert!(
+            batches
+                .iter()
+                .flat_map(|b| &b.frames)
+                .map(|f| f.samples.as_ptr())
+                .eq(inputs)
+        );
+    }
 
     const INCREMENTAL_STREAM_PARITY_FIXTURE_JSON: &str =
         include_str!("../tests/fixtures/incremental_racing_stream_parity_v1.json");
@@ -7071,36 +7196,32 @@ mod tests {
     fn one_lap_request() -> RunRaceRequest {
         RunRaceRequest {
             input: RunRaceInput {
-                hybrid_deployment_mode_v1: None,
-                race: RaceInput {
-                    track_id: "it-1922".to_string(),
-                    laps: 1,
-                    competitors: vec![CompetitorSpec {
-                        id: "player".to_string(),
-                        driver_id: Some("default".to_string()),
-                        name: "Player".to_string(),
-                        team_id: "team".to_string(),
-                        is_player: true,
-                        tuning: TuningSpec {
-                            engine_points: 25.0,
-                            cooling_points: 25.0,
-                            aero_points: 25.0,
-                            chassis_points: 25.0,
-                            downforce_slider: 0.5,
-                            gear_ratio_slider: 0.5,
-                        },
-                        budget_cap: 100.0,
-                        stint_strategy: None,
-                    }],
-                },
                 vehicle_id: Some("f1_2026".to_string()),
-                competitor_vehicle_components: HashMap::new(),
-                pit_strategy: None,
-                track_profile: None,
-                competitor_profiles: HashMap::new(),
-                era: 2026,
-                hz: 20.0,
-                initial_fuel_mass_kg: None,
+                ..RunRaceInput::new(
+                    RaceInput {
+                        track_id: "it-1922".to_string(),
+                        laps: 1,
+                        competitors: vec![CompetitorSpec {
+                            id: "player".to_string(),
+                            driver_id: Some("default".to_string()),
+                            name: "Player".to_string(),
+                            team_id: "team".to_string(),
+                            is_player: true,
+                            tuning: TuningSpec {
+                                engine_points: 25.0,
+                                cooling_points: 25.0,
+                                aero_points: 25.0,
+                                chassis_points: 25.0,
+                                downforce_slider: 0.5,
+                                gear_ratio_slider: 0.5,
+                            },
+                            budget_cap: 100.0,
+                            stint_strategy: None,
+                        }],
+                    },
+                    2026,
+                    20.0,
+                )
             },
             seed: 7,
             era: Some(2026),

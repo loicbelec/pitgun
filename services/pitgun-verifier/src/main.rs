@@ -282,7 +282,11 @@ async fn verify_racing_service(
         verifier.verifier.verify_service_with_replay(
             &submission,
             received,
-            |response, catalog, history| verifier.replay.replay(response, catalog, history),
+            |response, catalog, history| {
+                verifier
+                    .replay
+                    .replay(response, catalog, history, &submission.energy_orders_v5)
+            },
         )
     })
     .await

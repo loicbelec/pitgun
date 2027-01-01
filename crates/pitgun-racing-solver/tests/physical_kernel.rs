@@ -2599,3 +2599,298 @@ fn fixed_lap_control_accepts_one_replacement_per_uncomputed_lap() {
     session.advance().unwrap();
     assert_eq!(session.request_next_lap_pit(tire), Ok(2));
 }
+
+fn compare_lap_stream(
+    track: &Track,
+    mut full: ResolvedSimulationSessionV3,
+    mut stream: ResolvedSimulationSessionV3,
+) {
+    use pitgun_racing_solver::{SimulationSolution, diagnose_setup_response_with_model_response};
+    let mut count = 0;
+    loop {
+        match (full.advance().unwrap(), stream.advance().unwrap()) {
+            (ResolvedSimulationStepV3::Lap(a), ResolvedSimulationStepV3::Lap(b)) => {
+                assert_eq!(a, b);
+                assert_eq!(a.solution.t.len(), track.s.len());
+                count += 1;
+            }
+            (ResolvedSimulationStepV3::Complete(mut a), ResolvedSimulationStepV3::Complete(b)) => {
+                assert_eq!(a.solution.t.len(), 1 + count * (track.s.len() - 1));
+                // Check accumulation against the concatenated historical coordinates.
+                assert_eq!(a.total_time_s, *a.solution.t.last().unwrap());
+                assert_eq!(
+                    b.diagnostics,
+                    diagnose_setup_response_with_model_response(
+                        track,
+                        &a.solution,
+                        &a.applied_vehicle,
+                        CurvatureAeroResponse::FixedV3
+                    )
+                    .unwrap()
+                );
+                if let Some(tire) = b.tire_diagnostics_v3 {
+                    let usage = &a.solution.tire_force_utilization;
+                    assert_eq!(
+                        tire.mean_combined_utilization,
+                        usage.iter().sum::<f64>() / usage.len() as f64
+                    );
+                }
+                a.solution = SimulationSolution {
+                    driver_lapse_profile_v1: a.solution.driver_lapse_profile_v1.take(),
+                    driver_lapses_v1: std::mem::take(&mut a.solution.driver_lapses_v1),
+                    longitudinal_model: a.solution.longitudinal_model,
+                    thermal_model: a.solution.thermal_model,
+                    ..Default::default()
+                };
+                assert_eq!(a, b);
+                assert_eq!(full.boundary_work(), stream.boundary_work());
+                assert!(stream.advance().is_err());
+                break;
+            }
+            _ => panic!("lap stream ended at a different step"),
+        }
+    }
+}
+
+#[test]
+fn lap_stream_retains_all_progress_and_terminal_diagnostics() {
+    let mut input = resolved_v3_request(&synthetic_request());
+    for laps in [1, 2, 17] {
+        input.lap_count = laps;
+        compare_lap_stream(
+            &input.track,
+            ResolvedSimulationSessionV3::new(input.clone()).unwrap(),
+            ResolvedSimulationSessionV3::new_lap_stream(input.clone()).unwrap(),
+        );
+    }
+}
+
+#[test]
+fn lap_stream_preserves_pit_seams_and_hybrid_state() {
+    use pitgun_racing_solver::lap_boundary::*;
+    let mut input = thermal_v2_request();
+    input.lap_count = 3;
+    input.pit_plan.stops = vec![pitgun_racing_solver::PitStop {
+        lap: 1,
+        tire: input.vehicle.tire.clone(),
+    }];
+    let request = BoundaryDiagnosticRequestV1 {
+        schema_version: BoundaryDiagnosticVersionV1::V1,
+        input,
+        forecast: BoundaryForecastV1::EndStateHeldDiagnostic,
+        recompute_invariant: false,
+    };
+    let mut hybrid = hybrid_test_input();
+    compare_lap_stream(
+        &request.input.track,
+        ResolvedSimulationSessionV3::new_hybrid_boundary_diagnostic_v1(
+            request.clone(),
+            false,
+            hybrid,
+        )
+        .unwrap(),
+        ResolvedSimulationSessionV3::new_boundary_lap_stream(request.clone(), Some(hybrid))
+            .unwrap(),
+    );
+    compare_lap_stream(
+        &request.input.track,
+        ResolvedSimulationSessionV3::new_boundary_diagnostic(request.clone(), false).unwrap(),
+        ResolvedSimulationSessionV3::new_boundary_lap_stream(request.clone(), None).unwrap(),
+    );
+    hybrid.initial_state.charged_store_energy_this_lap_j = 1.;
+    assert!(ResolvedSimulationSessionV3::new_boundary_lap_stream(request, Some(hybrid)).is_err());
+}
+
+#[test]
+fn hybrid_control_v2_to_v4_keep_service_and_lap_stream_replay_equivalent() {
+    use pitgun_racing_solver::{
+        ResolvedServiceStepV3,
+        hybrid_energy::{HybridControlV2, HybridDeploymentModeV1},
+        lap_boundary::*,
+    };
+    let mut input = thermal_v2_request();
+    input.lap_count = 3;
+    input.pit_plan.stops = vec![pitgun_racing_solver::PitStop {
+        lap: 1,
+        tire: input.vehicle.tire.clone(),
+    }];
+    let request = BoundaryDiagnosticRequestV1 {
+        schema_version: BoundaryDiagnosticVersionV1::V1,
+        input,
+        forecast: BoundaryForecastV1::EndStateHeldDiagnostic,
+        recompute_invariant: false,
+    };
+    let mut hybrid = hybrid_test_input();
+    hybrid.parameters.maximum_ice_shaft_power_w = Some(160e3);
+    hybrid.deployment_mode_v1 = Some(HybridDeploymentModeV1::Balanced);
+    use pitgun_racing_solver::hybrid_energy::{HybridPlanV4, HybridTacticV4};
+    enum Revision {
+        V2(HybridControlV2),
+        V3,
+        V4(Option<HybridPlanV4>),
+    }
+    for revision in [
+        Revision::V2(HybridControlV2::PowerOnly),
+        Revision::V2(HybridControlV2::WithCoasting),
+        Revision::V3,
+        Revision::V4(None),
+        Revision::V4(Some(HybridPlanV4 {
+            first_lap: 1,
+            mode: HybridTacticV4::Harvest,
+            next: Some(HybridTacticV4::Attack),
+        })),
+    ] {
+        let session = |service| match revision {
+            Revision::V2(law) => ResolvedSimulationSessionV3::new_hybrid_control_v2(
+                request.clone(),
+                service,
+                hybrid,
+                law,
+            )
+            .unwrap(),
+            Revision::V3 => {
+                ResolvedSimulationSessionV3::new_hybrid_control_v3(request.clone(), service, hybrid)
+                    .unwrap()
+            }
+            Revision::V4(plan) => ResolvedSimulationSessionV3::new_hybrid_control_v4(
+                request.clone(),
+                service,
+                hybrid,
+                plan,
+            )
+            .unwrap(),
+        };
+        let stream = match revision {
+            Revision::V2(law) => ResolvedSimulationSessionV3::new_hybrid_control_lap_stream_v2(
+                request.clone(),
+                hybrid,
+                law,
+            ),
+            Revision::V3 => ResolvedSimulationSessionV3::new_hybrid_control_lap_stream_v3(
+                request.clone(),
+                hybrid,
+            ),
+            Revision::V4(plan) => ResolvedSimulationSessionV3::new_hybrid_control_lap_stream_v4(
+                request.clone(),
+                hybrid,
+                plan,
+            ),
+        }
+        .unwrap();
+        compare_lap_stream(&request.input.track, session(false), stream);
+        let mut plain = session(false);
+        let mut interactive = session(true);
+        let mut boundaries = 0;
+        let mut driving = None;
+        loop {
+            match interactive.advance_service().unwrap() {
+                ResolvedServiceStepV3::BeforeService(prefix) => {
+                    boundaries += 1;
+                    // Telemetry is yielded once, before the service decision.
+                    assert!(
+                        driving
+                            .replace((prefix.lap_index, prefix.solution))
+                            .is_none()
+                    );
+                    assert!(interactive.advance_service().is_err());
+                    interactive.resolve_service_boundary(None).unwrap();
+                }
+                ResolvedServiceStepV3::Lap(mut lap) => {
+                    let ResolvedSimulationStepV3::Lap(expected) = plain.advance().unwrap() else {
+                        panic!("missing accepted lap")
+                    };
+                    let (index, solution) = driving.take().unwrap();
+                    assert_eq!(index, lap.lap_index);
+                    assert_eq!(lap.solution, Default::default());
+                    assert!(
+                        solution
+                            .brake_force_budget_n
+                            .iter()
+                            .all(|f| f.is_finite() && f.is_sign_positive())
+                    );
+                    lap.solution = solution;
+                    assert_eq!(lap, expected);
+                }
+                ResolvedServiceStepV3::Complete(out) => {
+                    let ResolvedSimulationStepV3::Complete(expected) = plain.advance().unwrap()
+                    else {
+                        panic!("missing complete result")
+                    };
+                    assert_eq!(out, expected);
+                    break;
+                }
+            }
+        }
+        assert_eq!(boundaries, 3);
+        assert!(driving.is_none());
+    }
+}
+
+#[test]
+fn v3_keeps_conserve_and_attack_identical_to_v2() {
+    use pitgun_racing_solver::{
+        hybrid_energy::{HybridControlV2, HybridDeploymentModeV1},
+        lap_boundary::*,
+    };
+    let request = BoundaryDiagnosticRequestV1 {
+        schema_version: BoundaryDiagnosticVersionV1::V1,
+        input: thermal_v2_request(),
+        forecast: BoundaryForecastV1::EndStateHeldDiagnostic,
+        recompute_invariant: false,
+    };
+    let mut hybrid = hybrid_test_input();
+    hybrid.parameters.maximum_ice_shaft_power_w = Some(160e3);
+    for mode in [
+        HybridDeploymentModeV1::Attack,
+        HybridDeploymentModeV1::Conserve,
+    ] {
+        hybrid.deployment_mode_v1 = Some(mode);
+        compare_lap_stream(
+            &request.input.track,
+            ResolvedSimulationSessionV3::new_hybrid_control_v2(
+                request.clone(),
+                false,
+                hybrid,
+                HybridControlV2::WithCoasting,
+            )
+            .unwrap(),
+            ResolvedSimulationSessionV3::new_hybrid_control_lap_stream_v3(request.clone(), hybrid)
+                .unwrap(),
+        );
+    }
+}
+
+#[test]
+fn hybrid_control_v2_rejects_ambiguous_hardware_without_changing_v1() {
+    use pitgun_racing_solver::{
+        hybrid_energy::{HybridControlV2, HybridDeploymentModeV1},
+        lap_boundary::*,
+    };
+    let req = BoundaryDiagnosticRequestV1 {
+        schema_version: BoundaryDiagnosticVersionV1::V1,
+        input: thermal_v2_request(),
+        forecast: BoundaryForecastV1::EndStateHeldDiagnostic,
+        recompute_invariant: false,
+    };
+    let mut h = hybrid_test_input();
+    let v3 = |h| ResolvedSimulationSessionV3::new_hybrid_control_lap_stream_v3(req.clone(), h);
+    let candidate = |h| {
+        ResolvedSimulationSessionV3::new_hybrid_control_lap_stream_v2(
+            req.clone(),
+            h,
+            HybridControlV2::WithCoasting,
+        )
+    };
+    assert!(candidate(h).is_err());
+    assert!(v3(h).is_err());
+    h.deployment_mode_v1 = Some(HybridDeploymentModeV1::Balanced);
+    assert!(candidate(h).is_err());
+    assert!(v3(h).is_err());
+    assert!(ResolvedSimulationSessionV3::new_boundary_lap_stream(req.clone(), Some(h)).is_ok());
+    h.parameters.maximum_ice_shaft_power_w = Some(160e3);
+    assert!(candidate(h).is_ok());
+    assert!(v3(h).is_ok());
+    h.initial_state.discharged_store_energy_this_lap_j = 10.;
+    assert!(candidate(h).is_err());
+    assert!(v3(h).is_err());
+}

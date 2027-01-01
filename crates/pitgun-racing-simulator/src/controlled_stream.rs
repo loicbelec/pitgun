@@ -3,6 +3,7 @@
 //! preserves legacy local handles and their underlying simulation identity.
 
 use super::*;
+use crate::control_prototype::energy::{EnergyGate, EnergyOrder};
 use crate::control_prototype::{
     ControlStep, LocalControlConfig, LocalControlledRacingSession, Proposal,
 };
@@ -17,12 +18,14 @@ fn within_window_budget(laps: u16, windows: &[u16], signed: bool) -> bool {
     windows.len() <= 64
         || (!signed && (67..=128).contains(&laps) && windows.iter().copied().eq(1..laps - 1))
 }
+mod terminal_transport;
 // The request includes the full-resolution circuit profile; 256 KiB excluded
 // legitimate tracks such as Silverstone. Keep a bounded, explicit transport cap.
 pub(crate) const MAX_CONTROL_REQUEST_BYTES: usize = 1024 * 1024;
 
 struct Session {
     engine: LocalControlledRacingSession,
+    energy_orders: Vec<EnergyOrder>,
     output: Option<RaceOutput>,
     replay_evidence: Option<evidence::RacingRunEvidenceV1>,
     transport: Option<OutputTransport>,
@@ -31,12 +34,46 @@ struct Session {
         service_control::RacingServiceAuthorizationResponseV1,
         RacingCatalogSnapshot,
     )>,
+    terminal: Option<terminal_transport::TerminalDelivery>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum OutputTransport {
     Presentation,
     Replay,
+    Chunked,
+}
+
+/// Local opt-in before pulling the first batch. Does not modify signed input.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn enable_experimental_controlled_racing_report_json(handle: u32) -> String {
+    SESSIONS.with(|sessions| {
+        let mut sessions = sessions.borrow_mut();
+        let Some(session) = sessions.get_mut(&handle) else {
+            return json_error("unknown control handle");
+        };
+        match session.engine.enable_race_report() {
+            Ok(()) => "true".into(),
+            Err(message) => json_error(message),
+        }
+    })
+}
+
+/// Read the final summary before consuming the handle. The trusted host
+/// supplies the reveal horizon and owns any subsequent disclosure to a model.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn read_experimental_controlled_racing_report_json(handle: u32, revealed_laps: u16) -> String {
+    SESSIONS.with(|sessions| {
+        let sessions = sessions.borrow();
+        let Some(session) = sessions.get(&handle) else {
+            return json_error("unknown control handle");
+        };
+        match session.engine.final_race_report(revealed_laps) {
+            Ok(Some(report)) => report.to_bounded_json().unwrap_or_else(json_error),
+            Ok(None) => "null".into(),
+            Err(message) => json_error(message),
+        }
+    })
 }
 
 /// Candidate-only read API. Reading does not advance the engine, open an action
@@ -128,7 +165,8 @@ fn strategy_window(
         let sessions=sessions.borrow();
         let session=sessions.get(&handle).ok_or("unknown control handle")?;
         if let Some((auth, _)) = &session.signed_service
-            && auth.decision_envelope.control_policy != service_control::five_era_control_policy_identity() {
+            && auth.decision_envelope.control_policy != service_control::five_era_control_policy_identity()
+            && auth.decision_envelope.control_policy != service_control::power_units_control_policy_identity() {
             return Err("Unsupported signed strategy policy".into());
         }
         let Some(observation)=session.engine.local_strategy_window()? else {
@@ -173,6 +211,8 @@ struct PresentationBatchResponse<'a, B> {
     batch: &'a B,
     #[serde(skip_serializing_if = "Option::is_none")]
     control_prefix: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    energy_gate_v5: Option<EnergyGate>,
 }
 
 struct PresentationJsonFormatter;
@@ -226,6 +266,13 @@ pub fn start_experimental_controlled_racing_session_json(
             .as_object_mut()
             .ok_or("control config must be an object")?
             .remove("signed_service");
+        if (crate::qualified_career::LOCAL_HYBRID_PREVIEW
+            || cfg!(feature = "career-power-units-v1"))
+            && !cfg!(feature = "signed-power-units-v1")
+            && service_metadata.is_some()
+        {
+            return Err("local hybrid preview does not accept signed sessions".into());
+        }
         let config: LocalControlConfig =
             serde_json::from_value(config_value).map_err(|e| e.to_string())?;
         let timeline: RacingDriverInstructionTimelineV1 = bounded(&timeline_json, 64 * 1024)?;
@@ -262,6 +309,15 @@ pub fn start_experimental_controlled_racing_session_json(
             let response: service_control::RacingServiceAuthorizationResponseV1 =
                 serde_json::from_value(metadata).map_err(|e| e.to_string())?;
             let expected = service_control::validate_service_start(&response, &snapshot)?;
+            // The browser artifact has a single release. Native tools also
+            // verify retained sessions with their own catalog and policy.
+            if cfg!(all(target_arch = "wasm32", feature = "signed-power-units-v1"))
+                && !crate::qualified_career::is_power_units_model(
+                    &response.signed.authorization.initial_contract.model,
+                )
+            {
+                return Err("incompatible signed power unit runtime".into());
+            }
             if canonical_json_digest(&config).map_err(|e| e.to_string())?
                 != canonical_json_digest(&expected).map_err(|e| e.to_string())?
                 || request.seed
@@ -282,20 +338,34 @@ pub fn start_experimental_controlled_racing_session_json(
         } else {
             None
         };
-        let mut engine = LocalControlledRacingSession::start(request, &snapshot, timeline, config)?;
+        let mut engine = LocalControlledRacingSession::start_with_runtime(
+            request,
+            &snapshot,
+            timeline,
+            config,
+            if signed_service.is_some() {
+                crate::qualified_career::CareerRuntime::for_catalog(&snapshot)
+            } else {
+                crate::qualified_career::CareerRuntime::client()
+            },
+        )?;
         if let Some((auth, _)) = &signed_service
-            && auth.decision_envelope.control_policy
+            && (auth.decision_envelope.control_policy
                 == service_control::five_era_control_policy_identity()
+                || auth.decision_envelope.control_policy
+                    == service_control::power_units_control_policy_identity())
         {
             engine.enable_service_advice();
         }
         Ok(Session {
             engine,
+            energy_orders: Vec::new(),
             output: None,
             replay_evidence: None,
             transport: None,
             submissions: 0,
             signed_service,
+            terminal: None,
         })
     };
     SESSIONS.with(|sessions| {
@@ -326,6 +396,27 @@ pub fn pull_experimental_controlled_racing_session_json(handle: u32) -> String {
     pull_controlled_session(handle, OutputTransport::Presentation)
 }
 
+/// Opt-in presentation transport. Final canonical telemetry crosses the ABI in
+/// bounded pages, without changing the underlying result or sampling grid.
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn pull_experimental_controlled_racing_chunked_session_json(handle: u32) -> String {
+    pull_controlled_session(handle, OutputTransport::Chunked)
+}
+
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
+pub fn read_experimental_controlled_racing_terminal_chunk_json(handle: u32, part: u32) -> String {
+    SESSIONS.with(|sessions| {
+        let mut sessions = sessions.borrow_mut();
+        let Some(session) = sessions.get_mut(&handle) else {
+            return json_error("unknown control handle");
+        };
+        match terminal_transport::read(session, handle, part as usize) {
+            Ok(raw) => raw,
+            Err(e) => json_error(&e),
+        }
+    })
+}
+
 /// Same engine/observations/proposal validation, without presentation batches
 /// crossing the ABI. Experimental; does not replace a distributed artifact.
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
@@ -350,6 +441,9 @@ fn pull_controlled_session(handle: u32, transport: OutputTransport) -> String {
                     "kind":"decision", "observation":observation, "observation_digest":digest}).to_string()
             }
             ControlStep::Batch(batch) => {
+                if transport == OutputTransport::Chunked && batch.records().iter().any(|r| matches!(r.event(), IncrementalExecutionStreamEventV1::Complete(_))) {
+                    return match terminal_transport::prepare(session,handle,batch) { Ok(raw)=>raw,Err(e)=>json_error(&e) };
+                }
                 if transport == OutputTransport::Replay {
                     // Borrow the terminal result once to project governed evidence.
                     // Avoid its full clone and the presentation JSON Value/tree.
@@ -363,14 +457,16 @@ fn pull_controlled_session(handle: u32, transport: OutputTransport) -> String {
                         }
                     }
                     let mut response = serde_json::json!({"schema_version":"pitgun.racing-control-replay-pull/v1",
-                        "handle":handle,"kind":"batch","complete":session.replay_evidence.is_some()});
+                        "handle":handle,"kind":"batch","complete":session.replay_evidence.is_some(),
+                        "energy_gate_v5":session.engine.energy_gate()});
                     if session.engine.has_window_prefix() { response["control_prefix"] = serde_json::json!(true); }
                     return response.to_string();
                 }
                 let complete = batch.records().iter().any(|record| matches!(record.event(), IncrementalExecutionStreamEventV1::Complete(_)));
                 let response = match serialize_presentation(&PresentationBatchResponse {
                     schema_version: "pitgun.racing-control-pull/v1", handle, kind: "batch", complete, batch: &batch,
-                    control_prefix: session.engine.has_window_prefix().then_some(true),
+                    control_prefix: (session.engine.has_window_prefix() || session.engine.energy_prefix()).then_some(true),
+                    energy_gate_v5: session.engine.energy_gate(),
                 }) { Ok(raw) => raw, Err(e) => return json_error(&e.to_string()) };
                 // Encoding is finished. Move the terminal result into the live
                 // handle instead of cloning its complete telemetry history.
@@ -392,6 +488,21 @@ pub fn propose_experimental_controlled_racing_session_json(
     SESSIONS.with(|sessions| {
         let mut sessions = sessions.borrow_mut();
         let Some(session) = sessions.get_mut(&handle) else { return json_error("unknown control handle"); };
+        // The local V5 build shares the existing transport but has a separate,
+        // explicitly tagged command. Never spend the pit review budget here.
+        let energy_allowed = cfg!(feature = "signed-power-units-v1") ||
+            (session.signed_service.is_none() && session.transport != Some(OutputTransport::Replay));
+        if energy_allowed && session.engine.energy_gate().is_some() {
+            #[derive(Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Command { energy_v5: EnergyOrder }
+            if let Ok(command) = bounded::<Command>(&proposal_json, 512) {
+                let order=command.energy_v5;
+                if let Err(error)=session.engine.apply_energy(order){return json_error(&error);}
+                if session.energy_orders.last()!=Some(&order){session.energy_orders.push(order);}
+                return serde_json::json!({"schema_version":"pitgun.local-energy-receipt/v1","handle":handle,"energy_v5":order}).to_string();
+            }
+        }
         if session.submissions >= MAX_SUBMISSIONS { return json_error("control submission budget exhausted"); }
         session.submissions += 1;
         let proposal: Proposal = match bounded(&proposal_json, 4096) { Ok(p) => p, Err(e) => return json_error(&e) };
@@ -421,25 +532,37 @@ pub fn complete_experimental_controlled_racing_metadata_json(handle: u32) -> Str
 fn complete_presentation_session(handle: u32, include_result: bool) -> String {
     SESSIONS.with(|sessions| {
         let mut sessions = sessions.borrow_mut();
-        let Some(session) = sessions.get(&handle) else { return json_error("unknown control handle"); };
+        let Some(session) = sessions.get_mut(&handle) else { return json_error("unknown control handle"); };
         if session.transport == Some(OutputTransport::Replay) {
             return json_error("cannot mix presentation and replay transports");
         }
+        if session.transport == Some(OutputTransport::Chunked) {
+            if include_result { return json_error("chunked presentation requires metadata completion"); }
+            if let Err(e)=terminal_transport::restore(session) {return json_error(&e);}
+        }
         let Some(output) = &session.output else { return json_error("control session is not complete"); };
-        let digest = match canonical_json_digest(output) { Ok(d) => d, Err(e) => return json_error(&e.to_string()) };
+        // Stream derived envelope fields only on the experimental paged path.
+        // Keep the retained presentation path as an independent digest oracle.
+        let digest = if session.transport == Some(OutputTransport::Chunked) {
+            pitgun_contract::determinism::canonical_struct_digest(output, &["player_batches"])
+        } else {
+            canonical_json_digest(output)
+        };
+        let digest = match digest { Ok(d) => d, Err(e) => return json_error(&e.to_string()) };
         let evidence=match evidence::RacingRunEvidenceV1::from_race_output(output){Ok(v)=>v,Err(e)=>return json_error(&e.to_string())};
         let schema = if include_result { "pitgun.racing-control-completion/v1" } else { "pitgun.racing-control-metadata/v1" };
         let mut response = serde_json::json!({"schema_version":schema, "handle":handle,
             "canonical_result_digest":digest, "journal":session.engine.journal(),
             "native_evidence":{"output":evidence.output,"telemetry_summary":evidence.telemetry_summary}});
         if include_result { response["result"] = serde_json::json!(output); }
+        if !session.energy_orders.is_empty(){response["energy_orders_v5"]=serde_json::json!(session.energy_orders);}
         if let Some((authorization,catalog)) = &session.signed_service {
             let history = session.engine.journal().iter().filter_map(|entry| {
                 if let control_prototype::JournalEntry::Applied(applied) = entry {
                     Some(service_control::RacingServiceDecisionV1 {observation_digest:applied.proposal.observation_digest,applied:applied.clone()})
                 } else { None }
             }).collect();
-            match service_control::service_control_evidence(authorization.clone(),catalog,history,output) {
+            match service_control::service_evidence_with_energy(authorization.clone(),catalog,history,session.energy_orders.clone(),output) {
                 Ok(e) => response["service_evidence"] = serde_json::json!(e),
                 Err(e) => return json_error(&e),
             }
@@ -457,7 +580,7 @@ pub fn complete_experimental_controlled_racing_replay_json(handle: u32) -> Strin
     SESSIONS.with(|sessions| {
         let mut sessions = sessions.borrow_mut();
         let Some(session) = sessions.get(&handle) else { return json_error("unknown control handle"); };
-        if session.transport == Some(OutputTransport::Presentation) {
+        if matches!(session.transport, Some(OutputTransport::Presentation | OutputTransport::Chunked)) {
             return json_error("cannot mix presentation and replay transports");
         }
         let Some(evidence) = &session.replay_evidence else { return json_error("control session is not complete"); };

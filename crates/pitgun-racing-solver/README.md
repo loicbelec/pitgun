@@ -3,6 +3,10 @@
 `pitgun-racing-solver` owns the deterministic physical and mathematical Solver
 for the Racing domain.
 
+The [hybrid control experiment](../../docs/physics/HYBRID_CONTROL_V2.md)
+compares electrical dispatch and anticipatory lift using two opt-in Rust
+session constructors. The reference model remains available for replay.
+
 It receives fully resolved vehicle, track, driver, tuning, state and pit-stop
 inputs. It computes velocity, braking, acceleration, tire, thermal and energy
 evolution, integrates the result through time, and can resample the physical

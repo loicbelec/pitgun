@@ -222,20 +222,16 @@ fn incremental_dynamic_input() -> RunRaceInput {
         })
         .collect();
     RunRaceInput {
-        hybrid_deployment_mode_v1: None,
-        race: RaceInput {
-            track_id: "it-1922".to_string(),
-            laps: 2,
-            competitors,
-        },
         vehicle_id: Some("f1_2026".to_string()),
-        competitor_vehicle_components: HashMap::new(),
-        pit_strategy: None,
-        track_profile: None,
-        competitor_profiles: HashMap::new(),
-        era: 2026,
-        hz: 20.0,
-        initial_fuel_mass_kg: None,
+        ..RunRaceInput::new(
+            RaceInput {
+                track_id: "it-1922".to_string(),
+                laps: 2,
+                competitors,
+            },
+            2026,
+            20.0,
+        )
     }
 }
 

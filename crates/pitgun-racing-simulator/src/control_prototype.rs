@@ -6,11 +6,13 @@
 
 mod context;
 mod decision;
+pub(crate) mod energy;
 pub use decision::{
     StrategyBrief, StrategyOption, provider::StrategyProjection, strategy_brief_identity,
 };
 mod observation;
 mod relevance;
+pub mod report;
 use context::ContextHistory;
 pub use context::{
     ConsultationCadence, ConsultationPolicy, ConsultationPolicyVersion, ConsultationReason,
@@ -224,13 +226,7 @@ pub enum ProposalSource {
     },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum FallbackReason {
-    Timeout,
-    InvalidResponse,
-    ProviderUnavailable,
-}
+pub use pitgun_contract::mission::FallbackReason;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -306,6 +302,7 @@ pub struct LocalControlledRacingSession {
     accepted: BTreeMap<String, AppliedDecision>,
     journal: Vec<JournalEntry>,
     context_history: ContextHistory,
+    report: Option<Box<report::Collector>>,
     // A read-only view for the host, never part of a signed PlayerObservation.
     advisory_history: Option<ControllerContextPolicy>,
 }
@@ -318,6 +315,22 @@ impl LocalControlledRacingSession {
         snapshot: &RacingCatalogSnapshot,
         timeline: RacingDriverInstructionTimelineV1,
         config: LocalControlConfig,
+    ) -> Result<Self, String> {
+        Self::start_with_runtime(
+            request,
+            snapshot,
+            timeline,
+            config,
+            crate::qualified_career::CareerRuntime::for_catalog(snapshot),
+        )
+    }
+
+    pub(crate) fn start_with_runtime(
+        request: RunRaceRequest,
+        snapshot: &RacingCatalogSnapshot,
+        timeline: RacingDriverInstructionTimelineV1,
+        config: LocalControlConfig,
+        runtime: crate::qualified_career::CareerRuntime,
     ) -> Result<Self, String> {
         if config.execution_id.trim().is_empty() || config.execution_id.len() > 128 {
             return Err("execution_id must contain 1..128 bytes".to_string());
@@ -402,8 +415,9 @@ impl LocalControlledRacingSession {
             // The new candidate's live replacements must use the same era-specific
             // compounds and arithmetic as its initially resolved thermal model.
             // Keep historical service identities on their original compiler path.
-            let portable = crate::qualified_career::model_identity_for(snapshot)?
-                == crate::qualified_career::five_era_model_identity();
+            let model = crate::qualified_career::model_identity_for(snapshot)?;
+            let portable = model == crate::qualified_career::five_era_model_identity()
+                || crate::qualified_career::is_power_units_model(&model);
             if portable
                 && let Some(operating) = profile
                     .tire_operating_by_era
@@ -422,7 +436,7 @@ impl LocalControlledRacingSession {
         let run_digest = canonical_json_digest(&(
             PrototypeVersion::V1,
             if config.physics == Some(CareerControlPhysics::QualifiedCareerV1) {
-                crate::qualified_career::model_identity_for(snapshot)?
+                runtime.model(snapshot, request.input.era)?
             } else if config.physics.is_some() {
                 crate::workload::racing_model_v3_component_candidate_identity()
             } else {
@@ -445,7 +459,12 @@ impl LocalControlledRacingSession {
             if !timeline.events.is_empty() {
                 return Err("qualified career currently uses fixed Balanced driving mode".into());
             }
-            crate::qualified_career::start(request, snapshot, config.service_windows.is_some())?
+            crate::qualified_career::start_with_runtime(
+                request,
+                snapshot,
+                config.service_windows.is_some(),
+                runtime,
+            )?
         } else if config.physics.is_some() {
             if !timeline.events.is_empty() {
                 return Err("career thermal control does not accept driver instructions".into());
@@ -509,6 +528,7 @@ impl LocalControlledRacingSession {
             accepted: BTreeMap::new(),
             journal: Vec::new(),
             context_history: ContextHistory::default(),
+            report: None,
             advisory_history: None,
         })
     }
@@ -526,6 +546,10 @@ impl LocalControlledRacingSession {
     }
 
     pub fn advance(&mut self) -> Result<ControlStep, String> {
+        // A decision may only open when all facts at the boundary were delivered.
+        if !self.session.pending_progress.is_empty() {
+            return self.advance_window_batch();
+        }
         if let Some(observation) = &self.pending {
             return Ok(ControlStep::AwaitingDecision(Box::new(observation.clone())));
         }
@@ -552,9 +576,21 @@ impl LocalControlledRacingSession {
             self.pending = Some(observation.clone());
             return Ok(ControlStep::AwaitingDecision(Box::new(observation)));
         }
+        let batch = self.advance_batch()?;
+        Ok(ControlStep::Batch(batch))
+    }
+
+    fn advance_batch(&mut self) -> Result<RacingSessionStreamBatchV1, String> {
+        if !self.session.pending_progress.is_empty() {
+            // Same solver step. The first page already updated lap statistics.
+            return self.session.advance();
+        }
         let batch = self.session.advance()?;
         self.refresh_controller_context()?;
-        Ok(ControlStep::Batch(batch))
+        if let Some(report) = &mut self.report {
+            report.observe(&self.session, &batch);
+        }
+        Ok(batch)
     }
 
     fn completed_observation(&self) -> Result<PlayerObservation, String> {
@@ -630,6 +666,7 @@ impl LocalControlledRacingSession {
     pub fn has_window_prefix(&self) -> bool {
         self.opening.is_some() && self.session.service_pending
     }
+
     fn advance_window(&mut self) -> Result<ControlStep, String> {
         if self.session.service_pending {
             if let Some((mut observation, opened_at_us)) = self.opening.clone() {
@@ -781,8 +818,7 @@ impl LocalControlledRacingSession {
     }
 
     fn advance_window_batch(&mut self) -> Result<ControlStep, String> {
-        let batch = self.session.advance()?;
-        self.refresh_controller_context()?;
+        let batch = self.advance_batch()?;
         if self.config.event_policy.is_some() {
             for record in batch.records() {
                 if let IncrementalExecutionStreamEventV1::Progress(
@@ -809,6 +845,62 @@ impl LocalControlledRacingSession {
         result
     }
 
+    // Racing has already simulated driving up to the service line. The
+    // authorized response still belongs to the earlier observation. Release
+    // only at the actual solver frontier, then perform the domain transition.
+    fn service_action<'a>(
+        &self,
+        observation: &PlayerObservation,
+        window: &ServiceWindow,
+        proposal: &'a Proposal,
+        at: u64,
+    ) -> Result<&'a Action, String> {
+        use pitgun_runtime::decision::{Binding, DecisionError, DecisionWindow, Resolution};
+
+        let mut gate = DecisionWindow::host(
+            observation.digest()?,
+            window.opened_at_us,
+            window.deadline_at_us,
+            window.service_at_us,
+        )
+        .map_err(|e| e.to_string())?;
+        let binding = Binding::Host(proposal.observation_digest);
+        match &proposal.source {
+            ProposalSource::Fallback { reason } => gate.fallback(binding, at, reason.clone()),
+            _ => gate.propose(binding, at, &proposal.action, |action| match action {
+                Action::KeepPlan => true,
+                Action::PitNextLap { tire_id } => {
+                    observation.can_pit_next_lap && observation.allowed_tire_ids.contains(tire_id)
+                }
+                Action::AdvanceNextStop { .. } => {
+                    observation.can_pit_next_lap && self.config.advance_next_stop.is_some()
+                }
+            }),
+        }
+        .map_err(|e| match e {
+            DecisionError::WrongBinding => "proposal does not bind the open observation".into(),
+            DecisionError::OutsideWindow => "proposal is outside its logical service window".into(),
+            DecisionError::InvalidAction => "action is not delegated at this boundary".into(),
+            _ => e.to_string(),
+        })?;
+
+        let lap = self
+            .session
+            .competitors
+            .iter()
+            .find(|p| p.is_player)
+            .and_then(|p| p.latest_lap.as_ref())
+            .filter(|lap| lap.lap_index == window.service_lap)
+            .ok_or("service frontier mismatch")?;
+        match gate
+            .take_effect(crate::physical_time_us(lap.cumulative_time_s))
+            .map_err(|e| e.to_string())?
+        {
+            Resolution::Proposed { action, .. } => Ok(action),
+            Resolution::Fallback { .. } => Ok(&Action::KeepPlan),
+        }
+    }
+
     fn validate_and_apply(&mut self, proposal: &Proposal) -> Result<AppliedDecision, String> {
         if proposal.idempotency_key.trim().is_empty() || proposal.idempotency_key.len() > 128 {
             return Err("idempotency key must contain 1..128 bytes".to_string());
@@ -829,34 +921,24 @@ impl LocalControlledRacingSession {
         if proposal.run_digest != self.run_digest
             || proposal.decision_sequence != observation.decision_sequence
             || proposal.completed_laps != observation.completed_laps
-            || proposal.observation_digest != observation.digest()?
         {
             return Err("proposal does not bind the open observation".to_string());
-        }
-        match (&observation.window, proposal.decision_at_us) {
-            (Some(window), Some(at)) => {
-                let expiry = matches!(
-                    proposal.source,
-                    ProposalSource::Fallback {
-                        reason: FallbackReason::Timeout
-                    }
-                );
-                if at < window.opened_at_us
-                    || (expiry && at != window.deadline_at_us)
-                    || (!expiry && at >= window.deadline_at_us)
-                {
-                    return Err("proposal is outside its logical service window".into());
-                }
-            }
-            (None, None) => {}
-            _ => return Err("proposal decision clock does not match the window mode".into()),
         }
         if matches!(proposal.source, ProposalSource::Fallback { .. })
             && proposal.action != Action::KeepPlan
         {
             return Err("the prototype fallback may only keep the plan".to_string());
         }
-        let pit_after_lap = match &proposal.action {
+        let action = match (&observation.window, proposal.decision_at_us) {
+            (Some(window), Some(at)) => self.service_action(observation, window, proposal, at)?,
+            // Historical fixed-lap journals carry no decision clock.
+            (None, None) if proposal.observation_digest == observation.digest()? => {
+                &proposal.action
+            }
+            (None, None) => return Err("proposal does not bind the open observation".into()),
+            _ => return Err("proposal decision clock does not match the window mode".into()),
+        };
+        let pit_after_lap = match action {
             Action::KeepPlan => {
                 if observation.window.is_some() {
                     self.session
@@ -870,9 +952,6 @@ impl LocalControlledRacingSession {
                 None
             }
             Action::AdvanceNextStop { planned_pit_lap } => {
-                if self.config.advance_next_stop.is_none() || !observation.can_pit_next_lap {
-                    return Err("advancing a stop is unavailable at this boundary".into());
-                }
                 let lap = observation
                     .window
                     .as_ref()
@@ -891,9 +970,6 @@ impl LocalControlledRacingSession {
                     .iter_mut()
                     .find(|c| c.is_player)
                     .ok_or("missing player")?;
-                if player.latest_lap.as_ref().map(|p| p.lap_index) != Some(lap) {
-                    return Err("service frontier mismatch".into());
-                }
                 let plan = &mut player.stint_plan;
                 let index = plan
                     .pit_laps
@@ -935,10 +1011,7 @@ impl LocalControlledRacingSession {
                     .iter_mut()
                     .find(|c| c.is_player)
                     .ok_or_else(|| "missing player".to_string())?;
-                let pit_lap = if let Some(window) = &observation.window {
-                    if player.latest_lap.as_ref().map(|p| p.lap_index) != Some(window.service_lap) {
-                        return Err("service frontier mismatch".into());
-                    }
+                let pit_lap = if observation.window.is_some() {
                     player.solver.resolve_service_boundary(Some(tire.clone()))?
                 } else {
                     player.solver.request_next_lap_pit(tire.clone())?
@@ -1012,25 +1085,62 @@ pub fn replay(
     config: LocalControlConfig,
     applied: &[AppliedDecision],
 ) -> Result<RaceOutput, String> {
-    let mut session = LocalControlledRacingSession::start(request, snapshot, timeline, config)?;
-    let mut decisions = applied.iter();
+    let session = LocalControlledRacingSession::start(request, snapshot, timeline, config)?;
+    replay_history(
+        session,
+        applied.iter().map(|d| (d.proposal.observation_digest, d)),
+    )
+}
+
+/// Signed and local histories must cover exactly the regenerated windows.
+/// A valid live retry is never a second entry in an applied history.
+pub(crate) fn replay_history<'a>(
+    session: LocalControlledRacingSession,
+    history: impl IntoIterator<Item = (Digest, &'a AppliedDecision)>,
+) -> Result<RaceOutput, String> {
+    replay_history_with_energy(session, history, &[])
+}
+
+pub(crate) fn replay_history_with_energy<'a>(
+    mut session: LocalControlledRacingSession,
+    history: impl IntoIterator<Item = (Digest, &'a AppliedDecision)>,
+    energy_orders: &[energy::EnergyOrder],
+) -> Result<RaceOutput, String> {
+    let mut orders = energy_orders.iter().peekable();
+    let mut decisions = history.into_iter();
     loop {
         match session.advance()? {
-            ControlStep::AwaitingDecision(_) => {
-                let recorded = decisions
-                    .next()
-                    .ok_or_else(|| "missing replay decision".to_string())?;
-                if session.propose(recorded.proposal.clone())? != *recorded {
-                    return Err("replay application differs from recorded receipt".to_string());
+            ControlStep::AwaitingDecision(observation) => {
+                let (digest, recorded) = decisions.next().ok_or("missing replay decision")?;
+                let proposal = &recorded.proposal;
+                // The live path checks the full regenerated digest. Bind the
+                // signed outer record to the same value without hashing twice.
+                if digest != proposal.observation_digest
+                    || proposal.decision_sequence != observation.decision_sequence
+                {
+                    return Err("replay decision does not match the open window".into());
+                }
+                if session.propose(proposal.clone())? != *recorded {
+                    return Err("replay application differs from recorded receipt".into());
                 }
             }
             ControlStep::Batch(batch) => {
-                for record in batch.records() {
-                    if let IncrementalExecutionStreamEventV1::Complete(output) = record.event() {
-                        if decisions.next().is_some() {
-                            return Err("extra replay decision".to_string());
+                if let Some(order) = orders.peek()
+                    && session.energy_gate() == Some(order.gate)
+                {
+                    session.apply_energy(**order)?;
+                    orders.next();
+                }
+                for record in batch.into_records() {
+                    if let IncrementalExecutionStreamEventV1::Complete(output) = record.into_event()
+                    {
+                        if orders.next().is_some() {
+                            return Err("energy order outside replay".into());
                         }
-                        return Ok(output.clone());
+                        if decisions.next().is_some() {
+                            return Err("extra replay decision".into());
+                        }
+                        return Ok(output);
                     }
                 }
             }

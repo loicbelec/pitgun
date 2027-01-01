@@ -91,8 +91,11 @@ impl RacingVerifier {
         now: i64,
     ) -> Result<VerificationVerdictV1, RacingVerifierError> {
         self.verify_service_with_replay(s, now, |response, catalog, history| {
-            let output = pitgun_racing_simulator::service_control::replay_service_control(
-                response, catalog, history,
+            let output = pitgun_racing_simulator::service_control::replay_service_with_energy(
+                response,
+                catalog,
+                history,
+                &s.energy_orders_v5,
             )
             .map_err(|_| wasm_service_replay::ServiceReplayError::Mismatch)?;
             RacingRunEvidenceV1::from_race_output(&output)
@@ -181,7 +184,14 @@ impl RacingVerifier {
         if s.applied_history.len() > usize::from(s.decision_envelope.max_decisions) {
             return reject(VerificationReasonCode::EvidenceMalformed);
         }
-        let history = canonical_json_digest(&s.applied_history)?;
+        let history = match pitgun_racing_simulator::service_control::service_history_digest(
+            &s.decision_envelope,
+            &s.applied_history,
+            &s.energy_orders_v5,
+        ) {
+            Ok(digest) => digest,
+            Err(_) => return reject(VerificationReasonCode::EvidenceMalformed),
+        };
         let service_policy = match service_control_policy_for_envelope(&s.decision_envelope) {
             Ok(p) => p,
             Err(_) => return reject(VerificationReasonCode::InvalidAuthorization),

@@ -5,6 +5,10 @@ edition = "2024"
 authors.workspace = true
 license.workspace = true
 
+[features]
+# Local mixed-powertrain qualification only. Published solver builds keep their original ABI.
+powertrain-preview = []
+
 [dependencies]
 libm = { version = "=0.2.16", default-features = false, features = ["force-soft-floats"] }
 serde = { version = "1.0", features = ["derive"] }

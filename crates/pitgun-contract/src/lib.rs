@@ -7,9 +7,12 @@ pub mod determinism;
 pub mod execution_stream;
 pub mod frame;
 pub mod metrics;
+pub mod mission;
 pub mod observation;
 pub mod registry;
 pub mod run;
+/// Async telemetry sources. Simulation-only clients can disable default features.
+#[cfg(feature = "sources")]
 pub mod source;
 pub mod verification;
 
@@ -40,7 +43,7 @@ pub use codec::{
 };
 pub use determinism::{
     CanonicalJsonError, Digest, DigestParseError, canonical_json_bytes, canonical_json_digest,
-    canonicalize_json_str,
+    canonicalize_json_str, parse_validated_json,
 };
 pub use execution_stream::{
     IncrementalExecutionStreamBatchV1, IncrementalExecutionStreamCursorV1,
@@ -72,6 +75,7 @@ pub use run::{
     SemanticVersion, StreamDerivation, StringOrder, TelemetrySummaryError, TelemetrySummaryV1,
     TelemetrySummaryVersion,
 };
+#[cfg(feature = "sources")]
 pub use source::{
     SourceConfig, SourceError, SourceMetadata, SourceResult, SourceState, SourceStats, SourceType,
     TelemetrySource,
